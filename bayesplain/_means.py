@@ -4,13 +4,15 @@ The frequentist counterparts are the one-sample t-test (week 5) and the
 two-sample t-test with its confidence interval, which is where the
 confidence-interval misreading gets its lecture.
 
-Something specific to these two analyses is worth flagging in class. Under the
-standard reference prior the posterior is fixed by the data alone -- the
-``prior=`` argument here affects **only the Bayes factor**. So a student can
-vary the prior across its entire documented range, watch the credible interval
-not move by a single digit, and watch the Bayes factor move a lot. The two
-numbers are answering different questions, and this is the cleanest place in
-the course to see that without argument.
+Two priors appear here, and they do different jobs. ``prior=`` is the prior on
+the average itself, flat by default, which makes the credible interval match
+the t interval digit for digit; give it a ``(mean, sd)`` pair to say what was
+already known. ``bf_prior=`` is the Cauchy prior on standardised effect size
+that the Bayes factor alone uses. A student can vary ``bf_prior=`` across its
+entire documented range, watch the credible interval not move by a single
+digit, and watch the Bayes factor move a lot. The two numbers are answering
+different questions, and this is the cleanest place in the course to see that
+without argument.
 
 Two options change what is being estimated rather than how. ``paired=True``
 compares two measurements on the same units -- before and after, this year and
@@ -22,7 +24,7 @@ like prices and incomes.
 
 from __future__ import annotations
 
-from dataclasses import replace
+from dataclasses import dataclass, replace
 
 import numpy as np
 from scipy import stats
@@ -58,6 +60,78 @@ def _safe_log(value: float) -> float:
     return float(np.log(value)) if value > 0 else -np.inf
 
 
+def _spread(dist) -> float:
+    """Half the width of the central 68% of a distribution: its scale.
+
+    Unlike a standard deviation, this exists for a Student-t with one or two
+    degrees of freedom.
+    """
+    lo, hi = dist.ppf([0.15865525393145707, 0.8413447460685429])
+    return float((hi - lo) / 2.0)
+
+
+def _draw(posterior, log_likelihood, centre, scale, prior, n_draws, rng):
+    """Draw the quantity under ``prior``, returning the exact posterior if flat.
+
+    The flat case draws exactly as before 0.3.0, so the same seed gives the
+    same digits.
+    """
+    if prior.flat and posterior is not None:
+        return posterior.rvs(size=n_draws, random_state=rng), posterior
+    draws = normal_t.informed_draws(
+        log_likelihood,
+        centre,
+        scale,
+        prior.mean,
+        prior.sd,
+        size=n_draws,
+        rng=rng,
+    )
+    return draws, None
+
+
+@dataclass(frozen=True, repr=False)
+class _LogScalePrior(priors.NormalPrior):
+    """A prior given on the log scale, shown on the original one."""
+
+    @property
+    def label(self) -> str:
+        if self.flat:
+            return f"{self.name} — flat"
+        return f"{self.name} — Normal({self.mean:.3g}, {self.sd:.3g}) on the log scale"
+
+    def dist(self):
+        if self.flat:
+            return None
+        return stats.lognorm(s=self.sd, scale=np.exp(self.mean))
+
+
+def _log_view(prior):
+    return _LogScalePrior(prior.mean, prior.sd, prior.name, prior.rationale)
+
+
+_NO_INFORMED_FORECAST = (
+    "forecasts use the flat reference prior; rerun without prior= to forecast "
+    "the next observation."
+)
+
+
+def _bf_caveat(statement: str, welch: bool = False) -> str:
+    """Write the note under a JZS Bayes factor, naming its own prior."""
+    text = (
+        f"{statement}, with a Cauchy prior on standardised effect size, "
+        "bf_prior=. That prior is separate from the prior on the estimate and "
+        "does not move the interval above, while this number moves with it — "
+        "run the analysis again with another bf_prior= to see by how much."
+    )
+    if welch:
+        text += (
+            " With unequal spreads this is an approximation: the formula "
+            "assumes the two groups share one, and is given Welch's t."
+        )
+    return text
+
+
 def _exp_twin(twin, test_suffix: str, null_statement: str):
     """Carry a log-scale t-test back to the original scale for printing."""
     return replace(
@@ -75,29 +149,33 @@ def _exp_twin(twin, test_suffix: str, null_statement: str):
 
 def mean(
     x,
-    prior="conventional",
+    prior="reference",
     reference: float | None = None,
     label: str = "",
     unit: str = "",
     log: bool = False,
+    bf_prior="conventional",
     n_draws: int | None = None,
     seed="unset",
     data=None,
 ) -> Result:
     """Estimate one unknown average from a sample.
 
-    The posterior is exact: with the reference prior, the mean of a normal
-    sample has a scaled Student-t posterior with ``n - 1`` degrees of freedom.
-    No sampling, nothing to converge.
+    With the default reference prior the posterior is exact: the mean of a
+    normal sample has a scaled Student-t posterior with ``n - 1`` degrees of
+    freedom, and its interval matches the t interval. With a normal prior on
+    the average it is computed on a fine grid instead. No sampler either way.
 
     Parameters
     ----------
     x : array_like or str
         Observations, or the name of a column in ``data``. Non-finite values
         are dropped, and the summary says how many.
-    prior : str, float, or EffectSizePrior, default 'conventional'
-        Cauchy prior on standardised effect size. Affects the Bayes factor
-        only; the posterior and credible interval do not depend on it.
+    prior : 'reference', tuple, or NormalPrior, default 'reference'
+        Prior on the average. ``'reference'`` is flat. A ``(mean, sd)`` pair,
+        in the units of the data, is a normal prior: ``(30, 5)`` says the
+        average was probably between 20 and 40 before these data. With
+        ``log=True`` the pair is on the log scale.
     reference : float, optional
         The value to compare against: the null for the t-test, the threshold
         for the reported probability, and the point null for the Bayes factor.
@@ -112,6 +190,9 @@ def mean(
         on the original scale. For skewed, strictly positive data -- prices,
         incomes -- where the arithmetic mean is dragged around by a few large
         values. ``reference`` stays on the original scale.
+    bf_prior : str, float, or EffectSizePrior, default 'conventional'
+        Cauchy prior on standardised effect size, used by the Bayes factor
+        only.
     n_draws : int, optional
         Number of draws for derived quantities. Defaults to the package
         setting.
@@ -136,11 +217,19 @@ def mean(
     34.6
     >>> res.exact
     True
+
+    A regional survey put the average near 30 minutes, give or take 3. Taking
+    it as the prior pulls this small sample's estimate toward it:
+
+    >>> informed = bp.mean(commutes, prior=(30, 3), unit="minutes")
+    >>> bool(30 < informed.point() < res.point())
+    True
     """
     x, name = column(x, data, "x")
     label = label or name or ""
     values = _finite(x)
     dropped = np.asarray(x, dtype=float).size - values.size
+    reference_given = reference is not None
     if log:
         if reference is None:
             raise ValueError(
@@ -156,12 +245,21 @@ def mean(
     elif reference is None:
         reference = 0.0
     n, sample_mean, sd = normal_t.summarise(values, "x")
-    resolved = priors.resolve_effect_size(prior)
+    resolved = priors.resolve_location(prior)
+    bf_resolved = priors.resolve_effect_size(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
-    post = normal_t.mean_posterior(n, sample_mean, sd)
-    draws = post.rvs(size=n_draws, random_state=rng)
+    flat_post = normal_t.mean_posterior(n, sample_mean, sd)
+    draws, post = _draw(
+        flat_post,
+        flat_post.logpdf,
+        sample_mean,
+        _spread(flat_post),
+        resolved,
+        n_draws,
+        rng,
+    )
 
     if log:
         twin = _exp_twin(
@@ -176,7 +274,7 @@ def mean(
     else:
         twin = frequentist.one_mean(values, mu0=reference)
     log_bf10 = normal_t.log_bayes_factor_ttest(
-        twin.statistic, n_effective=n, df=n - 1, scale=resolved.scale
+        twin.statistic, n_effective=n, df=n - 1, scale=bf_resolved.scale
     )
 
     if log:
@@ -220,25 +318,30 @@ def mean(
             label=label,
             unit=unit,
             log=log,
+            bf_prior=bf_resolved,
             n_draws=n_draws,
             seed=seed,
         )
 
+    centre = np.log(reference) if log else reference
+    ladder = (
+        priors.location_ladder(centre, sd, "" if log else unit)
+        if reference_given
+        else ()
+    )
     return Result(
         quantity=quantity,
         draws=draws,
         posterior=post,
-        prior=resolved,
+        prior=_log_view(resolved) if log else resolved,
         subject=subject,
         analysis="mean",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="a real difference from the reference",
-        bf_caveat=(
+        bf_caveat=_bf_caveat(
             f"Compares 'the {'typical value' if log else 'average'} differs "
-            f"from {reference:g}' against 'it is exactly {reference:g}'. Unlike "
-            "the interval above, this number "
-            "does move with the prior — run .sensitivity() to see by how much."
+            f"from {reference:g}' against 'it is exactly {reference:g}'"
         ),
         unit=unit,
         display_scale=1.0,
@@ -246,9 +349,16 @@ def mean(
         direction_reference=reference,
         components={subject: post if post is not None else draws},
         component_axis=f"{subject} ({unit})" if unit else subject,
-        predictor=_predictor,
+        predictor=_predictor if resolved.flat else None,
+        no_predict_reason="" if resolved.flat else _NO_INFORMED_FORECAST,
         refit=_refit,
-        prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
+        prior_ladder=ladder,
+        bf_prior=bf_resolved,
+        no_sensitivity_reason=(
+            "mean() has no natural value to centre a skeptical prior on. Pass "
+            "reference= and the ladder of priors is centred there, or pass "
+            "your own: .sensitivity(priors=[(30, 10), (30, 3)])."
+        ),
         n_draws=n_draws,
         notes=notes,
     )
@@ -257,12 +367,13 @@ def mean(
 def compare_means(
     x,
     y=None,
-    prior="conventional",
+    prior="reference",
     labels=None,
     equal_var: bool = False,
     paired: bool = False,
     log: bool = False,
     unit: str = "",
+    bf_prior="conventional",
     n_draws: int | None = None,
     seed="unset",
     by=None,
@@ -279,6 +390,9 @@ def compare_means(
     With ``equal_var=True`` the difference itself has a closed-form Student-t
     posterior and no sampling is needed at all.
 
+    A normal prior on the difference, ``prior=(mean, sd)``, is combined with
+    the data on a fine grid.
+
     With ``paired=True`` the two samples are two measurements on the same
     units, and the analysis is of the within-pair differences: an exact
     Student-t posterior for their average, paired with the paired t-test.
@@ -289,9 +403,12 @@ def compare_means(
         The two samples, or the names of two columns in ``data``. The
         difference is oriented as ``y - x``. Leave ``y`` out and pass ``by=``
         instead for data in long format.
-    prior : str, float, or EffectSizePrior, default 'conventional'
-        Cauchy prior on standardised effect size. Affects the Bayes factor
-        only.
+    prior : 'reference', tuple, or NormalPrior, default 'reference'
+        Prior on the difference, ``y - x``. ``'reference'`` is flat. A
+        ``(mean, sd)`` pair, in the units of the data, is a normal prior:
+        ``(0, 5)`` says a difference beyond about ten either way was
+        unlikely. With ``log=True`` the pair is on the log scale, so
+        ``(0, 0.2)`` says a ratio beyond about 0.67 or 1.5 was unlikely.
     labels : sequence of str, optional
         Group names. Defaults to the column names or group labels when there
         are any, otherwise ``('group 1', 'group 2')``.
@@ -313,6 +430,9 @@ def compare_means(
     unit : str, optional
         Display unit for the difference. Ignored with ``log=True``, where the
         answer is a ratio.
+    bf_prior : str, float, or EffectSizePrior, default 'conventional'
+        Cauchy prior on standardised effect size, used by the Bayes factor
+        only.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -414,13 +534,24 @@ def compare_means(
     if log:
         a, b = _positive(a, "x"), _positive(b, "y")
 
-    resolved = priors.resolve_effect_size(prior)
+    resolved = priors.resolve_location(prior)
+    bf_resolved = priors.resolve_effect_size(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
     if paired:
         return _compare_paired(
-            a, b, resolved, labels, log, unit, n_draws, seed, rng, dropped=dropped
+            a,
+            b,
+            resolved,
+            bf_resolved,
+            labels,
+            log,
+            unit,
+            n_draws,
+            seed,
+            rng,
+            dropped=dropped,
         )
 
     n1, mean1, sd1 = normal_t.summarise(a, "x")
@@ -430,11 +561,29 @@ def compare_means(
 
     if equal_var:
         posterior = normal_t.pooled_difference_posterior(n1, mean1, sd1, n2, mean2, sd2)
-        draws = posterior.rvs(size=n_draws, random_state=rng)
-    else:
+        draws, posterior = _draw(
+            posterior,
+            posterior.logpdf,
+            mean2 - mean1,
+            _spread(posterior),
+            resolved,
+            n_draws,
+            rng,
+        )
+    elif resolved.flat:
         posterior = None  # difference of two Student-t has no closed form
         draws = normal_t.difference_draws(
             n1, mean1, sd1, n2, mean2, sd2, size=n_draws, rng=rng
+        )
+    else:
+        draws, posterior = _draw(
+            None,
+            normal_t.difference_log_density(post1, post2),
+            mean2 - mean1,
+            float(np.hypot(_spread(post1), _spread(post2))),
+            resolved,
+            n_draws,
+            rng,
         )
 
     twin = frequentist.two_means(a, b, equal_var=equal_var)
@@ -443,7 +592,7 @@ def compare_means(
         twin.statistic,
         n_effective=n_effective,
         df=n1 + n2 - 2,
-        scale=resolved.scale,
+        scale=bf_resolved.scale,
     )
 
     notes = [note for note in [_missing_note(dropped, n1 + n2)] if note]
@@ -470,10 +619,14 @@ def compare_means(
             equal_var=equal_var,
             log=log,
             unit=unit,
+            bf_prior=bf_resolved,
             n_draws=n_draws,
             seed=seed,
         )
 
+    ladder = priors.location_ladder(
+        0.0, float(np.sqrt((sd1**2 + sd2**2) / 2.0)), "" if log else unit
+    )
     components = {
         f"{labels[0]} (n={n1})": post1,
         f"{labels[1]} (n={n2})": post2,
@@ -488,6 +641,8 @@ def compare_means(
             ),
             log_bf10=log_bf10,
             resolved=resolved,
+            bf_resolved=bf_resolved,
+            ladder=ladder,
             labels=labels,
             unit=unit,
             components={
@@ -497,6 +652,7 @@ def compare_means(
             refit=_refit,
             n_draws=n_draws,
             notes=notes,
+            welch=not equal_var,
         )
 
     return Result(
@@ -509,11 +665,9 @@ def compare_means(
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="a difference",
-        bf_caveat=(
-            "Compares 'the two averages differ' against 'they are identical', "
-            "with a Cauchy prior on standardised effect size. Note that the "
-            "credible interval above does not depend on this prior at all, "
-            "while this number does — run .sensitivity()."
+        bf_caveat=_bf_caveat(
+            "Compares 'the two averages differ' against 'they are identical'",
+            welch=not equal_var,
         ),
         unit=unit,
         display_scale=1.0,
@@ -524,25 +678,44 @@ def compare_means(
         components=components,
         component_axis=f"average for each group ({unit})" if unit else "group average",
         refit=_refit,
-        prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
+        prior_ladder=ladder,
+        bf_prior=bf_resolved,
         n_draws=n_draws,
         notes=notes,
     )
 
 
 def _compare_paired(
-    a, b, resolved, labels, log, unit, n_draws, seed, rng, dropped: int = 0
+    a,
+    b,
+    resolved,
+    bf_resolved,
+    labels,
+    log,
+    unit,
+    n_draws,
+    seed,
+    rng,
+    dropped: int = 0,
 ):
-    """Paired comparison: one exact posterior for the average difference."""
+    """Paired comparison: one posterior for the average difference."""
     differences = b - a
     n, mean_d, sd_d = normal_t.summarise(
         differences, "the within-pair differences (y − x)"
     )
     posterior = normal_t.mean_posterior(n, mean_d, sd_d)
-    draws = posterior.rvs(size=n_draws, random_state=rng)
+    draws, posterior = _draw(
+        posterior,
+        posterior.logpdf,
+        mean_d,
+        _spread(posterior),
+        resolved,
+        n_draws,
+        rng,
+    )
     twin = frequentist.paired_means(a, b)
     log_bf10 = normal_t.log_bayes_factor_ttest(
-        twin.statistic, n_effective=n, df=n - 1, scale=resolved.scale
+        twin.statistic, n_effective=n, df=n - 1, scale=bf_resolved.scale
     )
 
     notes = [_pairing_note(a, b, twin, log)]
@@ -568,7 +741,8 @@ def _compare_paired(
         return _compare_paired(
             a,
             b,
-            priors.resolve_effect_size(spec),
+            priors.resolve_location(spec),
+            bf_resolved,
             labels,
             log,
             unit,
@@ -577,6 +751,7 @@ def _compare_paired(
             make_rng(seed),
         )
 
+    ladder = priors.location_ladder(0.0, sd_d, "" if log else unit)
     if log:
         return _ratio_result(
             draws=np.exp(draws),
@@ -587,6 +762,8 @@ def _compare_paired(
             ),
             log_bf10=log_bf10,
             resolved=resolved,
+            bf_resolved=bf_resolved,
+            ladder=ladder,
             labels=labels,
             unit=unit,
             components={
@@ -609,11 +786,9 @@ def _compare_paired(
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="a difference",
-        bf_caveat=(
+        bf_caveat=_bf_caveat(
             "Compares 'the average within-pair difference is not zero' against "
-            "'it is exactly zero', with a Cauchy prior on standardised effect "
-            "size. The credible interval above does not depend on this prior; "
-            "this number does — run .sensitivity()."
+            "'it is exactly zero'"
         ),
         unit=unit,
         display_scale=1.0,
@@ -624,7 +799,8 @@ def _compare_paired(
         components=components,
         component_axis=f"average for each group ({unit})" if unit else "group average",
         refit=_refit,
-        prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
+        prior_ladder=ladder,
+        bf_prior=bf_resolved,
         n_draws=n_draws,
         notes=notes,
     )
@@ -656,6 +832,8 @@ def _ratio_result(
     twin,
     log_bf10,
     resolved,
+    bf_resolved,
+    ladder,
     labels,
     unit,
     components,
@@ -663,6 +841,7 @@ def _ratio_result(
     n_draws,
     notes,
     paired=False,
+    welch=False,
 ):
     """Assemble a log-scale comparison, reported as a ratio of typical values."""
     what = "typical within-pair ratio" if paired else "ratio of typical values"
@@ -670,17 +849,16 @@ def _ratio_result(
         quantity=f"{what} ({labels[1]} ÷ {labels[0]}, geometric means)",
         draws=draws,
         posterior=None,
-        prior=resolved,
+        prior=_log_view(resolved),
         subject=what,
         analysis="compare_means",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="a difference",
-        bf_caveat=(
+        bf_caveat=_bf_caveat(
             "Computed on the log scale: compares 'the typical values differ' "
-            "against 'they are identical', with a Cauchy prior on standardised "
-            "effect size. The interval above does not depend on this prior; "
-            "this number does — run .sensitivity()."
+            "against 'they are identical'",
+            welch=welch,
         ),
         unit="times",
         display_scale=1.0,
@@ -693,7 +871,8 @@ def _ratio_result(
             f"typical value for each group ({unit})" if unit else "typical value"
         ),
         refit=refit,
-        prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
+        prior_ladder=ladder,
+        bf_prior=bf_resolved,
         n_draws=n_draws,
         notes=notes,
     )

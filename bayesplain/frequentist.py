@@ -259,7 +259,9 @@ def two_proportions(
         z = diff / se_null
         pvalue = 2.0 * stats.norm.sf(abs(z))
     else:
-        z, pvalue = np.nan, np.nan
+        # No events in either group, or nothing but events: the observed rates
+        # are identical, and the exact test gives p = 1.
+        z, pvalue = 0.0, 1.0
 
     crit = stats.norm.ppf(0.5 + level / 2.0)
     if estimand == "difference":
@@ -328,7 +330,13 @@ def several_proportions(successes, n) -> FrequentistTwin:
     x = np.asarray(successes, dtype=float)
     t = np.asarray(n, dtype=float)
     table = np.column_stack([x, t - x])
-    chi2, pvalue, dof, expected = stats.chi2_contingency(table, correction=False)
+    if (table.sum(axis=0) == 0).any():
+        # Every group at 0% or every group at 100%: the rates are identical
+        # and the statistic is zero, though scipy refuses the table.
+        chi2, pvalue, dof = 0.0, 1.0, float(x.size - 1)
+        expected = np.zeros_like(table)
+    else:
+        chi2, pvalue, dof, expected = stats.chi2_contingency(table, correction=False)
     rates = x / t
     small = int((expected < 5).sum())
     note = ""

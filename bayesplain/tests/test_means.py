@@ -120,18 +120,57 @@ class TestValidation:
 
 
 class TestBayesFactor:
-    def test_prior_does_not_move_the_estimate(self):
-        # The clean demonstration: the reference-prior posterior is fixed by
-        # the data, so only the Bayes factor responds to prior= at all.
+    def test_bf_prior_does_not_move_the_estimate(self):
+        # The clean demonstration: bf_prior= enters only the Bayes factor, so
+        # the interval stays put while the Bayes factor moves.
         rng = np.random.default_rng(8)
         x, y = rng.normal(0, 1, 50), rng.normal(0.4, 1, 50)
         intervals, factors = [], []
         for name in bp.priors.EFFECT_SENSITIVITY_LADDER:
-            res = bp.compare_means(x, y, prior=name, seed=1)
+            res = bp.compare_means(x, y, bf_prior=name, seed=1)
             intervals.append(res.interval())
             factors.append(res.log_bf10)
         assert all(iv == pytest.approx(intervals[0]) for iv in intervals)
         assert max(factors) - min(factors) > 0.3
+
+    def test_prior_moves_the_estimate_and_not_the_bayes_factor(self):
+        rng = np.random.default_rng(8)
+        x, y = rng.normal(0, 1, 20), rng.normal(0.6, 1, 20)
+        flat = bp.compare_means(x, y, seed=1)
+        firm = bp.compare_means(x, y, prior=(0, 0.1), seed=1)
+        assert abs(firm.point()) < abs(flat.point())
+        assert np.diff(firm.interval())[0] < np.diff(flat.interval())[0]
+        assert firm.log_bf10 == pytest.approx(flat.log_bf10)
+
+    @pytest.mark.parametrize("old", ["conventional", "generous", 0.707])
+    def test_old_prior_arguments_point_to_bf_prior(self, old):
+        with pytest.raises(ValueError, match="bf_prior="):
+            bp.compare_means([1.0, 2, 3, 4], [2.0, 3, 4, 6], prior=old)
+
+    def test_sensitivity_varies_a_prior_that_reaches_the_interval(self):
+        rng = np.random.default_rng(8)
+        x, y = rng.normal(0, 1, 15), rng.normal(0.6, 1, 15)
+        text = " ".join(str(bp.compare_means(x, y).sensitivity()).split())
+        assert "skeptical — Normal(0," in text
+        assert "these rows do not vary" in text
+
+    def test_informed_prior_matches_brute_force_integration(self):
+        # The posterior under a normal prior, against direct quadrature of
+        # likelihood times prior over (mean, log sd).
+        y = np.random.default_rng(6).normal(1, 2, 12)
+        res = bp.mean(y, prior=(0, 0.5), n_draws=400_000, seed=0)
+        n, m, s = y.size, y.mean(), y.std(ddof=1)
+        mu = np.linspace(-3, 4, 1401)
+        sigma = np.exp(np.linspace(np.log(0.3), np.log(30), 1500))
+        loglik = -n * np.log(sigma) - ((n - 1) * s**2 + n * (mu[:, None] - m) ** 2) / (
+            2 * sigma**2
+        )
+        weight = np.exp(loglik - loglik.max()).sum(axis=1)
+        weight *= np.exp(-0.5 * (mu / 0.5) ** 2)
+        cdf = np.cumsum(weight) / weight.sum()
+        want = np.interp([0.025, 0.5, 0.975], cdf, mu)
+        got = np.quantile(res.draws, [0.025, 0.5, 0.975])
+        assert got == pytest.approx(want, abs=0.01)
 
     def test_wider_prior_weakens_a_small_effect(self):
         narrow = nt.log_bayes_factor_ttest(1.2, 40, 39, scale=0.35)

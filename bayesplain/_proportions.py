@@ -225,10 +225,12 @@ def compare_proportions(
         Which comparison to report, for two groups. Always oriented as group 2
         relative to group 1.
     pool : bool, default False
-        With three or more groups, partially pool the rates: estimate how
-        much groups like these typically differ, and pull each rate toward the
+        With three or more groups, partially pool the rates: learn how much
+        groups like these typically differ, and pull each rate toward the
         typical one in proportion to how little data it rests on. Stops the
-        smallest district from topping the ranking on noise alone.
+        smallest district from topping the ranking on noise alone, and lets
+        the table from ``.pairwise()`` be read without a correction for
+        multiple comparisons.
     threshold : float, default 0.0
         With three or more groups, the spread between the highest and lowest
         rate that the reported probability is measured against, as a
@@ -323,9 +325,7 @@ def compare_proportions(
     # Tying them means .sensitivity() moves the interval and the Bayes factor
     # with the same assumption rather than varying one and holding the other.
     table = np.array([[x1, n1 - x1], [x2, n2 - x2]], dtype=float)
-    log_bf10 = dirichlet_multinomial.log_bayes_factor_independence(
-        table, concentration=[resolved.a, resolved.b]
-    )
+    log_bf10 = _log_bf_two_rates(table, resolved)
     twin = frequentist.two_proportions([x1, x2], [n1, n2], estimand=estimand)
 
     notes = []
@@ -380,6 +380,19 @@ def compare_proportions(
     )
 
 
+def _log_bf_two_rates(table, prior) -> float:
+    """Gunel-Dickey Bayes factor for two rates, from their 2x2 table.
+
+    Called on the formula directly rather than through the table analysis,
+    whose checks refuse an empty column. Two groups with no events at all are
+    a legitimate comparison, and with a proper Beta prior on each rate the
+    formula is well defined for them.
+    """
+    return dirichlet_multinomial._log_bf10_independent_multinomial(
+        np.asarray(table, dtype=float), [prior.a, prior.b], "rows"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Three or more rates
 # ---------------------------------------------------------------------------
@@ -407,15 +420,21 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
 
     if pool:
         pooling = hierarchical.shrink_proportions(x, t)
-        alpha, beta = pooling["alpha"], pooling["beta"]
+        # Joint draws: each one shares a typical rate and a concentration
+        # across the groups, which keeps pairwise differences correct.
+        joint = hierarchical.shrink_proportions_draws(pooling, size=n_draws, rng=rng)
+        group_draws = {name: joint[:, i] for i, name in enumerate(names)}
+        posteriors = dict(group_draws)
     else:
         pooling = None
         alpha, beta = resolved.a + x, resolved.b + t - x
-    posteriors = {name: stats.beta(alpha[i], beta[i]) for i, name in enumerate(names)}
-    group_draws = {
-        name: post.rvs(size=n_draws, random_state=rng)
-        for name, post in posteriors.items()
-    }
+        posteriors = {
+            name: stats.beta(alpha[i], beta[i]) for i, name in enumerate(names)
+        }
+        group_draws = {
+            name: post.rvs(size=n_draws, random_state=rng)
+            for name, post in posteriors.items()
+        }
     stacked = np.column_stack([group_draws[name] for name in names])
     spread = stacked.max(axis=1) - stacked.min(axis=1)
     twin = frequentist.several_proportions(x, t)
@@ -432,21 +451,19 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
             "extreme than it is, which is exactly what pool=True corrects"
         )
     if pooling is not None:
-        if pooling["full"]:
+        pulled = float(1.0 - pooling["weights"].min())
+        notes.append(
+            f"partial pooling is on: the group resting on the least data was "
+            f"pulled {pulled:.0%} of the way toward the typical rate of "
+            f"{pooling['grand_mean']:.1%}. How far to pull is learned from the "
+            "groups themselves, and the uncertainty in it is part of every "
+            "interval"
+        )
+        if pooling["weights"].max() < 0.25:
             notes.append(
-                "partial pooling is on, and the groups are indistinguishable "
-                "from one shared rate: every group has been pulled all the way "
-                f"to {pooling['grand_mean']:.1%}. The data cannot tell these "
-                "groups apart"
-            )
-        else:
-            pulled = float(1.0 - pooling["weights"].min())
-            notes.append(
-                f"partial pooling is on: the group resting on the least data "
-                f"was pulled {pulled:.0%} of the way toward the typical rate of "
-                f"{pooling['grand_mean']:.1%}. The pull is estimated from these "
-                "same groups (empirical Bayes), which understates uncertainty "
-                "a little when there are only a handful of them"
+                "the data barely tell these groups apart: every group keeps "
+                "less than a quarter of its own rate, and the rest comes from "
+                "the typical rate"
             )
 
     def _refit(spec):
@@ -510,6 +527,8 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
 
 def _make_rate_pairwise(result, x, t, resolved):
     """Build the ``.pairwise()`` method for a several-rate comparison."""
+    from ._groups import POOLED_PAIRS_NOTE, UNPOOLED_PAIRS_NOTE
+
     index = {name: i for i, name in enumerate(result.group_names)}
 
     def pairwise(level: float = 0.95, only=None, rope=None) -> _Report:
@@ -566,13 +585,7 @@ def _make_rate_pairwise(result, x, t, resolved):
             i, j = index[a], index[b]
             table = np.array([[x[i], t[i] - x[i]], [x[j], t[j] - x[j]]])
             with np.errstate(over="ignore"):
-                bf = float(
-                    np.exp(
-                        dirichlet_multinomial.log_bayes_factor_independence(
-                            table, concentration=[resolved.a, resolved.b]
-                        )
-                    )
-                )
+                bf = float(np.exp(_log_bf_two_rates(table, resolved)))
             span = f"{lo * 100:.1f} to {hi * 100:.1f}".replace("-", "−")
             middle = f"{np.median(diff) * 100:.1f}".replace("-", "−")
             lines.append(
@@ -596,18 +609,16 @@ def _make_rate_pairwise(result, x, t, resolved):
             ]
             lines += [f"{a + ' − ' + b:<30}{verdict}" for a, b, verdict in verdicts]
         lines += [""]
-        bf_note = (
-            " Bayes factors use each pair's own counts under the stated prior, "
-            "not the pooled estimates."
-            if result.pooling is not None
-            else ""
-        )
         lines += _wrap(
-            "Every row is an estimate, not a test, so no multiple-comparisons "
-            "correction is applied or needed. If a small group looks extreme by "
-            "chance, the fix is pool=True, not a correction." + bf_note,
+            POOLED_PAIRS_NOTE if result.pooling is not None else UNPOOLED_PAIRS_NOTE,
             prefix="Note: ",
         )
+        if result.pooling is not None:
+            lines += _wrap(
+                "the Bayes factors use each pair's own counts under the stated "
+                "prior, not the pooled estimates.",
+                prefix="Also: ",
+            )
         return _Report("\n".join(lines))
 
     return pairwise

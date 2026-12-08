@@ -537,8 +537,17 @@ class Result:
     refit : callable, optional
         ``refit(prior) -> Result``, used by :meth:`sensitivity` to recompute
         the same analysis under a different assumption.
-    prior_ladder : sequence of str, optional
-        Prior names to walk through in :meth:`sensitivity`.
+    prior_ladder : sequence, optional
+        Prior specifications to walk through in :meth:`sensitivity`.
+    bf_prior : object, optional
+        The Bayes factor's own prior, when it is separate from ``prior`` --
+        the Cauchy on standardised effect size used by the means analyses and
+        regression. :meth:`sensitivity` then says that the Bayes factor is not
+        what the ladder varies.
+    interval_prior_note : str, optional
+        Set when ``prior`` does not enter the interval at all, saying what the
+        interval's prior is instead. :meth:`sensitivity` then reports that
+        rather than calling an unmoved interval robust.
     n_draws : int, optional
         Number of draws taken; inferred from ``draws`` when omitted.
     notes : sequence of str, optional
@@ -575,7 +584,9 @@ class Result:
         no_predict_reason: str = "",
         next_steps: str = "",
         refit: Callable[[Any], Result] | None = None,
-        prior_ladder: Sequence[str] | None = None,
+        prior_ladder: Sequence[Any] | None = None,
+        bf_prior: Any = None,
+        interval_prior_note: str = "",
         n_draws: int | None = None,
         notes: Sequence[str] | None = None,
     ) -> None:
@@ -609,6 +620,8 @@ class Result:
         self.next_steps = next_steps
         self._refit = refit
         self.prior_ladder = tuple(prior_ladder) if prior_ladder else ()
+        self.bf_prior = bf_prior
+        self.interval_prior_note = interval_prior_note
         self.n_draws = int(n_draws) if n_draws is not None else int(self.draws.size)
         self.notes = tuple(notes) if notes else ()
 
@@ -1123,6 +1136,41 @@ class Result:
         lines += [""] + self._sensitivity_verdict(probs, bounds, bfs)
         return _Report("\n".join(lines))
 
+    def _bayes_factor_verdict(self, bfs) -> list[str]:
+        """Say how the Bayes factor moved over the priors tried, if it could."""
+        if self.bf_prior is not None:
+            label = getattr(self.bf_prior, "label", str(self.bf_prior))
+            return [""] + _wrap(
+                "the Bayes factor has its own prior, bf_prior= (here "
+                f"{label}), which these rows do not vary, so it is the same "
+                "in every row. To see how much it depends on that prior, "
+                "rerun with bf_prior= set to 'modest', 'conventional', "
+                "'uninformed', and 'generous'.",
+                prefix="Note: ",
+            )
+        usable = [b for b in bfs if np.isfinite(b) and b > 0]
+        if len(usable) < 2:
+            return []
+        ratio = max(usable) / min(usable)
+        if ratio >= 3.0:
+            return [""] + _wrap(
+                f"the Bayes factor is a different story: it moves by a "
+                f"factor of {ratio:.0f} over the same priors, while the "
+                "interval hardly budged. That gap is not a bug in either "
+                "number — it is why this package leads with the estimate. "
+                "Locating a value is a question the data can mostly answer "
+                "on its own; grading the evidence for one model against "
+                "another cannot be separated from what you assumed the "
+                "alternative looked like.",
+                prefix="But note: ",
+            )
+        return [""] + _wrap(
+            f"the Bayes factor moves by a factor of {ratio:.1f} over the "
+            "same priors, which is mild by the standards of Bayes "
+            "factors. Quote it with the prior stated anyway.",
+            prefix="Also: ",
+        )
+
     def _sensitivity_verdict(self, probs, bounds, bfs=()) -> list[str]:
         """Say whether the conclusion survived the range of priors tried.
 
@@ -1156,6 +1204,13 @@ class Result:
         widths = [hi - lo for lo, hi in bounds]
         width_change = (max(widths) - min(widths)) / max(widths)
 
+        if self.interval_prior_note:
+            body = (
+                "these priors do not enter the interval, so it cannot move "
+                f"with them: {self.interval_prior_note} Only the Bayes factor "
+                "responds to the priors in this table."
+            )
+            return _wrap(body, prefix="Note: ") + self._bayes_factor_verdict(bfs)
         if pinned:
             if width_change < 0.15:
                 body = (
@@ -1198,28 +1253,7 @@ class Result:
             )
         out = _wrap(body, prefix="Verdict: ")
 
-        usable = [b for b in bfs if np.isfinite(b) and b > 0]
-        if len(usable) > 1:
-            ratio = max(usable) / min(usable)
-            if ratio >= 3.0:
-                out += [""] + _wrap(
-                    f"the Bayes factor is a different story: it moves by a "
-                    f"factor of {ratio:.0f} over the same priors, while the "
-                    "interval hardly budged. That gap is not a bug in either "
-                    "number — it is why this package leads with the estimate. "
-                    "Locating a value is a question the data can mostly answer "
-                    "on its own; grading the evidence for one model against "
-                    "another cannot be separated from what you assumed the "
-                    "alternative looked like.",
-                    prefix="But note: ",
-                )
-            else:
-                out += [""] + _wrap(
-                    f"the Bayes factor moves by a factor of {ratio:.1f} over the "
-                    "same priors, which is mild by the standards of Bayes "
-                    "factors. Quote it with the prior stated anyway.",
-                    prefix="Also: ",
-                )
+        out += self._bayes_factor_verdict(bfs)
         return out
 
     # -- output ------------------------------------------------------------
@@ -1373,6 +1407,8 @@ class Result:
             "monte_carlo_se": self.monte_carlo_error(),
             "prior": getattr(self.prior, "label", None),
         }
+        if self.bf_prior is not None:
+            out["bf_prior"] = getattr(self.bf_prior, "label", str(self.bf_prior))
         if self.log_bf10 is not None:
             out["log_bf10"] = float(self.log_bf10)
             with np.errstate(over="ignore"):

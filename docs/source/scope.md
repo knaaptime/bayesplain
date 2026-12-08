@@ -21,8 +21,8 @@ fitted = model.fit()
 ```
 
 **Mixed models and anything with random effects beyond one level of pooling.**
-`compare_groups(..., pool=True)` gives you closed-form partial pooling across a
-single grouping. Anything nested or crossed belongs in a real modelling
+`compare_groups(..., pool=True)` gives you partial pooling across a single
+grouping. Anything nested or crossed belongs in a real modelling
 framework.
 
 **An omnibus Bayes factor for `compare_groups`.** This one is a judgement call
@@ -42,14 +42,16 @@ causal, and the correlation analysis attaches a note saying so to every result.
 
 ## Known limitations of what is implemented
 
-**Partial pooling is empirical Bayes.** `compare_groups(pool=True)` estimates
-the between-group variance and then treats it as known, and
-`compare_proportions(..., pool=True)` does the same with the spread of a Beta
-population of rates. That is what buys the
-closed form. It understates uncertainty slightly when the number of groups is
-small — under about five groups, prefer the unpooled estimates and say the
-smallest group is uncertain, rather than leaning on a τ² estimated from four
-numbers.
+**Partial pooling has one level, and its spread is integrated on a grid.**
+`compare_groups(pool=True)` and `compare_proportions(..., pool=True)` learn how
+much the groups differ and carry the uncertainty in that into every interval,
+by weighing each candidate spread on a small grid rather than plugging in one
+estimate. Before 0.3.0 they plugged one in, and with a handful of similar
+groups that estimate was often exactly zero, which gave every group the same
+value with an interval of zero width. For averages, each group's standard error
+is treated as known once widened for small samples; with groups of five or six
+observations the pooled intervals cover the truth 92–97% of the time rather
+than 95%.
 
 **Means assume roughly normal data.** The Student-t posterior comes from a
 normal likelihood. For small samples the package adds a note telling you to
@@ -63,12 +65,15 @@ counts for this and says so, but a single total cannot be checked. Overdispersed
 counts need a negative-binomial model, which is outside the one-dimensional
 line.
 
-**Effect sizes that cannot be negative are pulled upward by noise.** Cohen's
-*w* and Cramér's *V* add up the uncertainty in every cell or category without
-letting any of it cancel, so a small sample reports a departure even when there
-is none. `categories()` measures its headline against that noise floor by
-default; for `contingency()`, compare the interval against the same table's
-expected counts before reading much into a small *V*.
+**Effect sizes that cannot be negative sit on a boundary.** Cohen's *w* and
+Cramér's *V* add up the uncertainty in every cell or category without letting
+any of it cancel, so under a flat prior a small sample reports a departure even
+when there is none. Their posteriors are therefore centred on no departure --
+on independence for a table, on the expected shares for `categories()` -- with
+the strength of that pull learned from the data. When there truly is no
+departure, the effect size is exactly zero and no interval of a positive
+quantity can contain it; read the probability of clearing a bar such as 0.1
+instead.
 
 **The correlation posterior is grid-based.** Accurate to the resolution of the
 grid, which is adaptive and fine enough that the error is far below anything

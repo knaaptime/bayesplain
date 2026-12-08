@@ -260,10 +260,31 @@ class TestSeveralProportions:
         assert abs(raw_c - pooled_c) > abs(raw_a - pooled_a)
         assert pooled.interval()[1] < districts.interval()[1]
 
-    def test_identical_rates_pool_completely(self):
+    def test_identical_rates_are_pulled_together(self):
         res = bp.compare_proportions([10, 20, 30], [100, 200, 300], pool=True)
-        assert res.pooling["full"]
-        assert any("indistinguishable" in note for note in res.notes)
+        weights = res.pooling["weights"]
+        assert np.all(weights < 0.5)
+        assert weights[0] < weights[2]
+
+    def test_no_events_in_either_group(self):
+        res = bp.compare_proportions([0, 0], [60, 60])
+        assert res.interval()[0] < 0 < res.interval()[1]
+        assert res.bayes_factor().bf10 < 1
+        several = bp.compare_proportions([0, 0, 0], [60, 60, 60])
+        assert "group 1 − group 2" in str(several.pairwise())
+
+    def test_pooled_intervals_keep_their_width(self):
+        # The defect this replaced: 40 events in 400 trials came back as
+        # 9.98% to 10.02% once the groups were judged indistinguishable.
+        res = bp.compare_proportions([10, 11, 9, 10], [100] * 4, pool=True)
+        lo, hi = np.quantile(res.group_draws["group 1"], [0.025, 0.975])
+        assert lo < 0.075 and hi > 0.13
+
+    def test_rare_events_pool(self):
+        res = bp.compare_proportions(
+            [2, 1, 40], [1_000_000, 1_000_000, 20_000_000], pool=True
+        )
+        assert np.all(res.pooling["weights"] < 0.99)
 
     def test_no_omnibus_bayes_factor(self, districts):
         with pytest.raises(NotImplementedError, match="pairwise"):

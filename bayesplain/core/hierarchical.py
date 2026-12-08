@@ -1,4 +1,4 @@
-r"""Closed-form partial pooling for a set of group means.
+r"""Partial pooling for a set of group means or rates, without a sampler.
 
 When several groups are compared at once, the smallest one usually looks the
 most extreme -- not because it is, but because a small sample has room to
@@ -11,56 +11,87 @@ the groups are all drawn from some common population: a district's observed
 average is evidence both about that district and about what districts in
 general look like, and the second piece of evidence should inform the first.
 
-This module estimates the between-group spread :math:`\tau^2` with the
-DerSimonian-Laird estimator, which is closed form, and then shrinks:
+Means
+-----
+Group averages :math:`\bar{x}_i` with standard errors :math:`\mathrm{se}_i` are
+treated as draws around true averages that themselves vary with standard
+deviation :math:`\tau`. Given :math:`\tau`, everything is closed form:
 
 .. math::
 
     w_i = \frac{\tau^2}{\tau^2 + \mathrm{se}_i^2}, \qquad
     \tilde{\mu}_i = w_i \bar{x}_i + (1 - w_i)\hat{\mu}
 
-A group measured precisely (:math:`\mathrm{se}_i` small) keeps almost all of
-its own estimate; a group measured poorly is pulled most of the way to the
-overall average. When the groups genuinely differ a lot, :math:`\tau^2` is
-large, every :math:`w_i` approaches 1, and pooling does nothing -- which is the
-correct behaviour, not a failure to shrink.
+But :math:`\tau` is not given, and a handful of groups says little about it.
+Plugging in a single estimate pretends otherwise, and the pretence is costly:
+the estimate is often exactly zero, which collapses every group onto one value
+with no uncertainty at all. So :math:`\tau` is integrated over instead, on a
+one-dimensional grid, under a flat prior (Gelman et al., 2013, section 5.4).
 
-No sampler, no hierarchy of priors to specify. An empirical-Bayes shortcut,
-and honest about being one: it treats the estimated :math:`\tau^2` as known,
-which understates uncertainty slightly when the number of groups is small.
+Each standard error is itself an estimate. Given ``df``, it is widened so that
+a group left alone by the pooling keeps the width of its 95% t interval, which
+matters for groups of fewer than about ten.
 
-Proportions
------------
-For rates the same idea runs through a Beta population distribution instead
-of a normal one. The group rates are treated as draws from
-:math:`\mathrm{Beta}(\mu\kappa, (1-\mu)\kappa)`, where :math:`\mu` is the
-typical rate and :math:`\kappa` says how tightly the groups cluster around
-it. Both are estimated by maximising the beta-binomial marginal likelihood --
-an optimisation over two numbers, not a sampler -- and each group's posterior
-is then the exact conjugate update
-:math:`\mathrm{Beta}(\mu\kappa + x_i,\; (1-\mu)\kappa + n_i - x_i)`. Its mean
-is :math:`w_i \hat p_i + (1 - w_i)\mu` with :math:`w_i = n_i/(n_i + \kappa)`:
-a small group keeps less of its own rate.
+Rates
+-----
+For rates the population distribution is a Beta with mean :math:`\mu` and
+concentration :math:`\kappa`, and each group's posterior given both is the
+exact conjugate update, with :math:`w_i = n_i/(n_i + \kappa)`. Both are
+integrated over on a small two-dimensional grid. The prior is flat on
+:math:`\mu`, and half-Cauchy with scale 1 on the spread between groups in log
+odds, approximately :math:`1/\sqrt{\mu(1-\mu)(\kappa + 1)}`. Working in log
+odds is what lets rare events pool: rates of 1 and 2 in a million differ by
+very little in points and by a factor of two in odds.
+
+References
+----------
+Gelman, A., Carlin, J. B., Stern, H. S., Dunson, D. B., Vehtari, A., and
+Rubin, D. B. (2013). *Bayesian Data Analysis* (3rd ed.). CRC Press.
 """
 
 from __future__ import annotations
 
 import numpy as np
-from scipy import optimize, special
+from scipy import special, stats
 
-__all__ = ["between_group_variance", "shrink", "shrink_proportions"]
+__all__ = [
+    "between_group_variance",
+    "shrink",
+    "shrink_draws",
+    "shrink_proportions",
+    "shrink_proportions_draws",
+]
 
-#: Past this concentration the groups are indistinguishable from one shared
-#: rate, and pooling is reported as complete.
-_FULL_POOLING_KAPPA = 1e7
+#: Grid points further than this many nats below the peak hold no visible mass.
+_NEGLIGIBLE = 25.0
 
-#: Log-likelihood gap, in nats, below which one shared rate is judged to fit
-#: as well as separate ones. A likelihood ratio of exp(1e-4) is invisible.
-_FULL_POOLING_TOLERANCE = 1e-4
+
+def _normalize(log_weights) -> np.ndarray:
+    """Exponentiate log weights and scale them to sum to one."""
+    weights = np.exp(log_weights - log_weights.max())
+    return weights / weights.sum()
+
+
+def _zoom(points, log_weights, size: int) -> np.ndarray:
+    """Return a finer even grid over the part of ``points`` that holds mass."""
+    kept = np.flatnonzero(log_weights > log_weights.max() - _NEGLIGIBLE)
+    low = points[max(kept[0] - 1, 0)]
+    high = points[min(kept[-1] + 1, points.size - 1)]
+    return np.linspace(low, high, size)
+
+
+# ---------------------------------------------------------------------------
+# Means
+# ---------------------------------------------------------------------------
 
 
 def between_group_variance(means, standard_errors) -> float:
     r"""Estimate the spread between true group means, by DerSimonian-Laird.
+
+    A single point estimate of :math:`\tau^2`, floored at zero. :func:`shrink`
+    no longer plugs this in, because it is often exactly zero for a handful of
+    groups and treating it as known understates every interval; it remains
+    useful as a quick description.
 
     Parameters
     ----------
@@ -72,10 +103,7 @@ def between_group_variance(means, standard_errors) -> float:
     Returns
     -------
     float
-        The estimate of :math:`\tau^2`, floored at zero. A value of exactly
-        zero means the observed spread between groups is no larger than their
-        individual noise can account for, in which case full pooling is the
-        implied answer.
+        The estimate of :math:`\tau^2`.
     """
     means = np.asarray(means, dtype=float)
     se = np.asarray(standard_errors, dtype=float)
@@ -86,7 +114,6 @@ def between_group_variance(means, standard_errors) -> float:
         raise ValueError(f"need at least 2 groups, got {k}.")
     if np.any(se <= 0):
         raise ValueError("every standard error must be positive.")
-
     weights = 1.0 / se**2
     pooled_mean = float((weights * means).sum() / weights.sum())
     q = float((weights * (means - pooled_mean) ** 2).sum())
@@ -96,23 +123,48 @@ def between_group_variance(means, standard_errors) -> float:
     return float(max(0.0, (q - (k - 1)) / denominator))
 
 
-def shrink(means, standard_errors):
+def _spread_posterior(u, scale, means, se):
+    """Log posterior of the between-group spread, and the mean given it.
+
+    The grid runs over ``u`` in (0, 1) with ``tau = scale * u / (1 - u)``, so
+    it reaches every spread from zero to infinity.
+    """
+    tau = scale * u / (1.0 - u)
+    variance = se**2 + tau[:, None] ** 2
+    precision = 1.0 / variance
+    centre_var = 1.0 / precision.sum(axis=1)
+    centre = centre_var * (precision * means).sum(axis=1)
+    log_post = (
+        -2.0 * np.log1p(-u)  # flat in tau, expressed in u
+        + 0.5 * np.log(centre_var)
+        - 0.5 * np.log(variance).sum(axis=1)
+        - 0.5 * ((means - centre[:, None]) ** 2 * precision).sum(axis=1)
+    )
+    return tau, centre, centre_var, log_post
+
+
+def shrink(means, standard_errors, df=None) -> dict:
     r"""Pull group means toward the overall average, in proportion to noise.
 
     Parameters
     ----------
     means : array_like
-        Observed group means.
+        Observed group means, for three or more groups.
     standard_errors : array_like
         Standard error of each group mean.
+    df : array_like, optional
+        Degrees of freedom behind each standard error, usually ``n - 1``. When
+        given, each standard error is widened to match its t interval.
 
     Returns
     -------
     dict
-        With keys ``'means'`` and ``'standard_errors'`` for the shrunk
-        estimates, ``'weights'`` for each group's :math:`w_i` (1 means no
-        shrinkage, 0 means full pooling), ``'tau2'`` for the estimated
-        between-group variance, and ``'grand_mean'``.
+        With keys ``'means'`` and ``'standard_errors'`` for each group's
+        posterior mean and standard deviation, ``'weights'`` for the average
+        share of its own estimate each group keeps (1 means no shrinkage, 0
+        means full pooling), ``'tau'`` and ``'tau2'`` for the posterior median
+        of the between-group spread and its square, and ``'grand_mean'``. Pass
+        the whole dict to :func:`shrink_draws` for draws.
 
     Examples
     --------
@@ -126,43 +178,126 @@ def shrink(means, standard_errors):
     """
     means = np.asarray(means, dtype=float)
     se = np.asarray(standard_errors, dtype=float)
-    tau2 = between_group_variance(means, se)
+    if means.shape != se.shape or means.ndim != 1:
+        raise ValueError("means and standard_errors must have the same shape.")
+    if means.size < 3:
+        raise ValueError(
+            f"need at least 3 groups to learn how much groups differ, got {means.size}."
+        )
+    if np.any(se <= 0):
+        raise ValueError("every standard error must be positive.")
+    if df is not None:
+        se = se * stats.t.ppf(0.975, np.asarray(df, dtype=float)) / special.ndtri(0.975)
 
-    precision = 1.0 / (tau2 + se**2)
-    grand_mean = float((precision * means).sum() / precision.sum())
+    # Centring keeps the arithmetic accurate when the averages are large
+    # numbers that differ by little.
+    origin = float(means.mean())
+    centred = means - origin
+    scale = max(float(np.median(se)), float(centred.std(ddof=1)))
+    coarse = (np.arange(400) + 0.5) / 400
+    u = _zoom(coarse, _spread_posterior(coarse, scale, centred, se)[-1], 400)
+    tau, centre, centre_var, log_post = _spread_posterior(u, scale, centred, se)
+    prob = _normalize(log_post)
 
-    weights = tau2 / (tau2 + se**2)
-    shrunk_means = weights * means + (1.0 - weights) * grand_mean
-    # Conditional on tau2, the posterior variance of each group mean.
-    shrunk_se = np.sqrt(weights * se**2)
+    weights = tau[:, None] ** 2 / (tau[:, None] ** 2 + se**2)
+    conditional_mean = weights * centred + (1.0 - weights) * centre[:, None]
+    conditional_var = weights * se**2 + (1.0 - weights) ** 2 * centre_var[:, None]
+    post_mean = prob @ conditional_mean
+    post_var = prob @ (conditional_var + (conditional_mean - post_mean) ** 2)
+    tau_median = float(np.interp(0.5, np.cumsum(prob), tau))
 
     return {
-        "means": shrunk_means,
-        "standard_errors": shrunk_se,
-        "weights": weights,
-        "tau2": tau2,
-        "grand_mean": grand_mean,
+        "means": post_mean + origin,
+        "standard_errors": np.sqrt(post_var),
+        "weights": prob @ weights,
+        "tau": tau_median,
+        "tau2": tau_median**2,
+        "grand_mean": float(prob @ centre) + origin,
+        "grid": {
+            "probability": prob,
+            "tau": tau,
+            "centre": centre + origin,
+            "centre_sd": np.sqrt(centre_var),
+            "observed": means,
+            "standard_errors": se,
+        },
     }
 
 
-def shrink_proportions(successes, n):
-    r"""Pull group rates toward the typical rate, by empirical-Bayes beta-binomial.
+def shrink_draws(
+    pooling: dict, size: int = 100_000, rng: np.random.Generator | None = None
+) -> np.ndarray:
+    """Draw the partially pooled group means jointly.
+
+    Independent draws: a spread from its grid, then the overall average given
+    the spread, then each group given both.
+
+    Parameters
+    ----------
+    pooling : dict
+        From :func:`shrink`.
+    size : int, default 100_000
+        Number of draws.
+    rng : numpy.random.Generator, optional
+        Random generator.
+
+    Returns
+    -------
+    ndarray
+        Shape ``(size, groups)``.
+    """
+    rng = np.random.default_rng() if rng is None else rng
+    grid = pooling["grid"]
+    pick = rng.choice(grid["probability"].size, size=size, p=grid["probability"])
+    centre = rng.normal(grid["centre"][pick], grid["centre_sd"][pick])[:, None]
+    tau2 = grid["tau"][pick][:, None] ** 2
+    weights = tau2 / (tau2 + grid["standard_errors"] ** 2)
+    return rng.normal(
+        weights * grid["observed"] + (1.0 - weights) * centre,
+        np.sqrt(weights) * grid["standard_errors"],
+    )
+
+
+# ---------------------------------------------------------------------------
+# Rates
+# ---------------------------------------------------------------------------
+
+
+def _rate_posterior(logit_mu, log_kappa, x, n) -> np.ndarray:
+    """Log posterior of the typical rate and the concentration, on a grid."""
+    mu = special.expit(logit_mu)[:, None]
+    other = special.expit(-logit_mu)[:, None]
+    kappa = np.exp(log_kappa)[None, :]
+    a, b = mu * kappa, other * kappa
+    log_post = -x.size * special.betaln(a, b)
+    for successes, trials in zip(x, n):
+        log_post = log_post + special.betaln(a + successes, b + trials - successes)
+    # Flat on mu and half-Cauchy(1) on the log-odds spread, expressed on the
+    # grid's own scales.
+    spread2 = 1.0 / (mu * other * (kappa + 1.0))
+    log_prior = 0.5 * np.log(spread2) - np.log1p(spread2) - np.log1p(1.0 / kappa)
+    return log_post + np.log(mu * other) + log_prior
+
+
+def shrink_proportions(successes, n) -> dict:
+    r"""Pull group rates toward the typical rate, with a beta-binomial model.
 
     Parameters
     ----------
     successes : array_like
-        Success count in each group.
+        Success count in each group, for three or more groups.
     n : array_like
         Trial count in each group.
 
     Returns
     -------
     dict
-        With keys ``'alpha'`` and ``'beta'`` for each group's posterior Beta
-        parameters, ``'weights'`` for each group's :math:`w_i` (1 means no
-        shrinkage, 0 means full pooling), ``'kappa'`` for the estimated
-        concentration, ``'grand_mean'`` for the typical rate :math:`\mu`, and
-        ``'full'`` for whether the groups collapsed onto one shared rate.
+        With keys ``'means'`` and ``'standard_errors'`` for each group's
+        posterior mean and standard deviation, ``'weights'`` for the average
+        share of its own rate each group keeps (1 means no shrinkage, 0 means
+        full pooling), ``'kappa'`` for the posterior median of the
+        concentration, and ``'grand_mean'`` for the typical rate :math:`\mu`.
+        Pass the whole dict to :func:`shrink_proportions_draws` for draws.
 
     Examples
     --------
@@ -171,59 +306,78 @@ def shrink_proportions(successes, n):
     >>> out = shrink_proportions([10, 45, 80, 9], [100, 100, 100, 12])
     >>> bool(out["weights"][3] < out["weights"][0])
     True
-    >>> bool(out["alpha"][3] / (out["alpha"][3] + out["beta"][3]) < 9 / 12)
+    >>> bool(out["means"][3] < 9 / 12)
     True
     """
     x = np.asarray(successes, dtype=float)
     t = np.asarray(n, dtype=float)
-    if x.shape != t.shape or x.size < 2:
-        raise ValueError("need matching success and trial counts for 2+ groups.")
+    if x.shape != t.shape or x.ndim != 1 or x.size < 3:
+        raise ValueError("need matching success and trial counts for 3+ groups.")
 
-    def negative_log_likelihood(params):
-        mu = special.expit(params[0])
-        kappa = np.exp(params[1])
-        a, b = mu * kappa, (1.0 - mu) * kappa
-        return -float((special.betaln(a + x, b + t - x) - special.betaln(a, b)).sum())
+    # The concentration has to reach well past the largest group, where the
+    # groups are indistinguishable from one shared rate.
+    top = np.log(np.clip(1e4 * t.max(), 1e8, 1e11))
+    logit_mu, log_kappa = np.linspace(-25.0, 25.0, 401), np.linspace(-6.0, top, 120)
+    coarse = _rate_posterior(logit_mu, log_kappa, x, t)
+    logit_mu = _zoom(logit_mu, coarse.max(axis=1), 400)
+    log_kappa = _zoom(log_kappa, coarse.max(axis=0), 120)
+    # A second pass over the rate, whose first grid is coarse for large groups.
+    coarse = _rate_posterior(logit_mu, log_kappa, x, t)
+    logit_mu = _zoom(logit_mu, coarse.max(axis=1), 160)
+    prob = _normalize(_rate_posterior(logit_mu, log_kappa, x, t))
 
-    pooled = (x.sum() + 0.5) / (t.sum() + 1.0)
-    upper = np.log(_FULL_POOLING_KAPPA)
-    bounds = [(-30.0, 30.0), (np.log(1e-3), upper)]
-    best = None
-    # Several starting concentrations, one of them at the full-pooling
-    # bound, because the likelihood in kappa is often nearly flat on one
-    # side and a single start can stall anywhere along that ridge.
-    for start in (1.0, 10.0, 100.0, 1e4, _FULL_POOLING_KAPPA):
-        fit = optimize.minimize(
-            negative_log_likelihood,
-            x0=[special.logit(pooled), np.log(start)],
-            method="L-BFGS-B",
-            bounds=bounds,
-            options={"ftol": 1e-13, "gtol": 1e-10},
-        )
-        if best is None or fit.fun < best.fun:
-            best = fit
-
-    # Full pooling is a verdict about the data, not about where the optimiser
-    # happened to stop: if one shared rate fits as well as the best fit, to
-    # within a likelihood difference no data could detect, the groups are
-    # indistinguishable. Deciding this from the optimum's position alone made
-    # the answer depend on floating-point details of the platform.
-    shared = optimize.minimize_scalar(
-        lambda m: negative_log_likelihood([m, upper]),
-        bounds=(-30.0, 30.0),
-        method="bounded",
-    )
-    full = bool(shared.fun <= best.fun + _FULL_POOLING_TOLERANCE)
-    if full:
-        mu, kappa = float(special.expit(shared.x)), _FULL_POOLING_KAPPA
-    else:
-        mu = float(special.expit(best.x[0]))
-        kappa = float(np.exp(best.x[1]))
+    mu, kappa = special.expit(logit_mu), np.exp(log_kappa)
+    weights, means, sds = [], [], []
+    for successes_i, trials in zip(x, t):
+        a = mu[:, None] * kappa + successes_i
+        total = kappa + trials
+        centre = a / total
+        mean = float((prob * centre).sum())
+        variance = centre * (1.0 - centre) / (total + 1.0) + (centre - mean) ** 2
+        means.append(mean)
+        sds.append(float(np.sqrt((prob * variance).sum())))
+        weights.append(float((prob.sum(axis=0) * trials / total).sum()))
     return {
-        "alpha": mu * kappa + x,
-        "beta": (1.0 - mu) * kappa + t - x,
-        "weights": t / (t + kappa),
-        "kappa": kappa,
-        "grand_mean": mu,
-        "full": full,
+        "means": np.array(means),
+        "standard_errors": np.array(sds),
+        "weights": np.array(weights),
+        "kappa": float(np.exp(np.interp(0.5, np.cumsum(prob.sum(axis=0)), log_kappa))),
+        "grand_mean": float(prob.sum(axis=1) @ mu),
+        "grid": {
+            "probability": prob,
+            "mu": mu,
+            "kappa": kappa,
+            "successes": x,
+            "trials": t,
+        },
     }
+
+
+def shrink_proportions_draws(
+    pooling: dict, size: int = 100_000, rng: np.random.Generator | None = None
+) -> np.ndarray:
+    """Draw the partially pooled group rates jointly.
+
+    Parameters
+    ----------
+    pooling : dict
+        From :func:`shrink_proportions`.
+    size : int, default 100_000
+        Number of draws.
+    rng : numpy.random.Generator, optional
+        Random generator.
+
+    Returns
+    -------
+    ndarray
+        Shape ``(size, groups)``.
+    """
+    rng = np.random.default_rng() if rng is None else rng
+    grid = pooling["grid"]
+    prob = grid["probability"]
+    row, col = np.unravel_index(
+        rng.choice(prob.size, size=size, p=prob.ravel()), prob.shape
+    )
+    mu, kappa = grid["mu"][row][:, None], grid["kappa"][col][:, None]
+    x, t = grid["successes"], grid["trials"]
+    return rng.beta(mu * kappa + x, (1.0 - mu) * kappa + t - x)

@@ -9,15 +9,20 @@ C, and by how much?" is a question you can act on; "there is a difference
 somewhere among the six" is not. So the default output here is every pairwise
 comparison with a credible interval, not an omnibus statistic.
 
-This also sidesteps having to explain multiple-comparisons correction to a
-non-mathematical audience, which is genuinely hard to do honestly. The reason
-it can be sidestepped is worth saying out loud: estimating twenty quantities is
-not the same activity as running twenty tests. A test is a decision procedure
-whose error rate compounds with repetition; an interval is a description of
-what the data support, and describing six districts does not make the
-description of any one of them less accurate. What *does* protect against
-reading noise as signal is partial pooling, which is available here as
-``pool=True`` and is a better answer than a Tukey correction.
+Multiple comparisons still matter here, and the reason is worth saying out
+loud. Each interval on its own is an honest description of one pair. The
+trouble is selection: a table of fifteen pairs invites reading off the largest
+gap, and among groups that are really alike the largest unpooled gap overstates
+the real one. Partial pooling, ``pool=True``, is the remedy. It learns from the
+groups how different groups like these tend to be and pulls every estimate
+toward that, so the largest gap is no longer inflated, and the pooled table can
+be read without a Tukey correction (Gelman, Hill, and Yajima, 2012).
+
+References
+----------
+Gelman, A., Hill, J., and Yajima, M. (2012). Why we (usually) don't have to
+worry about multiple comparisons. *Journal of Research on Educational
+Effectiveness*, 5(2), 189-211.
 
 There is deliberately no omnibus Bayes factor. See :meth:`Result.bayes_factor`
 on a result from this function for the reasoning, and use ``.pairwise()``,
@@ -27,7 +32,6 @@ which reports a validated JZS Bayes factor for each pair that matters.
 from __future__ import annotations
 
 import numpy as np
-from scipy import stats
 
 from . import frequentist
 from ._config import get_draws, make_rng
@@ -67,7 +71,10 @@ def compare_groups(
         Partially pool the group estimates, pulling each toward the overall
         average in proportion to how noisy it is. Small groups get pulled the
         furthest, which stops the smallest site from winning the ranking on
-        noise alone.
+        noise alone. How far to pull is learned from the groups, with its
+        uncertainty carried into every interval. Pooled estimates are also
+        what let a table of every pair be read without a correction for
+        multiple comparisons.
     threshold : float, default 0.0
         The spread the reported probability is measured against.
     unit : str, optional
@@ -130,7 +137,7 @@ def compare_groups(
     sds = np.array([item[2] for item in stats_per_group], dtype=float)
     errors = sds / np.sqrt(sizes)
 
-    pooling = hierarchical.shrink(means, errors) if pool else None
+    pooling = hierarchical.shrink(means, errors, df=sizes - 1) if pool else None
     group_draws = _group_draws(
         names, sizes, means, sds, pooling, n_draws=n_draws, rng=rng
     )
@@ -241,20 +248,19 @@ def _read_groups(data, by, labels):
 
 
 def _group_draws(names, sizes, means, sds, pooling, n_draws, rng):
-    """Posterior draws for each group's average, pooled or not."""
+    """Posterior draws for each group's average, pooled or not.
+
+    Pooled draws are joint: every group in one draw shares the same overall
+    average and spread, which is what makes a pairwise difference correct.
+    """
+    if pooling is not None:
+        joint = hierarchical.shrink_draws(pooling, size=n_draws, rng=rng)
+        return {name: joint[:, i] for i, name in enumerate(names)}
     draws = {}
     for i, name in enumerate(names):
-        if pooling is None:
-            posterior = normal_t.mean_posterior(
-                int(sizes[i]), float(means[i]), float(sds[i])
-            )
-        else:
-            # Conditional on the estimated between-group spread, each shrunk
-            # mean is normal. Treating tau-squared as known is the
-            # empirical-Bayes shortcut this buys its closed form with.
-            posterior = stats.norm(
-                loc=pooling["means"][i], scale=pooling["standard_errors"][i]
-            )
+        posterior = normal_t.mean_posterior(
+            int(sizes[i]), float(means[i]), float(sds[i])
+        )
         draws[name] = posterior.rvs(size=n_draws, random_state=rng)
     return draws
 
@@ -277,15 +283,29 @@ def _build_notes(names, sizes, pooling, threshold):
         notes.append(
             f"partial pooling is on: the least precise group was pulled "
             f"{pulled:.0%} of the way toward the overall average of "
-            f"{pooling['grand_mean']:.2f}"
+            f"{pooling['grand_mean']:.2f}. How far to pull is learned from "
+            "the groups themselves, and the uncertainty in it is part of "
+            "every interval"
         )
-        if pooling["tau2"] == 0.0:
-            notes.append(
-                "the estimated spread between groups is zero, so pooling has "
-                "collapsed every group to the overall average — the data "
-                "cannot distinguish these groups at all"
-            )
     return notes
+
+
+#: What the pairwise tables say about multiple comparisons, pooled or not.
+POOLED_PAIRS_NOTE = (
+    "These estimates are partially pooled, which is what lets every row be "
+    "read at face value. Among groups that are really alike, pooling pulls "
+    "their differences toward zero, so picking out the largest gap does not "
+    "overstate it. No multiple-comparisons correction is applied or needed "
+    "(Gelman, Hill, and Yajima, 2012)."
+)
+UNPOOLED_PAIRS_NOTE = (
+    "These estimates are not pooled. Each row is right on its own, but a "
+    "table of rows invites picking out the largest gap, and among groups that "
+    "are really alike the largest unpooled gap overstates the real one: with "
+    "six identical groups, one or more intervals exclude zero about a third "
+    "of the time. Before ranking groups or picking out pairs, rerun with "
+    "pool=True."
+)
 
 
 # ---------------------------------------------------------------------------
@@ -359,7 +379,9 @@ def _make_pairwise(result):
             prob = float((diff > 0).mean())
             label = f"{a} − {b}"
             span = f"{lo:.2f} to {hi:.2f}"
-            lines.append(f"{label:<30}{np.median(diff):<12.2f}{span:<22}{prob:>11.3f}")
+            lines.append(
+                f"{label[:29]:<30}{np.median(diff):<12.2f}{span:<22}{prob:>11.3f}"
+            )
 
         # Per-pair Bayes factors, which are the validated two-sample JZS
         # integral rather than an omnibus number this package does not compute.
@@ -386,7 +408,7 @@ def _make_pairwise(result):
                 if bf > 3
                 else ("favours no difference" if bf < 1 / 3 else "inconclusive")
             )
-            lines.append(f"{a + ' − ' + b:<30}{bf:>12.2f}   {verdict}")
+            lines.append(f"{(a + ' − ' + b)[:29]:<30}{bf:>12.3g}   {verdict}")
 
         if rope is not None:
             low, high = sorted(float(v) for v in rope)
@@ -404,12 +426,15 @@ def _make_pairwise(result):
 
         lines += [""]
         lines += _wrap(
-            "Every row is an estimate, not a test, so no multiple-comparisons "
-            "correction is applied or needed. Describing several groups does "
-            "not make the description of any one of them less accurate. If you "
-            "are worried that a small group looks extreme by chance, the fix "
-            "is pool=True, not a correction.",
+            POOLED_PAIRS_NOTE if result.pooling is not None else UNPOOLED_PAIRS_NOTE,
             prefix="Note: ",
+        )
+        lines += _wrap(
+            "the Bayes factors use each pair's own data, not the pooled "
+            "estimates. They are an approximation when two groups' spreads "
+            "differ: the formula assumes one shared spread and is given "
+            "Welch's t.",
+            prefix="Also: ",
         )
         return _Report("\n".join(lines))
 

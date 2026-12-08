@@ -24,7 +24,7 @@ print(bp.priors.describe())
 The names describe *what the assumption says*, not what family it belongs to.
 None of them is neutral, and the summary output says so.
 
-## Five families, one argument
+## One argument, several families
 
 Each analysis takes `prior=`, and what it means depends on what is being
 estimated.
@@ -33,11 +33,16 @@ estimated.
 | --- | --- | --- |
 | `proportion`, `compare_proportions` | the rate, as `Beta(a, b)` | `uninformed`, `jeffreys`, `gentle`, `skeptical` |
 | `contingency` | cell probabilities, as `Dirichlet(a)` | same four names |
-| `mean`, `compare_means` | standardised effect size, as `Cauchy(scale)` | `modest`, `conventional`, `uninformed`, `generous` |
+| `mean`, `compare_means` | the average or the difference, as `Normal(mean, sd)` in the data's units | `reference` (flat, the default), or a `(mean, sd)` pair |
 | `correlation` | the correlation, as a stretched beta | `concentrated`, `modest`, `uninformed`, `generous` |
 | `rate`, `compare_rates` | the rate, as `Gamma(shape, exposure)` | `jeffreys` (default), `uninformed` |
-| `regression` | standardised slope, as `Cauchy(scale)` | same four as means |
+| `regression` | the slope, as `Normal(mean, sd)` in the data's units | same as means |
 | `categories` | category shares, as `Dirichlet`, centred on the expected shares | same four as proportions |
+
+`mean`, `compare_means`, and `regression` also take `bf_prior=`, a Cauchy prior
+on standardised effect size with the presets `modest`, `conventional` (the
+default), `uninformed`, and `generous`. It is used by the Bayes factor and by
+nothing else.
 
 The rate presets carry no exposure, so neither says anything about how large a
 rate is — only how much to lean when events are rare. To say something about
@@ -106,9 +111,9 @@ other.
 
 ## The cleanest demonstration
 
-For means, the prior does not touch the estimate at all. The posterior uses the
-standard reference prior and is fixed by the data; `prior=` enters only the
-Bayes factor.
+For means the two priors are separate arguments, which makes the contrast
+impossible to miss. `bf_prior=` enters only the Bayes factor. Vary it across
+its whole range:
 
 ```{code-cell} ipython3
 import numpy as np
@@ -118,10 +123,10 @@ x, y = rng.normal(0, 1, 50), rng.normal(0.4, 1, 50)
 
 rows = []
 for name in bp.priors.EFFECT_SENSITIVITY_LADDER:
-    res = bp.compare_means(x, y, prior=name)
+    res = bp.compare_means(x, y, bf_prior=name)
     lo, hi = res.interval()
     rows.append({
-        "prior": name,
+        "bf_prior": name,
         "interval": f"{lo:.4f} to {hi:.4f}",
         "BF10": round(float(np.exp(res.log_bf10)), 3),
     })
@@ -133,3 +138,31 @@ Identical intervals to four decimal places; a Bayes factor that moves by half
 again. Locating a value is a question the data can mostly answer on its own.
 Grading the evidence for one model against another cannot be separated from
 what you assumed the alternative looked like.
+
+## A prior on the estimate itself
+
+`prior=` is the other kind: what was known about the difference before these
+data, in the data's own units. A skeptical prior that puts differences beyond
+about half a unit out of reach pulls the estimate in and narrows the interval,
+and leaves the Bayes factor alone:
+
+```{code-cell} ipython3
+flat = bp.compare_means(x, y)
+skeptical = bp.compare_means(x, y, prior=(0, 0.25))
+pd.DataFrame({
+    "prior": [flat.prior.label, skeptical.prior.label],
+    "estimate": [round(flat.point(), 3), round(skeptical.point(), 3)],
+    "interval": [
+        "{:.3f} to {:.3f}".format(*flat.interval()),
+        "{:.3f} to {:.3f}".format(*skeptical.interval()),
+    ],
+    "BF10": [round(flat.bayes_factor().bf10, 3), round(skeptical.bayes_factor().bf10, 3)],
+})
+```
+
+`.sensitivity()` walks a ladder of such priors, from flat to skeptical, so the
+question "how much did the assumption matter" has an answer for averages too:
+
+```{code-cell} ipython3
+print(flat.sensitivity())
+```
