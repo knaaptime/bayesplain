@@ -44,33 +44,68 @@ bayesplain.core : The mathematics, as pure functions.
 
 from __future__ import annotations
 
-from . import core, datasets, frequentist, priors, teach
-from ._categories import SMALL_EFFECT_W, categories
-from ._config import (
-    DEFAULT_DRAWS,
-    DEFAULT_SEED,
-    get_draws,
-    get_seed,
-    set_draws,
-    set_seed,
-)
-from ._contingency import SMALL_EFFECT_V, contingency
-from ._correlation import correlation
-from ._estimates import compare_estimates
-from ._groups import compare_groups
-from ._means import compare_means, mean
-from ._proportions import compare_proportions, proportion
-from ._rates import compare_rates, rate
-from ._regression import regression
-from .result import BayesFactor, Decision, Prediction, Result, Table
-from .teach import precision_planning, precision_planning_mean
+import importlib
+import os
 
-try:  # pragma: no cover - depends on install method
+#: Where each public name lives. Nothing here is imported until it is first
+#: used (SPEC 1, https://scientific-python.org/specs/spec-0001/), so
+#: ``import bayesplain`` does not wait for scipy. Written out rather than
+#: handed to ``lazy_loader``, to keep the dependencies at numpy and scipy.
+#: ``__init__.pyi`` says the same thing to editors and type checkers, and a
+#: test holds the two together.
+_SUBMODULES = ("core", "datasets", "frequentist", "priors", "teach")
+_ATTRIBUTES = {
+    "_categories": ("SMALL_EFFECT_W", "categories"),
+    "_config": (
+        "DEFAULT_DRAWS",
+        "DEFAULT_SEED",
+        "get_draws",
+        "get_seed",
+        "set_draws",
+        "set_seed",
+    ),
+    "_contingency": ("SMALL_EFFECT_V", "contingency"),
+    "_correlation": ("correlation",),
+    "_estimates": ("compare_estimates",),
+    "_groups": ("compare_groups",),
+    "_means": ("compare_means", "mean"),
+    "_proportions": ("compare_proportions", "proportion"),
+    "_rates": ("compare_rates", "rate"),
+    "_regression": ("regression",),
+    "result": ("BayesFactor", "Decision", "Prediction", "Result", "Table"),
+    "teach": ("precision_planning", "precision_planning_mean"),
+}
+_HOME = {name: module for module, names in _ATTRIBUTES.items() for name in names}
+
+
+def _version() -> str:
+    """Look up the installed version."""
     from importlib.metadata import PackageNotFoundError, version
 
-    __version__ = version("bayesplain")
-except (ImportError, PackageNotFoundError):  # pragma: no cover
-    __version__ = "0.1.dev0"  # matches setuptools_scm fallback_version
+    try:
+        return version("bayesplain")
+    except PackageNotFoundError:  # pragma: no cover - depends on install method
+        return "0.1.dev0"  # matches setuptools_scm fallback_version
+
+
+def __getattr__(name: str):
+    """Import a public name the first time it is asked for, and keep it."""
+    if name == "__version__":
+        value = _version()
+    elif name in _SUBMODULES:
+        value = importlib.import_module(f"{__name__}.{name}")
+    elif name in _HOME:
+        value = getattr(importlib.import_module(f"{__name__}.{_HOME[name]}"), name)
+    else:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    globals()[name] = value
+    return value
+
+
+def __dir__() -> list[str]:
+    """List the public names, loaded or not."""
+    return sorted(__all__)
+
 
 __all__ = [
     # analyses
@@ -112,3 +147,8 @@ __all__ = [
     "DEFAULT_DRAWS",
     "__version__",
 ]
+
+# Set EAGER_IMPORT to load everything now, so a broken import fails here.
+if os.environ.get("EAGER_IMPORT"):
+    for _name in __all__:
+        __getattr__(_name)

@@ -20,6 +20,14 @@ The extras are genuinely optional. Every analysis, every summary, every
 interval and Bayes factor works without them; you lose `.plot()` and
 `bayesplain.datasets` and nothing else.
 
+## Import time
+
+`import bayesplain` is immediate. Each function loads when it is first used, as
+[SPEC 1](https://scientific-python.org/specs/spec-0001/) describes, so the first
+analysis in a session takes about half a second longer than the rest, while
+scipy loads. Set the environment variable `EAGER_IMPORT=1` to load everything at
+import instead.
+
 ## Development install
 
 ```bash
