@@ -26,9 +26,9 @@ def frame():
 
 class TestDataFrames:
     def test_mean_reads_a_column_and_labels_itself(self, frame):
-        res = bp.mean("rent", data=frame)
+        res = bp.estimate_mean("rent", data=frame)
         assert "rent" in res.quantity
-        assert res.point() == pytest.approx(bp.mean(frame.rent).point())
+        assert res.point() == pytest.approx(bp.estimate_mean(frame.rent).point())
 
     def test_compare_means_long_format(self, frame):
         res = bp.compare_means("rent", by="renter", data=frame)
@@ -63,9 +63,9 @@ class TestDataFrames:
     @pytest.mark.parametrize(
         "call, match",
         [
-            (lambda f: bp.mean("nope", data=f), "no column named 'nope'"),
-            (lambda f: bp.mean("rent"), "no data= was given"),
-            (lambda f: bp.mean(f.rent, data=f), "should be a column name"),
+            (lambda f: bp.estimate_mean("nope", data=f), "no column named 'nope'"),
+            (lambda f: bp.estimate_mean("rent"), "no data= was given"),
+            (lambda f: bp.estimate_mean(f.rent, data=f), "should be a column name"),
             (
                 lambda f: bp.compare_means("rent", by="district", data=f),
                 "exactly two groups",
@@ -91,7 +91,7 @@ class TestMissingValues:
     def test_each_analysis_says_what_it_dropped(self):
         nan = np.nan
         cases = [
-            (bp.mean([1, 2, nan, 4, 5]), "1 missing value was dropped"),
+            (bp.estimate_mean([1, 2, nan, 4, 5]), "1 missing value was dropped"),
             (
                 bp.compare_means([1, 2, nan, 4], [3, 4, 5, nan, nan]),
                 "3 missing values were dropped",
@@ -117,13 +117,15 @@ class TestMissingValues:
             assert any(phrase in note for note in res.notes), phrase
 
     def test_complete_data_get_no_note(self):
-        assert not any("dropped" in note for note in bp.mean([1, 2, 3, 4]).notes)
+        assert not any(
+            "dropped" in note for note in bp.estimate_mean([1, 2, 3, 4]).notes
+        )
 
 
 class TestExactIntervals:
     def test_zero_successes_start_at_exactly_zero(self):
-        assert bp.proportion(0, 20).interval()[0] == 0.0
-        assert bp.proportion(20, 20).interval()[1] == 1.0
+        assert bp.estimate_proportion(0, 20).interval()[0] == 0.0
+        assert bp.estimate_proportion(20, 20).interval()[1] == 1.0
 
     @pytest.mark.parametrize(
         "dist",
@@ -143,12 +145,14 @@ class TestExactIntervals:
         assert dist.cdf(exact[1]) - dist.cdf(exact[0]) == pytest.approx(0.95)
 
     def test_exact_results_have_deterministic_hdis(self):
-        a = bp.proportion(34, 220, seed=1).interval()
-        b = bp.proportion(34, 220, seed=2).interval()
+        a = bp.estimate_proportion(34, 220, seed=1).interval()
+        b = bp.estimate_proportion(34, 220, seed=2).interval()
         assert a == b
 
     def test_summary_names_the_median(self):
-        assert "best estimate (median)" in str(bp.proportion(34, 220).summary())
+        assert "best estimate (median)" in str(
+            bp.estimate_proportion(34, 220).summary()
+        )
 
 
 def _every_result():
@@ -156,15 +160,15 @@ def _every_result():
     x, y = rng.normal(30, 8, 40), rng.normal(33, 9, 40)
     groups = {"a": rng.normal(10, 2, 20), "b": rng.normal(11, 2, 25), "c": x[:15]}
     return {
-        "proportion": bp.proportion(34, 220),
+        "proportion": bp.estimate_proportion(34, 220),
         "compare_proportions": bp.compare_proportions([34, 51], [220, 240]),
         "several_proportions": bp.compare_proportions([3, 9, 20], [40, 50, 60]),
-        "rate": bp.rate(14, 4, reference=2.0, prior=(2, 1)),
+        "rate": bp.estimate_rate(14, 4, reference=2.0, prior=(2, 1)),
         "compare_rates": bp.compare_rates([31, 9], [4, 2]),
         "contingency": bp.contingency([[20, 10], [8, 22]]),
         "categories": bp.categories([10, 14, 21]),
-        "mean": bp.mean(x),
-        "log_mean": bp.mean(np.abs(x), reference=20, log=True),
+        "mean": bp.estimate_mean(x),
+        "log_mean": bp.estimate_mean(np.abs(x), reference=20, log=True),
         "compare_means": bp.compare_means(x, y),
         "paired": bp.compare_means(x, y, paired=True),
         "log_ratio": bp.compare_means(np.abs(x), np.abs(y), log=True),

@@ -404,7 +404,7 @@ class Prediction:
         Examples
         --------
         >>> import bayesplain as bp
-        >>> fc = bp.proportion(34, 220).predict(n=100)
+        >>> fc = bp.estimate_proportion(34, 220).predict(n=100)
         >>> round(fc.probability(">=", 20), 3)
         0.193
         """
@@ -1126,12 +1126,12 @@ class Result:
     def predict(self, *args, **kwargs) -> Prediction:
         """Forecast the next observation, carrying the uncertainty through.
 
-        The arguments depend on the analysis: ``proportion(...).predict(n=100)``
-        forecasts successes in the next 100 cases, ``rate(...).predict(
-        exposure=1)`` the count over the next unit of exposure,
-        ``mean(...).predict()`` one new observation, and
-        ``regression(...).predict(x=...)`` the outcome at a new value of the
-        predictor.
+        The arguments depend on the analysis. After ``estimate_proportion()``,
+        ``.predict(n=100)`` forecasts successes in the next 100 cases. After
+        ``estimate_rate()``, ``.predict(exposure=1)`` forecasts the count over
+        the next unit of exposure. After ``estimate_mean()``, ``.predict()``
+        forecasts one new observation, and after ``regression()``,
+        ``.predict(x=...)`` the outcome at a new value of the predictor.
 
         Returns
         -------
@@ -1148,8 +1148,9 @@ class Result:
             raise NotImplementedError(
                 self.no_predict_reason
                 or f"{self.analysis or 'this analysis'} has no single next "
-                "observation to forecast. Call .predict() on proportion(), "
-                "rate(), mean(), or regression() for one group at a time."
+                "observation to forecast. Call .predict() on "
+                "estimate_proportion(), estimate_rate(), estimate_mean(), or "
+                "regression() for one group at a time."
             )
         return self._predictor(*args, **kwargs)
 

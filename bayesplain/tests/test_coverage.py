@@ -54,7 +54,7 @@ def check(rate, low=0.92, high=0.98):
 def test_proportion():
     def one(rng):
         theta = rng.uniform()
-        res = bp.proportion(int(rng.binomial(40, theta)), 40, n_draws=DRAWS)
+        res = bp.estimate_proportion(int(rng.binomial(40, theta)), 40, n_draws=DRAWS)
         return covered(res.interval(LEVEL), theta), 1
 
     check(coverage(one, 400, 1))
@@ -107,7 +107,7 @@ def test_compare_proportions_pooled(spread):
 def test_rate():
     # Fixed truth under the improper Jeffreys prior: frequentist coverage.
     def one(rng):
-        res = bp.rate(
+        res = bp.estimate_rate(
             int(rng.poisson(3.0 * 10)), exposure=10, reference=3.0, n_draws=DRAWS
         )
         return covered(res.interval(LEVEL), 3.0), 1
@@ -203,7 +203,7 @@ def test_categories_shares_and_effect_size():
 
 def test_mean_reference_prior():
     def one(rng):
-        res = bp.mean(rng.normal(5, 2, 12), n_draws=DRAWS)
+        res = bp.estimate_mean(rng.normal(5, 2, 12), n_draws=DRAWS)
         return covered(res.interval(LEVEL), 5.0), 1
 
     check(coverage(one, 400, 11))
@@ -213,7 +213,9 @@ def test_mean_informed_prior():
     # The truth drawn from the prior on the average.
     def one(rng):
         mu = rng.normal(3, 1)
-        res = bp.mean(rng.normal(mu, 2, 8), prior=(3, 1), n_draws=DRAWS, seed=None)
+        res = bp.estimate_mean(
+            rng.normal(mu, 2, 8), prior=(3, 1), n_draws=DRAWS, seed=None
+        )
         return covered(res.interval(LEVEL), mu), 1
 
     check(coverage(one, 400, 12))

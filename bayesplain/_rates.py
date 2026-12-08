@@ -27,7 +27,7 @@ from ._frame import column, levels
 from .core import gamma_poisson as gp
 from .result import Prediction, Result, _prior_phrase
 
-__all__ = ["rate", "compare_rates"]
+__all__ = ["estimate_rate", "compare_rates"]
 
 _POISSON_NOTE = (
     "this assumes events arrive independently at a steady rate. Events that "
@@ -134,7 +134,7 @@ def _dispersion_note(y, t):
 # ---------------------------------------------------------------------------
 
 
-def rate(
+def estimate_rate(
     events,
     exposure=1.0,
     reference: float | None = None,
@@ -194,7 +194,7 @@ def rate(
     average for comparable intersections is 2 a year.
 
     >>> import bayesplain as bp
-    >>> res = bp.rate(14, exposure=4, reference=2.0, unit="per year")
+    >>> res = bp.estimate_rate(14, exposure=4, reference=2.0, unit="per year")
     >>> round(res.point(), 2)
     3.54
     >>> round(res.probability(">", 2.0), 3)
@@ -204,7 +204,7 @@ def rate(
     """
     if reference is None:
         raise ValueError(
-            "rate() needs a reference rate to compare against — a citywide "
+            "estimate_rate() needs a reference rate to compare against — a citywide "
             "average, last year's figure, a target. It is not optional because "
             "a rate has no neutral default the way a proportion has 50%."
         )
@@ -256,7 +256,7 @@ def rate(
         )
 
     def _refit(spec):
-        return rate(
+        return estimate_rate(
             y_periods,
             t_periods,
             reference=reference,
@@ -276,7 +276,7 @@ def rate(
         posterior=post,
         prior=resolved,
         subject=subject,
-        analysis="rate",
+        analysis="estimate_rate",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="a rate different from the reference",
@@ -485,7 +485,7 @@ def compare_rates(
         notes=notes,
         no_predict_reason=(
             "compare_rates has no single next observation to forecast. Run "
-            "rate() on each group and call .predict() on each."
+            "estimate_rate() on each group and call .predict() on each."
         ),
     )
 

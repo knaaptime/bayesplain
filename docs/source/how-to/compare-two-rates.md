@@ -75,12 +75,12 @@ With counts already in hand, pass two event counts and two exposures:
 ## One rate against a benchmark
 
 ```{code-cell} ipython3
-bp.proportion("pedestrian", data=crashes, reference=0.05).sentence()
+bp.estimate_proportion("pedestrian", data=crashes, reference=0.05).sentence()
 ```
 
 ```{code-cell} ipython3
-bp.rate(14, exposure=4, reference=2.0, unit="per year").sentence()
+bp.estimate_rate(14, exposure=4, reference=2.0, unit="per year").sentence()
 ```
 
-`rate()` requires a reference, because a rate has no neutral default the way a
+`estimate_rate()` requires a reference, because a rate has no neutral default the way a
 share has 50%.

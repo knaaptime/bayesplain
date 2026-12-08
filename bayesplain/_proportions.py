@@ -20,7 +20,7 @@ from ._frame import binary, binary_by, column
 from .core import beta_binomial, dirichlet_multinomial, hierarchical
 from .result import Prediction, Result, _prior_phrase, _wrap
 
-__all__ = ["proportion", "compare_proportions"]
+__all__ = ["estimate_proportion", "compare_proportions"]
 
 _ESTIMANDS = {
     "difference": (0.0, 100.0, "percentage points", 1),
@@ -34,7 +34,7 @@ _ESTIMANDS = {
 # ---------------------------------------------------------------------------
 
 
-def proportion(
+def estimate_proportion(
     successes,
     n=None,
     prior="uninformed",
@@ -84,7 +84,7 @@ def proportion(
     Examples
     --------
     >>> import bayesplain as bp
-    >>> res = bp.proportion(successes=34, n=220, reference=0.10)
+    >>> res = bp.estimate_proportion(successes=34, n=220, reference=0.10)
     >>> round(res.point(), 4)
     0.1566
     >>> round(res.probability(">", 0.10), 3)
@@ -92,7 +92,7 @@ def proportion(
 
     From the yes/no outcomes themselves, missing ones dropped:
 
-    >>> bp.proportion([True, False, None, True, True]).quantity
+    >>> bp.estimate_proportion([True, False, None, True, True]).quantity
     'rate (3 of 4)'
 
     Notes
@@ -107,7 +107,7 @@ def proportion(
     if n is None:
         if np.ndim(successes) == 0:
             raise ValueError(
-                "proportion() needs n, the number of cases, or the yes/no "
+                "estimate_proportion() needs n, the number of cases, or the yes/no "
                 "outcomes themselves in place of a count."
             )
         outcomes = binary(successes)
@@ -160,7 +160,7 @@ def proportion(
         )
 
     def _refit(spec):
-        return proportion(
+        return estimate_proportion(
             successes,
             n,
             prior=spec,
@@ -179,7 +179,7 @@ def proportion(
         posterior=post,
         prior=resolved,
         subject="rate",
-        analysis="proportion",
+        analysis="estimate_proportion",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_caveat=(
@@ -580,7 +580,7 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
         ),
         no_predict_reason=(
             "compare_proportions has no single next observation to forecast. "
-            "Run proportion() on the group you care about and call .predict()."
+            "Run estimate_proportion() on the group you care about and call .predict()."
         ),
         no_effect_reason=(
             "with three or more groups the effect sizes are the pairwise "

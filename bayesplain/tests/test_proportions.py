@@ -8,58 +8,58 @@ import bayesplain as bp
 
 class TestProportion:
     def test_exact_posterior_is_available(self):
-        res = bp.proportion(34, 220)
+        res = bp.estimate_proportion(34, 220)
         assert res.exact
         assert res.monte_carlo_error() == 0.0
 
     def test_point_estimate_matches_conjugate_update(self):
-        res = bp.proportion(34, 220)
+        res = bp.estimate_proportion(34, 220)
         assert res.point("mean") == pytest.approx(35 / 222)
 
     def test_credible_interval_close_to_wilson_interval(self):
         # Worth pinning: the two frameworks usually produce nearly the same
         # numbers here while licensing very different sentences.
-        res = bp.proportion(34, 220, reference=0.10)
+        res = bp.estimate_proportion(34, 220, reference=0.10)
         lo, hi = res.interval(kind="eti")
         wlo, whi = res.frequentist.interval
         assert lo == pytest.approx(wlo, abs=0.01)
         assert hi == pytest.approx(whi, abs=0.01)
 
     def test_hdi_is_never_wider_than_eti(self):
-        res = bp.proportion(3, 40)
+        res = bp.estimate_proportion(3, 40)
         hdi = res.interval(kind="hdi")
         eti = res.interval(kind="eti")
         assert (hdi[1] - hdi[0]) <= (eti[1] - eti[0]) + 1e-9
 
     def test_threshold_probability_is_analytic(self):
-        res = bp.proportion(34, 220, reference=0.10)
+        res = bp.estimate_proportion(34, 220, reference=0.10)
         assert res.probability(">", 0.10) == pytest.approx(0.9955, abs=1e-3)
 
     def test_probability_directions_are_complementary(self):
-        res = bp.proportion(34, 220)
+        res = bp.estimate_proportion(34, 220)
         assert res.probability(">", 0.15) + res.probability("<=", 0.15) == (
             pytest.approx(1.0)
         )
 
     def test_between_and_outside_are_complementary(self):
-        res = bp.proportion(34, 220)
+        res = bp.estimate_proportion(34, 220)
         inside = res.probability("between", (0.12, 0.20))
         outside = res.probability("outside", (0.12, 0.20))
         assert inside + outside == pytest.approx(1.0)
 
     def test_small_sample_gets_a_note(self):
-        res = bp.proportion(4, 12)
+        res = bp.estimate_proportion(4, 12)
         assert any("prior is doing visible work" in note for note in res.notes)
 
     def test_degenerate_data_gets_a_note_and_still_works(self):
-        res = bp.proportion(0, 25, reference=0.1)
+        res = bp.estimate_proportion(0, 25, reference=0.1)
         assert any("all 25 observations" in note for note in res.notes)
         lo, hi = res.interval()
         assert hi > lo >= 0.0
 
     def test_reference_outside_unit_interval_rejected(self):
         with pytest.raises(ValueError, match="strictly between 0 and 1"):
-            bp.proportion(34, 220, reference=1.5)
+            bp.estimate_proportion(34, 220, reference=1.5)
 
 
 class TestCompareProportions:
@@ -187,15 +187,15 @@ class TestPriors:
         assert prior.prior_mean == pytest.approx(13 / 82)
 
     def test_previous_study_prior_shifts_the_posterior_toward_it(self):
-        flat = bp.proportion(34, 220, prior="uninformed")
-        informed = bp.proportion(
+        flat = bp.estimate_proportion(34, 220, prior="uninformed")
+        informed = bp.estimate_proportion(
             34, 220, prior=bp.priors.from_previous_study(successes=2, n=80)
         )
         assert informed.point() < flat.point()
 
     def test_stronger_prior_narrows_the_interval(self):
-        weak = np.diff(bp.proportion(8, 20, prior="uninformed").interval())[0]
-        strong = np.diff(bp.proportion(8, 20, prior="skeptical").interval())[0]
+        weak = np.diff(bp.estimate_proportion(8, 20, prior="uninformed").interval())[0]
+        strong = np.diff(bp.estimate_proportion(8, 20, prior="skeptical").interval())[0]
         assert strong < weak
 
     def test_describe_returns_text_for_every_preset(self):
@@ -311,13 +311,13 @@ class TestProportionForecast:
     def test_forecast_is_beta_binomial(self):
         from scipy import stats
 
-        forecast = bp.proportion(34, 220).predict(n=100)
+        forecast = bp.estimate_proportion(34, 220).predict(n=100)
         want = stats.betabinom(100, 35, 187)
         assert forecast.probability(">=", 20) == pytest.approx(want.sf(19))
         assert forecast.probability("<", 20) == pytest.approx(want.cdf(19))
 
     def test_small_samples_forecast_wider_than_plug_in(self):
-        forecast = bp.proportion(3, 12).predict(n=100)
+        forecast = bp.estimate_proportion(3, 12).predict(n=100)
         lo, hi = forecast.interval()
         plo, phi = forecast._interval_of(forecast.plug_in, 0.95)
         assert hi - lo > 2 * (phi - plo)
@@ -325,7 +325,7 @@ class TestProportionForecast:
 
     def test_bad_n_is_rejected(self):
         with pytest.raises(ValueError, match="positive whole number"):
-            bp.proportion(3, 12).predict(n=0)
+            bp.estimate_proportion(3, 12).predict(n=0)
 
     def test_comparisons_do_not_forecast(self):
         with pytest.raises(NotImplementedError):

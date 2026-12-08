@@ -53,7 +53,7 @@ res.notes[0]
 
 ```{code-cell} ipython3
 commutes = np.array([28, 35, 42, 31, 25, 38, 45, 33, 29, 40.0])
-bp.mean(commutes, reference=30, unit="minutes").sentence()
+bp.estimate_mean(commutes, reference=30, unit="minutes").sentence()
 ```
 
 ## A standardized effect size

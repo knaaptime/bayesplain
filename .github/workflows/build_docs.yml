@@ -49,8 +49,10 @@ jobs:
       - name: Install package
         run: pip install . --no-deps
 
+      # A page missing from the repository is only a warning to Sphinx, so
+      # warnings fail the build.
       - name: Make docs
-        run: cd docs; make html
+        run: cd docs; make html SPHINXOPTS="-W --keep-going"
 
       - name: Upload built docs
         uses: actions/upload-artifact@v7

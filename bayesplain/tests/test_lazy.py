@@ -37,7 +37,8 @@ def test_eager_import_loads_everything():
 
 def test_names_work_in_a_fresh_interpreter():
     code = (
-        "from bayesplain import *; print(proportion(3, 12).exact, priors.available())"
+        "from bayesplain import *; "
+        "print(estimate_proportion(3, 12).exact, priors.available())"
     )
     assert run(code).startswith("True ['uninformed'")
 

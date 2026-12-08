@@ -21,11 +21,11 @@ from ._correlation import correlation as correlation
 from ._estimates import compare_estimates as compare_estimates
 from ._groups import compare_groups as compare_groups
 from ._means import compare_means as compare_means
-from ._means import mean as mean
+from ._means import estimate_mean as estimate_mean
 from ._proportions import compare_proportions as compare_proportions
-from ._proportions import proportion as proportion
+from ._proportions import estimate_proportion as estimate_proportion
 from ._rates import compare_rates as compare_rates
-from ._rates import rate as rate
+from ._rates import estimate_rate as estimate_rate
 from ._regression import regression as regression
 from .result import BayesFactor as BayesFactor
 from .result import Decision as Decision

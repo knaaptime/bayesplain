@@ -213,7 +213,7 @@ class ConcentrationPrior:
 class EffectSizePrior:
     """A Cauchy prior on standardized effect size, for a Bayes factor.
 
-    Used by ``bf_prior=`` in :func:`bayesplain.mean`,
+    Used by ``bf_prior=`` in :func:`bayesplain.estimate_mean`,
     :func:`bayesplain.compare_means`, and :func:`bayesplain.regression`. It
     **does not touch the estimate**: it enters only the Bayes factor, where it
     says how large an effect you would expect *if* there is one. The prior on

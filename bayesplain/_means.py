@@ -35,7 +35,7 @@ from ._frame import column, split_by
 from .core import normal_t
 from .result import Prediction, Result, _missing_note, _prior_phrase
 
-__all__ = ["mean", "compare_means"]
+__all__ = ["estimate_mean", "compare_means"]
 
 
 def _positive(arr: np.ndarray, name: str) -> np.ndarray:
@@ -194,7 +194,7 @@ def _exp_twin(twin, test_suffix: str, null_statement: str):
     )
 
 
-def mean(
+def estimate_mean(
     x,
     prior="reference",
     reference: float | None = None,
@@ -259,7 +259,9 @@ def mean(
     --------
     >>> import numpy as np, bayesplain as bp
     >>> commutes = np.array([28, 35, 42, 31, 25, 38, 45, 33, 29, 40.0])
-    >>> res = bp.mean(commutes, reference=30, label="commute time", unit="minutes")
+    >>> res = bp.estimate_mean(
+    ...     commutes, reference=30, label="commute time", unit="minutes"
+    ... )
     >>> round(res.point("mean"), 2)
     34.6
     >>> res.exact
@@ -268,7 +270,7 @@ def mean(
     A regional survey put the average near 30 minutes, give or take 3. Taking
     it as the prior pulls this small sample's estimate toward it:
 
-    >>> informed = bp.mean(commutes, prior=(30, 3), unit="minutes")
+    >>> informed = bp.estimate_mean(commutes, prior=(30, 3), unit="minutes")
     >>> bool(30 < informed.point() < res.point())
     True
     """
@@ -358,7 +360,7 @@ def mean(
         )
 
     def _refit(spec):
-        return mean(
+        return estimate_mean(
             x,
             prior=spec,
             reference=reference,
@@ -392,7 +394,7 @@ def mean(
         posterior=post,
         prior=_log_view(resolved) if log else resolved,
         subject=subject,
-        analysis="mean",
+        analysis="estimate_mean",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="a real difference from the reference",
@@ -412,7 +414,7 @@ def mean(
         prior_ladder=ladder,
         bf_prior=bf_resolved,
         no_sensitivity_reason=(
-            "mean() has no natural value to centre a skeptical prior on. Pass "
+            "estimate_mean() has no natural value to centre a skeptical prior on. Pass "
             "reference= and the ladder of priors is centered there, or pass "
             "your own: .sensitivity(priors=[(30, 10), (30, 3)])."
         ),
