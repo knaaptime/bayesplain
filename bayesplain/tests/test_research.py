@@ -261,3 +261,76 @@ class TestCompareEstimates:
 def test_precision_planning_is_available_at_the_top_level():
     assert bp.precision_planning is bp.teach.precision_planning
     assert bp.precision_planning_mean is bp.teach.precision_planning_mean
+
+
+class TestLessTravelledPaths:
+    def test_forms_before_0_3_still_work(self):
+        assert bp.categories(data={"a": 3, "b": 5}).quantity.endswith("(Cohen's w)")
+        res = bp.compare_groups(
+            data={"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]}
+        )
+        assert res.group_names == ["a", "b", "c"]
+
+    def test_rate_with_an_exposure_column_drops_missing_rows(self):
+        frame = pd.DataFrame({"crashes": [3, 5, np.nan, 4], "years": [1.0, 2, 1, 1]})
+        res = bp.rate("crashes", exposure="years", reference=2.0, data=frame)
+        assert "12 events over an exposure of 4" in res.quantity
+
+    def test_compare_rates_exposure_forms(self):
+        frame = pd.DataFrame(
+            {"crashes": [3, 5, 4, 9], "years": [1.0, 2, 1, 1], "site": list("aabb")}
+        )
+        by_column = bp.compare_rates("crashes", exposure="years", by="site", data=frame)
+        by_array = bp.compare_rates(
+            "crashes", exposure=frame.years.to_numpy(), by="site", data=frame
+        )
+        assert by_column.point() == pytest.approx(by_array.point())
+        rows = bp.compare_rates("crashes", by="site", data=frame)
+        assert rows.point() == pytest.approx(bp.compare_rates([8, 13], [2, 2]).point())
+
+    def test_mismatched_lengths_are_refused(self):
+        with pytest.raises(ValueError, match="line up"):
+            bp.compare_proportions([True, False, True], by=["a", "b"])
+        with pytest.raises(ValueError, match="line up"):
+            bp.contingency(["x", "y", "x"], by=["a", "b"])
+        with pytest.raises(ValueError, match="one entry per row"):
+            bp.compare_rates([1, 2, 3], by=["a", "b"])
+        with pytest.raises(ValueError, match="line up"):
+            bp.compare_means([1.0, 2, 3], by=["a", "b"])
+
+    def test_equal_spread_effect_size(self):
+        rng = np.random.default_rng(3)
+        x, y = rng.normal(0, 1, 200), rng.normal(0.5, 1, 200)
+        row = bp.compare_means(x, y, equal_var=True).effect_size().rows[0]
+        assert row["estimate"] == pytest.approx(0.5, abs=0.15)
+
+    def test_effect_size_refuses_a_prior_far_from_the_data(self):
+        res = bp.compare_means(
+            [1.0, 2, 3, 4, 5], [11.0, 12, 13, 14, 15], prior=(0, 0.01)
+        )
+        with pytest.raises(ValueError, match="too far|so far"):
+            res.effect_size()
+
+    def test_estimates_refuse_bad_labels_and_pairs(self):
+        with pytest.raises(ValueError, match="names but there are"):
+            bp.compare_estimates([1, 2], moe=[1, 1], labels=["a"])
+        res = bp.compare_estimates([1, 2, 3], moe=[1, 1, 1])
+        with pytest.raises(ValueError, match="unknown estimate"):
+            res.pairwise(only=[("estimate 1", "nowhere")])
+
+    def test_report_names_a_log_scale_prior(self):
+        before = np.array([41, 55, 38, 62, 47, 51, 36, 58, 44, 49.0])
+        after = before * 0.93
+        after[::2] *= 1.02
+        res = bp.compare_means(before, after, paired=True, log=True, prior=(0, 0.05))
+        text = " ".join(str(res.report()).split())
+        assert "logged values" in text
+        assert "Normal(0, 0.05) prior on the average within-pair difference" in text
+
+    def test_prior_phrases(self):
+        from bayesplain.result import _prior_phrase
+
+        assert _prior_phrase(None) == "no prior"
+        assert _prior_phrase(bp.priors.REFERENCE) == "a flat prior"
+        res = bp.mean([3.0, 4, 5, 6], log=True, reference=4, prior=(1.4, 0.1))
+        assert _prior_phrase(res.prior) == "a Normal(1.4, 0.1) prior on the log scale"

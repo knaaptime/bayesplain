@@ -90,11 +90,10 @@ def proportion(
     >>> round(res.probability(">", 0.10), 3)
     0.996
 
-    From a column of yes/no outcomes:
+    From the yes/no outcomes themselves, missing ones dropped:
 
-    >>> crashes = bp.datasets.load_collisions()
-    >>> bp.proportion("alcohol_involved", data=crashes).quantity
-    'rate of alcohol_involved (1,046 of 12,000)'
+    >>> bp.proportion([True, False, None, True, True]).quantity
+    'rate (3 of 4)'
 
     Notes
     -----
