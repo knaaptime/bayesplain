@@ -633,7 +633,7 @@ def grid_posterior(
     ...     likelihood=bp.teach.binomial_likelihood(7, 20, fine),
     ...     kind="continuous",
     ... )
-    >>> exact = bp.proportion(7, 20).point("mean")
+    >>> exact = bp.estimate_proportion(7, 20).point("mean")
     >>> abs(post.mean() - exact) < 1e-4
     True
     """
@@ -888,7 +888,7 @@ def sequential(
         raise ValueError(
             "outcomes must be 0/1 or boolean — one entry per observation, in "
             "the order observed. For summary counts instead of a sequence, use "
-            "bayesplain.proportion()."
+            "bayesplain.estimate_proportion()."
         )
     step = int(step)
     if step < 1:
@@ -1149,7 +1149,7 @@ def precision_planning_mean(
 ) -> PrecisionPlan:
     """Find the sample size that pins down an average, or a difference.
 
-    Exact under the reference prior used by :func:`bayesplain.mean` and
+    Exact under the reference prior used by :func:`bayesplain.estimate_mean` and
     :func:`bayesplain.compare_means`: the credible interval for a mean is
     ``mean +/- t * sd / sqrt(n)`` with ``n - 1`` degrees of freedom, so its
     width at any ``n`` can be written down, given the standard deviation you

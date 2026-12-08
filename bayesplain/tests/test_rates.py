@@ -107,7 +107,7 @@ class TestCore:
 class TestRate:
     @pytest.fixture
     def crossing(self):
-        return bp.rate(14, exposure=4, reference=2.0, unit="per year")
+        return bp.estimate_rate(14, exposure=4, reference=2.0, unit="per year")
 
     def test_posterior_is_exact(self, crossing):
         assert crossing.exact
@@ -125,27 +125,27 @@ class TestRate:
 
     def test_reference_is_required(self):
         with pytest.raises(ValueError, match="needs a reference rate"):
-            bp.rate(14, exposure=4)
+            bp.estimate_rate(14, exposure=4)
 
     def test_per_period_counts_are_summed(self):
-        res = bp.rate([3, 4, 5, 2], exposure=1.0, reference=3.0)
+        res = bp.estimate_rate([3, 4, 5, 2], exposure=1.0, reference=3.0)
         assert res.posterior.mean() == pytest.approx((14 + 0.5) / 4)
 
     def test_overdispersed_periods_get_a_note(self):
-        res = bp.rate([3, 9, 1, 12, 2], 1.0, reference=5.0)
+        res = bp.estimate_rate([3, 9, 1, 12, 2], 1.0, reference=5.0)
         assert any("vary between periods" in note for note in res.notes)
 
     def test_steady_periods_get_no_dispersion_note(self):
-        res = bp.rate([5, 6, 5, 4, 6], 1.0, reference=5.0)
+        res = bp.estimate_rate([5, 6, 5, 4, 6], 1.0, reference=5.0)
         assert not any("vary between periods" in note for note in res.notes)
 
     def test_rare_events_get_a_note(self):
-        res = bp.rate(3, exposure=10, reference=0.5)
+        res = bp.estimate_rate(3, exposure=10, reference=0.5)
         assert any("only 3 events" in note for note in res.notes)
 
     def test_prior_from_a_previous_period(self):
         prior = bp.priors.from_previous_period(events=30, exposure=5.0)
-        res = bp.rate(14, exposure=4, reference=2.0, prior=prior)
+        res = bp.estimate_rate(14, exposure=4, reference=2.0, prior=prior)
         assert res.posterior.mean() == pytest.approx((30.5 + 14) / 9.0)
         assert "prior_posterior" in res.plot_kinds()
 
@@ -154,7 +154,7 @@ class TestRate:
         assert "jeffreys" in report and "uninformed" in report
 
     def test_forecast_is_wider_than_plug_in_with_little_data(self):
-        forecast = bp.rate(3, exposure=1, reference=2.0).predict(exposure=5)
+        forecast = bp.estimate_rate(3, exposure=1, reference=2.0).predict(exposure=5)
         lo, hi = forecast.interval()
         plo, phi = forecast._interval_of(forecast.plug_in, 0.95)
         assert hi - lo > phi - plo

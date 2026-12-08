@@ -162,10 +162,10 @@ be able to hide which assumption they used.
 
 ```python
 bp.priors.describe()                                  # what each preset assumes
-bp.proportion(34, 220, prior="skeptical")             # named preset
-bp.proportion(34, 220, prior=(2, 5))                  # explicit (a, b)
+bp.estimate_proportion(34, 220, prior="skeptical")             # named preset
+bp.estimate_proportion(34, 220, prior=(2, 5))                  # explicit (a, b)
 bp.priors.from_previous_study(successes=12, n=80)     # an earlier study as a prior
-bp.mean(commutes, prior=(30, 3))                      # a prior on an average
+bp.estimate_mean(commutes, prior=(30, 3))                      # a prior on an average
 bp.compare_means(a, b, bf_prior="generous")           # the Bayes factor's own prior
 ```
 
@@ -190,22 +190,22 @@ All built, tested, and documented.
 
 | Function | Frequentist counterpart printed alongside | Method |
 | --- | --- | --- |
-| `proportion` | exact binomial test, Wilson interval | Beta-Binomial, exact |
+| `estimate_proportion` | exact binomial test, Wilson interval | Beta-Binomial, exact |
 | `compare_proportions` | two-proportion z / chi-square; chi-square of equal proportions for 3+ groups | two Betas, exact draws; pairwise with optional beta-binomial partial pooling for 3+, its spread integrated on a grid |
-| `rate` | exact Poisson test, Garwood interval | Gamma-Poisson, exact; flags overdispersed periods |
+| `estimate_rate` | exact Poisson test, Garwood interval | Gamma-Poisson, exact; flags overdispersed periods |
 | `compare_rates` | exact conditional test for two Poisson rates | exact beta-prime posterior for the rate ratio |
 | `contingency` | Pearson chi-square test of independence | Gunel-Dickey, all four sampling schemes; posterior over the log odds ratio, or over Cramér's V centered on independence |
 | `categories` | chi-square goodness-of-fit test | shares centered on the expected ones, pulled by a learned amount; Cohen's w |
-| `mean` | one-sample t-test | closed-form Student-t posterior, or a normal prior on a grid; `log=True` for geometric means |
+| `estimate_mean` | one-sample t-test | closed-form Student-t posterior, or a normal prior on a grid; `log=True` for geometric means |
 | `compare_means` | Welch's t-test (or pooled, or paired) | Student-t per group; Behrens-Fisher by draws; a normal prior on a grid; `paired=True`, `log=True` |
 | `correlation` | Pearson r, Fisher-z interval | exact sampling density, grid + inverse CDF |
 | `regression` | t-test on the slope | closed-form Student-t posterior, or a normal prior on a grid; Zellner-Siow Bayes factor |
 | `compare_groups` | one-way ANOVA | pairwise-first, optional partial pooling with its spread integrated on a grid |
 | `compare_estimates` | the Census Bureau's z-test | published estimates with margins of error, as from the ACS; pairwise and pooled for 3+ |
 
-`proportion`, `rate`, `mean`, and `regression` also forecast the next
-observation with `.predict()`, next to the plug-in forecast that ignores the
-uncertainty in the estimate.
+`estimate_proportion`, `estimate_rate`, `estimate_mean`, and `regression` also
+forecast the next observation with `.predict()`, next to the plug-in forecast
+that ignores the uncertainty in the estimate.
 
 Explicitly out of scope: multi-factor ANOVA, interactions, regression with more
 than one predictor, overdispersed counts, mixed models, anything needing importance sampling over

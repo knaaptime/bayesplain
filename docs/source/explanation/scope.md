@@ -60,8 +60,8 @@ for instance — consider working on a log scale and reporting the result as a
 ratio.
 
 **Rates assume a steady Poisson process.** Events that cluster vary more than
-that allows, and the interval comes out too narrow. `rate()` checks per-period
-counts for this and says so, but a single total cannot be checked. Overdispersed
+that allows, and the interval comes out too narrow. `estimate_rate()` checks
+per-period counts for this and says so, but a single total cannot be checked. Overdispersed
 counts need a negative-binomial model, which is outside the one-dimensional
 line.
 

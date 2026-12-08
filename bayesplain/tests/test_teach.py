@@ -155,7 +155,7 @@ class TestGridPosterior:
             likelihood=bp.teach.binomial_likelihood(7, 20, fine),
             kind="continuous",
         )
-        exact = bp.proportion(7, 20)
+        exact = bp.estimate_proportion(7, 20)
         assert post.mean() == pytest.approx(exact.point("mean"), abs=1e-4)
         lo, hi = post.interval()
         elo, ehi = exact.interval(kind="eti")
@@ -362,7 +362,7 @@ class TestPrecisionPlanningMean:
         for n, ok in ((plan.required_n, True), (plan.required_n - 1, False)):
             x = rng.normal(size=n)
             x = (x - x.mean()) / x.std(ddof=1) * 12  # sd exactly as planned
-            lo, hi = bp.mean(x).interval(kind="eti")
+            lo, hi = bp.estimate_mean(x).interval(kind="eti")
             assert (hi - lo <= 4) is ok
 
     def test_two_groups_need_roughly_twice_as_many_each(self):

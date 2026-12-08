@@ -44,8 +44,8 @@ reports the estimate, and the Bayes factor waits until a reviewer asks for it.
 
 ## For averages and slopes the two priors are separate arguments
 
-For `mean`, `compare_means`, and `regression`, `prior=` is the prior on the
-estimate itself, flat by default, and `bf_prior=` is the Cauchy prior the
+For `estimate_mean`, `compare_means`, and `regression`, `prior=` is the prior
+on the estimate itself, flat by default, and `bf_prior=` is the Cauchy prior the
 Bayes factor uses. Separating them makes the asymmetry above impossible to
 miss: vary `bf_prior=` and the interval does not move at all, while the Bayes
 factor does. {doc}`priors` works through it.

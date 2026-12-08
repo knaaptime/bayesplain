@@ -24,7 +24,7 @@ class TestPosterior:
         # The arithmetic is identical; only the licensed sentence differs.
         rng = np.random.default_rng(0)
         x = rng.normal(50, 12, 40)
-        res = bp.mean(x)
+        res = bp.estimate_mean(x)
         lo, hi = res.interval(kind="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, abs=1e-9)
@@ -32,14 +32,14 @@ class TestPosterior:
 
     def test_posterior_is_exact(self):
         rng = np.random.default_rng(1)
-        res = bp.mean(rng.normal(0, 1, 30))
+        res = bp.estimate_mean(rng.normal(0, 1, 30))
         assert res.exact
         assert res.monte_carlo_error() == 0.0
 
     def test_posterior_centres_on_the_sample_mean(self):
         rng = np.random.default_rng(2)
         x = rng.normal(10, 2, 50)
-        assert bp.mean(x).point("mean") == pytest.approx(x.mean(), abs=1e-9)
+        assert bp.estimate_mean(x).point("mean") == pytest.approx(x.mean(), abs=1e-9)
 
     def test_degrees_of_freedom_are_n_minus_one(self):
         post = nt.mean_posterior(25, 10.0, 3.0)
@@ -47,8 +47,8 @@ class TestPosterior:
 
     def test_interval_narrows_with_more_data(self):
         rng = np.random.default_rng(3)
-        small = np.diff(bp.mean(rng.normal(0, 1, 25)).interval())[0]
-        large = np.diff(bp.mean(rng.normal(0, 1, 2500)).interval())[0]
+        small = np.diff(bp.estimate_mean(rng.normal(0, 1, 25)).interval())[0]
+        large = np.diff(bp.estimate_mean(rng.normal(0, 1, 2500)).interval())[0]
         assert large < small / 5
 
 
@@ -107,15 +107,15 @@ class TestValidation:
     @pytest.mark.parametrize("bad", [[], [1.0], [np.nan, np.inf]])
     def test_too_few_observations_rejected(self, bad):
         with pytest.raises(ValueError, match="at least 2 finite"):
-            bp.mean(bad)
+            bp.estimate_mean(bad)
 
     def test_constant_sample_rejected(self):
         with pytest.raises(ValueError, match="identical"):
-            bp.mean([5.0] * 20)
+            bp.estimate_mean([5.0] * 20)
 
     def test_missing_values_are_dropped(self):
-        clean = bp.mean([1.0, 2.0, 3.0, 4.0])
-        with_nan = bp.mean([1.0, 2.0, np.nan, 3.0, 4.0])
+        clean = bp.estimate_mean([1.0, 2.0, 3.0, 4.0])
+        with_nan = bp.estimate_mean([1.0, 2.0, np.nan, 3.0, 4.0])
         assert clean.point() == pytest.approx(with_nan.point())
 
 
@@ -158,7 +158,7 @@ class TestBayesFactor:
         # The posterior under a normal prior, against direct quadrature of
         # likelihood times prior over (mean, log sd).
         y = np.random.default_rng(6).normal(1, 2, 12)
-        res = bp.mean(y, prior=(0, 0.5), n_draws=400_000, seed=0)
+        res = bp.estimate_mean(y, prior=(0, 0.5), n_draws=400_000, seed=0)
         n, m, s = y.size, y.mean(), y.std(ddof=1)
         mu = np.linspace(-3, 4, 1401)
         sigma = np.exp(np.linspace(np.log(0.3), np.log(30), 1500))
@@ -200,7 +200,7 @@ class TestBayesFactor:
     def test_huge_t_does_not_overflow(self, t, df):
         # exp(log_alt - log_null) leaves float64 range well before this. These
         # are not exotic inputs: testing a mean against a reference far from
-        # the data does it immediately, which is what bp.mean() does by default
+        # the data does it immediately, which is what bp.estimate_mean() does by default
         # on any variable that is not centered near zero.
         value = nt.log_bayes_factor_ttest(t, n_effective=df + 1, df=df)
         assert np.isfinite(value)
@@ -210,7 +210,7 @@ class TestBayesFactor:
         # Floor areas in the thousands, against the default reference of 0.
         pytest.importorskip("pandas")
         sqft = bp.datasets.load_parcels()["sqft"]
-        res = bp.mean(sqft)
+        res = bp.estimate_mean(sqft)
         assert np.isfinite(res.log_bf10)
         assert np.isfinite(res.interval()).all()
 
@@ -307,7 +307,7 @@ class TestPaired:
     def test_is_a_one_sample_analysis_of_the_differences(self, retiming):
         before, after = retiming
         paired = bp.compare_means(before, after, paired=True)
-        direct = bp.mean(after - before)
+        direct = bp.estimate_mean(after - before)
         assert paired.interval() == pytest.approx(direct.interval())
         assert paired.bayes_factor().log_bf10 == pytest.approx(
             direct.bayes_factor().log_bf10
@@ -356,23 +356,23 @@ class TestLogScale:
 
     def test_mean_on_the_log_scale_is_the_geometric_mean(self, prices):
         a, _ = prices
-        res = bp.mean(a, reference=250_000, log=True)
+        res = bp.estimate_mean(a, reference=250_000, log=True)
         assert res.point() == pytest.approx(np.exp(np.log(a).mean()), rel=0.01)
 
     def test_nonpositive_values_are_rejected(self):
         with pytest.raises(ValueError, match="to be positive"):
             bp.compare_means([1, 2, 0], [3, 4, 5], log=True)
         with pytest.raises(ValueError, match="reference must be positive"):
-            bp.mean([1, 2, 3], reference=0, log=True)
+            bp.estimate_mean([1, 2, 3], reference=0, log=True)
         with pytest.raises(ValueError, match="pass reference="):
-            bp.mean([1, 2, 3], log=True)
+            bp.estimate_mean([1, 2, 3], log=True)
 
 
 class TestForecast:
     def test_forecast_equals_the_textbook_prediction_interval(self):
         rng = np.random.default_rng(5)
         x = rng.normal(30, 8, 25)
-        forecast = bp.mean(x).predict()
+        forecast = bp.estimate_mean(x).predict()
         assert forecast.interval() == pytest.approx(forecast.frequentist_interval)
         n, m, s = x.size, x.mean(), x.std(ddof=1)
         half = stats.t.ppf(0.975, n - 1) * s * np.sqrt(1 + 1 / n)
@@ -381,8 +381,8 @@ class TestForecast:
     def test_log_forecast_is_back_transformed_exactly(self):
         rng = np.random.default_rng(6)
         x = rng.lognormal(3, 0.5, 30)
-        forecast = bp.mean(x, reference=20, log=True).predict()
+        forecast = bp.estimate_mean(x, reference=20, log=True).predict()
         lo, hi = forecast.interval()
-        logged = bp.mean(np.log(x)).predict().interval()
+        logged = bp.estimate_mean(np.log(x)).predict().interval()
         assert (lo, hi) == pytest.approx(tuple(np.exp(logged)))
         assert forecast.probability(">", hi) == pytest.approx(0.025)

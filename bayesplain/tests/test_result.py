@@ -44,7 +44,7 @@ class TestIntervals:
         assert (hdi[1] - hdi[0]) < (eti[1] - eti[0])
 
     def test_analytic_eti_used_when_a_posterior_exists(self):
-        res = bp.proportion(34, 220)
+        res = bp.estimate_proportion(34, 220)
         lo, hi = res.interval(kind="eti")
         assert lo == pytest.approx(res.posterior.ppf(0.025), abs=1e-12)
         assert hi == pytest.approx(res.posterior.ppf(0.975), abs=1e-12)
@@ -52,14 +52,14 @@ class TestIntervals:
     @pytest.mark.parametrize("level", [0, 1, -0.1, 95])
     def test_invalid_level_rejected(self, level):
         with pytest.raises(ValueError, match="between 0 and 1"):
-            bp.proportion(34, 220).interval(level=level)
+            bp.estimate_proportion(34, 220).interval(level=level)
 
     def test_invalid_kind_rejected(self):
         with pytest.raises(ValueError, match="hdi"):
-            bp.proportion(34, 220).interval(kind="quantile")
+            bp.estimate_proportion(34, 220).interval(kind="quantile")
 
     def test_wider_level_gives_wider_interval(self):
-        res = bp.proportion(34, 220)
+        res = bp.estimate_proportion(34, 220)
         narrow = np.diff(res.interval(level=0.5))[0]
         wide = np.diff(res.interval(level=0.99))[0]
         assert wide > narrow
@@ -158,7 +158,7 @@ class TestSensitivity:
         assert "Bayes factor is a different story" in flat(evictions.sensitivity())
 
     def test_small_samples_are_flagged_as_prior_dependent(self):
-        res = bp.proportion(3, 6, reference=0.5)
+        res = bp.estimate_proportion(3, 6, reference=0.5)
         text = flat(res.sensitivity())
         # With a symmetric posterior centered exactly on the reference, the
         # direction probability is 0.5 under every prior -- that is maximum
@@ -211,7 +211,7 @@ class TestSummary:
         assert "Monte Carlo error" in flat(evictions.summary())
 
     def test_says_so_when_exact(self):
-        text = flat(bp.proportion(34, 220).summary())
+        text = flat(bp.estimate_proportion(34, 220).summary())
         assert "exact" in text
         assert "Monte Carlo error" not in text
 
@@ -298,7 +298,7 @@ class TestPedagogy:
         def spread(n):
             successes = int(0.3 * n)
             points = [
-                bp.proportion(successes, n, prior=p).point()
+                bp.estimate_proportion(successes, n, prior=p).point()
                 for p in bp.priors.SENSITIVITY_LADDER
             ]
             return max(points) - min(points)
