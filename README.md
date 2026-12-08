@@ -111,7 +111,18 @@ differ. That is the lesson, not a coincidence to explain away.
 ## What you do with a Result
 
 Every analysis returns the same object with the same methods, so what you learn
-in week 2 still works in week 9.
+in week 2 still works in week 9. Every analysis also reads a data frame
+directly, in one argument order:
+
+```python
+bp.compare_proportions("evicted", by="district", data=df)
+bp.compare_means("rent", by="district", data=df)
+bp.contingency("severity", by="road_surface", data=df)
+bp.compare_estimates("median_income", moe="median_income_moe", labels="tract", data=acs)
+```
+
+Tables — `.pairwise()`, `.groups()`, `.sensitivity()`, `.effect_size()` — print
+as text and convert with `.to_frame()`.
 
 ```python
 res.probability(">", 0.05)     # P(the gap exceeds 5 points)
@@ -123,6 +134,9 @@ res.sensitivity()              # how the conclusion moves as the prior widens
 res.predict(n=100)             # forecast the next 100 cases, uncertainty included
 res.plot(kind="components")    # where the difference came from
 res.plot_kinds()               # what this particular result can draw
+res.effect_size()              # standardized effects, each with an interval
+res.report()                   # a methods-and-results paragraph to edit
+res.to_frame()                 # one tidy row, for pandas.concat and export
 res.to_dict()                  # autograding hook
 res.draws                      # ndarray, so you can compute anything
 res.bayes_factor()             # available, documented, never the headline
@@ -182,6 +196,7 @@ All built, tested, and documented.
 | `correlation` | Pearson r, Fisher-z interval | exact sampling density, grid + inverse CDF |
 | `regression` | t-test on the slope | closed-form Student-t posterior, or a normal prior on a grid; Zellner-Siow Bayes factor |
 | `compare_groups` | one-way ANOVA | pairwise-first, optional partial pooling with its spread integrated on a grid |
+| `compare_estimates` | the Census Bureau's z-test | published estimates with margins of error, as from the ACS; pairwise and pooled for 3+ |
 
 `proportion`, `rate`, `mean`, and `regression` also forecast the next
 observation with `.predict()`, next to the plug-in forecast that ignores the

@@ -56,12 +56,14 @@ from ._config import (
 )
 from ._contingency import SMALL_EFFECT_V, contingency
 from ._correlation import correlation
+from ._estimates import compare_estimates
 from ._groups import compare_groups
 from ._means import compare_means, mean
 from ._proportions import compare_proportions, proportion
 from ._rates import compare_rates, rate
 from ._regression import regression
-from .result import BayesFactor, Decision, Prediction, Result
+from .result import BayesFactor, Decision, Prediction, Result, Table
+from .teach import precision_planning, precision_planning_mean
 
 try:  # pragma: no cover - depends on install method
     from importlib.metadata import PackageNotFoundError, version
@@ -85,11 +87,16 @@ __all__ = [
     "correlation",
     "regression",
     "compare_groups",
+    "compare_estimates",
+    # planning
+    "precision_planning",
+    "precision_planning_mean",
     # result types
     "Result",
     "Decision",
     "BayesFactor",
     "Prediction",
+    "Table",
     # sub-packages
     "priors",
     "frequentist",

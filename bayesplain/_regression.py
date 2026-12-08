@@ -28,7 +28,7 @@ from ._config import get_draws, make_rng
 from ._frame import column
 from .core import normal_t
 from .core import regression as core_reg
-from .result import Prediction, Result, _missing_note
+from .result import Prediction, Result, _missing_note, _prior_phrase
 
 __all__ = ["regression"]
 
@@ -231,6 +231,17 @@ def regression(
         refit=_refit,
         prior_ladder=ladder,
         bf_prior=bf_resolved,
+        model=(
+            "a normal linear model with one predictor, the reference prior on "
+            "the intercept and the residual standard deviation, and "
+            f"{_prior_phrase(resolved)} on the slope"
+        ),
+        effects=lambda: [
+            (
+                "standardized slope (sd of y per sd of x)",
+                draws * a.std(ddof=1) / b.std(ddof=1),
+            )
+        ],
         n_draws=n_draws,
         notes=notes,
         next_steps=(

@@ -16,8 +16,9 @@ from scipy import stats
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
+from ._frame import binary, binary_by, column
 from .core import beta_binomial, dirichlet_multinomial, hierarchical
-from .result import Prediction, Result, _Report, _wrap
+from .result import Prediction, Result, _prior_phrase, _wrap
 
 __all__ = ["proportion", "compare_proportions"]
 
@@ -34,12 +35,13 @@ _ESTIMANDS = {
 
 
 def proportion(
-    successes: float,
-    n: float,
+    successes,
+    n=None,
     prior="uninformed",
     reference: float = 0.5,
     n_draws: int | None = None,
     seed="unset",
+    data=None,
 ) -> Result:
     """Estimate one unknown rate from counts.
 
@@ -50,9 +52,11 @@ def proportion(
 
     Parameters
     ----------
-    successes : int
-        Number of cases with the attribute of interest.
-    n : int
+    successes : int, array_like, or str
+        Number of cases with the attribute of interest. Or leave out ``n`` and
+        pass the yes/no outcomes themselves, one per case, or the name of a
+        column of them in ``data``; missing values are dropped.
+    n : int, optional
         Number of cases examined.
     prior : str, tuple, or BetaPrior, default 'uninformed'
         A preset name, an ``(a, b)`` pair, or the result of
@@ -68,6 +72,8 @@ def proportion(
     seed : int or None, optional
         Seed for those draws. Defaults to the package seed, so that a whole
         class sees identical digits.
+    data : data frame, optional
+        Where to look ``successes`` up when it is a column name.
 
     Returns
     -------
@@ -84,6 +90,12 @@ def proportion(
     >>> round(res.probability(">", 0.10), 3)
     0.996
 
+    From a column of yes/no outcomes:
+
+    >>> crashes = bp.datasets.load_collisions()
+    >>> bp.proportion("alcohol_involved", data=crashes).quantity
+    'rate of alcohol_involved (1,046 of 12,000)'
+
     Notes
     -----
     The 95% equal-tailed credible interval here will land very close to a
@@ -92,6 +104,15 @@ def proportion(
     *numbers* while licensing very different *sentences*, so the choice between
     them is rarely about arithmetic.
     """
+    successes, name = column(successes, data, "successes")
+    if n is None:
+        if np.ndim(successes) == 0:
+            raise ValueError(
+                "proportion() needs n, the number of cases, or the yes/no "
+                "outcomes themselves in place of a count."
+            )
+        outcomes = binary(successes)
+        successes, n = int(outcomes.sum()), int(outcomes.size)
     successes, n = beta_binomial.validate_counts(successes, n)
     resolved = priors.resolve_proportion(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
@@ -150,7 +171,11 @@ def proportion(
         )
 
     return Result(
-        quantity=f"rate ({successes} of {n})",
+        quantity=(
+            f"rate of {name} ({successes:,} of {n:,})"
+            if name
+            else f"rate ({successes} of {n})"
+        ),
         draws=draws,
         posterior=post,
         prior=resolved,
@@ -173,6 +198,11 @@ def proportion(
         predictor=_predictor,
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
+        model=(f"a binomial likelihood and {_prior_phrase(resolved)} on the rate"),
+        effects=lambda: [
+            ("difference from the reference (points)", (draws - reference) * 100),
+            ("ratio to the reference", draws / reference),
+        ],
         n_draws=n_draws,
         notes=notes,
     )
@@ -185,7 +215,7 @@ def proportion(
 
 def compare_proportions(
     successes,
-    n,
+    n=None,
     prior="uninformed",
     labels=None,
     estimand: str = "difference",
@@ -193,6 +223,8 @@ def compare_proportions(
     threshold: float = 0.0,
     n_draws: int | None = None,
     seed="unset",
+    by=None,
+    data=None,
 ) -> Result:
     """Compare a rate between two groups, or across several.
 
@@ -212,10 +244,12 @@ def compare_proportions(
 
     Parameters
     ----------
-    successes : array_like
-        Success counts, one per group: ``[x1, x2]``, or more.
-    n : array_like
-        Trial counts, one per group.
+    successes : array_like or str
+        Success counts, one per group: ``[x1, x2]``, or more. Or, with
+        ``by=``, the yes/no outcomes themselves, one per case, or the name of
+        a column of them in ``data``.
+    n : array_like, optional
+        Trial counts, one per group. Not used with ``by=``.
     prior : str, tuple, or BetaPrior, default 'uninformed'
         Prior applied to each group's rate independently.
     labels : sequence of str, optional
@@ -239,6 +273,13 @@ def compare_proportions(
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
         Seed for the draws.
+    by : array_like or str, optional
+        Group labels splitting the outcomes into groups, for data with one row
+        per case: ``compare_proportions("evicted", by="district", data=df)``.
+        Groups are taken in sorted order of their labels, so a difference is
+        second minus first.
+    data : data frame, optional
+        Where to look up ``successes`` and ``by`` when they are column names.
 
     Returns
     -------
@@ -261,6 +302,22 @@ def compare_proportions(
     >>> res.frequentist.pvalue > 0.05
     True
     """
+    if by is not None:
+        if n is not None:
+            raise ValueError(
+                "pass either n, with counts, or by=, with one outcome per "
+                "case, not both."
+            )
+        outcomes, _ = column(successes, data, "successes")
+        keys, by_name = column(by, data, "by")
+        names, successes, n = binary_by(outcomes, keys, by_name)
+        if labels is None:
+            labels = names
+    elif n is None:
+        raise ValueError(
+            "compare_proportions() needs n, the number of cases in each group, "
+            "or by=, naming the groups for one outcome per case."
+        )
     successes = np.asarray(successes)
     n = np.asarray(n)
     if successes.ndim != 1 or successes.shape != n.shape or successes.shape[0] < 2:
@@ -375,9 +432,26 @@ def compare_proportions(
         component_scale=100.0,
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
+        model=(
+            "independent binomial likelihoods and "
+            f"{_prior_phrase(resolved)} on each group's rate"
+        ),
+        effects=lambda: _two_rate_effects(post1, post2, n_draws, seed),
         n_draws=n_draws,
         notes=notes,
     )
+
+
+def _two_rate_effects(post1, post2, n_draws, seed):
+    """Difference, risk ratio, and odds ratio, from fresh draws of both rates."""
+    rng = make_rng(seed)
+    p1 = post1.rvs(size=n_draws, random_state=rng)
+    p2 = post2.rvs(size=n_draws, random_state=rng)
+    return [
+        ("difference in rate (percentage points)", (p2 - p1) * 100),
+        ("risk ratio", p2 / p1),
+        ("odds ratio", (p2 / (1 - p2)) / (p1 / (1 - p1))),
+    ]
 
 
 def _log_bf_two_rates(table, prior) -> float:
@@ -400,7 +474,7 @@ def _log_bf_two_rates(table, prior) -> float:
 
 def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed):
     """Compare three or more rates, optionally with partial pooling."""
-    from ._groups import _forest_plot, _pairwise_plot
+    from ._groups import _forest_plot, _make_groups_table, _pairwise_plot
 
     counts = [beta_binomial.validate_counts(s, t) for s, t in zip(successes, n)]
     x = np.array([c[0] for c in counts], dtype=float)
@@ -509,6 +583,20 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
             "compare_proportions has no single next observation to forecast. "
             "Run proportion() on the group you care about and call .predict()."
         ),
+        no_effect_reason=(
+            "with three or more groups the effect sizes are the pairwise "
+            "differences: .pairwise() reports each one with its interval, and "
+            ".groups() each group's rate."
+        ),
+        model=(
+            "independent binomial likelihoods, with the groups' rates partially "
+            "pooled through a beta population distribution: a flat prior on "
+            "the typical rate and a half-Cauchy(1) prior on the spread between "
+            "groups in log odds, both integrated on a grid"
+            if pool
+            else "independent binomial likelihoods and "
+            f"{_prior_phrase(resolved)} on each group's rate"
+        ),
         next_steps=(
             ".pairwise()  .plot(kind='forest')  compare_proportions(..., pool=True)"
         ),
@@ -518,6 +606,7 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
     result.group_scale = 100.0
     result.pooling = pooling
     result.pairwise = _make_rate_pairwise(result, x, t, resolved)
+    result.groups = _make_groups_table(result, scale=100.0, counts=t)
     result.custom_plots = {
         "forest": _forest_plot(result),
         "pairwise": _pairwise_plot(result),
@@ -528,10 +617,11 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
 def _make_rate_pairwise(result, x, t, resolved):
     """Build the ``.pairwise()`` method for a several-rate comparison."""
     from ._groups import POOLED_PAIRS_NOTE, UNPOOLED_PAIRS_NOTE
+    from .result import Table
 
     index = {name: i for i, name in enumerate(result.group_names)}
 
-    def pairwise(level: float = 0.95, only=None, rope=None) -> _Report:
+    def pairwise(level: float = 0.95, only=None, rope=None) -> Table:
         """Compare every pair of groups' rates, or only the pairs that matter.
 
         Parameters
@@ -577,15 +667,26 @@ def _make_rate_pairwise(result, x, t, resolved):
             f"{'P(1st>2nd)':>12}{'BF10':>10}",
             "-" * 85,
         ]
-        verdicts = []
+        verdicts, rows = [], []
         for a, b in pairs:
             diff = result.group_draws[a] - result.group_draws[b]
             lo, hi = np.quantile(diff, [tail, 1.0 - tail])
             prob = float((diff > 0).mean())
+            row = {
+                "first": a,
+                "second": b,
+                "difference": float(np.median(diff)),
+                "interval_low": float(lo),
+                "interval_high": float(hi),
+                "interval_level": level,
+                "probability_first_higher": prob,
+            }
+            rows.append(row)
             i, j = index[a], index[b]
             table = np.array([[x[i], t[i] - x[i]], [x[j], t[j] - x[j]]])
             with np.errstate(over="ignore"):
                 bf = float(np.exp(_log_bf_two_rates(table, resolved)))
+            row["bf10"] = bf
             span = f"{lo * 100:.1f} to {hi * 100:.1f}".replace("-", "−")
             middle = f"{np.median(diff) * 100:.1f}".replace("-", "−")
             lines.append(
@@ -600,6 +701,7 @@ def _make_rate_pairwise(result, x, t, resolved):
                     verdicts.append((a, b, "practically different"))
                 else:
                     verdicts.append((a, b, "too uncertain to call"))
+                row["rope_verdict"] = verdicts[-1][2]
         if rope is not None:
             low, high = sorted(float(v) for v in rope)
             lines += [
@@ -619,6 +721,6 @@ def _make_rate_pairwise(result, x, t, resolved):
                 "prior, not the pooled estimates.",
                 prefix="Also: ",
             )
-        return _Report("\n".join(lines))
+        return Table("\n".join(lines), rows)
 
     return pairwise

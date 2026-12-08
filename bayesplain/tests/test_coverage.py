@@ -315,3 +315,23 @@ def test_regression(informed):
         return covered(res.interval(LEVEL), slope), 1
 
     check(coverage(one, 400, 18))
+
+
+@pytest.mark.parametrize("pool", [False, True])
+def test_compare_estimates(pool):
+    # Published estimates scattered around true values with known standard
+    # errors, reported as 90% margins of error.
+    def one(rng):
+        truth = rng.normal(50_000, 3_000, 5)
+        se = rng.uniform(1_000, 4_000, 5)
+        est = rng.normal(truth, se)
+        res = bp.compare_estimates(
+            est, moe=1.6448536 * se, pool=pool, n_draws=DRAWS, seed=None
+        )
+        hits = sum(
+            covered(np.quantile(res.group_draws[g], [0.025, 0.975]), truth[i])
+            for i, g in enumerate(res.group_names)
+        )
+        return hits, 5
+
+    check(coverage(one, 200, 19))
