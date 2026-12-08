@@ -27,7 +27,7 @@ import numpy as np
 from .core import intervals
 from .frequentist import FrequentistTwin
 
-__all__ = ["Result", "Decision", "BayesFactor", "Prediction"]
+__all__ = ["Result", "Decision", "BayesFactor", "Prediction", "Table"]
 
 _RULE = "=" * 74
 _THIN = "-" * 74
@@ -99,6 +99,73 @@ class _Report:
 
     def __repr__(self) -> str:
         return self.text
+
+
+def _num(value: float) -> str:
+    """Format a table entry: whole numbers with commas once they are large."""
+    value = float(value)
+    if abs(value) >= 1e4 and np.isfinite(value):
+        return f"{value:,.0f}".replace("-", "−")
+    return f"{value:.4g}".replace("-", "−")
+
+
+def _prior_phrase(prior) -> str:
+    """Name a prior inside a sentence: 'a Beta(1, 1) prior', 'a flat prior'."""
+    if prior is None:
+        return "no prior"
+    if getattr(prior, "flat", False):
+        return "a flat prior"
+    label = getattr(prior, "label", str(prior))
+    form = label.split(" — ", 1)[-1]
+    if form.startswith("width "):
+        return f"a stretched-beta prior of {form}"
+    suffix = " on the log scale"
+    if form.endswith(suffix):
+        return f"a {form[: -len(suffix)]} prior{suffix}"
+    return f"a {form} prior"
+
+
+def _data_frame(rows):
+    """Build a pandas data frame, saying how to get pandas if it is missing."""
+    try:
+        import pandas as pd
+    except ImportError as err:  # pragma: no cover - depends on environment
+        raise ImportError(
+            "to_frame() needs pandas: pip install pandas, or "
+            "pip install bayesplain[data]."
+        ) from err
+    return pd.DataFrame(list(rows))
+
+
+class Table(_Report):
+    """A printed table that also holds its rows, for analysis or export.
+
+    What ``.pairwise()``, ``.sensitivity()``, ``.shares()``,
+    ``.effect_size()``, and ``.groups()`` return. It prints exactly as the
+    text it was built with; ``.to_frame()`` gives the same numbers as a data
+    frame, one row per line of the table, unrounded.
+
+    Parameters
+    ----------
+    text : str
+        The printed form.
+    rows : sequence of dict
+        One mapping per row of the table.
+    """
+
+    def __init__(self, text: str, rows) -> None:
+        super().__init__(text)
+        self.rows = [dict(row) for row in rows]
+
+    def to_frame(self):
+        """Return the rows as a pandas data frame.
+
+        Returns
+        -------
+        pandas.DataFrame
+            One row per line of the printed table.
+        """
+        return _data_frame(self.rows)
 
 
 def _wrap(text: str, prefix: str = "", width: int = 74) -> list[str]:
@@ -548,6 +615,15 @@ class Result:
         Set when ``prior`` does not enter the interval at all, saying what the
         interval's prior is instead. :meth:`sensitivity` then reports that
         rather than calling an unmoved interval robust.
+    model : str, optional
+        The model in words, for :meth:`report`: what the likelihood is and
+        what the priors are.
+    effects : callable, optional
+        ``effects() -> list of (name, draws)``, the effect sizes
+        :meth:`effect_size` reports. Called only when asked, with its own
+        random generator, so it never changes the draws above.
+    no_effect_reason : str, optional
+        Why :meth:`effect_size` is unavailable, when it is.
     n_draws : int, optional
         Number of draws taken; inferred from ``draws`` when omitted.
     notes : sequence of str, optional
@@ -587,6 +663,9 @@ class Result:
         prior_ladder: Sequence[Any] | None = None,
         bf_prior: Any = None,
         interval_prior_note: str = "",
+        model: str = "",
+        effects: Callable[[], list] | None = None,
+        no_effect_reason: str = "",
         n_draws: int | None = None,
         notes: Sequence[str] | None = None,
     ) -> None:
@@ -622,6 +701,9 @@ class Result:
         self.prior_ladder = tuple(prior_ladder) if prior_ladder else ()
         self.bf_prior = bf_prior
         self.interval_prior_note = interval_prior_note
+        self.model = model
+        self._effects = effects
+        self.no_effect_reason = no_effect_reason
         self.n_draws = int(n_draws) if n_draws is not None else int(self.draws.size)
         self.notes = tuple(notes) if notes else ()
 
@@ -1115,7 +1197,7 @@ class Result:
             f"{'prior':<30}{'95% interval':<21}{'P(dir)':>9}{'BF10':>12}",
             _THIN,
         ]
-        probs, bounds, bfs = [], [], []
+        probs, bounds, bfs, rows = [], [], [], []
         for spec in specs:
             res = self._refit(spec)
             lo, hi = res.interval()
@@ -1130,11 +1212,20 @@ class Result:
                 bfs.append(bf10)
                 bf = f"{bf10:.3g}"
             except NotImplementedError:
-                bf = "n/a"
-            lines += [f"{label:<30}{span:<21}{shown:>9.3f}{bf:>12}"]
+                bf10, bf = float("nan"), "n/a"
+            lines += [f"{label[:29]:<30}{span:<21}{shown:>9.3f}{bf:>12}"]
+            rows.append(
+                {
+                    "prior": label,
+                    "interval_low": lo,
+                    "interval_high": hi,
+                    "probability_of_direction": shown,
+                    "bf10": bf10,
+                }
+            )
 
         lines += [""] + self._sensitivity_verdict(probs, bounds, bfs)
-        return _Report("\n".join(lines))
+        return Table("\n".join(lines), rows)
 
     def _bayes_factor_verdict(self, bfs) -> list[str]:
         """Say how the Bayes factor moved over the priors tried, if it could."""
@@ -1261,13 +1352,13 @@ class Result:
     def _fmt(self, value: float) -> str:
         """Format a value in display units, with the unit appended."""
         scaled = float(value) * self.display_scale
-        text = f"{scaled:.{self.decimals}f}".replace("-", "−")
+        text = f"{scaled:,.{self.decimals}f}".replace("-", "−")
         return _join_unit(text, self.unit)
 
     def _fmt_range(self, low: float, high: float) -> str:
         """Format an interval with the unit stated once, at the end."""
-        lo = f"{float(low) * self.display_scale:.{self.decimals}f}"
-        hi = f"{float(high) * self.display_scale:.{self.decimals}f}"
+        lo = f"{float(low) * self.display_scale:,.{self.decimals}f}"
+        hi = f"{float(high) * self.display_scale:,.{self.decimals}f}"
         lo, hi = lo.replace("-", "−"), hi.replace("-", "−")
         return _join_unit(f"{lo} to {hi}", self.unit)
 
@@ -1420,6 +1511,177 @@ class Result:
             if self.frequentist.interval is not None:
                 out["ci_low"], out["ci_high"] = self.frequentist.interval
         return out
+
+    def to_frame(self, level: float = 0.95):
+        """Return the headline numbers as a one-row pandas data frame.
+
+        The same numbers as :meth:`to_dict`, as a table, so results from
+        several analyses can be stacked with ``pandas.concat`` and written
+        out.
+
+        Parameters
+        ----------
+        level : float, default 0.95
+            Credible level for the reported interval.
+
+        Returns
+        -------
+        pandas.DataFrame
+            One row.
+        """
+        row = self.to_dict(level=level)
+        row["interval_kind"] = "hdi"
+        return _data_frame([row])
+
+    def effect_size(self, level: float = 0.95) -> Table:
+        """Report standardized effect sizes, each with a credible interval.
+
+        What it reports depends on the analysis: the standardized difference
+        for averages, the difference, risk ratio, and odds ratio for two
+        proportions, the standardized slope for a line. Each comes from the
+        same posterior as the headline, so its interval means the same thing.
+
+        Parameters
+        ----------
+        level : float, default 0.95
+            Credible level.
+
+        Returns
+        -------
+        Table
+            One row per effect size; ``.to_frame()`` for a data frame.
+
+        Raises
+        ------
+        NotImplementedError
+            If the analysis has no effect size beyond its headline.
+        """
+        if self._effects is None:
+            raise NotImplementedError(
+                self.no_effect_reason
+                or f"{self.analysis or 'this analysis'} reports no effect size "
+                "beyond its headline quantity, which already is one."
+            )
+        pct = f"{level:.0%}"
+        lines = [
+            "EFFECT SIZES",
+            "",
+            f"{'effect':<44}{'estimate':>10}{pct + ' interval':>20}",
+            "-" * 74,
+        ]
+        rows = []
+        for name, draws in self._effects():
+            draws = np.asarray(draws, dtype=float)
+            draws = draws[np.isfinite(draws)]
+            lo, hi = intervals.hdi_from_draws(draws, level)
+            middle = float(np.median(draws))
+            span = f"{_num(lo)} to {_num(hi)}"
+            lines.append(f"{name[:43]:<44}{_num(middle):>10}{span:>20}")
+            rows.append(
+                {
+                    "effect": name,
+                    "estimate": middle,
+                    "interval_low": lo,
+                    "interval_high": hi,
+                    "interval_level": level,
+                }
+            )
+        lines += [""] + _wrap(
+            "Medians and highest-density intervals of the posterior, from the "
+            "same model as the headline.",
+            prefix="Note: ",
+        )
+        return Table("\n".join(lines), rows)
+
+    def report(
+        self, level: float = 0.95, kind: str = "hdi", bayes_factor: bool = False
+    ) -> _Report:
+        """Write the result as a paragraph for the methods and results sections.
+
+        Names the package and version, the model and prior, how the posterior
+        was computed, the estimate with its interval, and the conventional
+        test beside it. Edit it; do not paste it unread. It is a starting
+        point that gets every number and every assumption right, not prose
+        tuned to a particular paper.
+
+        Parameters
+        ----------
+        level : float, default 0.95
+            Credible and confidence level.
+        kind : {'hdi', 'eti'}, default 'hdi'
+            Interval type.
+        bayes_factor : bool, default False
+            Add a sentence reporting the Bayes factor and its prior.
+
+        Returns
+        -------
+        _Report
+            Printable text.
+        """
+        from . import __version__
+
+        lo, hi = self.interval(level=level, kind=kind)
+        name = "highest-density" if kind == "hdi" else "equal-tailed"
+        pct = f"{level:.0%}"
+        subject = self.quantity[0].upper() + self.quantity[1:]
+        model = self.model or "the model described in the package documentation"
+        sentences = [
+            f"{subject} was estimated with bayesplain {__version__} "
+            f"(Knaap, 2026; doi:10.5281/zenodo.22801019), using {model}."
+        ]
+        if self.exact:
+            sentences.append("The posterior is available in closed form.")
+        else:
+            sentences.append(
+                f"Summaries are computed from {self.n_draws:,} independent "
+                "posterior draws."
+            )
+        estimate = (
+            f"The posterior median was {self._fmt(self.point())}, with a {pct} "
+            f"{name} credible interval of {self._fmt_range(lo, hi)}"
+        )
+        prob = self.probability(">", self.direction_reference)
+        if self.quantity.startswith("spread"):
+            estimate += "; each pair of groups is compared in .pairwise()."
+        elif self.is_comparison:
+            side = self.higher_label if prob >= 0.5 else self.lower_label
+            estimate += (
+                f"; the posterior probability that {side} is higher was "
+                f"{max(prob, 1 - prob):.3f}."
+            )
+        else:
+            estimate += (
+                f"; the posterior probability that it exceeds "
+                f"{self._fmt(self.direction_reference)} was {prob:.3f}."
+            )
+        sentences.append(estimate)
+        f = self.frequentist
+        if f is not None:
+            dof = f"({_fmt_dof(f.dof)})" if f.dof is not None else ""
+            first = f.test.split(" ", 1)[0]
+            article = (
+                ""
+                if first.endswith("'s")
+                else ("an " if first[0].lower() in "aeiou" else "a ")
+            )
+            text = (
+                f"For comparison, {article}{f.test} gave {f.statistic_name}{dof} "
+                f"= {f.statistic:.3g}, p = {f.pvalue:.3g}"
+            )
+            if f.interval is not None:
+                text += (
+                    f", with a {f.interval_level:.0%} confidence interval of "
+                    f"{self._fmt_range(*f.interval)}"
+                )
+            sentences.append(text + ".")
+        if bayes_factor:
+            bf = self.bayes_factor()
+            prior = self.bf_prior if self.bf_prior is not None else self.prior
+            sentences.append(
+                f"The Bayes factor for {self.bf_alternative}, under "
+                f"{_prior_phrase(prior)}, was BF10 = {bf.bf10:.3g}."
+            )
+        return _Report("\n".join(_wrap(" ".join(sentences))))
 
     # -- plotting ----------------------------------------------------------
 

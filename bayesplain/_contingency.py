@@ -26,8 +26,9 @@ import numpy as np
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
+from ._frame import column, crosstab
 from .core import dirichlet_multinomial as dm
-from .result import Result
+from .result import Result, _prior_phrase
 
 __all__ = ["contingency"]
 
@@ -50,15 +51,19 @@ def contingency(
     col_labels=None,
     n_draws: int | None = None,
     seed="unset",
+    by=None,
+    data=None,
 ) -> Result:
     """Test whether the rows and columns of a table are related.
 
     Parameters
     ----------
-    table : array_like
+    table : array_like or str
         Counts, shape ``(R, C)``. Rows are the groups you sampled; columns are
         the categories you counted within each group. A pandas crosstab works
-        directly, and its labels are picked up automatically.
+        directly, and its labels are picked up automatically. Or, with
+        ``by=``, the category of each case, or the name of a column of them
+        in ``data``, which is tallied for you.
     prior : str, float, or ConcentrationPrior, default 'uninformed'
         Dirichlet concentration over the cells, used by the Bayes factor and
         by the log odds ratio of a 2x2 table. The interval for Cramér's V does
@@ -86,6 +91,12 @@ def contingency(
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
         Seed for the draws.
+    by : array_like or str, optional
+        The group of each case, which become the rows:
+        ``contingency("severity", by="road_surface", data=df)``. Cases missing
+        either label are dropped, and both are taken in sorted order.
+    data : data frame, optional
+        Where to look up ``table`` and ``by`` when they are column names.
 
     Returns
     -------
@@ -114,6 +125,17 @@ def contingency(
     The Bayes factor is validated against the published values in Jamil et al.
     (2017) for all four sampling schemes.
     """
+    if by is not None:
+        outcome, outcome_name = column(table, data, "table")
+        keys, by_name = column(by, data, "by")
+        rows, cols, table = crosstab(keys, outcome, by_name, outcome_name)
+        row_labels = rows if row_labels is None else row_labels
+        col_labels = cols if col_labels is None else col_labels
+    elif isinstance(table, str):
+        raise ValueError(
+            f"table={table!r} looks like a column name. Pass by= naming the "
+            "column that holds each case's group, and data= the frame."
+        )
     row_labels, col_labels, counts = _read_table(table, row_labels, col_labels)
     resolved = priors.resolve_table(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
@@ -216,6 +238,20 @@ def contingency(
             if effect == "log_odds_ratio"
             else "the interval for Cramér's V uses a prior centred on "
             "independence, whose strength is learned from the table."
+        ),
+        model=(
+            "a multinomial likelihood over the cells of the table and "
+            f"{_prior_phrase(resolved)} on the cell probabilities"
+            if effect == "log_odds_ratio"
+            else "a multinomial likelihood over the cells of the table and a "
+            "Dirichlet prior centred on independence, its concentration "
+            "integrated over on a grid under a prior flat in "
+            "1/√(concentration + 1)"
+        ),
+        effects=(
+            (lambda: [("odds ratio", np.exp(draws)), ("log odds ratio", draws)])
+            if effect == "log_odds_ratio"
+            else (lambda: [("Cramér's V", draws)])
         ),
         n_draws=n_draws,
         notes=notes,

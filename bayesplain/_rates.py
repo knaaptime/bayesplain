@@ -23,8 +23,9 @@ from scipy import stats
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
+from ._frame import column, levels
 from .core import gamma_poisson as gp
-from .result import Prediction, Result
+from .result import Prediction, Result, _prior_phrase
 
 __all__ = ["rate", "compare_rates"]
 
@@ -40,6 +41,55 @@ def _decimals_for(value: float) -> int:
     if not np.isfinite(value) or value <= 0:
         return 2
     return int(min(6, max(2, 2 - np.floor(np.log10(value)))))
+
+
+def _read_columns(events, exposure, data):
+    """Look up event and exposure columns by name, dropping incomplete rows."""
+    events, name = column(events, data, "events")
+    if isinstance(exposure, str):
+        exposure, _ = column(exposure, data, "exposure")
+    if name is None:
+        return events, exposure, None
+    y = np.asarray(events, dtype=float).ravel()
+    t = np.asarray(exposure, dtype=float).ravel()
+    keep = np.isfinite(y) & (np.isfinite(t) if t.size == y.size else True)
+    if t.size == y.size:
+        t = t[keep]
+    return y[keep], t, name
+
+
+def _rates_by(events, exposure, by, data, labels):
+    """Total the events and exposure within each of two groups."""
+    y, _ = column(events, data, "events")
+    y = np.asarray(y, dtype=float).ravel()
+    if exposure is None:
+        t = np.ones_like(y)
+    elif isinstance(exposure, str):
+        t = np.asarray(column(exposure, data, "exposure")[0], dtype=float).ravel()
+    else:
+        t = np.broadcast_to(np.asarray(exposure, dtype=float), y.shape).ravel()
+    keys, by_name = column(by, data, "by")
+    keys = np.asarray(keys, dtype=object).ravel()
+    if keys.size != y.size or t.size != y.size:
+        raise ValueError(
+            "events, exposure, and by= must have one entry per row; got "
+            f"{y.size}, {t.size}, and {keys.size}."
+        )
+    keep = np.isfinite(y) & np.isfinite(t)
+    found, names = levels(keys[keep], by_name)
+    if len(found) != 2:
+        raise ValueError(
+            f"by= must split the data into exactly two groups, but it gives "
+            f"{len(found)}: {', '.join(names[:8])}."
+        )
+    totals = [
+        (y[keep][keys[keep] == g].sum(), t[keep][keys[keep] == g].sum()) for g in found
+    ]
+    return (
+        [totals[0][0], totals[1][0]],
+        [totals[0][1], totals[1][1]],
+        names if labels is None else labels,
+    )
 
 
 def _read_periods(events, exposure):
@@ -93,6 +143,7 @@ def rate(
     unit: str = "",
     n_draws: int | None = None,
     seed="unset",
+    data=None,
 ) -> Result:
     """Estimate one rate of events per unit of exposure.
 
@@ -126,6 +177,10 @@ def rate(
         Draws to take. Defaults to the package setting.
     seed : int or None, optional
         Seed for those draws.
+    data : data frame, optional
+        Where to look up ``events`` and ``exposure`` when they are column
+        names, one row per period. Rows missing either are dropped. The
+        column name becomes the label unless ``label`` is given.
 
     Returns
     -------
@@ -153,6 +208,8 @@ def rate(
             "average, last year's figure, a target. It is not optional because "
             "a rate has no neutral default the way a proportion has 50%."
         )
+    events, exposure, name = _read_columns(events, exposure, data)
+    label = label or name or ""
     y_periods, t_periods = _read_periods(events, exposure)
     events_total = int(y_periods.sum())
     exposure_total = float(t_periods.sum())
@@ -238,6 +295,8 @@ def rate(
         predictor=_predictor,
         refit=_refit,
         prior_ladder=priors.RATE_SENSITIVITY_LADDER,
+        model=f"a Poisson likelihood and {_prior_phrase(resolved)} on the rate",
+        effects=lambda: [("ratio to the reference", draws / reference)],
         n_draws=n_draws,
         notes=notes,
         next_steps=(".probability('>', x)  .predict(exposure=1)  .sensitivity()"),
@@ -251,13 +310,15 @@ def rate(
 
 def compare_rates(
     events,
-    exposure=(1.0, 1.0),
+    exposure=None,
     prior="jeffreys",
     labels=None,
     estimand: str = "ratio",
     unit: str = "",
     n_draws: int | None = None,
     seed="unset",
+    by=None,
+    data=None,
 ) -> Result:
     """Compare the rate of events between two groups.
 
@@ -267,12 +328,15 @@ def compare_rates(
 
     Parameters
     ----------
-    events : array_like
-        Two event counts, ``[y1, y2]``.
-    exposure : array_like, default (1.0, 1.0)
+    events : array_like or str
+        Two event counts, ``[y1, y2]``. Or, with ``by=``, one count per row,
+        or the name of a column of them in ``data``.
+    exposure : array_like or str, optional
         Two exposures, ``[t1, t2]``, in the same units. Unequal exposure is
         the whole reason to compare rates rather than counts: 40 crashes in
-        ten years is a lower rate than 12 in two.
+        ten years is a lower rate than 12 in two. Defaults to one unit for
+        each group. With ``by=``, one exposure per row or a column name; left
+        out, each row counts as one unit.
     prior : str, tuple, or RatePrior, default 'jeffreys'
         Prior applied to each group's rate.
     labels : sequence of str, optional
@@ -287,6 +351,13 @@ def compare_rates(
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
         Seed for the draws.
+    by : array_like or str, optional
+        Group labels for data with one row per period or site, splitting it
+        into exactly two groups, taken in sorted order:
+        ``compare_rates("crashes", exposure="years", by="period", data=df)``.
+    data : data frame, optional
+        Where to look up ``events``, ``exposure``, and ``by`` when they are
+        column names.
 
     Returns
     -------
@@ -308,6 +379,10 @@ def compare_rates(
     >>> round(res.probability("<", 1.0), 3)
     0.931
     """
+    if by is not None:
+        events, exposure, labels = _rates_by(events, exposure, by, data, labels)
+    elif exposure is None:
+        exposure = (1.0, 1.0)
     events = np.asarray(events)
     exposure = np.asarray(exposure)
     if events.shape != (2,) or exposure.shape != (2,):
@@ -401,6 +476,11 @@ def compare_rates(
         component_scale=1.0,
         refit=_refit,
         prior_ladder=priors.RATE_SENSITIVITY_LADDER,
+        model=(
+            "independent Poisson likelihoods and "
+            f"{_prior_phrase(resolved)} on each group's rate"
+        ),
+        effects=lambda: _rate_effects(post1, post2, n_draws, seed),
         n_draws=n_draws,
         notes=notes,
         no_predict_reason=(
@@ -408,3 +488,11 @@ def compare_rates(
             "rate() on each group and call .predict() on each."
         ),
     )
+
+
+def _rate_effects(post1, post2, n_draws, seed):
+    """Rate ratio and difference, from fresh draws of both rates."""
+    rng = make_rng(seed)
+    r1 = post1.rvs(size=n_draws, random_state=rng)
+    r2 = post2.rvs(size=n_draws, random_state=rng)
+    return [("rate ratio", r2 / r1), ("difference in rate", r2 - r1)]

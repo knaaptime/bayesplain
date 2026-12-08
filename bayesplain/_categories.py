@@ -27,8 +27,9 @@ import numpy as np
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
+from ._frame import column
 from .core import dirichlet_multinomial as dm
-from .result import Result, _Report, _wrap
+from .result import Result, Table, _wrap
 
 __all__ = ["categories", "SMALL_EFFECT_W"]
 
@@ -40,23 +41,25 @@ SMALL_EFFECT_W = 0.1
 
 
 def categories(
-    data,
+    x=None,
     expected=None,
     prior="uninformed",
     labels=None,
     threshold: float | None = None,
     n_draws: int | None = None,
     seed="unset",
+    data=None,
 ) -> Result:
     """Compare how one categorical variable splits against expected shares.
 
     Parameters
     ----------
-    data : array_like, mapping, or pandas Series
+    x : array_like, mapping, pandas Series, or str
         Either the counts in each category -- a list of numbers, a
         ``{category: count}`` mapping, or the output of
         ``Series.value_counts()`` -- or the raw observations themselves, one
-        label per case, which are tallied for you.
+        label per case, which are tallied for you; or the name of a column of
+        them in ``data``.
     expected : array_like or mapping, optional
         The shares each category should hold. Defaults to equal shares.
         Given as shares or as counts (it is normalised), in the same order as
@@ -77,6 +80,8 @@ def categories(
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
         Seed for the draws.
+    data : data frame, optional
+        Where to look ``x`` up when it is a column name.
 
     Returns
     -------
@@ -103,7 +108,10 @@ def categories(
     largest of seven counts runs high by chance. Its interval still includes
     an even share.
     """
-    names, counts = _read_counts(data, labels)
+    if x is None:  # categories(data=counts), the form before 0.3.0
+        x, data = data, None
+    x, _ = column(x, data, "x")
+    names, counts = _read_counts(x, labels)
     shares0 = _read_expected(expected, names)
     resolved = priors.resolve_table(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
@@ -185,6 +193,12 @@ def categories(
             "the intervals use a prior centred on the expected shares, whose "
             "strength is learned from the data."
         ),
+        model=(
+            "a multinomial likelihood and a Dirichlet prior centred on the "
+            "expected shares, its concentration integrated over on a grid "
+            "under a prior flat in 1/√(concentration + 1)"
+        ),
+        effects=lambda: [("Cohen's w", w_draws)],
         n_draws=n_draws,
         notes=notes,
         next_steps=".shares()  .plot(kind='shares')  .sensitivity()",
@@ -325,14 +339,14 @@ def _shares_table(names, counts, shares0, marginals, level: float = 0.95):
 def _make_shares_report(table):
     """Build the ``.shares()`` method bound to this result."""
 
-    def shares() -> _Report:
+    def shares() -> Table:
         """Each category's share, with its interval, against the expected share.
 
         Returns
         -------
-        _Report
-            One row per category. Categories whose interval excludes the
-            expected share are marked.
+        Table
+            One row per category; ``.to_frame()`` for a data frame.
+            Categories whose interval excludes the expected share are marked.
         """
         header = (
             f"{'category':<18}{'count':>7}{'expected':>10}{'estimate':>10}"
@@ -358,7 +372,8 @@ def _make_shares_report(table):
             "without a correction for looking at several categories.",
             prefix="Note: ",
         )
-        return _Report("\n".join(lines))
+        rows = [{"category": name, **row} for name, row in table.items()]
+        return Table("\n".join(lines), rows)
 
     return shares
 

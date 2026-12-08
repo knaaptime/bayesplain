@@ -37,13 +37,13 @@ from . import frequentist
 from ._config import get_draws, make_rng
 from ._frame import column, split_by
 from .core import hierarchical, normal_t
-from .result import Result, _missing_note, _Report, _wrap
+from .result import Result, Table, _missing_note, _num, _wrap
 
 __all__ = ["compare_groups"]
 
 
 def compare_groups(
-    data,
+    x=None,
     by=None,
     labels=None,
     pool: bool = False,
@@ -52,19 +52,20 @@ def compare_groups(
     n_draws: int | None = None,
     seed="unset",
     values: str | None = None,
+    data=None,
 ) -> Result:
     """Compare the averages of three or more groups.
 
     Parameters
     ----------
-    data : mapping, sequence of array_like, or array_like
+    x : mapping, sequence of array_like, array_like, or str
         The observations. Accepts a ``{name: values}`` mapping, a sequence of
-        arrays (one per group), or a flat array of values paired with ``by``.
-        A pandas Series or DataFrame column works with ``by`` as well.
+        arrays (one per group), a flat array of values paired with ``by``, or
+        the name of a column in ``data``:
+        ``compare_groups("rent", by="district", data=df)``.
     by : array_like or str, optional
-        Group label for each observation, when ``data`` is a flat array; or,
-        when ``data`` is a data frame, the name of the column holding the
-        labels.
+        Group label for each observation, or the name of the column holding
+        the labels.
     labels : sequence of str, optional
         Group names, when they cannot be read from ``data``.
     pool : bool, default False
@@ -84,8 +85,11 @@ def compare_groups(
     seed : int or None, optional
         Seed for the draws.
     values : str, optional
-        With a data frame as ``data``, the column holding the observations:
+        The form before 0.3.0, still accepted: a data frame as ``x`` and the
+        column holding the observations here,
         ``compare_groups(df, by="district", values="rent")``.
+    data : data frame, optional
+        Where to look up ``x`` and ``by`` when they are column names.
 
     Returns
     -------
@@ -109,18 +113,25 @@ def compare_groups(
     3
     >>> print(res.pairwise())          # doctest: +SKIP
     """
+    if x is None:  # compare_groups(data={...}), the form before 0.3.0
+        x, data = data, None
+    frame = data
+    if isinstance(x, str):
+        values, frame = x, data
+    elif values is not None:
+        frame = x
     if values is not None or isinstance(by, str):
         if values is None or not isinstance(by, str):
             raise ValueError(
                 "with a data frame, name both columns: "
-                "compare_groups(df, by='group column', values='value column')."
+                "compare_groups('value column', by='group column', data=df)."
             )
-        observations, _ = column(values, data, "values")
-        keys, by_name = column(by, data, "by")
+        observations, _ = column(values, frame, "values")
+        keys, by_name = column(by, frame, "by")
         names, samples = split_by(observations, keys, by_name)
         samples = [np.asarray(s, dtype=float) for s in samples]
     else:
-        names, samples = _read_groups(data, by, labels)
+        names, samples = _read_groups(x, by, labels)
     n_groups = len(names)
     if n_groups < 3:
         raise ValueError(
@@ -193,7 +204,24 @@ def compare_groups(
             "care about."
         ),
         next_steps=(
-            ".pairwise()  .plot(kind='forest')  compare_groups(..., pool=True)"
+            ".pairwise()  .groups()  .plot(kind='forest')  "
+            "compare_groups(..., pool=True)"
+        ),
+        no_effect_reason=(
+            "with three or more groups the effect sizes are the pairwise "
+            "differences: .pairwise() reports each one with its interval, and "
+            ".groups() each group's average."
+        ),
+        model=(
+            "independent normal likelihoods for the groups, the reference "
+            "prior on each group's standard deviation, and the group averages "
+            "partially pooled through a normal population distribution with a "
+            "flat prior on its mean and its standard deviation, the latter "
+            "integrated on a grid; each group's standard error was treated as "
+            "known after widening it for small samples"
+            if pool
+            else "independent normal likelihoods for the groups and the "
+            "reference prior on each group's average and standard deviation"
         ),
     )
 
@@ -205,6 +233,7 @@ def compare_groups(
     result.group_sds = sds
     result.pooling = pooling
     result.pairwise = _make_pairwise(result)
+    result.groups = _make_groups_table(result)
     result.custom_plots = {
         "forest": _forest_plot(result),
         "pairwise": _pairwise_plot(result),
@@ -316,7 +345,7 @@ UNPOOLED_PAIRS_NOTE = (
 def _make_pairwise(result):
     """Build the ``.pairwise()`` method bound to this result."""
 
-    def pairwise(level: float = 0.95, only=None, rope=None) -> _Report:
+    def pairwise(level: float = 0.95, only=None, rope=None) -> Table:
         """Compare every pair of groups, or only the pairs that matter.
 
         Parameters
@@ -335,7 +364,7 @@ def _make_pairwise(result):
 
         Returns
         -------
-        _Report
+        Table
             A table with, for each pair, the estimated difference, its credible
             interval, the probability that the first group is higher, and a
             JZS Bayes factor for that pair.
@@ -373,10 +402,20 @@ def _make_pairwise(result):
         ]
 
         index = {name: i for i, name in enumerate(names)}
+        rows = {}
         for a, b in pairs:
             diff = result.group_draws[a] - result.group_draws[b]
             lo, hi = np.quantile(diff, [(1 - level) / 2, 1 - (1 - level) / 2])
             prob = float((diff > 0).mean())
+            rows[(a, b)] = {
+                "first": a,
+                "second": b,
+                "difference": float(np.median(diff)),
+                "interval_low": float(lo),
+                "interval_high": float(hi),
+                "interval_level": level,
+                "probability_first_higher": prob,
+            }
             label = f"{a} − {b}"
             span = f"{lo:.2f} to {hi:.2f}"
             lines.append(
@@ -409,6 +448,7 @@ def _make_pairwise(result):
                 else ("favours no difference" if bf < 1 / 3 else "inconclusive")
             )
             lines.append(f"{(a + ' − ' + b)[:29]:<30}{bf:>12.3g}   {verdict}")
+            rows[(a, b)]["bf10"] = float(bf)
 
         if rope is not None:
             low, high = sorted(float(v) for v in rope)
@@ -423,6 +463,7 @@ def _make_pairwise(result):
                 else:
                     verdict = "too uncertain to call"
                 lines.append(f"{a + ' − ' + b:<30}{verdict}")
+                rows[(a, b)]["rope_verdict"] = verdict
 
         lines += [""]
         lines += _wrap(
@@ -436,9 +477,77 @@ def _make_pairwise(result):
             "Welch's t.",
             prefix="Also: ",
         )
-        return _Report("\n".join(lines))
+        return Table("\n".join(lines), rows.values())
 
     return pairwise
+
+
+def _make_groups_table(result, scale: float = 1.0, counts=None):
+    """Build the ``.groups()`` method: each group's own estimate."""
+
+    def groups(level: float = 0.95) -> Table:
+        """Each group's estimate, with its credible interval.
+
+        Parameters
+        ----------
+        level : float, default 0.95
+            Credible level.
+
+        Returns
+        -------
+        Table
+            One row per group, partially pooled if the analysis was;
+            ``.to_frame()`` for a data frame.
+        """
+        tail = (1.0 - level) / 2.0
+        pct = f"{level:.0%}"
+        pooled = result.pooling is not None
+        sizes = counts if counts is not None else result.group_sizes
+        has_n = sizes is not None
+        lines = [
+            "EACH GROUP" + (" (partially pooled)" if pooled else ""),
+            "",
+            f"{'group':<26}"
+            + (f"{'n':>8}" if has_n else "")
+            + f"{'estimate':>12}{pct + ' interval':>26}"
+            + (f"{'weight':>8}" if pooled else ""),
+            "-" * (64 + 8 * has_n + 8 * pooled),
+        ]
+        rows = []
+        for i, name in enumerate(result.group_names):
+            draws = result.group_draws[name]
+            lo, mid, hi = np.quantile(draws, [tail, 0.5, 1.0 - tail])
+            row = {"group": name}
+            if has_n:
+                row["n"] = float(sizes[i])
+            row.update(
+                estimate=float(mid),
+                interval_low=float(lo),
+                interval_high=float(hi),
+                interval_level=level,
+            )
+            line = (
+                f"{name[:25]:<26}"
+                + (f"{sizes[i]:>8,.0f}" if has_n else "")
+                + f"{_num(mid * scale):>12}"
+                + f"{f'{_num(lo * scale)} to {_num(hi * scale)}':>26}"
+            )
+            if pooled:
+                row["weight"] = float(result.pooling["weights"][i])
+                line += f"{row['weight']:>8.2f}"
+            rows.append(row)
+            lines.append(line)
+        if scale == 100.0:
+            lines += ["", "Estimates are percentages."]
+        if pooled:
+            lines += [""] + _wrap(
+                "weight is the share of its own estimate each group keeps; the "
+                "rest comes from the overall average.",
+                prefix="Note: ",
+            )
+        return Table("\n".join(lines), rows)
+
+    return groups
 
 
 def _two_sample_t(mean1, sd1, n1, mean2, sd2, n2) -> float:
