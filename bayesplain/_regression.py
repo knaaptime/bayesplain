@@ -7,9 +7,11 @@ line, in unitless terms; a slope says how much the outcome changes per unit of
 the predictor, in the units a decision is made in -- dollars per square foot,
 minutes per mile.
 
-Under the reference prior the slope's posterior is an exact Student-t, and its
-interval coincides with the confidence interval. So does the forecast for a
-new observation, which coincides with the textbook prediction interval.
+Under the default reference prior the slope's posterior is an exact Student-t,
+and its interval coincides with the confidence interval. So does the forecast
+for a new observation, which coincides with the textbook prediction interval.
+A normal prior on the slope, ``prior=(mean, sd)``, is combined with the data on
+a fine grid.
 
 This stops at one predictor on purpose. See :doc:`/scope`.
 """
@@ -34,10 +36,11 @@ __all__ = ["regression"]
 def regression(
     x,
     y,
-    prior="conventional",
+    prior="reference",
     labels=None,
     unit: str = "",
     reference: float = 0.0,
+    bf_prior="conventional",
     n_draws: int | None = None,
     seed="unset",
     data=None,
@@ -49,9 +52,11 @@ def regression(
     x, y : array_like or str
         Predictor and outcome, or the names of two columns in ``data``. Rows
         where either is missing are dropped, and the summary says how many.
-    prior : str, float, or EffectSizePrior, default 'conventional'
-        Cauchy prior on the standardised slope. Affects the Bayes factor
-        only; the posterior and credible interval do not depend on it.
+    prior : 'reference', tuple, or NormalPrior, default 'reference'
+        Prior on the slope, in the units of ``y`` per unit of ``x``.
+        ``'reference'`` is flat. A ``(mean, sd)`` pair is a normal prior:
+        ``(150, 25)`` says an earlier study put the slope near 150, give or
+        take 50.
     labels : sequence of str, optional
         Names of the predictor and the outcome, used in output.
     unit : str, optional
@@ -59,6 +64,9 @@ def regression(
     reference : float, default 0.0
         The slope to compare against. Zero means "no relationship"; set a
         policy-relevant value when one exists.
+    bf_prior : str, float, or EffectSizePrior, default 'conventional'
+        Cauchy prior on the standardised slope, used by the Bayes factor only.
+        R's ``regressionBF`` uses 0.354.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -93,7 +101,8 @@ def regression(
     if labels is None and x_name and y_name:
         labels = (x_name, y_name)
     fit = core_reg.fit_line(x, y)
-    resolved = priors.resolve_effect_size(prior)
+    resolved = priors.resolve_location(prior)
+    bf_resolved = priors.resolve_effect_size(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -104,13 +113,25 @@ def regression(
         raise ValueError(f"labels needs exactly two names, got {len(labels)}.")
 
     post = core_reg.slope_posterior(fit)
-    draws = post.rvs(size=n_draws, random_state=rng)
+    if resolved.flat:
+        draws = post.rvs(size=n_draws, random_state=rng)
+    else:
+        draws = normal_t.informed_draws(
+            post.logpdf,
+            fit.slope,
+            fit.slope_se,
+            resolved.mean,
+            resolved.sd,
+            size=n_draws,
+            rng=rng,
+        )
+        post = None
     twin = frequentist.simple_regression(x, y)
     if reference != 0.0:
         # The twin's p-value is for a zero slope; rebuild it for the reference.
         t_ref = (fit.slope - reference) / fit.slope_se
         twin = _retarget(twin, t_ref, fit.n - 2, reference)
-    log_bf10 = _log_bf(fit, reference, resolved.scale)
+    log_bf10 = _log_bf(fit, reference, bf_resolved.scale)
 
     a = np.asarray(x, dtype=float).ravel()
     b = np.asarray(y, dtype=float).ravel()
@@ -166,9 +187,16 @@ def regression(
             labels=labels,
             unit=unit,
             reference=reference,
+            bf_prior=bf_resolved,
             n_draws=n_draws,
             seed=seed,
         )
+
+    # One standardised unit of slope: a change of one sd in x moving y by one
+    # sd of y.
+    ladder = priors.location_ladder(
+        reference, float(b.std(ddof=1) / a.std(ddof=1)), unit
+    )
 
     return Result(
         quantity=f"change in {labels[1]} per unit of {labels[0]} (slope)",
@@ -183,22 +211,33 @@ def regression(
         bf_caveat=(
             f"Compares 'the slope differs from {reference:g}' against 'it is "
             f"exactly {reference:g}', with a Cauchy prior on the standardised "
-            "slope (Zellner-Siow). R's regressionBF uses a narrower default, "
-            "0.354; pass prior=0.354 to match it. The interval above does not "
-            "depend on this prior; this number does — run .sensitivity()."
+            "slope (Zellner-Siow), bf_prior=. R's regressionBF uses a narrower "
+            "default, 0.354; pass bf_prior=0.354 to match it. That prior is "
+            "separate from the prior on the slope and does not move the "
+            "interval above, while this number moves with it."
         ),
         unit=unit,
         display_scale=1.0,
         decimals=_decimals_for(fit.slope_se),
         direction_reference=float(reference),
         components=None,
-        custom_plots={"line": _line_plot(a, b, fit, labels)},
-        predictor=_predictor,
+        # The band and the forecast are those of the flat prior.
+        custom_plots={"line": _line_plot(a, b, fit, labels)} if post else None,
+        predictor=_predictor if post else None,
+        no_predict_reason=(
+            "forecasts use the flat reference prior; rerun without prior= to "
+            "forecast at a new value of the predictor."
+        ),
         refit=_refit,
-        prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
+        prior_ladder=ladder,
+        bf_prior=bf_resolved,
         n_draws=n_draws,
         notes=notes,
-        next_steps=".predict(x=...)  .plot(kind='line')  .sensitivity()",
+        next_steps=(
+            ".predict(x=...)  .plot(kind='line')  .sensitivity()"
+            if post
+            else ".probability('>', x)  .sensitivity()"
+        ),
     )
 
 

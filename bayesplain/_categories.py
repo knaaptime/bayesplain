@@ -7,9 +7,16 @@ fall into the same categories as last year's. It completes the chi-square half
 of an introductory course alongside :func:`bayesplain.contingency`.
 
 As with a table, the test hands back a statistic and a p-value and nothing
-about *which* categories are off or by how much. The Dirichlet posterior over
-the shares answers both: each category's share gets its own exact interval, and
-an overall effect size -- Cohen's w -- gets a full posterior.
+about *which* categories are off or by how much. A posterior over the shares
+answers both: each category's share gets its own interval, and an overall
+effect size -- Cohen's w -- gets a full posterior.
+
+That posterior is centred on the expected shares, with the strength of the
+pull learned from the data. A flat prior would be simpler and is badly wrong
+here: w adds up the noise in every share without letting any of it cancel, so
+data matching the expected shares exactly would still report a departure, and
+with ten categories a flat prior flags at least one share as off nearly half
+the time.
 """
 
 from __future__ import annotations
@@ -17,7 +24,6 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 import numpy as np
-from scipy import stats
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
@@ -26,9 +32,10 @@ from .result import Result, _Report, _wrap
 
 __all__ = ["categories", "SMALL_EFFECT_W"]
 
-#: Cohen's conventional bar for a small departure from the expected shares.
-#: Like Cramer's V, w cannot be negative, so a posterior puts no mass at zero
-#: and P(w > 0) says nothing; a named floor is the honest replacement.
+#: Cohen's conventional bar for a small departure from the expected shares,
+#: and the default threshold. Like Cramer's V, w cannot be negative, so a
+#: posterior puts no mass at zero and P(w > 0) says nothing; a named bar is
+#: the honest replacement.
 SMALL_EFFECT_W = 0.1
 
 
@@ -56,19 +63,16 @@ def categories(
         the categories, or as a ``{category: share}`` mapping.
     prior : str, float, or ConcentrationPrior, default 'uninformed'
         Dirichlet concentration over the category shares, centred on the
-        expected shares: ``'uninformed'`` is worth one observation per
-        category, spread in the expected proportions. See
+        expected shares, for the Bayes factor: ``'uninformed'`` is worth one
+        observation per category, spread in the expected proportions. The
+        intervals do not use it: their prior is centred on the expected shares
+        with a strength learned from the data. See
         :func:`bayesplain.priors.describe`.
     labels : sequence of str, optional
         Category names, when they cannot be read from ``data``.
     threshold : float, optional
         The value of Cohen's w the reported probability is measured against.
-        Defaults to the larger of Cohen's "small" bar, 0.1, and the *noise
-        floor*: the w that data matching the expected shares exactly would
-        still produce at this sample size. Without the floor, a modest sample
-        spread over many categories reports a confident departure from pure
-        noise, because w adds up the uncertainty in every share and nothing
-        cancels.
+        Defaults to Cohen's "small" bar, 0.1.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -91,11 +95,13 @@ def categories(
     >>> res = bp.categories(days)
     >>> res.frequentist.pvalue < 0.05
     False
-    >>> round(res.shares_table["Fri"]["probability_above_expected"], 2)
-    0.98
+    >>> fri = res.shares_table["Fri"]
+    >>> fri["interval_low"] < fri["expected_share"]
+    True
 
-    The omnibus test sees nothing, but one category clearly stands out --
-    which is what ``.shares()`` is for.
+    Friday has the most collisions, but it is the largest of seven, and the
+    largest of seven counts runs high by chance. Its interval still includes
+    an even share.
     """
     names, counts = _read_counts(data, labels)
     shares0 = _read_expected(expected, names)
@@ -103,35 +109,29 @@ def categories(
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
-    # Centred on the expected shares, with the same total weight as a
-    # symmetric Dirichlet(a): for an even split the two are identical.
+    # The Bayes factor's prior: centred on the expected shares, with the
+    # same total weight as a symmetric Dirichlet(a), so for an even split the
+    # two are identical.
     prior_alpha = resolved.a * len(names) * shares0
-    alpha = counts + prior_alpha
-    draws_shares = rng.dirichlet(alpha, size=n_draws)
+    draws_shares = dm.pooled_share_draws(counts, shares0, size=n_draws, rng=rng)
     w_draws = dm.cohens_w(draws_shares, shares0)
 
     log_bf10 = dm.log_bayes_factor_goodness_of_fit(counts, shares0, prior_alpha)
     twin = frequentist.goodness_of_fit(counts, shares0)
     total = float(counts.sum())
-    floor = _noise_floor(total, shares0, prior_alpha)
     if threshold is None:
-        threshold = max(SMALL_EFFECT_W, floor)
+        threshold = SMALL_EFFECT_W
 
-    marginals = {
-        name: stats.beta(alpha[i], alpha.sum() - alpha[i])
-        for i, name in enumerate(names)
-    }
+    marginals = {name: draws_shares[:, i] for i, name in enumerate(names)}
     table = _shares_table(names, counts, shares0, marginals)
 
     notes = [
         f"Cohen's w cannot be negative, so P(above {threshold:.3g}) is "
         "measured against a bar rather than a null. Call .shares() to see "
         "which categories are off, and by how much.",
-        f"at this sample size, data matching the expected shares exactly "
-        f"would still give w of about {floor:.3f} — every share is estimated "
-        "with some noise, and w adds that noise up without letting any of it "
-        "cancel. Read the interval against that floor, not against zero"
-        + ("; the bar above is set to it." if threshold == floor else "."),
+        "the shares are pulled toward the expected ones, by an amount learned "
+        "from the data, because the most extreme of several categories runs "
+        "high by chance",
     ]
     sparse = int((total * shares0 < 5).sum())
     if sparse:
@@ -139,11 +139,6 @@ def categories(
             f"{sparse} of {len(names)} categories have expected counts below 5, "
             "where the chi-square approximation is unreliable. The posterior is "
             "unaffected — it just gets wider."
-        )
-    if total < 40:
-        notes.append(
-            f"only {int(total)} observations in total, so the prior is doing "
-            "visible work here — run .sensitivity()"
         )
 
     def _refit(spec):
@@ -163,7 +158,7 @@ def categories(
             f"across {len(names)} categories (Cohen's w)"
         ),
         draws=w_draws,
-        posterior=None,  # no closed form for w built from a Dirichlet
+        posterior=None,  # no closed form for w
         prior=resolved,
         subject="departure from the expected shares",
         analysis="categories",
@@ -186,6 +181,10 @@ def categories(
         custom_plots={"shares": _shares_plot(names, shares0, marginals)},
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
+        interval_prior_note=(
+            "the intervals use a prior centred on the expected shares, whose "
+            "strength is learned from the data."
+        ),
         n_draws=n_draws,
         notes=notes,
         next_steps=".shares()  .plot(kind='shares')  .sensitivity()",
@@ -197,17 +196,6 @@ def categories(
     result.shares_table = table
     result.shares = _make_shares_report(table)
     return result
-
-
-def _noise_floor(total, shares0, prior_alpha) -> float:
-    """Median posterior w when the data match the expected shares exactly.
-
-    Uses its own fixed generator so that the floor, which is a property of
-    the design rather than of the data, never depends on the seed.
-    """
-    rng = np.random.default_rng(0)
-    draws = rng.dirichlet(total * shares0 + prior_alpha, size=20_000)
-    return float(np.median(dm.cohens_w(draws, shares0)))
 
 
 # ---------------------------------------------------------------------------
@@ -320,15 +308,16 @@ def _shares_table(names, counts, shares0, marginals, level: float = 0.95):
     tail = (1.0 - level) / 2.0
     out = {}
     for i, name in enumerate(names):
-        post = marginals[name]
+        draws = marginals[name]
+        low, middle, high = np.quantile(draws, [tail, 0.5, 1.0 - tail])
         out[name] = {
             "observed": int(counts[i]),
             "observed_share": float(counts[i] / total),
             "expected_share": float(shares0[i]),
-            "share_median": float(post.median()),
-            "interval_low": float(post.ppf(tail)),
-            "interval_high": float(post.ppf(1.0 - tail)),
-            "probability_above_expected": float(post.sf(shares0[i])),
+            "share_median": float(middle),
+            "interval_low": float(low),
+            "interval_high": float(high),
+            "probability_above_expected": float((draws > shares0[i]).mean()),
         }
     return out
 
@@ -364,8 +353,9 @@ def _make_shares_report(table):
         lines += _wrap(
             "* the 95% interval excludes the expected share. P(above) is the "
             "probability the category's true share is higher than expected. "
-            "Each row is an estimate, not a test, so no correction for looking "
-            "at several categories is needed.",
+            "The shares are pulled toward the expected ones by an amount "
+            "learned from the data, which is what lets every row be read "
+            "without a correction for looking at several categories.",
             prefix="Note: ",
         )
         return _Report("\n".join(lines))
@@ -378,13 +368,13 @@ def _shares_plot(names, shares0, marginals):
 
     def draw(ax):
         for row, name in enumerate(names):
-            post = marginals[name]
-            lo, hi = post.ppf([0.025, 0.975]) * 100
-            inner = post.ppf([0.25, 0.75]) * 100
+            draws = marginals[name] * 100
+            lo, hi = np.quantile(draws, [0.025, 0.975])
+            inner = np.quantile(draws, [0.25, 0.75])
             ax.plot([lo, hi], [row, row], color="#4a4e69", lw=1.6, zorder=2)
             ax.plot(inner, [row, row], color="#22223b", lw=5, zorder=3)
             ax.plot(
-                post.median() * 100,
+                np.median(draws),
                 row,
                 "o",
                 color="white",

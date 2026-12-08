@@ -26,6 +26,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
 from scipy import stats
 
 __all__ = [
@@ -35,6 +36,10 @@ __all__ = [
     "EFFECT_SIZE_PRIORS",
     "EFFECT_SENSITIVITY_LADDER",
     "resolve_effect_size",
+    "NormalPrior",
+    "REFERENCE",
+    "resolve_location",
+    "location_ladder",
     "CorrelationPrior",
     "CORRELATION_PRIORS",
     "CORRELATION_SENSITIVITY_LADDER",
@@ -206,16 +211,16 @@ class ConcentrationPrior:
 
 @dataclass(frozen=True)
 class EffectSizePrior:
-    """A Cauchy prior on standardised effect size, for means and correlations.
+    """A Cauchy prior on standardised effect size, for a Bayes factor.
 
-    This one behaves differently from the other two, and the difference is
-    worth stating plainly wherever it appears: **it does not touch the
-    estimate**. The posterior for a mean uses the standard reference prior and
-    is fixed by the data alone. This prior enters only the Bayes factor, where
-    it says how large an effect you would expect *if* there is one.
+    Used by ``bf_prior=`` in :func:`bayesplain.mean`,
+    :func:`bayesplain.compare_means`, and :func:`bayesplain.regression`. It
+    **does not touch the estimate**: it enters only the Bayes factor, where it
+    says how large an effect you would expect *if* there is one. The prior on
+    the estimate itself is ``prior=``, a :class:`NormalPrior`.
 
-    That makes the means analyses a clean demonstration of the package's main
-    claim. Vary this prior across its whole range and the credible interval
+    That makes these analyses a clean demonstration of the package's main
+    claim. Vary ``bf_prior=`` across its whole range and the credible interval
     does not move by a single digit, while the Bayes factor moves substantially
     -- because one is locating a value and the other is grading the evidence
     for a model.
@@ -258,7 +263,8 @@ class EffectSizePrior:
         return f"EffectSizePrior(scale={self.scale!r}, name={self.name!r})"
 
 
-#: Effect-size priors. These affect the Bayes factor only, never the estimate.
+#: Effect-size priors, for ``bf_prior=``. These affect the Bayes factor only,
+#: never the estimate.
 EFFECT_SIZE_PRIORS: dict[str, EffectSizePrior] = {
     "modest": EffectSizePrior(
         0.5,
@@ -292,6 +298,184 @@ EFFECT_SENSITIVITY_LADDER: tuple[str, ...] = (
     "uninformed",
     "generous",
 )
+
+
+@dataclass(frozen=True)
+class NormalPrior:
+    """A normal prior on an average, a difference in averages, or a slope.
+
+    Given in the units of the data. ``NormalPrior(0, 5)`` on a difference in
+    commute times says that, before the study, a difference of more than about
+    ten minutes either way would have been surprising. The default,
+    :data:`REFERENCE`, is flat: it lets the data alone set the estimate, and
+    makes the credible interval coincide with the textbook confidence interval.
+
+    With ``log=True`` the analysis works on the log scale, and so does the
+    prior: ``NormalPrior(0, 0.2)`` on a ratio of typical values says ratios
+    beyond about 0.67 or 1.5 were unlikely.
+
+    Attributes
+    ----------
+    mean : float
+        Where the prior is centred.
+    sd : float
+        Its standard deviation. Infinite for the flat reference prior.
+    name : str
+        Short label used in printed output.
+    rationale : str
+        Plain-English statement of what this assumption commits you to.
+    """
+
+    mean: float
+    sd: float
+    name: str = "custom"
+    rationale: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.sd > 0:
+            raise ValueError(f"a normal prior's sd must be positive, got {self.sd}.")
+        if not np.isfinite(self.mean):
+            raise ValueError(f"a normal prior's mean must be finite, got {self.mean}.")
+
+    @property
+    def flat(self) -> bool:
+        """Whether this is the flat reference prior."""
+        return not np.isfinite(self.sd)
+
+    @property
+    def label(self) -> str:
+        """Name and parameters together, for printing in a summary table."""
+        if self.flat:
+            return f"{self.name} — flat"
+        return f"{self.name} — Normal({self.mean:.3g}, {self.sd:.3g})"
+
+    def dist(self):
+        """Return the prior as a frozen scipy distribution, or ``None`` if flat."""
+        return None if self.flat else stats.norm(self.mean, self.sd)
+
+    def __repr__(self) -> str:
+        return f"NormalPrior(mean={self.mean!r}, sd={self.sd!r}, name={self.name!r})"
+
+
+#: The default prior on an average, a difference, or a slope: flat, so the
+#: estimate is set by the data alone.
+REFERENCE = NormalPrior(
+    0.0,
+    float("inf"),
+    "reference",
+    "flat: every value starts out equally plausible, so the data alone set "
+    "the estimate and the interval matches the confidence interval",
+)
+
+
+def resolve_location(prior) -> NormalPrior:
+    """Turn whatever the user passed as ``prior=`` into a :class:`NormalPrior`.
+
+    Accepts ``None`` or ``'reference'`` for the flat default, a
+    ``(mean, sd)`` pair in the units of the data, or a :class:`NormalPrior`.
+
+    Parameters
+    ----------
+    prior : str, tuple, NormalPrior, or None
+        The prior specification.
+
+    Returns
+    -------
+    NormalPrior
+        The resolved prior.
+
+    Raises
+    ------
+    ValueError
+        For an effect-size preset or a bare number, which before 0.3.0 set the
+        Bayes factor's prior and now belong to ``bf_prior=``; and for anything
+        else that is not a prior on the estimate.
+
+    Examples
+    --------
+    >>> import bayesplain as bp
+    >>> bp.priors.resolve_location((0, 5)).label
+    'custom — Normal(0, 5)'
+    >>> bp.priors.resolve_location(None).flat
+    True
+    """
+    if prior is None:
+        return REFERENCE
+    if isinstance(prior, NormalPrior):
+        return prior
+    moved = (
+        "Since bayesplain 0.3.0, prior= is the prior on the estimate itself, "
+        "given as (mean, sd) in the units of the data, and the Bayes factor's "
+        "Cauchy prior is bf_prior=."
+    )
+    if isinstance(prior, EffectSizePrior):
+        raise ValueError(f"{moved} Pass this prior as bf_prior= instead.")
+    if isinstance(prior, str):
+        key = prior.strip().lower()
+        if key in {"reference", "flat"}:
+            return REFERENCE
+        if key in EFFECT_SIZE_PRIORS:
+            raise ValueError(f"{moved} Pass bf_prior={prior!r} instead.")
+        raise ValueError(
+            f"unknown prior {prior!r}. Pass 'reference' for the flat default, "
+            "or a (mean, sd) pair in the units of the data."
+        )
+    if isinstance(prior, (int, float)):
+        raise ValueError(
+            f"{moved} A single number reads as a Cauchy scale, so pass "
+            f"bf_prior={prior!r} instead."
+        )
+    try:
+        centre, sd = prior
+    except (TypeError, ValueError) as err:
+        raise ValueError(
+            f"could not read {prior!r} as a prior on the estimate. Pass "
+            "'reference', a (mean, sd) pair, or a NormalPrior."
+        ) from err
+    return NormalPrior(
+        float(centre), float(sd), "custom", f"custom Normal({centre:g}, {sd:g}) prior"
+    )
+
+
+def location_ladder(centre: float, scale: float, unit: str = "") -> tuple:
+    """Priors of increasing firmness around ``centre``, for ``.sensitivity()``.
+
+    ``scale`` is what one standard deviation of effect means in the data's
+    units: the spread of the observations for an average, their pooled spread
+    for a difference, ``sd(y) / sd(x)`` for a slope. The ladder is the flat
+    reference prior, then normal priors that treat effects beyond one, a half,
+    and a fifth of that as surprising.
+
+    Parameters
+    ----------
+    centre : float
+        Where the informative priors are centred, usually "no difference".
+    scale : float
+        One standardised unit, in the data's units.
+    unit : str, optional
+        Display unit, for the rationale.
+
+    Returns
+    -------
+    tuple of NormalPrior
+        From least to most constraining.
+    """
+    if not (np.isfinite(scale) and scale > 0):
+        return (REFERENCE,)
+    unit = f" {unit}" if unit else ""
+    ladder = [REFERENCE]
+    for name, share in (("wide", 1.0), ("modest", 0.5), ("skeptical", 0.2)):
+        sd = share * scale
+        ladder.append(
+            NormalPrior(
+                float(centre),
+                float(sd),
+                name,
+                f"values more than about {2 * sd:.3g}{unit} from {centre:g} "
+                "were unlikely before the data",
+            )
+        )
+    return tuple(ladder)
 
 
 #: Table priors, matched one-for-one with the proportion presets above.

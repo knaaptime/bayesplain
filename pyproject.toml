@@ -72,6 +72,7 @@ markers = [
     "slow: marks slow tests (large Monte Carlo validation runs)",
     "validation: marks tests that cross-check against R BayesFactor / pingouin reference values",
     "pedagogy: marks tests that pin numbers a lecture depends on",
+    "coverage: marks tests that check intervals cover a simulated truth",
 ]
 
 [tool.coverage.run]

@@ -4,9 +4,15 @@ The frequentist counterpart is the chi-square test of independence (week 7),
 and this is the analysis where the Bayesian version has the clearest advantage.
 A chi-square test returns a statistic and a p-value; ask it *how strong* the
 association is and it has nothing to say beyond a point estimate with no
-uncertainty attached. Drawing from the Dirichlet posterior over cell
-probabilities and computing an effect size once per draw gives that quantity a
-full posterior, in closed form, for free.
+uncertainty attached. Drawing whole tables of cell probabilities from a
+posterior and computing an effect size once per draw gives that quantity a
+full posterior, with no sampler.
+
+For Cramér's V the posterior over the cells is centred on independence, with
+the strength of that pull learned from the table. A flat prior over the cells
+would be simpler and is badly wrong: V adds up the noise in every cell without
+letting any of it cancel, so a modest table of unrelated variables would come
+back confidently associated.
 
 The second advantage shows up in sparse tables. The chi-square approximation
 needs roughly five expected cases per cell and warns below it; the posterior
@@ -54,8 +60,10 @@ def contingency(
         the categories you counted within each group. A pandas crosstab works
         directly, and its labels are picked up automatically.
     prior : str, float, or ConcentrationPrior, default 'uninformed'
-        Dirichlet concentration over the cells. See
-        :func:`bayesplain.priors.describe`.
+        Dirichlet concentration over the cells, used by the Bayes factor and
+        by the log odds ratio of a 2x2 table. The interval for Cramér's V does
+        not use it: its prior is centred on independence, with a strength
+        learned from the table. See :func:`bayesplain.priors.describe`.
     scheme : str, default 'independent_multinomial'
         Which Gunel-Dickey sampling scheme the study design justifies; one of
         :data:`bayesplain.core.dirichlet_multinomial.SCHEMES`. The default
@@ -124,9 +132,14 @@ def contingency(
             f"is {n_rows}x{n_cols}. Use effect='cramers_v'."
         )
 
-    cells = dm.posterior_cell_draws(
-        counts, concentration=resolved.a, size=n_draws, rng=rng
-    )
+    if effect == "log_odds_ratio":
+        cells = dm.posterior_cell_draws(
+            counts, concentration=resolved.a, size=n_draws, rng=rng
+        )
+    else:
+        # A flat prior over the cells inflates V, which adds up the noise in
+        # every cell; this one is centred on independence instead.
+        cells = dm.pooled_cell_draws(counts, size=n_draws, rng=rng)
     if effect == "log_odds_ratio":
         draws = dm.log_odds_ratio(cells)
         reference = 0.0 if threshold is None else float(threshold)
@@ -198,6 +211,12 @@ def contingency(
         component_scale=100.0,
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
+        interval_prior_note=(
+            ""
+            if effect == "log_odds_ratio"
+            else "the interval for Cramér's V uses a prior centred on "
+            "independence, whose strength is learned from the table."
+        ),
         n_draws=n_draws,
         notes=notes,
     )
@@ -276,7 +295,7 @@ def _build_notes(counts, twin, effect, reference):
             "than a null. Set threshold= to a value that matters for your "
             "decision instead."
         )
-    if counts.sum() < 40:
+    if counts.sum() < 40 and effect == "log_odds_ratio":
         notes.append(
             f"only {int(counts.sum())} observations in total, so the prior is "
             "doing visible work here — run .sensitivity()"

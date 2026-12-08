@@ -100,6 +100,8 @@ __all__ = [
     "log_multivariate_beta",
     "log_bayes_factor_independence",
     "posterior_cell_draws",
+    "pooled_cell_draws",
+    "pooled_share_draws",
     "cramers_v",
     "cohens_w",
     "log_bayes_factor_goodness_of_fit",
@@ -439,6 +441,147 @@ def posterior_cell_draws(
     alpha = (counts + a_vec[None, :]).ravel()
     flat = rng.dirichlet(alpha, size=size)
     return flat.reshape(size, *counts.shape)
+
+
+# ---------------------------------------------------------------------------
+# Pooled posteriors, for effect sizes that cannot be negative
+# ---------------------------------------------------------------------------
+
+
+def _log_marginal(counts, shares, strength) -> np.ndarray:
+    """Log Dirichlet-multinomial likelihood at each prior strength.
+
+    The prior is ``Dirichlet(strength * shares)``. The multinomial coefficient
+    does not depend on the strength and is left out.
+    """
+    alpha = strength[:, None] * shares
+    return (
+        (special.gammaln(alpha + counts) - special.gammaln(alpha)).sum(axis=1)
+        + special.gammaln(strength)
+        - special.gammaln(strength + counts.sum())
+    )
+
+
+def _strength_grid(total: float) -> tuple[np.ndarray, np.ndarray]:
+    """Candidate prior strengths, and the log prior weight of each.
+
+    The prior is flat on ``1 / sqrt(strength + 1)``, the typical departure from
+    the prior shares as a fraction of the largest one possible.
+    """
+    log_strength = np.linspace(np.log(0.05), np.log(max(1e8, 1e4 * total)), 300)
+    strength = np.exp(log_strength)
+    return strength, log_strength - 1.5 * np.log1p(strength)
+
+
+def _pooled_draws(counts, shares, strength, log_post, size, rng) -> np.ndarray:
+    """Draw a strength from its grid, then the probabilities given it."""
+    prob = np.exp(log_post - log_post.max())
+    picked = strength[rng.choice(strength.size, size=size, p=prob / prob.sum())]
+    gammas = rng.standard_gamma(picked[:, None] * shares + counts)
+    return gammas / gammas.sum(axis=1, keepdims=True)
+
+
+def pooled_cell_draws(
+    table, size: int = 100_000, rng: np.random.Generator | None = None
+) -> np.ndarray:
+    r"""Draw tables of cell probabilities, pulled toward independence.
+
+    A flat prior over the cells of a table looks neutral and is not. It says
+    that strong associations are typical, and since Cramer's V adds up the
+    noise in every cell without letting any of it cancel, a modest table of
+    unrelated variables comes back looking associated. Here the prior is
+    centred on independence instead, and how strongly it pulls is learned from
+    the table:
+
+    .. math::
+
+        p \sim \mathrm{Dirichlet}(K\, r_i c_j)
+
+    with :math:`r` and :math:`c` the observed row and column shares. Every
+    strength :math:`K` is tried on a one-dimensional grid and weighted by how
+    well it predicts the table beyond what it predicts for the two margins.
+    The margins say nothing about association, and they were already used to
+    set :math:`r` and :math:`c`. The idea of centring on independence with an
+    estimated strength goes back to Good (1965).
+
+    Parameters
+    ----------
+    table : array_like
+        Table of counts, shape ``(R, C)``.
+    size : int, default 100_000
+        Number of tables to draw.
+    rng : numpy.random.Generator, optional
+        Random generator.
+
+    Returns
+    -------
+    ndarray
+        Array of shape ``(size, R, C)``, each slice a table of probabilities
+        summing to 1.
+
+    References
+    ----------
+    Good, I. J. (1965). *The Estimation of Probabilities: An Essay on Modern
+    Bayesian Methods*. MIT Press.
+    """
+    counts = validate_table(table)
+    rng = np.random.default_rng() if rng is None else rng
+    n_rows, n_cols = counts.shape
+    total = counts.sum()
+    row_totals, col_totals = counts.sum(axis=1), counts.sum(axis=0)
+    rows = (row_totals + 0.5) / (total + 0.5 * n_rows)
+    cols = (col_totals + 0.5) / (total + 0.5 * n_cols)
+    cells = np.outer(rows, cols).ravel()
+
+    strength, log_prior = _strength_grid(total)
+    log_post = (
+        log_prior
+        + _log_marginal(counts.ravel(), cells, strength)
+        - _log_marginal(row_totals, rows, strength)
+        - _log_marginal(col_totals, cols, strength)
+    )
+    flat = _pooled_draws(counts.ravel(), cells, strength, log_post, size, rng)
+    return flat.reshape(size, n_rows, n_cols)
+
+
+def pooled_share_draws(
+    counts,
+    expected_shares,
+    size: int = 100_000,
+    rng: np.random.Generator | None = None,
+) -> np.ndarray:
+    """Draw category shares, pulled toward the expected ones.
+
+    The one-variable counterpart of :func:`pooled_cell_draws`: the prior is
+    centred on the expected shares, and its strength is learned from the data.
+
+    Parameters
+    ----------
+    counts : array_like
+        Count in each category.
+    expected_shares : array_like
+        Expected shares. Normalised to sum to one.
+    size : int, default 100_000
+        Number of draws.
+    rng : numpy.random.Generator, optional
+        Random generator.
+
+    Returns
+    -------
+    ndarray
+        Shape ``(size, categories)``, each row summing to 1.
+    """
+    counts = np.asarray(counts, dtype=float).ravel()
+    shares = np.asarray(expected_shares, dtype=float).ravel()
+    if counts.shape != shares.shape:
+        raise ValueError("counts and expected_shares must have the same length.")
+    if np.any(shares <= 0):
+        raise ValueError("every expected share must be positive.")
+    shares = shares / shares.sum()
+    rng = np.random.default_rng() if rng is None else rng
+    strength, log_prior = _strength_grid(counts.sum())
+    log_post = log_prior + _log_marginal(counts, shares, strength)
+    return _pooled_draws(counts, shares, strength, log_post, size, rng)
 
 
 # ---------------------------------------------------------------------------

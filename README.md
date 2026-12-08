@@ -146,7 +146,13 @@ bp.priors.describe()                                  # what each preset assumes
 bp.proportion(34, 220, prior="skeptical")             # named preset
 bp.proportion(34, 220, prior=(2, 5))                  # explicit (a, b)
 bp.priors.from_previous_study(successes=12, n=80)     # an earlier study as a prior
+bp.mean(commutes, prior=(30, 3))                      # a prior on an average
+bp.compare_means(a, b, bf_prior="generous")           # the Bayes factor's own prior
 ```
+
+For averages, differences, and slopes, `prior=` is the prior on the estimate,
+flat unless you give a `(mean, sd)` pair in the data's units, and `bf_prior=`
+is the separate Cauchy prior the Bayes factor uses.
 
 The resolved prior and its parameters print in every summary.
 
@@ -166,16 +172,16 @@ All built, tested, and documented.
 | Function | Frequentist counterpart printed alongside | Method |
 | --- | --- | --- |
 | `proportion` | exact binomial test, Wilson interval | Beta-Binomial, exact |
-| `compare_proportions` | two-proportion z / chi-square; chi-square of equal proportions for 3+ groups | two Betas, exact draws; pairwise with optional beta-binomial partial pooling for 3+ |
+| `compare_proportions` | two-proportion z / chi-square; chi-square of equal proportions for 3+ groups | two Betas, exact draws; pairwise with optional beta-binomial partial pooling for 3+, its spread integrated on a grid |
 | `rate` | exact Poisson test, Garwood interval | Gamma-Poisson, exact; flags overdispersed periods |
 | `compare_rates` | exact conditional test for two Poisson rates | exact beta-prime posterior for the rate ratio |
-| `contingency` | Pearson chi-square test of independence | Gunel-Dickey, all four sampling schemes; posterior over Cramér's V or the log odds ratio |
-| `categories` | chi-square goodness-of-fit test | Dirichlet posterior over the shares; Cohen's w against a noise floor |
-| `mean` | one-sample t-test | closed-form Student-t posterior; `log=True` for geometric means |
-| `compare_means` | Welch's t-test (or pooled, or paired) | Student-t per group; Behrens-Fisher by draws; `paired=True`, `log=True` |
+| `contingency` | Pearson chi-square test of independence | Gunel-Dickey, all four sampling schemes; posterior over the log odds ratio, or over Cramér's V centred on independence |
+| `categories` | chi-square goodness-of-fit test | shares centred on the expected ones, pulled by a learned amount; Cohen's w |
+| `mean` | one-sample t-test | closed-form Student-t posterior, or a normal prior on a grid; `log=True` for geometric means |
+| `compare_means` | Welch's t-test (or pooled, or paired) | Student-t per group; Behrens-Fisher by draws; a normal prior on a grid; `paired=True`, `log=True` |
 | `correlation` | Pearson r, Fisher-z interval | exact sampling density, grid + inverse CDF |
-| `regression` | t-test on the slope | closed-form Student-t posterior; Zellner-Siow Bayes factor |
-| `compare_groups` | one-way ANOVA | pairwise-first, optional closed-form partial pooling |
+| `regression` | t-test on the slope | closed-form Student-t posterior, or a normal prior on a grid; Zellner-Siow Bayes factor |
+| `compare_groups` | one-way ANOVA | pairwise-first, optional partial pooling with its spread integrated on a grid |
 
 `proportion`, `rate`, `mean`, and `regression` also forecast the next
 observation with `.predict()`, next to the plug-in forecast that ignores the

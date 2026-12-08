@@ -74,11 +74,18 @@ class TestRegression:
         assert lo == pytest.approx(flo, abs=1e-9)
         assert hi == pytest.approx(fhi, abs=1e-9)
 
-    def test_prior_moves_the_bayes_factor_not_the_interval(self, line):
-        narrow = bp.regression(*line, prior="modest")
-        wide = bp.regression(*line, prior="generous")
+    def test_bf_prior_moves_the_bayes_factor_not_the_interval(self, line):
+        narrow = bp.regression(*line, bf_prior="modest")
+        wide = bp.regression(*line, bf_prior="generous")
         assert narrow.interval() == wide.interval()
         assert narrow.bayes_factor().log_bf10 != wide.bayes_factor().log_bf10
+
+    def test_prior_on_the_slope_pulls_the_estimate(self, line):
+        flat = bp.regression(*line)
+        firm = bp.regression(*line, prior=(0, 0.05 * abs(flat.point())))
+        assert abs(firm.point()) < abs(flat.point())
+        with pytest.raises(NotImplementedError, match="reference prior"):
+            firm.predict(x=5.0)
 
     def test_forecast_equals_the_textbook_prediction_interval(self, line):
         forecast = bp.regression(*line).predict(x=5.0)

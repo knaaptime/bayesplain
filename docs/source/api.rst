@@ -58,11 +58,14 @@ nobody can hide which assumption they used.
    EffectSizePrior
    CorrelationPrior
    RatePrior
+   NormalPrior
    resolve_proportion
    resolve_table
    resolve_effect_size
    resolve_correlation
    resolve_rate
+   resolve_location
+   location_ladder
    from_previous_study
    from_previous_period
    describe
@@ -201,6 +204,8 @@ Contingency tables and categories
 
    log_bayes_factor_independence
    posterior_cell_draws
+   pooled_cell_draws
+   pooled_share_draws
    log_bayes_factor_goodness_of_fit
    cramers_v
    cohens_w
@@ -220,6 +225,8 @@ Means
    mean_posterior
    pooled_difference_posterior
    difference_draws
+   difference_log_density
+   informed_draws
    log_bayes_factor_ttest
    summarise
    validate_sample
@@ -266,7 +273,9 @@ Partial pooling
    :toctree: generated/
 
    shrink
+   shrink_draws
    shrink_proportions
+   shrink_proportions_draws
    between_group_variance
 
 

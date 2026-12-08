@@ -35,22 +35,29 @@ class TestCategories:
         assert res.frequentist.statistic == pytest.approx(want.statistic)
         assert res.frequentist.pvalue == pytest.approx(want.pvalue)
 
-    def test_shares_table_flags_the_category_that_stands_out(self):
+    def test_the_largest_of_seven_is_not_flagged_on_noise(self):
+        # Friday is the largest of seven counts, which runs high by chance.
+        # Its share is pulled toward the expected one rather than flagged.
         res = bp.categories(DAYS)
-        assert res.shares_table["Fri"]["probability_above_expected"] > 0.95
+        fri = res.shares_table["Fri"]
+        assert fri["interval_low"] < fri["expected_share"] < fri["interval_high"]
+        assert 0.5 < fri["probability_above_expected"] < 0.95
         assert "Fri" in str(res.shares())
 
-    def test_marginal_shares_are_exact_betas(self):
+    def test_a_real_departure_is_flagged(self):
+        res = bp.categories({**DAYS, "Fri": 90})
+        assert res.shares_table["Fri"]["interval_low"] > 1 / 7
+        assert res.probability(">") > 0.95
+
+    def test_shares_are_pulled_toward_the_expected_ones(self):
         res = bp.categories(DAYS)
         total = sum(DAYS.values())
-        fri = res.components["Fri"]
-        assert fri.mean() == pytest.approx((45 + 1) / (total + 7))
+        observed = DAYS["Fri"] / total
+        assert 1 / 7 < np.mean(res.components["Fri"]) < observed
 
     def test_exactly_expected_data_do_not_report_a_departure(self):
-        # The noise-floor bar is the point: data matching the expected shares
-        # exactly must land near 0.5, not claim a confident departure.
         res = bp.categories([33] * 7)
-        assert res.probability(">") == pytest.approx(0.5, abs=0.05)
+        assert res.probability(">") < 0.2
 
     def test_large_samples_fall_back_to_cohens_small_bar(self):
         res = bp.categories([3300] * 7)
@@ -81,7 +88,7 @@ class TestCategories:
         shares = np.array([0.6, 0.3, 0.1])
         res = bp.categories(list(shares * 1000), expected=shares)
         for name, share in zip(res.shares_table, shares):
-            assert res.components[name].mean() == pytest.approx(share, abs=1e-9)
+            assert np.mean(res.components[name]) == pytest.approx(share, abs=0.002)
 
     @pytest.mark.parametrize(
         "data, expected, match",

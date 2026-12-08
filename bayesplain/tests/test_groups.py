@@ -34,16 +34,38 @@ class TestShrinkage:
         assert np.allclose(out["means"], [10.0, 20.0, 30.0], atol=0.05)
         assert np.all(out["weights"] > 0.99)
 
-    def test_identical_groups_collapse_to_the_grand_mean(self):
-        # No spread beyond noise, so tau-squared is zero and pooling is total.
+    def test_identical_groups_are_pulled_together(self):
+        # Three groups cannot rule out a real spread, so pooling is partial
+        # rather than total; but they end up closer than they started.
         out = hierarchical.shrink([10.0, 10.05, 9.95], [1.0, 1.0, 1.0])
-        assert out["tau2"] == 0.0
-        assert np.allclose(out["means"], out["grand_mean"])
+        assert np.all(out["weights"] < 0.6)
+        assert np.ptp(out["means"]) < 0.6 * 0.1
 
-    def test_shrinking_never_increases_uncertainty(self):
+    def test_spread_is_never_plugged_in_as_zero(self):
+        # The defect this replaced: an estimated spread of exactly zero gave
+        # every group the same average with an interval of zero width.
+        out = hierarchical.shrink([10.0, 10.05, 9.95], [1.0, 1.0, 1.0])
+        assert np.all(out["standard_errors"] > 0.5)
+
+    def test_pooling_narrows_similar_groups(self):
+        # Similar groups borrow strength from each other. Groups far apart
+        # barely do, and an outlying one can even come out slightly wider,
+        # since the model is unsure how far to pull it.
         se = np.array([1.0, 2.0, 5.0])
-        out = hierarchical.shrink([10.0, 14.0, 22.0], se)
-        assert np.all(out["standard_errors"] <= se)
+        out = hierarchical.shrink([10.0, 11.0, 12.0], se)
+        assert np.all(out["standard_errors"] < se)
+
+    def test_joint_draws_match_the_summaries(self):
+        out = hierarchical.shrink([10.0, 14.0, 22.0], [1.0, 2.0, 5.0])
+        draws = hierarchical.shrink_draws(
+            out, size=200_000, rng=np.random.default_rng(0)
+        )
+        assert draws.mean(axis=0) == pytest.approx(out["means"], abs=0.05)
+        assert draws.std(axis=0) == pytest.approx(out["standard_errors"], rel=0.02)
+
+    def test_large_averages_close_together_are_handled(self):
+        out = hierarchical.shrink([1e9, 1e9 + 1, 1e9 + 2], [1.0, 1.0, 1.0])
+        assert out["means"] - 1e9 == pytest.approx([0.38, 1.0, 1.62], abs=0.05)
 
     def test_between_group_variance_is_non_negative(self):
         assert hierarchical.between_group_variance([1.0, 1.0], [5.0, 5.0]) >= 0
@@ -164,10 +186,16 @@ class TestPairwise:
         assert "AGAINST A ROPE" in text
         assert "practically" in text
 
-    def test_explains_why_no_correction_is_applied(self, districts):
+    def test_unpooled_pairs_warn_about_picking_the_largest(self, districts):
         text = " ".join(str(bp.compare_groups(districts).pairwise()).split())
-        assert "not a test" in text
-        assert "pool=True, not a correction" in text
+        assert "not pooled" in text
+        assert "rerun with pool=True" in text
+        assert "needed" not in text
+
+    def test_pooled_pairs_need_no_correction(self, districts):
+        res = bp.compare_groups(districts, pool=True)
+        text = " ".join(str(res.pairwise()).split())
+        assert "No multiple-comparisons correction is applied or needed" in text
 
 
 class TestDeliberateOmissions:

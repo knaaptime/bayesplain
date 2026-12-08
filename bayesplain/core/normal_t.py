@@ -53,7 +53,9 @@ Bayesian t tests for accepting and rejecting the null hypothesis.
 from __future__ import annotations
 
 import numpy as np
-from scipy import integrate, stats
+from scipy import integrate, special, stats
+
+from .grid import normalize_log_density, sample_from_grid
 
 __all__ = [
     "DEFAULT_CAUCHY_SCALE",
@@ -61,6 +63,8 @@ __all__ = [
     "mean_posterior",
     "pooled_difference_posterior",
     "difference_draws",
+    "difference_log_density",
+    "informed_draws",
     "log_bayes_factor_ttest",
     "validate_sample",
 ]
@@ -237,6 +241,98 @@ def difference_draws(
     return post2.rvs(size=size, random_state=rng) - post1.rvs(
         size=size, random_state=rng
     )
+
+
+def difference_log_density(post1, post2):
+    """Log density of ``mean2 - mean1`` when the two spreads may differ.
+
+    The difference of two Student-t variables has no closed-form density, but
+    it is a one-dimensional average: the second density, shifted by every
+    plausible value of the first mean. The average is taken over evenly spaced
+    quantiles of the narrower of the two, which keeps it smooth.
+
+    Parameters
+    ----------
+    post1, post2 : scipy.stats.rv_continuous_frozen
+        Each group's posterior, from :func:`mean_posterior`.
+
+    Returns
+    -------
+    callable
+        ``f(delta) -> ndarray``, the log density at each value of ``delta``.
+    """
+    quantiles = (np.arange(400) + 0.5) / 400
+    first_is_narrower = np.diff(post1.ppf([0.25, 0.75])) <= np.diff(
+        post2.ppf([0.25, 0.75])
+    )
+    narrow, wide, sign = (
+        (post1, post2, 1.0) if first_is_narrower else (post2, post1, -1.0)
+    )
+    nodes = narrow.ppf(quantiles)
+
+    def log_density(delta):
+        delta = np.atleast_1d(np.asarray(delta, dtype=float))
+        terms = wide.logpdf(nodes + sign * delta[:, None])
+        return special.logsumexp(terms, axis=1) - np.log(nodes.size)
+
+    return log_density
+
+
+def informed_draws(
+    log_likelihood,
+    centre: float,
+    scale: float,
+    prior_centre: float,
+    prior_scale: float,
+    size: int = 100_000,
+    rng: np.random.Generator | None = None,
+) -> np.ndarray:
+    """Draw a mean, difference, or slope under a normal prior.
+
+    Under the reference prior the posterior is a Student-t, which read as a
+    function of the unknown value is also the likelihood with the spread
+    already integrated out. Multiplying it by a normal prior gives the informed
+    posterior, up to a constant that a one-dimensional grid supplies.
+
+    Parameters
+    ----------
+    log_likelihood : callable
+        Log density of the quantity under the reference prior.
+    centre, scale : float
+        Where that density sits and roughly how wide it is.
+    prior_centre, prior_scale : float
+        Mean and standard deviation of the normal prior, in the same units.
+    size : int, default 100_000
+        Number of draws.
+    rng : numpy.random.Generator, optional
+        Random generator.
+
+    Returns
+    -------
+    ndarray
+        Independent draws from the posterior.
+    """
+    if not (np.isfinite(prior_scale) and prior_scale > 0):
+        raise ValueError(f"the prior's spread must be positive, got {prior_scale}.")
+    # Dense around the data and around the prior, with tails reaching past
+    # both, so that neither a vague prior nor one that disagrees with the data
+    # falls between grid points.
+    reach = abs(prior_centre - centre) + 10.0 * (prior_scale + scale)
+    stretch = np.arcsinh(reach / scale)
+    points = np.unique(
+        np.concatenate(
+            [
+                centre + scale * np.sinh(np.linspace(-stretch, stretch, 3001)),
+                prior_centre + prior_scale * np.linspace(-10.0, 10.0, 1001),
+                np.linspace(centre, prior_centre, 1001),
+            ]
+        )
+    )
+    log_post = (
+        log_likelihood(points) - 0.5 * ((points - prior_centre) / prior_scale) ** 2
+    )
+    density = normalize_log_density(log_post, points)
+    return sample_from_grid(density, points, size=size, rng=rng)
 
 
 # ---------------------------------------------------------------------------
