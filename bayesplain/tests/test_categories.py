@@ -83,8 +83,8 @@ class TestCategories:
         assert list(res.shares_table) == ["category 1", "category 2", "category 3"]
 
     def test_uneven_expected_shares_centre_the_prior(self):
-        # With a prior centred on the expected shares, data matching them
-        # exactly leave each posterior share centred there too.
+        # With a prior centered on the expected shares, data matching them
+        # exactly leave each posterior share centered there too.
         shares = np.array([0.6, 0.3, 0.1])
         res = bp.categories(list(shares * 1000), expected=shares)
         for name, share in zip(res.shares_table, shares):
@@ -98,6 +98,7 @@ class TestCategories:
             ([5.5, 3], None, "whole numbers"),
             ([5, 3], [1, 0], "must be positive"),
             ({"a": 3, "b": 4}, {"a": 1}, "no share for"),
+            ([0, 0, 0], None, "every count is zero"),
         ],
     )
     def test_bad_inputs_are_explained(self, data, expected, match):

@@ -756,7 +756,7 @@ def goodness_of_fit(counts, expected_shares) -> FrequentistTwin:
     counts : array_like
         Observed count in each category.
     expected_shares : array_like
-        The share each category should hold under the null. Normalised to sum
+        The share each category should hold under the null. Normalized to sum
         to one.
 
     Returns

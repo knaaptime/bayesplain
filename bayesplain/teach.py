@@ -10,7 +10,7 @@ Five things:
     Bayes' rule as a grid of whole numbers, with no probability anywhere in the
     output. For the base-rate lesson, before any formula appears.
 :func:`grid_posterior`
-    Prior times likelihood, normalised, with the arithmetic laid out in a table
+    Prior times likelihood, normalized, with the arithmetic laid out in a table
     you can read across. The mechanism behind every posterior in the package.
 :func:`sequential`
     The posterior after each chunk of data, for watching an interval tighten as
@@ -356,10 +356,10 @@ class GridPosterior:
     """Prior, likelihood, and posterior over a grid, with the arithmetic shown.
 
     :ivar grid: The candidate values considered.
-    :ivar prior: Prior weight on each, normalised.
+    :ivar prior: Prior weight on each, normalized.
     :ivar likelihood: Likelihood of the data at each candidate.
     :ivar unnormalized: ``prior * likelihood``, before dividing through.
-    :ivar posterior: The normalised posterior.
+    :ivar posterior: The normalized posterior.
     :ivar kind: ``'discrete'`` if the posterior sums to 1, ``'continuous'`` if
         it integrates to 1 over the grid.
     :ivar label: What the grid is a grid of, for printing.
@@ -375,7 +375,7 @@ class GridPosterior:
 
     @property
     def total(self) -> float:
-        """The normalising constant -- the number everything got divided by."""
+        """The normalizing constant -- the number everything got divided by."""
         return float(self.unnormalized.sum())
 
     def mean(self) -> float:
@@ -420,7 +420,7 @@ class GridPosterior:
         Parameters
         ----------
         max_rows : int, default 12
-            Grid rows to print. A fine grid is summarised rather than dumped.
+            Grid rows to print. A fine grid is summarized rather than dumped.
 
         Returns
         -------
@@ -464,7 +464,7 @@ class GridPosterior:
             f"The fourth column is just the second times the third. The fifth "
             f"is the fourth divided by its own total ({self.total:.4g}), which "
             f"is what makes the posterior {verb} to 1. That division is the "
-            f"only thing 'normalising' means, and it is the entire mechanism "
+            f"only thing 'normalizing' means, and it is the entire mechanism "
             f"behind every posterior in this package.",
             prefix="  ",
         )
@@ -594,7 +594,7 @@ def grid_posterior(
         continuous posterior.
     prior : array_like, optional
         Relative prior weight on each candidate. Need not sum to 1 -- it is
-        normalised here, which is itself worth pointing out. Defaults to flat.
+        normalized here, which is itself worth pointing out. Defaults to flat.
     likelihood : array_like
         Likelihood of the observed data at each candidate. See
         :func:`binomial_likelihood` for the common case.
@@ -676,7 +676,7 @@ def grid_posterior(
     if not np.isfinite(total) or total <= 0:
         raise ValueError(
             "prior times likelihood is zero everywhere on this grid, so there "
-            "is nothing to normalise. Usually this means the grid does not "
+            "is nothing to normalize. Usually this means the grid does not "
             "cover the values the data support."
         )
 
@@ -1049,8 +1049,8 @@ def precision_planning(
         Credible level.
     prior : str, tuple, or BetaPrior, default 'uninformed'
         Prior on the rate. Note that strength alone does not help: a prior
-        centred near ``expected_rate`` reduces the data required, while an
-        equally strong prior centred elsewhere increases it, since it pulls the
+        centered near ``expected_rate`` reduces the data required, while an
+        equally strong prior centered elsewhere increases it, since it pulls the
         posterior toward a region of higher variance. Making that distinction
         visible is much of the point of this method.
     max_n : int, default 1_000_000
@@ -1070,8 +1070,8 @@ def precision_planning(
     195
 
     What matters is not how strong the prior is but whether it agrees with what
-    you expect to find. A prior centred on the rate you are planning around
-    halves the data you need; one of similar strength centred somewhere else
+    you expect to find. A prior centered on the rate you are planning around
+    halves the data you need; one of similar strength centered somewhere else
     *increases* it, because it drags the posterior toward the middle where a
     rate is hardest to pin down:
 

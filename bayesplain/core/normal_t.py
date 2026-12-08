@@ -28,7 +28,7 @@ distributions known in closed form: still not MCMC, still nothing to converge.
 The Bayes factor
 ----------------
 The JZS Bayes factor of Rouder et al. (2009) places a Cauchy prior of scale
-:math:`r` on the standardised effect size and a Jeffreys prior on the variance.
+:math:`r` on the standardized effect size and a Jeffreys prior on the variance.
 Integrating out the variance analytically leaves a one-dimensional integral
 over the Cauchy's scale mixture parameter :math:`g`:
 
@@ -69,7 +69,7 @@ __all__ = [
     "validate_sample",
 ]
 
-#: The conventional Cauchy prior width on standardised effect size, matching
+#: The conventional Cauchy prior width on standardized effect size, matching
 #: the current default of R's BayesFactor package. Rouder et al. (2009)
 #: originally used 1.0.
 DEFAULT_CAUCHY_SCALE = 0.707
@@ -156,7 +156,7 @@ def mean_posterior(n: int, mean: float, sd: float):
     Returns
     -------
     scipy.stats.rv_continuous_frozen
-        Frozen scaled Student-t with ``n - 1`` degrees of freedom, centred on
+        Frozen scaled Student-t with ``n - 1`` degrees of freedom, centered on
         the sample mean with scale ``sd / sqrt(n)``.
 
     Notes
@@ -358,14 +358,14 @@ def log_bayes_factor_ttest(
     df : float
         Degrees of freedom: ``n - 1`` or ``n1 + n2 - 2``.
     scale : float, default 0.707
-        Width of the Cauchy prior on standardised effect size. Larger values
+        Width of the Cauchy prior on standardized effect size. Larger values
         spread prior mass over bigger effects, which costs the alternative
         when the observed effect is small.
 
     Returns
     -------
     float
-        ``log(BF10)``. Positive favours a difference; negative favours none.
+        ``log(BF10)``. Positive favors a difference; negative favors none.
 
     Notes
     -----

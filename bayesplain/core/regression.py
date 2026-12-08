@@ -18,7 +18,7 @@ confidence interval digit for digit.
 The Bayes factor
 ----------------
 The Zellner-Siow Bayes factor for a slope of zero (Liang et al., 2008; Rouder
-and Morey, 2012) places a Cauchy prior of scale ``r`` on the standardised
+and Morey, 2012) places a Cauchy prior of scale ``r`` on the standardized
 slope, :math:`\beta\, s_x / \sigma`. With one predictor it depends on the data
 only through the slope's t statistic, and equals the JZS t-test integral with
 :math:`N = n` and :math:`\nu = n - 2` -- so it is computed by
@@ -237,7 +237,7 @@ def log_bayes_factor_slope(
     fit : LineFit
         From :func:`fit_line`.
     scale : float, default 0.707
-        Width of the Cauchy prior on the standardised slope. R's
+        Width of the Cauchy prior on the standardized slope. R's
         ``BayesFactor::regressionBF`` defaults to ``sqrt(2) / 4`` (about
         0.354); pass that to reproduce it.
 

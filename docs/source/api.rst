@@ -295,7 +295,7 @@ Partial pooling
    between_group_variance
 
 
-Summarising a posterior
+Summarizing a posterior
 -----------------------
 
 .. currentmodule:: bayesplain.core.intervals

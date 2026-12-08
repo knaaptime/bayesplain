@@ -9,7 +9,7 @@ degrades. Here is what `bayesplain` does not do, and why.
 predictor.** `regression()` handles a line with one predictor, which is closed
 form. Anything more requires integrating over several hyperparameters at once,
 which means importance sampling, which means a sampler in the dependency chain.
-That would break the constraint the whole package is organised around. Use
+That would break the constraint the whole package is organized around. Use
 [Bambi](https://bambinos.github.io/bambi/), which reads much like `statsmodels`
 and is built for exactly this:
 
@@ -22,10 +22,10 @@ fitted = model.fit()
 
 **Mixed models and anything with random effects beyond one level of pooling.**
 `compare_groups(..., pool=True)` gives you partial pooling across a single
-grouping. Anything nested or crossed belongs in a real modelling
+grouping. Anything nested or crossed belongs in a real modeling
 framework.
 
-**An omnibus Bayes factor for `compare_groups`.** This one is a judgement call
+**An omnibus Bayes factor for `compare_groups`.** This one is a judgment call
 rather than a technical limit. The omnibus question — "is there a difference
 somewhere among these groups?" — is one a planner almost never needs answered,
 and grading the evidence for it requires a prior over every pattern of group
@@ -68,7 +68,7 @@ line.
 **Effect sizes that cannot be negative sit on a boundary.** Cohen's *w* and
 Cramér's *V* add up the uncertainty in every cell or category without letting
 any of it cancel, so under a flat prior a small sample reports a departure even
-when there is none. Their posteriors are therefore centred on no departure --
+when there is none. Their posteriors are therefore centered on no departure --
 on independence for a table, on the expected shares for `categories()` -- with
 the strength of that pull learned from the data. When there truly is no
 departure, the effect size is exactly zero and no interval of a positive
@@ -89,7 +89,7 @@ honest picture.
 ## Where the line sits
 
 The rule is simple enough to apply without arguing about it: if a question can
-be answered by a conjugate update, a closed-form Bayes factor, or a
-one-dimensional integral, it belongs here. Otherwise it belongs in a modelling
+be answered by a conjugate update, a closed-form Bayes factor, or an integral
+over a small fixed grid, it belongs here. Otherwise it belongs in a modeling
 framework, and the documentation should hand you over cleanly rather than
 growing a worse version of one.

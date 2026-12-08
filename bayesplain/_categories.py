@@ -2,7 +2,7 @@
 
 The frequentist counterpart is the chi-square goodness-of-fit test: are
 collisions spread evenly across the days of the week, do a program's
-enrollees match the neighbourhood's demographics, did this year's complaints
+enrollees match the neighborhood's demographics, did this year's complaints
 fall into the same categories as last year's. It completes the chi-square half
 of an introductory course alongside :func:`bayesplain.contingency`.
 
@@ -11,7 +11,7 @@ about *which* categories are off or by how much. A posterior over the shares
 answers both: each category's share gets its own interval, and an overall
 effect size -- Cohen's w -- gets a full posterior.
 
-That posterior is centred on the expected shares, with the strength of the
+That posterior is centered on the expected shares, with the strength of the
 pull learned from the data. A flat prior would be simpler and is badly wrong
 here: w adds up the noise in every share without letting any of it cancel, so
 data matching the expected shares exactly would still report a departure, and
@@ -62,13 +62,13 @@ def categories(
         them in ``data``.
     expected : array_like or mapping, optional
         The shares each category should hold. Defaults to equal shares.
-        Given as shares or as counts (it is normalised), in the same order as
+        Given as shares or as counts (it is normalized), in the same order as
         the categories, or as a ``{category: share}`` mapping.
     prior : str, float, or ConcentrationPrior, default 'uninformed'
-        Dirichlet concentration over the category shares, centred on the
+        Dirichlet concentration over the category shares, centered on the
         expected shares, for the Bayes factor: ``'uninformed'`` is worth one
         observation per category, spread in the expected proportions. The
-        intervals do not use it: their prior is centred on the expected shares
+        intervals do not use it: their prior is centered on the expected shares
         with a strength learned from the data. See
         :func:`bayesplain.priors.describe`.
     labels : sequence of str, optional
@@ -117,7 +117,7 @@ def categories(
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
-    # The Bayes factor's prior: centred on the expected shares, with the
+    # The Bayes factor's prior: centered on the expected shares, with the
     # same total weight as a symmetric Dirichlet(a), so for an even split the
     # two are identical.
     prior_alpha = resolved.a * len(names) * shares0
@@ -190,11 +190,11 @@ def categories(
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
         interval_prior_note=(
-            "the intervals use a prior centred on the expected shares, whose "
+            "the intervals use a prior centered on the expected shares, whose "
             "strength is learned from the data."
         ),
         model=(
-            "a multinomial likelihood and a Dirichlet prior centred on the "
+            "a multinomial likelihood and a Dirichlet prior centered on the "
             "expected shares, its concentration integrated over on a grid "
             "under a prior flat in 1/√(concentration + 1)"
         ),
@@ -271,7 +271,7 @@ def _read_counts(data, labels):
             "the number of observations first."
         )
     if values.sum() == 0:
-        raise ValueError("every count is zero, so there is nothing to analyse.")
+        raise ValueError("every count is zero, so there is nothing to analyze.")
     return names, values
 
 
@@ -284,7 +284,7 @@ def _is_default_index(index, size: int) -> bool:
 
 
 def _read_expected(expected, names):
-    """Return the expected shares in category order, normalised to sum to one."""
+    """Return the expected shares in category order, normalized to sum to one."""
     if expected is None:
         return np.full(len(names), 1.0 / len(names))
     if isinstance(expected, Mapping):

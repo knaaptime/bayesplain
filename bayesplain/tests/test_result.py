@@ -160,7 +160,7 @@ class TestSensitivity:
     def test_small_samples_are_flagged_as_prior_dependent(self):
         res = bp.proportion(3, 6, reference=0.5)
         text = flat(res.sensitivity())
-        # With a symmetric posterior centred exactly on the reference, the
+        # With a symmetric posterior centered exactly on the reference, the
         # direction probability is 0.5 under every prior -- that is maximum
         # uncertainty, not robustness -- and the interval width moves ~44%.
         assert "estimate barely moves" not in text

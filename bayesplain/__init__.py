@@ -20,8 +20,8 @@ cannot use this package without seeing both numbers for every analysis you run.
 
 **No sampler in the dependency chain.** numpy and scipy, full stop, with
 matplotlib optional. Everything is a conjugate posterior, a closed-form Bayes
-factor, or a one-dimensional integral. It installs in a Colab cell in seconds,
-with no compiler and no convergence warnings, ever.
+factor, or an integral over a small fixed grid. It installs in a Colab cell in
+seconds, with no compiler and no convergence warnings, ever.
 
 Getting started
 ---------------

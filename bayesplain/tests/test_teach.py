@@ -199,7 +199,7 @@ class TestGridPosterior:
             ({"grid": [0.5, 0.2], "likelihood": [1.0, 1.0]}, "strictly increasing"),
             ({"grid": [0.2, 0.5], "likelihood": [1.0]}, "line up one to one"),
             ({"grid": [0.2, 0.5], "likelihood": [-1.0, 1.0]}, "cannot be negative"),
-            ({"grid": [0.2, 0.5], "likelihood": [0.0, 0.0]}, "nothing to normalise"),
+            ({"grid": [0.2, 0.5], "likelihood": [0.0, 0.0]}, "nothing to normalize"),
             ({"grid": [0.2, 0.5]}, "likelihood is required"),
         ],
     )

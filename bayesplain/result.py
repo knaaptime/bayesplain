@@ -608,7 +608,7 @@ class Result:
         Prior specifications to walk through in :meth:`sensitivity`.
     bf_prior : object, optional
         The Bayes factor's own prior, when it is separate from ``prior`` --
-        the Cauchy on standardised effect size used by the means analyses and
+        the Cauchy on standardized effect size used by the means analyses and
         regression. :meth:`sensitivity` then says that the Bayes factor is not
         what the ladder varies.
     interval_prior_note : str, optional

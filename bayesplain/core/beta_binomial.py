@@ -200,8 +200,8 @@ def log_bayes_factor_point_null(
     Returns
     -------
     float
-        ``log(BF10)``. Positive values favour an unknown rate; negative
-        values favour ``p0``.
+        ``log(BF10)``. Positive values favor an unknown rate; negative
+        values favor ``p0``.
 
     Raises
     ------

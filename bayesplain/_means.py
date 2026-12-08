@@ -7,7 +7,7 @@ confidence-interval misreading gets its lecture.
 Two priors appear here, and they do different jobs. ``prior=`` is the prior on
 the average itself, flat by default, which makes the credible interval match
 the t interval digit for digit; give it a ``(mean, sd)`` pair to say what was
-already known. ``bf_prior=`` is the Cauchy prior on standardised effect size
+already known. ``bf_prior=`` is the Cauchy prior on standardized effect size
 that the Bayes factor alone uses. A student can vary ``bf_prior=`` across its
 entire documented range, watch the credible interval not move by a single
 digit, and watch the Bayes factor move a lot. The two numbers are answering
@@ -16,7 +16,7 @@ without argument.
 
 Two options change what is being estimated rather than how. ``paired=True``
 compares two measurements on the same units -- before and after, this year and
-last -- by analysing the within-pair differences, which is the paired t-test's
+last -- by analyzing the within-pair differences, which is the paired t-test's
 model. ``log=True`` works on the log scale and reports the answer as a ratio of
 typical (geometric-mean) values, which is the honest way to handle skewed data
 like prices and incomes.
@@ -45,7 +45,7 @@ def _positive(arr: np.ndarray, name: str) -> np.ndarray:
         raise ValueError(
             f"log=True needs every value of {name} to be positive, but {bad} "
             "are zero or negative. A log scale suits quantities like prices, "
-            "incomes, and travel times; for data that can be zero, analyse the "
+            "incomes, and travel times; for data that can be zero, analyze the "
             "original scale instead."
         )
     return np.log(arr)
@@ -165,7 +165,7 @@ def _model(subject: str, prior, log: bool) -> str:
 def _bf_caveat(statement: str, welch: bool = False) -> str:
     """Write the note under a JZS Bayes factor, naming its own prior."""
     text = (
-        f"{statement}, with a Cauchy prior on standardised effect size, "
+        f"{statement}, with a Cauchy prior on standardized effect size, "
         "bf_prior=. That prior is separate from the prior on the estimate and "
         "does not move the interval above, while this number moves with it — "
         "run the analysis again with another bf_prior= to see by how much."
@@ -237,7 +237,7 @@ def mean(
         incomes -- where the arithmetic mean is dragged around by a few large
         values. ``reference`` stays on the original scale.
     bf_prior : str, float, or EffectSizePrior, default 'conventional'
-        Cauchy prior on standardised effect size, used by the Bayes factor
+        Cauchy prior on standardized effect size, used by the Bayes factor
         only.
     n_draws : int, optional
         Number of draws for derived quantities. Defaults to the package
@@ -412,7 +412,7 @@ def mean(
         bf_prior=bf_resolved,
         no_sensitivity_reason=(
             "mean() has no natural value to centre a skeptical prior on. Pass "
-            "reference= and the ladder of priors is centred there, or pass "
+            "reference= and the ladder of priors is centered there, or pass "
             "your own: .sensitivity(priors=[(30, 10), (30, 3)])."
         ),
         model=_model("mean", resolved, log),
@@ -489,7 +489,7 @@ def compare_means(
         Display unit for the difference. Ignored with ``log=True``, where the
         answer is a ratio.
     bf_prior : str, float, or EffectSizePrior, default 'conventional'
-        Cauchy prior on standardised effect size, used by the Bayes factor
+        Cauchy prior on standardized effect size, used by the Bayes factor
         only.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
@@ -929,7 +929,7 @@ def _pairing_note(a, b, paired_twin, log) -> str:
     scale = "log-scale " if log else ""
     if width_paired < width_unpaired:
         return (
-            f"pairing matters here: analysed as two independent groups, the "
+            f"pairing matters here: analyzed as two independent groups, the "
             f"{scale}interval would be {width_unpaired / width_paired:.1f} times "
             "as wide, because each unit's own level — shared by both of its "
             "measurements — would count as noise"
