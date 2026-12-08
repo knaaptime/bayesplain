@@ -23,7 +23,7 @@ import bayesplain as bp
 Three of twelve inspected buildings failed. How many of the next hundred will?
 
 ```{code-cell} ipython3
-print(bp.proportion(3, 12).predict(n=100))
+print(bp.estimate_proportion(3, 12).predict(n=100))
 ```
 
 The plug-in interval treats the estimate as exact and is always too narrow.
@@ -32,18 +32,18 @@ With little data, the gap between the two is most of the uncertainty.
 ## Events in the next period
 
 ```{code-cell} ipython3
-res = bp.rate(14, exposure=4, reference=2.0, unit="per year")
+res = bp.estimate_rate(14, exposure=4, reference=2.0, unit="per year")
 fc = res.predict(exposure=1)
 fc.interval(), fc.probability(">=", 6)
 ```
 
-The forecast assumes a steady rate. Pass one count per period and `rate()`
-checks whether they vary more than that allows:
+The forecast assumes a steady rate. Pass one count per period and
+`estimate_rate()` checks whether they vary more than that allows:
 
 ```{code-cell} ipython3
 crashes = bp.datasets.load_collisions()
 per_year = crashes[crashes.county == "Los Angeles"].groupby("year").size()
-bp.rate(per_year.to_numpy(), reference=2000, unit="per year").notes[0]
+bp.estimate_rate(per_year.to_numpy(), reference=2000, unit="per year").notes[0]
 ```
 
 ## The next value of an average, or of a line
@@ -52,7 +52,7 @@ bp.rate(per_year.to_numpy(), reference=2000, unit="per year").notes[0]
 import numpy as np
 
 commutes = np.array([28, 35, 42, 31, 25, 38, 45, 33, 29, 40.0])
-bp.mean(commutes, unit="minutes").predict().interval()
+bp.estimate_mean(commutes, unit="minutes").predict().interval()
 ```
 
 ```{code-cell} ipython3

@@ -984,6 +984,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../reference/choosing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Which function answers which question</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api.html" class="md-nav__link">
         
   
@@ -1014,6 +1038,30 @@
   
   <span class="md-ellipsis">
     <span>Core mathematics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/output.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What a result contains</span>
     
   </span>
   
@@ -1280,8 +1328,8 @@ look at a histogram. For heavy-tailed or strongly skewed data — house prices,
 for instance — consider working on a log scale and reporting the result as a
 ratio.</p>
 <p><strong>Rates assume a steady Poisson process.</strong> Events that cluster vary more than
-that allows, and the interval comes out too narrow. <code class="docutils literal notranslate"><span class="pre">rate()</span></code> checks per-period
-counts for this and says so, but a single total cannot be checked. Overdispersed
+that allows, and the interval comes out too narrow. <code class="docutils literal notranslate"><span class="pre">estimate_rate()</span></code> checks
+per-period counts for this and says so, but a single total cannot be checked. Overdispersed
 counts need a negative-binomial model, which is outside the one-dimensional
 line.</p>
 <p><strong>Effect sizes that cannot be negative sit on a boundary.</strong> Cohen’s <em>w</em> and

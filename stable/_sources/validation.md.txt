@@ -89,11 +89,11 @@ run by default.
 
 | Analysis | Coverage checked |
 | --- | --- |
-| `proportion`, `compare_proportions` | two groups, several, and pooled |
-| `rate`, `compare_rates` | one rate, and a rate ratio |
+| `estimate_proportion`, `compare_proportions` | two groups, several, and pooled |
+| `estimate_rate`, `compare_rates` | one rate, and a rate ratio |
 | `contingency` | the 2×2 log odds ratio, and Cramér's *V* for larger tables |
 | `categories` | each share, and Cohen's *w* |
-| `mean`, `compare_means` | reference and normal priors; unequal and equal spreads, paired, log scale |
+| `estimate_mean`, `compare_means` | reference and normal priors; unequal and equal spreads, paired, log scale |
 | `correlation` | the correlation, with the truth drawn from the flat prior |
 | `regression` | reference and normal priors on the slope |
 | `compare_groups` | each group's average, pooled and not |

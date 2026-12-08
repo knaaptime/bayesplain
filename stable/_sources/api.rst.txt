@@ -16,13 +16,13 @@ one takes a data frame with ``data=`` and column names, in the order
 .. autosummary::
    :toctree: generated/
 
-   proportion
+   estimate_proportion
    compare_proportions
-   rate
+   estimate_rate
    compare_rates
    contingency
    categories
-   mean
+   estimate_mean
    compare_means
    correlation
    regression

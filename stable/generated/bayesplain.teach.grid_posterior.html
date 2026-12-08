@@ -911,6 +911,30 @@
                 
   
   
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/choosing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Which function answers which question</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
   
@@ -924,7 +948,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -941,14 +965,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_4_1" id="__nav_4_1_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_4_2" id="__nav_4_2_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_1_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4_1">
+        <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_4_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2">
             <span class="md-nav__icon md-icon"></span>
             <span>API reference</span>
           </label>
@@ -1091,7 +1115,7 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_1_6" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_6" checked>
         
           
           <div class="md-nav__link md-nav__container">
@@ -1108,14 +1132,14 @@
             </a>
             
               
-              <label class="md-nav__link " for="__nav_4_1_6" id="__nav_4_1_6_label" tabindex="0">
+              <label class="md-nav__link " for="__nav_4_2_6" id="__nav_4_2_6_label" tabindex="0">
                 <span class="md-nav__icon md-icon"></span>
               </label>
             
           </div>
         
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_1_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4_1_6">
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_6_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2_6">
             <span class="md-nav__icon md-icon"></span>
             <span>Teaching tools</span>
           </label>
@@ -1612,6 +1636,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../reference/output.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What a result contains</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../reference/datasets.html" class="md-nav__link">
         
   
@@ -1952,7 +2000,7 @@ or approximates a continuous parameter (posterior integrates to 1).</p>
 <span class="gp">... </span>    <span class="n">likelihood</span><span class="o">=</span><span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">binomial_likelihood</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">fine</span><span class="p">),</span>
 <span class="gp">... </span>    <span class="n">kind</span><span class="o">=</span><span class="s2">"continuous"</span><span class="p">,</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">exact</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">proportion</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exact</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_proportion</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">abs</span><span class="p">(</span><span class="n">post</span><span class="o">.</span><span class="n">mean</span><span class="p">()</span> <span class="o">-</span> <span class="n">exact</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-4</span>
 <span class="go">True</span>
 </code></pre></div>

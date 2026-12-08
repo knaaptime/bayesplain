@@ -24,7 +24,7 @@ print(bp.priors.describe())
 ```
 
 ```{code-cell} ipython3
-bp.proportion(34, 220, prior="skeptical").prior.label
+bp.estimate_proportion(34, 220, prior="skeptical").prior.label
 ```
 
 ## Your own numbers for a rate
@@ -32,7 +32,7 @@ bp.proportion(34, 220, prior="skeptical").prior.label
 Give a share's prior as `(a, b)`, read as prior successes and failures:
 
 ```{code-cell} ipython3
-bp.proportion(34, 220, prior=(2, 18)).prior.label
+bp.estimate_proportion(34, 220, prior=(2, 18)).prior.label
 ```
 
 ## An earlier study
@@ -41,14 +41,14 @@ An earlier study counts for exactly as many cases as it had:
 
 ```{code-cell} ipython3
 earlier = bp.priors.from_previous_study(successes=12, n=80)
-bp.proportion(34, 220, prior=earlier).sentence()
+bp.estimate_proportion(34, 220, prior=earlier).sentence()
 ```
 
 For a rate of events, use an earlier period:
 
 ```{code-cell} ipython3
 last_year = bp.priors.from_previous_period(events=30, exposure=5)
-bp.rate(14, exposure=4, reference=6.0, prior=last_year).sentence()
+bp.estimate_rate(14, exposure=4, reference=6.0, prior=last_year).sentence()
 ```
 
 ## A prior on an average, a difference, or a slope
@@ -60,7 +60,7 @@ average commute near 30 minutes, give or take 3:
 import numpy as np
 
 commutes = np.array([28, 35, 42, 31, 25, 38, 45, 33, 29, 40.0])
-bp.mean(commutes, prior=(30, 3), unit="minutes").sentence()
+bp.estimate_mean(commutes, prior=(30, 3), unit="minutes").sentence()
 ```
 
 On a difference, a prior centred on zero says how large a difference you

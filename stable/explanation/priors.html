@@ -1014,6 +1014,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../reference/choosing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Which function answers which question</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api.html" class="md-nav__link">
         
   
@@ -1044,6 +1068,30 @@
   
   <span class="md-ellipsis">
     <span>Core mathematics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/output.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What a result contains</span>
     
   </span>
   
@@ -1325,7 +1373,7 @@ estimated.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">proportion</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_proportions</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_proportion</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_proportions</span></code></p></td>
 <td><p>the rate, as <code class="docutils literal notranslate"><span class="pre">Beta(a,</span> <span class="pre">b)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, <code class="docutils literal notranslate"><span class="pre">jeffreys</span></code>, <code class="docutils literal notranslate"><span class="pre">gentle</span></code>, <code class="docutils literal notranslate"><span class="pre">skeptical</span></code></p></td>
 </tr>
@@ -1333,7 +1381,7 @@ estimated.</p>
 <td><p>cell probabilities, as <code class="docutils literal notranslate"><span class="pre">Dirichlet(a)</span></code></p></td>
 <td><p>same four names</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code></p></td>
 <td><p>the average or the difference, as <code class="docutils literal notranslate"><span class="pre">Normal(mean,</span> <span class="pre">sd)</span></code> in the data’s units</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">reference</span></code> (flat, the default), or a <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">sd)</span></code> pair</p></td>
 </tr>
@@ -1341,7 +1389,7 @@ estimated.</p>
 <td><p>the correlation, as a stretched beta</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">concentrated</span></code>, <code class="docutils literal notranslate"><span class="pre">modest</span></code>, <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, <code class="docutils literal notranslate"><span class="pre">generous</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rate</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_rates</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_rate</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_rates</span></code></p></td>
 <td><p>the rate, as <code class="docutils literal notranslate"><span class="pre">Gamma(shape,</span> <span class="pre">exposure)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">jeffreys</span></code> (default), <code class="docutils literal notranslate"><span class="pre">uninformed</span></code></p></td>
 </tr>
@@ -1355,8 +1403,8 @@ estimated.</p>
 </tr>
 </tbody>
 </table>
-<p><code class="docutils literal notranslate"><span class="pre">mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code>, and <code class="docutils literal notranslate"><span class="pre">regression</span></code> also take <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>, a Cauchy prior
-on standardized effect size with the presets <code class="docutils literal notranslate"><span class="pre">modest</span></code>, <code class="docutils literal notranslate"><span class="pre">conventional</span></code> (the
+<p><code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code>, and <code class="docutils literal notranslate"><span class="pre">regression</span></code> also take <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>, a
+Cauchy prior on standardized effect size with the presets <code class="docutils literal notranslate"><span class="pre">modest</span></code>, <code class="docutils literal notranslate"><span class="pre">conventional</span></code> (the
 default), <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, and <code class="docutils literal notranslate"><span class="pre">generous</span></code>. It is used by the Bayes factor and by
 nothing else.</p>
 <p>The rate presets carry no exposure, so neither says anything about how large a
@@ -1382,7 +1430,7 @@ prior on each group’s rate.</p>
 <h2 id="saying-it-in-your-own-numbers">Saying it in your own numbers<a class="headerlink" href="#saying-it-in-your-own-numbers" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">proportion</span><span class="p">(</span><span class="mi">34</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">label</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">estimate_proportion</span><span class="p">(</span><span class="mi">34</span><span class="p">,</span> <span class="mi">220</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="mi">5</span><span class="p">))</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">label</span>
 </code></pre></div>
 </div>
 </div>
@@ -1416,7 +1464,7 @@ more.</p>
 <span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
 <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="p">(</span><span class="mi">20</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">500</span><span class="p">,</span> <span class="mi">2000</span><span class="p">):</span>
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">SENSITIVITY_LADDER</span><span class="p">:</span>
-        <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">proportion</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="mf">0.3</span> <span class="o">*</span> <span class="n">n</span><span class="p">),</span> <span class="n">n</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+        <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_proportion</span><span class="p">(</span><span class="nb">int</span><span class="p">(</span><span class="mf">0.3</span> <span class="o">*</span> <span class="n">n</span><span class="p">),</span> <span class="n">n</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
         <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"n"</span><span class="p">:</span> <span class="n">n</span><span class="p">,</span> <span class="s2">"prior"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"estimate"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">point</span><span class="p">(),</span> <span class="mi">4</span><span class="p">)})</span>
 
 <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"n"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"prior"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"estimate"</span><span class="p">)</span>

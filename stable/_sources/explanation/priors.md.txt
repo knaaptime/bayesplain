@@ -31,16 +31,16 @@ estimated.
 
 | Analysis | Prior on | Presets |
 | --- | --- | --- |
-| `proportion`, `compare_proportions` | the rate, as `Beta(a, b)` | `uninformed`, `jeffreys`, `gentle`, `skeptical` |
+| `estimate_proportion`, `compare_proportions` | the rate, as `Beta(a, b)` | `uninformed`, `jeffreys`, `gentle`, `skeptical` |
 | `contingency` | cell probabilities, as `Dirichlet(a)` | same four names |
-| `mean`, `compare_means` | the average or the difference, as `Normal(mean, sd)` in the data's units | `reference` (flat, the default), or a `(mean, sd)` pair |
+| `estimate_mean`, `compare_means` | the average or the difference, as `Normal(mean, sd)` in the data's units | `reference` (flat, the default), or a `(mean, sd)` pair |
 | `correlation` | the correlation, as a stretched beta | `concentrated`, `modest`, `uninformed`, `generous` |
-| `rate`, `compare_rates` | the rate, as `Gamma(shape, exposure)` | `jeffreys` (default), `uninformed` |
+| `estimate_rate`, `compare_rates` | the rate, as `Gamma(shape, exposure)` | `jeffreys` (default), `uninformed` |
 | `regression` | the slope, as `Normal(mean, sd)` in the data's units | same as means |
 | `categories` | category shares, as `Dirichlet`, centered on the expected shares | same four as proportions |
 
-`mean`, `compare_means`, and `regression` also take `bf_prior=`, a Cauchy prior
-on standardized effect size with the presets `modest`, `conventional` (the
+`estimate_mean`, `compare_means`, and `regression` also take `bf_prior=`, a
+Cauchy prior on standardized effect size with the presets `modest`, `conventional` (the
 default), `uninformed`, and `generous`. It is used by the Bayes factor and by
 nothing else.
 
@@ -60,7 +60,7 @@ bp.priors.resolve_proportion("gentle"), bp.priors.resolve_table("gentle")
 ## Saying it in your own numbers
 
 ```{code-cell} ipython3
-bp.proportion(34, 220, prior=(2, 5)).prior.label
+bp.estimate_proportion(34, 220, prior=(2, 5)).prior.label
 ```
 
 ```{code-cell} ipython3
@@ -80,7 +80,7 @@ import pandas as pd
 rows = []
 for n in (20, 100, 500, 2000):
     for name in bp.priors.SENSITIVITY_LADDER:
-        res = bp.proportion(int(0.3 * n), n, prior=name)
+        res = bp.estimate_proportion(int(0.3 * n), n, prior=name)
         rows.append({"n": n, "prior": name, "estimate": round(res.point(), 4)})
 
 pd.DataFrame(rows).pivot(index="n", columns="prior", values="estimate")

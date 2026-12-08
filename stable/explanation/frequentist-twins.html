@@ -1004,6 +1004,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../reference/choosing.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Which function answers which question</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../api.html" class="md-nav__link">
         
   
@@ -1034,6 +1058,30 @@
   
   <span class="md-ellipsis">
     <span>Core mathematics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/output.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What a result contains</span>
     
   </span>
   
@@ -1282,13 +1330,13 @@ posterior but unable to read a p-value in someone else’s report.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">proportion</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_proportion</span></code></p></td>
 <td><p>exact binomial test, Wilson score interval</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare_proportions</span></code></p></td>
 <td><p>two-proportion <em>z</em> / chi-square, with a Wald interval on a difference or a log-scale interval on a ratio; chi-square test of equal proportions for three or more groups</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">rate</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_rate</span></code></p></td>
 <td><p>exact Poisson test, exact (Garwood) interval</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare_rates</span></code></p></td>
@@ -1300,7 +1348,7 @@ posterior but unable to read a p-value in someone else’s report.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">categories</span></code></p></td>
 <td><p>chi-square goodness-of-fit test</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mean</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code></p></td>
 <td><p>one-sample <em>t</em>-test (on the log scale with <code class="docutils literal notranslate"><span class="pre">log=True</span></code>)</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare_means</span></code></p></td>
@@ -1326,7 +1374,7 @@ posterior but unable to read a p-value in someone else’s report.</p>
 <span class="n">rng</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">random</span><span class="o">.</span><span class="n">default_rng</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
 <span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
 
-<span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_mean</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"credible interval :"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"eti"</span><span class="p">),</span> <span class="mi">6</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"confidence interval:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">interval</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
 </code></pre></div>
