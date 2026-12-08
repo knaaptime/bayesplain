@@ -98,6 +98,7 @@ class TestCategories:
             ([5.5, 3], None, "whole numbers"),
             ([5, 3], [1, 0], "must be positive"),
             ({"a": 3, "b": 4}, {"a": 1}, "no share for"),
+            ([0, 0, 0], None, "every count is zero"),
         ],
     )
     def test_bad_inputs_are_explained(self, data, expected, match):
