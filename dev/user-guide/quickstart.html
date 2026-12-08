@@ -1040,7 +1040,7 @@ so what you learn here works for all of them.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'0.2.1.dev2+g4258544f9'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'0.2.1.dev5+g9d39ae303'
 </code></pre></div>
 </div>
 </div>
@@ -1298,7 +1298,7 @@ questions, and that asymmetry is why this package leads with the estimate.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/054c2e16be2e4b19b64230d64e1949aee9562a4d47a298259ca6651e2eaf2ca3.png" src="../_images/054c2e16be2e4b19b64230d64e1949aee9562a4d47a298259ca6651e2eaf2ca3.png" />
+<img alt="../_images/c43ef502b22c22579e103ae8a39f20beaada4cf2e3757a2dd47f177989d63cd9.png" src="../_images/c43ef502b22c22579e103ae8a39f20beaada4cf2e3757a2dd47f177989d63cd9.png" />
 </div>
 </div>
 <p>The second plot is the one that explains where a difference came from.</p>
@@ -1368,19 +1368,23 @@ Compares 'the two groups have different rates' against 'they have the same rate'
 
 comparison                    difference  95% interval           P(1st&gt;2nd)
 ----------------------------------------------------------------------------
-Stucco − Brick                74275.96    50774.92 to 97925.59        1.000
-Frame − Brick                 3940.42     -4289.47 to 12177.94        0.826
+Stucco − Brick                90003.30    61996.76 to 118466.68       1.000
+Frame − Brick                 3384.14     -4957.45 to 11720.55        0.785
 
 comparison                      BF10 (JZS)   verdict
 ----------------------------------------------------------------------------
-Stucco − Brick                 93470477.31   favours a difference
-Frame − Brick                         0.06   favours no difference
+Stucco − Brick                    9.35e+07   favours a difference
+Frame − Brick                       0.0605   favours no difference
 
-Note: Every row is an estimate, not a test, so no multiple-comparisons
-      correction is applied or needed. Describing several groups does not
-      make the description of any one of them less accurate. If you are
-      worried that a small group looks extreme by chance, the fix is
-      pool=True, not a correction.
+Note: These estimates are partially pooled, which is what lets every row
+      be read at face value. Among groups that are really alike, pooling
+      pulls their differences toward zero, so picking out the largest gap
+      does not overstate it. No multiple-comparisons correction is applied
+      or needed (Gelman, Hill, and Yajima, 2012).
+Also: the Bayes factors use each pair's own data, not the pooled
+      estimates. They are an approximation when two groups' spreads
+      differ: the formula assumes one shared spread and is given Welch's
+      t.
 </code></pre></div>
 </div>
 </div>
@@ -1392,7 +1396,7 @@ Note: Every row is an estimate, not a test, so no multiple-comparisons
 </div>
 </div>
 <div class="cell_output docutils container">
-<img alt="../_images/aaa28128dd529d9c18d1b738024013c0b9b995a2d5ecd9fd01f72e4a3a501da9.png" src="../_images/aaa28128dd529d9c18d1b738024013c0b9b995a2d5ecd9fd01f72e4a3a501da9.png" />
+<img alt="../_images/914071cd0c0563798db91986e196f2608bac361e22baa8380548c90756ffff6a.png" src="../_images/914071cd0c0563798db91986e196f2608bac361e22baa8380548c90756ffff6a.png" />
 </div>
 </div>
 <div class="cell docutils container">
@@ -1411,12 +1415,12 @@ Note: Every row is an estimate, not a test, so no multiple-comparisons
 
  BAYESIAN — what the data say about the quantity itself
 
-   best estimate (median)    0.078
-   95% credible interval     0.064 to 0.092  (HDI)
-   P(above 0.100)            0.002
+   best estimate (median)    0.069
+   95% credible interval     0.056 to 0.084  (HDI)
+   P(above 0.100)            0.000
 
-   Read: The best estimate of the association strength is 0.078, and the
-         data are consistent with anything from 0.064 to 0.092 (95%
+   Read: The best estimate of the association strength is 0.069, and the
+         data are consistent with anything from 0.056 to 0.084 (95%
          credible interval).
 
  FREQUENTIST — Pearson chi-square test of independence
@@ -1435,7 +1439,7 @@ Note: Every row is an estimate, not a test, so no multiple-comparisons
      posterior does not measure against that hypothesis at all: it
      measures against 0.100, a conventional bar for a small effect. So
      the test tells you there is something here, and the interval —
-     0.064 to 0.092 — tells you how much. With data this plentiful the
+     0.056 to 0.084 — tells you how much. With data this plentiful the
      first question is nearly always settled, which is why the second
      one is the one worth reporting.
 
@@ -1528,13 +1532,14 @@ population, roughly three to one?</p>
 
 category            count  expected  estimate      95% interval  P(above)
 --------------------------------------------------------------------------
-Los Angeles         9,886     75.0%     82.4%    81.7% to 83.1%     1.000  *
-San Diego           2,114     25.0%     17.6%    16.9% to 18.3%     0.000  *
+Los Angeles         9,886     75.0%     82.4%    81.7% to 83.0%     1.000  *
+San Diego           2,114     25.0%     17.6%    17.0% to 18.3%     0.000  *
 
 Note: * the 95% interval excludes the expected share. P(above) is the
-      probability the category's true share is higher than expected. Each
-      row is an estimate, not a test, so no correction for looking at
-      several categories is needed.
+      probability the category's true share is higher than expected. The
+      shares are pulled toward the expected ones by an amount learned from
+      the data, which is what lets every row be read without a correction
+      for looking at several categories.
 </code></pre></div>
 </div>
 </div>

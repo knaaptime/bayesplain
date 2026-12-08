@@ -11,10 +11,10 @@
       
       
       
-        <link rel="prev" href="bayesplain.core.hierarchical.shrink.html">
+        <link rel="prev" href="bayesplain.core.hierarchical.shrink_draws.html">
       
       
-        <link rel="next" href="bayesplain.core.hierarchical.between_group_variance.html">
+        <link rel="next" href="bayesplain.core.hierarchical.shrink_proportions_draws.html">
       
       
       <link rel="icon" href="">
@@ -812,6 +812,30 @@
                 
   
   
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.core.hierarchical.shrink_draws.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>core.<wbr>hierarchical.<wbr>shrink_<wbr>draws</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
     
@@ -868,7 +892,7 @@
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.hierarchical.shrink_proportions (Python function) — Pull group rates toward the typical rate, by empirical-Bayes beta-binomial."><span>bayesplain.<wbr>core.<wbr>hierarchical.<wbr>shrink_<wbr>proportions</span></span>
+      <span title="bayesplain.core.hierarchical.shrink_proportions (Python function) — Pull group rates toward the typical rate, with a beta-binomial model."><span>bayesplain.<wbr>core.<wbr>hierarchical.<wbr>shrink_<wbr>proportions</span></span>
     </span>
   </a>
   
@@ -892,7 +916,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.hierarchical.shrink_proportions.successes (Python parameter) — Success count in each group."><span>successes</span></span>
+      <span title="bayesplain.core.hierarchical.shrink_proportions.successes (Python parameter) — Success count in each group, for three or more groups."><span>successes</span></span>
     </span>
   </a>
   
@@ -944,6 +968,30 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.core.hierarchical.shrink_proportions_draws.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>core.<wbr>hierarchical.<wbr>shrink_<wbr>proportions_<wbr>draws</span>
+    
+  </span>
+  
+
+      </a>
     </li>
   
 
@@ -1148,7 +1196,7 @@
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.hierarchical.shrink_proportions (Python function) — Pull group rates toward the typical rate, by empirical-Bayes beta-binomial."><span>bayesplain.<wbr>core.<wbr>hierarchical.<wbr>shrink_<wbr>proportions</span></span>
+      <span title="bayesplain.core.hierarchical.shrink_proportions (Python function) — Pull group rates toward the typical rate, with a beta-binomial model."><span>bayesplain.<wbr>core.<wbr>hierarchical.<wbr>shrink_<wbr>proportions</span></span>
     </span>
   </a>
   
@@ -1172,7 +1220,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.hierarchical.shrink_proportions.successes (Python parameter) — Success count in each group."><span>successes</span></span>
+      <span title="bayesplain.core.hierarchical.shrink_proportions.successes (Python parameter) — Success count in each group, for three or more groups."><span>successes</span></span>
     </span>
   </a>
   
@@ -1247,23 +1295,24 @@
 <h1 id="bayesplain-core-hierarchical-shrink-proportions">bayesplain.core.hierarchical.shrink_proportions<a class="headerlink" href="#bayesplain-core-hierarchical-shrink-proportions" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight py" id="bayesplain.core.hierarchical.shrink_proportions">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.core.hierarchical.</span></span><span class="sig-name descname"><span class="pre">shrink_proportions</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.hierarchical.shrink_proportions.successes" title="bayesplain.core.hierarchical.shrink_proportions.successes (Python parameter) — Success count in each group."><span class="n"><span class="pre">successes</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.hierarchical.shrink_proportions.n" title="bayesplain.core.hierarchical.shrink_proportions.n (Python parameter) — Trial count in each group."><span class="n"><span class="pre">n</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/hierarchical.py#L148-L229"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.hierarchical.shrink_proportions" title="Link to this definition">¶</a></dt>
-<dd><p>Pull group rates toward the typical rate, by empirical-Bayes beta-binomial.</p>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.core.hierarchical.</span></span><span class="sig-name descname"><span class="pre">shrink_proportions</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.hierarchical.shrink_proportions.successes" title="bayesplain.core.hierarchical.shrink_proportions.successes (Python parameter) — Success count in each group, for three or more groups."><span class="n"><span class="pre">successes</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.hierarchical.shrink_proportions.n" title="bayesplain.core.hierarchical.shrink_proportions.n (Python parameter) — Trial count in each group."><span class="n"><span class="pre">n</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/hierarchical.py#L282-L353"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.hierarchical.shrink_proportions" title="Link to this definition">¶</a></dt>
+<dd><p>Pull group rates toward the typical rate, with a beta-binomial model.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="bayesplain.core.hierarchical.shrink_proportions-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink_proportions-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="bayesplain.core.hierarchical.shrink_proportions.successes"><span class="sig-name descname">successes</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink_proportions.successes" title="Permalink to this definition">¶</a></dt><dd><p>Success count in each group.</p>
+<dt id="bayesplain.core.hierarchical.shrink_proportions.successes"><span class="sig-name descname">successes</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink_proportions.successes" title="Permalink to this definition">¶</a></dt><dd><p>Success count in each group, for three or more groups.</p>
 </dd>
 <dt id="bayesplain.core.hierarchical.shrink_proportions.n"><span class="sig-name descname">n</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink_proportions.n" title="Permalink to this definition">¶</a></dt><dd><p>Trial count in each group.</p>
 </dd>
 </dl>
 </dd>
 <dt class="field-even" id="bayesplain.core.hierarchical.shrink_proportions-returns">Returns<span class="colon">:</span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink_proportions-returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p>With keys <code class="docutils literal notranslate"><span class="pre">'alpha'</span></code> and <code class="docutils literal notranslate"><span class="pre">'beta'</span></code> for each group’s posterior Beta
-parameters, <code class="docutils literal notranslate"><span class="pre">'weights'</span></code> for each group’s <span class="math notranslate nohighlight">\(w_i\)</span> (1 means no
-shrinkage, 0 means full pooling), <code class="docutils literal notranslate"><span class="pre">'kappa'</span></code> for the estimated
-concentration, <code class="docutils literal notranslate"><span class="pre">'grand_mean'</span></code> for the typical rate <span class="math notranslate nohighlight">\(\mu\)</span>, and
-<code class="docutils literal notranslate"><span class="pre">'full'</span></code> for whether the groups collapsed onto one shared rate.</p>
+<dd class="field-even"><p>With keys <code class="docutils literal notranslate"><span class="pre">'means'</span></code> and <code class="docutils literal notranslate"><span class="pre">'standard_errors'</span></code> for each group’s
+posterior mean and standard deviation, <code class="docutils literal notranslate"><span class="pre">'weights'</span></code> for the average
+share of its own rate each group keeps (1 means no shrinkage, 0 means
+full pooling), <code class="docutils literal notranslate"><span class="pre">'kappa'</span></code> for the posterior median of the
+concentration, and <code class="docutils literal notranslate"><span class="pre">'grand_mean'</span></code> for the typical rate <span class="math notranslate nohighlight">\(\mu\)</span>.
+Pass the whole dict to <a class="reference internal" href="bayesplain.core.hierarchical.shrink_proportions_draws.html#bayesplain.core.hierarchical.shrink_proportions_draws" title="bayesplain.core.hierarchical.shrink_proportions_draws (Python function) — Draw the partially pooled group rates jointly."><code class="xref py py-func docutils literal notranslate"><span class="pre">shrink_proportions_draws()</span></code></a> for draws.</p>
 </dd>
 <dt class="field-odd" id="bayesplain.core.hierarchical.shrink_proportions-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink_proportions-return-type" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
@@ -1274,7 +1323,7 @@ concentration, <code class="docutils literal notranslate"><span class="pre">'gra
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">out</span> <span class="o">=</span> <span class="n">shrink_proportions</span><span class="p">([</span><span class="mi">10</span><span class="p">,</span> <span class="mi">45</span><span class="p">,</span> <span class="mi">80</span><span class="p">,</span> <span class="mi">9</span><span class="p">],</span> <span class="p">[</span><span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">12</span><span class="p">])</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"weights"</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">out</span><span class="p">[</span><span class="s2">"weights"</span><span class="p">][</span><span class="mi">0</span><span class="p">])</span>
 <span class="go">True</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"alpha"</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span> <span class="o">/</span> <span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"alpha"</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span> <span class="o">+</span> <span class="n">out</span><span class="p">[</span><span class="s2">"beta"</span><span class="p">][</span><span class="mi">3</span><span class="p">])</span> <span class="o">&lt;</span> <span class="mi">9</span> <span class="o">/</span> <span class="mi">12</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">out</span><span class="p">[</span><span class="s2">"means"</span><span class="p">][</span><span class="mi">3</span><span class="p">]</span> <span class="o">&lt;</span> <span class="mi">9</span> <span class="o">/</span> <span class="mi">12</span><span class="p">)</span>
 <span class="go">True</span>
 </code></pre></div>
 </div>

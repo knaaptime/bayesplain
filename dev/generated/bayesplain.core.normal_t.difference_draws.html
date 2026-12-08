@@ -14,7 +14,7 @@
         <link rel="prev" href="bayesplain.core.normal_t.pooled_difference_posterior.html">
       
       
-        <link rel="next" href="bayesplain.core.normal_t.log_bayes_factor_ttest.html">
+        <link rel="next" href="bayesplain.core.normal_t.difference_log_density.html">
       
       
       <link rel="icon" href="">
@@ -981,6 +981,54 @@
   
   
     <li class="md-nav__item">
+      <a href="bayesplain.core.normal_t.difference_log_density.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>core.<wbr>normal_<wbr>t.<wbr>difference_<wbr>log_<wbr>density</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.core.normal_t.informed_draws.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>core.<wbr>normal_<wbr>t.<wbr>informed_<wbr>draws</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="bayesplain.core.normal_t.log_bayes_factor_ttest.html" class="md-nav__link">
         
   
@@ -1463,7 +1511,7 @@
 <h1 id="bayesplain-core-normal-t-difference-draws">bayesplain.core.normal_t.difference_draws<a class="headerlink" href="#bayesplain-core-normal-t-difference-draws" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight sig-wrap py" id="bayesplain.core.normal_t.difference_draws">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.core.normal_t.</span></span><span class="sig-name descname"><span class="pre">difference_draws</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.n1" title="bayesplain.core.normal_t.difference_draws.n1 (Python parameter) — Group sizes."><span class="n"><span class="pre">n1</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.mean1" title="bayesplain.core.normal_t.difference_draws.mean1 (Python parameter) — Group means."><span class="n"><span class="pre">mean1</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.sd1" title="bayesplain.core.normal_t.difference_draws.sd1 (Python parameter) — Group standard deviations."><span class="n"><span class="pre">sd1</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.n2" title="bayesplain.core.normal_t.difference_draws.n2 (Python parameter) — Group sizes."><span class="n"><span class="pre">n2</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.mean2" title="bayesplain.core.normal_t.difference_draws.mean2 (Python parameter) — Group means."><span class="n"><span class="pre">mean2</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.sd2" title="bayesplain.core.normal_t.difference_draws.sd2 (Python parameter) — Group standard deviations."><span class="n"><span class="pre">sd2</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.size" title="bayesplain.core.normal_t.difference_draws.size (Python parameter) — Number of draws."><span class="n"><span class="pre">size</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">100000</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.rng" title="bayesplain.core.normal_t.difference_draws.rng (Python parameter) — Random generator."><span class="n"><span class="pre">rng</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/normal_t.py#L200-L239"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.normal_t.difference_draws" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.core.normal_t.</span></span><span class="sig-name descname"><span class="pre">difference_draws</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.n1" title="bayesplain.core.normal_t.difference_draws.n1 (Python parameter) — Group sizes."><span class="n"><span class="pre">n1</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.mean1" title="bayesplain.core.normal_t.difference_draws.mean1 (Python parameter) — Group means."><span class="n"><span class="pre">mean1</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.sd1" title="bayesplain.core.normal_t.difference_draws.sd1 (Python parameter) — Group standard deviations."><span class="n"><span class="pre">sd1</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.n2" title="bayesplain.core.normal_t.difference_draws.n2 (Python parameter) — Group sizes."><span class="n"><span class="pre">n2</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.mean2" title="bayesplain.core.normal_t.difference_draws.mean2 (Python parameter) — Group means."><span class="n"><span class="pre">mean2</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.sd2" title="bayesplain.core.normal_t.difference_draws.sd2 (Python parameter) — Group standard deviations."><span class="n"><span class="pre">sd2</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.size" title="bayesplain.core.normal_t.difference_draws.size (Python parameter) — Number of draws."><span class="n"><span class="pre">size</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">100000</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.normal_t.difference_draws.rng" title="bayesplain.core.normal_t.difference_draws.rng (Python parameter) — Random generator."><span class="n"><span class="pre">rng</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/normal_t.py#L204-L243"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.normal_t.difference_draws" title="Link to this definition">¶</a></dt>
 <dd><p>Draw the difference of two means without assuming equal variances.</p>
 <p>The Behrens-Fisher case. Each group’s mean posterior is an exact Student-t
 that can be sampled directly; the difference of two of them has no closed

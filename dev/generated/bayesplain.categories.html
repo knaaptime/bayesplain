@@ -844,7 +844,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.prior (Python parameter) — Dirichlet concentration over the category shares, centred on the expected shares: &#39;uninformed&#39; is worth one observation per category, spread in the expected proportions."><span>prior</span></span>
+      <span title="bayesplain.categories.prior (Python parameter) — Dirichlet concentration over the category shares, centred on the expected shares, for the Bayes factor: &#39;uninformed&#39; is worth one observation per category, spread in the expected proportions."><span>prior</span></span>
     </span>
   </a>
   
@@ -868,7 +868,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.threshold (Python parameter) — The value of Cohen&#39;s w the reported probability is measured against. Defaults to the larger of Cohen&#39;s &#34;small&#34; bar, 0.1, and the noise floor: the w that data matching the expected shares exactly would still produce at this sample size."><span>threshold</span></span>
+      <span title="bayesplain.categories.threshold (Python parameter) — The value of Cohen&#39;s w the reported probability is measured against. Defaults to Cohen&#39;s &#34;small&#34; bar, 0.1."><span>threshold</span></span>
     </span>
   </a>
   
@@ -1400,7 +1400,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.prior (Python parameter) — Dirichlet concentration over the category shares, centred on the expected shares: &#39;uninformed&#39; is worth one observation per category, spread in the expected proportions."><span>prior</span></span>
+      <span title="bayesplain.categories.prior (Python parameter) — Dirichlet concentration over the category shares, centred on the expected shares, for the Bayes factor: &#39;uninformed&#39; is worth one observation per category, spread in the expected proportions."><span>prior</span></span>
     </span>
   </a>
   
@@ -1424,7 +1424,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.threshold (Python parameter) — The value of Cohen&#39;s w the reported probability is measured against. Defaults to the larger of Cohen&#39;s &#34;small&#34; bar, 0.1, and the noise floor: the w that data matching the expected shares exactly would still produce at this sample size."><span>threshold</span></span>
+      <span title="bayesplain.categories.threshold (Python parameter) — The value of Cohen&#39;s w the reported probability is measured against. Defaults to Cohen&#39;s &#34;small&#34; bar, 0.1."><span>threshold</span></span>
     </span>
   </a>
   
@@ -1511,7 +1511,7 @@
 <h1 id="bayesplain-categories">bayesplain.categories<a class="headerlink" href="#bayesplain-categories" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight sig-wrap py" id="bayesplain.categories">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">categories</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.data" title="bayesplain.categories.data (Python parameter) — Either the counts in each category -- a list of numbers, a {category: count} mapping, or the output of Series.value_counts() -- or the raw observations themselves, one label per case, which are tallied for you."><span class="n"><span class="pre">data</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.expected" title="bayesplain.categories.expected (Python parameter) — The shares each category should hold."><span class="n"><span class="pre">expected</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.prior" title="bayesplain.categories.prior (Python parameter) — Dirichlet concentration over the category shares, centred on the expected shares: 'uninformed' is worth one observation per category, spread in the expected proportions."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'uninformed'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.labels" title="bayesplain.categories.labels (Python parameter) — Category names, when they cannot be read from data."><span class="n"><span class="pre">labels</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.threshold" title="bayesplain.categories.threshold (Python parameter) — The value of Cohen's w the reported probability is measured against. Defaults to the larger of Cohen's &quot;small&quot; bar, 0.1, and the noise floor: the w that data matching the expected shares exactly would still produce at this sample size."><span class="n"><span class="pre">threshold</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.n_draws" title="bayesplain.categories.n_draws (Python parameter) — Number of draws."><span class="n"><span class="pre">n_draws</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.seed" title="bayesplain.categories.seed (Python parameter) — Seed for the draws."><span class="n"><span class="pre">seed</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'unset'</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_categories.py#L35-L199"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.categories" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">categories</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.data" title="bayesplain.categories.data (Python parameter) — Either the counts in each category -- a list of numbers, a {category: count} mapping, or the output of Series.value_counts() -- or the raw observations themselves, one label per case, which are tallied for you."><span class="n"><span class="pre">data</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.expected" title="bayesplain.categories.expected (Python parameter) — The shares each category should hold."><span class="n"><span class="pre">expected</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.prior" title="bayesplain.categories.prior (Python parameter) — Dirichlet concentration over the category shares, centred on the expected shares, for the Bayes factor: 'uninformed' is worth one observation per category, spread in the expected proportions."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'uninformed'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.labels" title="bayesplain.categories.labels (Python parameter) — Category names, when they cannot be read from data."><span class="n"><span class="pre">labels</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.threshold" title="bayesplain.categories.threshold (Python parameter) — The value of Cohen's w the reported probability is measured against. Defaults to Cohen's &quot;small&quot; bar, 0.1."><span class="n"><span class="pre">threshold</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.n_draws" title="bayesplain.categories.n_draws (Python parameter) — Number of draws."><span class="n"><span class="pre">n_draws</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.seed" title="bayesplain.categories.seed (Python parameter) — Seed for the draws."><span class="n"><span class="pre">seed</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'unset'</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_categories.py#L42-L198"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.categories" title="Link to this definition">¶</a></dt>
 <dd><p>Compare how one categorical variable splits against expected shares.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="bayesplain.categories-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.categories-parameters" title="Permalink to this headline">¶</a></dt>
@@ -1526,19 +1526,16 @@ Given as shares or as counts (it is normalised), in the same order as
 the categories, or as a <code class="docutils literal notranslate"><span class="pre">{category:</span> <span class="pre">share}</span></code> mapping.</p>
 </dd>
 <dt id="bayesplain.categories.prior"><span class="sig-name descname">prior</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, or <a class="reference internal" href="bayesplain.priors.ConcentrationPrior.html#bayesplain.priors.ConcentrationPrior" title="bayesplain.priors.ConcentrationPrior (Python class) — A symmetric Dirichlet prior over the cells of a contingency table.">ConcentrationPrior</a>, default 'uninformed'</span></span><a class="headerlink" href="#bayesplain.categories.prior" title="Permalink to this definition">¶</a></dt><dd><p>Dirichlet concentration over the category shares, centred on the
-expected shares: <code class="docutils literal notranslate"><span class="pre">'uninformed'</span></code> is worth one observation per
-category, spread in the expected proportions. See
+expected shares, for the Bayes factor: <code class="docutils literal notranslate"><span class="pre">'uninformed'</span></code> is worth one
+observation per category, spread in the expected proportions. The
+intervals do not use it: their prior is centred on the expected shares
+with a strength learned from the data. See
 <a class="reference internal" href="bayesplain.priors.describe.html#bayesplain.priors.describe" title="bayesplain.priors.describe (Python function) — Explain in one line what a prior assumes."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.priors.describe()</span></code></a>.</p>
 </dd>
 <dt id="bayesplain.categories.labels"><span class="sig-name descname">labels</span><span class="p"> : </span><span class="desctype"><span class="desctype">sequence of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, optional</span></span><a class="headerlink" href="#bayesplain.categories.labels" title="Permalink to this definition">¶</a></dt><dd><p>Category names, when they cannot be read from <code class="docutils literal notranslate"><span class="pre">data</span></code>.</p>
 </dd>
 <dt id="bayesplain.categories.threshold"><span class="sig-name descname">threshold</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, optional</span></span><a class="headerlink" href="#bayesplain.categories.threshold" title="Permalink to this definition">¶</a></dt><dd><p>The value of Cohen’s w the reported probability is measured against.
-Defaults to the larger of Cohen’s “small” bar, 0.1, and the <em>noise
-floor</em>: the w that data matching the expected shares exactly would
-still produce at this sample size. Without the floor, a modest sample
-spread over many categories reports a confident departure from pure
-noise, because w adds up the uncertainty in every share and nothing
-cancels.</p>
+Defaults to Cohen’s “small” bar, 0.1.</p>
 </dd>
 <dt id="bayesplain.categories.n_draws"><span class="sig-name descname">n_draws</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, optional</span></span><a class="headerlink" href="#bayesplain.categories.n_draws" title="Permalink to this definition">¶</a></dt><dd><p>Number of draws. Defaults to the package setting.</p>
 </dd>
@@ -1563,12 +1560,14 @@ category’s share, with an interval, against what was expected.</p>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">categories</span><span class="p">(</span><span class="n">days</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">pvalue</span> <span class="o">&lt;</span> <span class="mf">0.05</span>
 <span class="go">False</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">shares_table</span><span class="p">[</span><span class="s2">"Fri"</span><span class="p">][</span><span class="s2">"probability_above_expected"</span><span class="p">],</span> <span class="mi">2</span><span class="p">)</span>
-<span class="go">0.98</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fri</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">shares_table</span><span class="p">[</span><span class="s2">"Fri"</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fri</span><span class="p">[</span><span class="s2">"interval_low"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">fri</span><span class="p">[</span><span class="s2">"expected_share"</span><span class="p">]</span>
+<span class="go">True</span>
 </code></pre></div>
 </div>
-<p>The omnibus test sees nothing, but one category clearly stands out –
-which is what <code class="docutils literal notranslate"><span class="pre">.shares()</span></code> is for.</p>
+<p>Friday has the most collisions, but it is the largest of seven, and the
+largest of seven counts runs high by chance. Its interval still includes
+an even share.</p>
 </dd></dl>
 
 

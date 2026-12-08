@@ -772,7 +772,7 @@
       <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.priors.EffectSizePrior (Python class) — A Cauchy prior on standardised effect size, for means and correlations."><span>bayesplain.<wbr>priors.<wbr>Effect<wbr>Size<wbr>Prior</span></span>
+      <span title="bayesplain.priors.EffectSizePrior (Python class) — A Cauchy prior on standardised effect size, for a Bayes factor."><span>bayesplain.<wbr>priors.<wbr>Effect<wbr>Size<wbr>Prior</span></span>
     </span>
   </a>
   
@@ -961,6 +961,30 @@
   
   
     <li class="md-nav__item">
+      <a href="bayesplain.priors.NormalPrior.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>priors.<wbr>Normal<wbr>Prior</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="bayesplain.priors.resolve_proportion.html" class="md-nav__link">
         
   
@@ -1063,6 +1087,54 @@
   
   <span class="md-ellipsis">
     <span>bayesplain.<wbr>priors.<wbr>resolve_<wbr>rate</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.priors.resolve_location.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>priors.<wbr>resolve_<wbr>location</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.priors.location_ladder.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>priors.<wbr>location_<wbr>ladder</span>
     
   </span>
   
@@ -1416,7 +1488,7 @@
       <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.priors.EffectSizePrior (Python class) — A Cauchy prior on standardised effect size, for means and correlations."><span>bayesplain.<wbr>priors.<wbr>Effect<wbr>Size<wbr>Prior</span></span>
+      <span title="bayesplain.priors.EffectSizePrior (Python class) — A Cauchy prior on standardised effect size, for a Bayes factor."><span>bayesplain.<wbr>priors.<wbr>Effect<wbr>Size<wbr>Prior</span></span>
     </span>
   </a>
   
@@ -1567,15 +1639,15 @@
 <h1 id="bayesplain-priors-effectsizeprior">bayesplain.priors.EffectSizePrior<a class="headerlink" href="#bayesplain-priors-effectsizeprior" title="Link to this heading">¶</a></h1>
 <dl class="py class objdesc">
 <dt class="sig sig-object highlight sig-wrap py" id="bayesplain.priors.EffectSizePrior">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bayesplain.priors.</span></span><span class="sig-name descname"><span class="pre">EffectSizePrior</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.priors.EffectSizePrior.__init__.scale" title="bayesplain.priors.EffectSizePrior.__init__.scale (Python parameter) — Width of the Cauchy."><span class="n"><span class="pre">scale</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.priors.EffectSizePrior.__init__.name" title="bayesplain.priors.EffectSizePrior.__init__.name (Python parameter) — Short label used in printed output."><span class="n"><span class="pre">name</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'custom'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.priors.EffectSizePrior.__init__.rationale" title="bayesplain.priors.EffectSizePrior.__init__.rationale (Python parameter) — Plain-English statement of what this assumption commits you to."><span class="n"><span class="pre">rationale</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/priors.py#L207-L258"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.priors.EffectSizePrior" title="Link to this definition">¶</a></dt>
-<dd><p>A Cauchy prior on standardised effect size, for means and correlations.</p>
-<p>This one behaves differently from the other two, and the difference is
-worth stating plainly wherever it appears: <strong>it does not touch the
-estimate</strong>. The posterior for a mean uses the standard reference prior and
-is fixed by the data alone. This prior enters only the Bayes factor, where
-it says how large an effect you would expect <em>if</em> there is one.</p>
-<p>That makes the means analyses a clean demonstration of the package’s main
-claim. Vary this prior across its whole range and the credible interval
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bayesplain.priors.</span></span><span class="sig-name descname"><span class="pre">EffectSizePrior</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.priors.EffectSizePrior.__init__.scale" title="bayesplain.priors.EffectSizePrior.__init__.scale (Python parameter) — Width of the Cauchy."><span class="n"><span class="pre">scale</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.priors.EffectSizePrior.__init__.name" title="bayesplain.priors.EffectSizePrior.__init__.name (Python parameter) — Short label used in printed output."><span class="n"><span class="pre">name</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'custom'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.priors.EffectSizePrior.__init__.rationale" title="bayesplain.priors.EffectSizePrior.__init__.rationale (Python parameter) — Plain-English statement of what this assumption commits you to."><span class="n"><span class="pre">rationale</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/priors.py#L212-L263"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.priors.EffectSizePrior" title="Link to this definition">¶</a></dt>
+<dd><p>A Cauchy prior on standardised effect size, for a Bayes factor.</p>
+<p>Used by <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> in <a class="reference internal" href="bayesplain.mean.html#bayesplain.mean" title="bayesplain.mean (Python function) — Estimate one unknown average from a sample."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.mean()</span></code></a>,
+<a class="reference internal" href="bayesplain.compare_means.html#bayesplain.compare_means" title="bayesplain.compare_means (Python function) — Compare the average of two groups."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.compare_means()</span></code></a>, and <a class="reference internal" href="bayesplain.regression.html#bayesplain.regression" title="bayesplain.regression (Python function) — Estimate how much y changes per unit of x, with one predictor."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.regression()</span></code></a>. It
+<strong>does not touch the estimate</strong>: it enters only the Bayes factor, where it
+says how large an effect you would expect <em>if</em> there is one. The prior on
+the estimate itself is <code class="docutils literal notranslate"><span class="pre">prior=</span></code>, a <a class="reference internal" href="bayesplain.priors.NormalPrior.html#bayesplain.priors.NormalPrior" title="bayesplain.priors.NormalPrior (Python class) — A normal prior on an average, a difference in averages, or a slope."><code class="xref py py-class docutils literal notranslate"><span class="pre">NormalPrior</span></code></a>.</p>
+<p>That makes these analyses a clean demonstration of the package’s main
+claim. Vary <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> across its whole range and the credible interval
 does not move by a single digit, while the Bayes factor moves substantially
 – because one is locating a value and the other is grading the evidence
 for a model.</p>
@@ -1603,7 +1675,7 @@ small.</p>
 </table>
 <dl class="py method objdesc">
 <dt class="sig sig-object highlight py" id="bayesplain.priors.EffectSizePrior.dist">
-<span class="sig-name descname"><span class="pre">dist</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/priors.py#L248-L255"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.priors.EffectSizePrior.dist" title="Link to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">dist</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/priors.py#L253-L260"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.priors.EffectSizePrior.dist" title="Link to this definition">¶</a></dt>
 <dd><p>Return the prior on standardised effect size as a frozen scipy dist.</p>
 <p>Note this lives on the <em>standardised</em> scale, not the scale of the data,
 so it cannot be overlaid directly on a posterior for a difference in

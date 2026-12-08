@@ -14,7 +14,7 @@
         <link rel="prev" href="bayesplain.core.dirichlet_multinomial.log_bayes_factor_independence.html">
       
       
-        <link rel="next" href="bayesplain.core.dirichlet_multinomial.log_bayes_factor_goodness_of_fit.html">
+        <link rel="next" href="bayesplain.core.dirichlet_multinomial.pooled_cell_draws.html">
       
       
       <link rel="icon" href="">
@@ -885,6 +885,54 @@
   
   
     <li class="md-nav__item">
+      <a href="bayesplain.core.dirichlet_multinomial.pooled_cell_draws.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>core.<wbr>dirichlet_<wbr>multinomial.<wbr>pooled_<wbr>cell_<wbr>draws</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.core.dirichlet_multinomial.pooled_share_draws.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>core.<wbr>dirichlet_<wbr>multinomial.<wbr>pooled_<wbr>share_<wbr>draws</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="bayesplain.core.dirichlet_multinomial.log_bayes_factor_goodness_of_fit.html" class="md-nav__link">
         
   
@@ -1415,7 +1463,7 @@
 <h1 id="bayesplain-core-dirichlet-multinomial-posterior-cell-draws">bayesplain.core.dirichlet_multinomial.posterior_cell_draws<a class="headerlink" href="#bayesplain-core-dirichlet-multinomial-posterior-cell-draws" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight sig-wrap py" id="bayesplain.core.dirichlet_multinomial.posterior_cell_draws">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.core.dirichlet_multinomial.</span></span><span class="sig-name descname"><span class="pre">posterior_cell_draws</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws.table" title="bayesplain.core.dirichlet_multinomial.posterior_cell_draws.table (Python parameter) — Table of counts, shape (R, C)."><span class="n"><span class="pre">table</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws.concentration" title="bayesplain.core.dirichlet_multinomial.posterior_cell_draws.concentration (Python parameter) — Dirichlet concentration, scalar or one value per column."><span class="n"><span class="pre">concentration</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">1.0</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws.size" title="bayesplain.core.dirichlet_multinomial.posterior_cell_draws.size (Python parameter) — Number of tables to draw."><span class="n"><span class="pre">size</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">100000</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws.rng" title="bayesplain.core.dirichlet_multinomial.posterior_cell_draws.rng (Python parameter) — Random generator."><span class="n"><span class="pre">rng</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/dirichlet_multinomial.py#L404-L441"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.core.dirichlet_multinomial.</span></span><span class="sig-name descname"><span class="pre">posterior_cell_draws</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws.table" title="bayesplain.core.dirichlet_multinomial.posterior_cell_draws.table (Python parameter) — Table of counts, shape (R, C)."><span class="n"><span class="pre">table</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws.concentration" title="bayesplain.core.dirichlet_multinomial.posterior_cell_draws.concentration (Python parameter) — Dirichlet concentration, scalar or one value per column."><span class="n"><span class="pre">concentration</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">1.0</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws.size" title="bayesplain.core.dirichlet_multinomial.posterior_cell_draws.size (Python parameter) — Number of tables to draw."><span class="n"><span class="pre">size</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">100000</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws.rng" title="bayesplain.core.dirichlet_multinomial.posterior_cell_draws.rng (Python parameter) — Random generator."><span class="n"><span class="pre">rng</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/dirichlet_multinomial.py#L406-L443"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.dirichlet_multinomial.posterior_cell_draws" title="Link to this definition">¶</a></dt>
 <dd><p>Draw whole tables of cell probabilities from the Dirichlet posterior.</p>
 <p>With a <code class="docutils literal notranslate"><span class="pre">Dirichlet(a)</span></code> prior over the full set of cells, the posterior is
 <code class="docutils literal notranslate"><span class="pre">Dirichlet(a</span> <span class="pre">+</span> <span class="pre">counts)</span></code> – conjugate, so again just adding counts to

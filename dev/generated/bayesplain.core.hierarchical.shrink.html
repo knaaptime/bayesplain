@@ -14,7 +14,7 @@
         <link rel="prev" href="bayesplain.core.regression.log_bayes_factor_slope.html">
       
       
-        <link rel="next" href="bayesplain.core.hierarchical.shrink_proportions.html">
+        <link rel="next" href="bayesplain.core.hierarchical.shrink_draws.html">
       
       
       <link rel="icon" href="">
@@ -868,7 +868,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.hierarchical.shrink.means (Python parameter) — Observed group means."><span>means</span></span>
+      <span title="bayesplain.core.hierarchical.shrink.means (Python parameter) — Observed group means, for three or more groups."><span>means</span></span>
     </span>
   </a>
   
@@ -881,6 +881,18 @@
     
     <span class="md-ellipsis">
       <span title="bayesplain.core.hierarchical.shrink.standard_errors (Python parameter) — Standard error of each group mean."><span>standard_<wbr>errors</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.core.hierarchical.shrink.df" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.core.hierarchical.shrink.df (Python parameter) — Degrees of freedom behind each standard error, usually n - 1."><span>df</span></span>
     </span>
   </a>
   
@@ -933,12 +945,60 @@
   
   
     <li class="md-nav__item">
+      <a href="bayesplain.core.hierarchical.shrink_draws.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>core.<wbr>hierarchical.<wbr>shrink_<wbr>draws</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="bayesplain.core.hierarchical.shrink_proportions.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     <span>bayesplain.<wbr>core.<wbr>hierarchical.<wbr>shrink_<wbr>proportions</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.core.hierarchical.shrink_proportions_draws.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>core.<wbr>hierarchical.<wbr>shrink_<wbr>proportions_<wbr>draws</span>
     
   </span>
   
@@ -1172,7 +1232,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.hierarchical.shrink.means (Python parameter) — Observed group means."><span>means</span></span>
+      <span title="bayesplain.core.hierarchical.shrink.means (Python parameter) — Observed group means, for three or more groups."><span>means</span></span>
     </span>
   </a>
   
@@ -1185,6 +1245,18 @@
     
     <span class="md-ellipsis">
       <span title="bayesplain.core.hierarchical.shrink.standard_errors (Python parameter) — Standard error of each group mean."><span>standard_<wbr>errors</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.core.hierarchical.shrink.df" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.core.hierarchical.shrink.df (Python parameter) — Degrees of freedom behind each standard error, usually n - 1."><span>df</span></span>
     </span>
   </a>
   
@@ -1247,22 +1319,27 @@
 <h1 id="bayesplain-core-hierarchical-shrink">bayesplain.core.hierarchical.shrink<a class="headerlink" href="#bayesplain-core-hierarchical-shrink" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight py" id="bayesplain.core.hierarchical.shrink">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.core.hierarchical.</span></span><span class="sig-name descname"><span class="pre">shrink</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.hierarchical.shrink.means" title="bayesplain.core.hierarchical.shrink.means (Python parameter) — Observed group means."><span class="n"><span class="pre">means</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.hierarchical.shrink.standard_errors" title="bayesplain.core.hierarchical.shrink.standard_errors (Python parameter) — Standard error of each group mean."><span class="n"><span class="pre">standard_errors</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/hierarchical.py#L99-L145"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.hierarchical.shrink" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.core.hierarchical.</span></span><span class="sig-name descname"><span class="pre">shrink</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.hierarchical.shrink.means" title="bayesplain.core.hierarchical.shrink.means (Python parameter) — Observed group means, for three or more groups."><span class="n"><span class="pre">means</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.hierarchical.shrink.standard_errors" title="bayesplain.core.hierarchical.shrink.standard_errors (Python parameter) — Standard error of each group mean."><span class="n"><span class="pre">standard_errors</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.hierarchical.shrink.df" title="bayesplain.core.hierarchical.shrink.df (Python parameter) — Degrees of freedom behind each standard error, usually n - 1."><span class="n"><span class="pre">df</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/hierarchical.py#L146-L224"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.hierarchical.shrink" title="Link to this definition">¶</a></dt>
 <dd><p>Pull group means toward the overall average, in proportion to noise.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="bayesplain.core.hierarchical.shrink-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="bayesplain.core.hierarchical.shrink.means"><span class="sig-name descname">means</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink.means" title="Permalink to this definition">¶</a></dt><dd><p>Observed group means.</p>
+<dt id="bayesplain.core.hierarchical.shrink.means"><span class="sig-name descname">means</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink.means" title="Permalink to this definition">¶</a></dt><dd><p>Observed group means, for three or more groups.</p>
 </dd>
 <dt id="bayesplain.core.hierarchical.shrink.standard_errors"><span class="sig-name descname">standard_errors</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink.standard_errors" title="Permalink to this definition">¶</a></dt><dd><p>Standard error of each group mean.</p>
+</dd>
+<dt id="bayesplain.core.hierarchical.shrink.df"><span class="sig-name descname">df</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like, optional</span></span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink.df" title="Permalink to this definition">¶</a></dt><dd><p>Degrees of freedom behind each standard error, usually <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">-</span> <span class="pre">1</span></code>. When
+given, each standard error is widened to match its t interval.</p>
 </dd>
 </dl>
 </dd>
 <dt class="field-even" id="bayesplain.core.hierarchical.shrink-returns">Returns<span class="colon">:</span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink-returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p>With keys <code class="docutils literal notranslate"><span class="pre">'means'</span></code> and <code class="docutils literal notranslate"><span class="pre">'standard_errors'</span></code> for the shrunk
-estimates, <code class="docutils literal notranslate"><span class="pre">'weights'</span></code> for each group’s <span class="math notranslate nohighlight">\(w_i\)</span> (1 means no
-shrinkage, 0 means full pooling), <code class="docutils literal notranslate"><span class="pre">'tau2'</span></code> for the estimated
-between-group variance, and <code class="docutils literal notranslate"><span class="pre">'grand_mean'</span></code>.</p>
+<dd class="field-even"><p>With keys <code class="docutils literal notranslate"><span class="pre">'means'</span></code> and <code class="docutils literal notranslate"><span class="pre">'standard_errors'</span></code> for each group’s
+posterior mean and standard deviation, <code class="docutils literal notranslate"><span class="pre">'weights'</span></code> for the average
+share of its own estimate each group keeps (1 means no shrinkage, 0
+means full pooling), <code class="docutils literal notranslate"><span class="pre">'tau'</span></code> and <code class="docutils literal notranslate"><span class="pre">'tau2'</span></code> for the posterior median
+of the between-group spread and its square, and <code class="docutils literal notranslate"><span class="pre">'grand_mean'</span></code>. Pass
+the whole dict to <a class="reference internal" href="bayesplain.core.hierarchical.shrink_draws.html#bayesplain.core.hierarchical.shrink_draws" title="bayesplain.core.hierarchical.shrink_draws (Python function) — Draw the partially pooled group means jointly."><code class="xref py py-func docutils literal notranslate"><span class="pre">shrink_draws()</span></code></a> for draws.</p>
 </dd>
 <dt class="field-odd" id="bayesplain.core.hierarchical.shrink-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.core.hierarchical.shrink-return-type" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)">dict</a></p>
@@ -1347,8 +1424,6 @@ between-group variance, and <code class="docutils literal notranslate"><span cla
         <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
         <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
         <script src="../_static/copybutton.js?v=f281be69"></script>
-        <script>window.MathJax = {"options": {"processHtmlClass": "tex2jax_process|mathjax_process|math|output_area"}}</script>
-        <script id="MathJax-script" src="../_static/mathjax/tex-mml-chtml.js"></script>
     
   </body>
 </html>
