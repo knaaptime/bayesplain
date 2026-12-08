@@ -98,7 +98,8 @@ class _LogScalePrior(priors.NormalPrior):
     def label(self) -> str:
         if self.flat:
             return f"{self.name} — flat"
-        return f"{self.name} — Normal({self.mean:.3g}, {self.sd:.3g}) on the log scale"
+        centre, sd = priors._short(self.mean), priors._short(self.sd)
+        return f"{self.name} — Normal({centre}, {sd}) on the log scale"
 
     def dist(self):
         if self.flat:

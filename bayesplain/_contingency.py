@@ -233,6 +233,9 @@ def contingency(
         component_scale=100.0,
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
+        interval_prior_label=(
+            "" if effect == "log_odds_ratio" else "learned — centered on independence"
+        ),
         interval_prior_note=(
             ""
             if effect == "log_odds_ratio"

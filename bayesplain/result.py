@@ -615,6 +615,9 @@ class Result:
         Set when ``prior`` does not enter the interval at all, saying what the
         interval's prior is instead. :meth:`sensitivity` then reports that
         rather than calling an unmoved interval robust.
+    interval_prior_label : str, optional
+        A short name for that prior, for the summary and :meth:`to_dict`,
+        which then report ``prior`` as the Bayes factor's.
     model : str, optional
         The model in words, for :meth:`report`: what the likelihood is and
         what the priors are.
@@ -663,6 +666,7 @@ class Result:
         prior_ladder: Sequence[Any] | None = None,
         bf_prior: Any = None,
         interval_prior_note: str = "",
+        interval_prior_label: str = "",
         model: str = "",
         effects: Callable[[], list] | None = None,
         no_effect_reason: str = "",
@@ -701,6 +705,7 @@ class Result:
         self.prior_ladder = tuple(prior_ladder) if prior_ladder else ()
         self.bf_prior = bf_prior
         self.interval_prior_note = interval_prior_note
+        self.interval_prior_label = interval_prior_label
         self.model = model
         self._effects = effects
         self.no_effect_reason = no_effect_reason
@@ -1192,14 +1197,16 @@ class Result:
         lines += _wrap(self.quantity, prefix="quantity: ")
         if self.unit:
             lines += [f"interval in {self.unit}"]
+        refits = [(spec, self._refit(spec)) for spec in specs]
+        labels = [getattr(res.prior, "label", str(spec)) for spec, res in refits]
+        width = max(30, min(44, max(len(label) for label in labels) + 2))
         lines += [
             "",
-            f"{'prior':<30}{'95% interval':<21}{'P(dir)':>9}{'BF10':>12}",
-            _THIN,
+            f"{'prior':<{width}}{'95% interval':<21}{'P(dir)':>9}{'BF10':>12}",
+            "-" * (width + 42),
         ]
         probs, bounds, bfs, rows = [], [], [], []
-        for spec in specs:
-            res = self._refit(spec)
+        for spec, res in refits:
             lo, hi = res.interval()
             signed = res.probability(">", res.direction_reference)
             shown = max(signed, 1.0 - signed) if self.is_comparison else signed
@@ -1213,7 +1220,7 @@ class Result:
                 bf = f"{bf10:.3g}"
             except NotImplementedError:
                 bf10, bf = float("nan"), "n/a"
-            lines += [f"{label[:29]:<30}{span:<21}{shown:>9.3f}{bf:>12}"]
+            lines += [f"{label[: width - 1]:<{width}}{span:<21}{shown:>9.3f}{bf:>12}"]
             rows.append(
                 {
                     "prior": label,
@@ -1446,7 +1453,12 @@ class Result:
         # -- footer
         prior_label = getattr(self.prior, "label", None)
         lines += [_THIN]
-        if prior_label:
+        if self.interval_prior_label:
+            lines += [
+                f" assumption   prior: {self.interval_prior_label}",
+                f"              Bayes factor's prior: {prior_label}",
+            ]
+        elif prior_label:
             lines += [f" assumption   prior: {prior_label}"]
         if self.exact:
             lines += [
@@ -1498,7 +1510,9 @@ class Result:
             "monte_carlo_se": self.monte_carlo_error(),
             "prior": getattr(self.prior, "label", None),
         }
-        if self.bf_prior is not None:
+        if self.interval_prior_label:
+            out["prior"], out["bf_prior"] = self.interval_prior_label, out["prior"]
+        elif self.bf_prior is not None:
             out["bf_prior"] = getattr(self.bf_prior, "label", str(self.bf_prior))
         if self.log_bf10 is not None:
             out["log_bf10"] = float(self.log_bf10)

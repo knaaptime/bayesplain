@@ -347,7 +347,7 @@ class NormalPrior:
         """Name and parameters together, for printing in a summary table."""
         if self.flat:
             return f"{self.name} — flat"
-        return f"{self.name} — Normal({self.mean:.3g}, {self.sd:.3g})"
+        return f"{self.name} — Normal({_short(self.mean)}, {_short(self.sd)})"
 
     def dist(self):
         """Return the prior as a frozen scipy distribution, or ``None`` if flat."""
@@ -355,6 +355,13 @@ class NormalPrior:
 
     def __repr__(self) -> str:
         return f"NormalPrior(mean={self.mean!r}, sd={self.sd!r}, name={self.name!r})"
+
+
+def _short(value: float) -> str:
+    """Write a prior's parameter briefly: 24,200 rather than 2.42e+04."""
+    if abs(value) >= 1e4:
+        return f"{value:,.0f}"
+    return f"{value:.3g}"
 
 
 #: The default prior on an average, a difference, or a slope: flat, so the

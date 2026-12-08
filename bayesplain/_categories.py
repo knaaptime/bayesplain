@@ -189,6 +189,7 @@ def categories(
         custom_plots={"shares": _shares_plot(names, shares0, marginals)},
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
+        interval_prior_label="learned — centered on the expected shares",
         interval_prior_note=(
             "the intervals use a prior centered on the expected shares, whose "
             "strength is learned from the data."
