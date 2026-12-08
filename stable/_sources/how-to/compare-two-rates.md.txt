@@ -1,0 +1,86 @@
+---
+jupytext:
+  text_representation:
+    extension: .md
+    format_name: myst
+kernelspec:
+  display_name: Python 3
+  name: python3
+---
+
+# How to compare two rates
+
+A rate here is either a share of cases, such as the share of collisions
+involving a pedestrian, or a count of events over some exposure, such as
+deaths per thousand collisions. The two need different functions.
+
+```{code-cell} ipython3
+import bayesplain as bp
+
+crashes = bp.datasets.load_collisions()
+```
+
+## A share, from one row per case
+
+Pass the yes/no column, the column naming the groups, and the data frame:
+
+```{code-cell} ipython3
+res = bp.compare_proportions("pedestrian", by="county", data=crashes)
+res.sentence()
+```
+
+Groups are taken in sorted order of their labels, and the difference is the
+second minus the first.
+
+## A share, from counts
+
+When all you have is counts, pass the successes and the totals:
+
+```{code-cell} ipython3
+res = bp.compare_proportions([34, 51], [220, 240], labels=["District A", "District B"])
+res.sentence()
+```
+
+## A risk ratio or an odds ratio instead of a difference
+
+```{code-cell} ipython3
+bp.compare_proportions([34, 51], [220, 240], estimand="risk_ratio").sentence()
+```
+
+To see all three at once, each with an interval:
+
+```{code-cell} ipython3
+print(res.effect_size())
+```
+
+## Events over an exposure
+
+Use `compare_rates` when the groups were watched for different amounts of
+time, distance, or population. Here each row is one collision, so the
+exposure is the number of collisions; to report deaths per thousand, give the
+exposure in thousands:
+
+```{code-cell} ipython3
+crashes["thousands"] = 1 / 1000
+res = bp.compare_rates(
+    "killed", exposure="thousands", by="county", data=crashes,
+    unit="per 1,000 collisions",
+)
+res.sentence()
+```
+
+With counts already in hand, pass two event counts and two exposures:
+`bp.compare_rates([31, 9], [4, 2], labels=["before", "after"])`.
+
+## One rate against a benchmark
+
+```{code-cell} ipython3
+bp.proportion("pedestrian", data=crashes, reference=0.05).sentence()
+```
+
+```{code-cell} ipython3
+bp.rate(14, exposure=4, reference=2.0, unit="per year").sentence()
+```
+
+`rate()` requires a reference, because a rate has no neutral default the way a
+share has 50%.

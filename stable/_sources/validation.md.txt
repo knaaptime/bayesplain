@@ -51,7 +51,7 @@ strongest form of check available:
   each marginal likelihood reduces to a one-dimensional integral evaluated to
   machine precision; for three columns it is checked by Monte Carlo integration
   over the Dirichlet priors.
-- **The correlation sampling density against its own normalisation.** The exact
+- **The correlation sampling density against its own normalization.** The exact
   density of an observed correlation must integrate to 1 over (−1, 1) for every
   ρ and *n*. It does, to 1 × 10⁻⁶, which pins the transcription of the
   hypergeometric expression without reference to anyone else's code.
@@ -64,7 +64,7 @@ cancels and the two agree exactly. The advantage of the form used here is that
 it accepts a per-column concentration vector, so a `Beta(a, b)` prior on a rate
 carries into the Bayes factor unchanged.
 
-## Behavioural properties
+## Behavioral properties
 
 Invariances and monotonicities that must hold whatever the formula:
 
@@ -74,7 +74,33 @@ Invariances and monotonicities that must hold whatever the formula:
 - a wider prior always weakens the Bayes factor for a small observed effect
 - swapping group order flips the sign of a difference and changes nothing else
 - results are invariant to relabelling categories, and to reordering rows
-- a stronger table prior pulls an association toward zero
+- a stronger table prior pulls a 2×2 log odds ratio toward zero
+
+## Coverage
+
+The checks above confirm that each formula is computed correctly. They cannot
+confirm that the intervals mean what they say, and before 0.3.0 two analyses
+passed every one of them while reporting intervals that covered the truth less
+than half the time. So every analysis is also run on data simulated from a
+known truth, a few hundred times, and the share of 95% intervals that contain
+the truth is checked. Where the analysis uses a proper prior, the truth is
+drawn from that prior, which makes 95% the exact target. Marked `coverage` and
+run by default.
+
+| Analysis | Coverage checked |
+| --- | --- |
+| `proportion`, `compare_proportions` | two groups, several, and pooled |
+| `rate`, `compare_rates` | one rate, and a rate ratio |
+| `contingency` | the 2×2 log odds ratio, and Cramér's *V* for larger tables |
+| `categories` | each share, and Cohen's *w* |
+| `mean`, `compare_means` | reference and normal priors; unequal and equal spreads, paired, log scale |
+| `correlation` | the correlation, with the truth drawn from the flat prior |
+| `regression` | reference and normal priors on the slope |
+| `compare_groups` | each group's average, pooled and not |
+
+Two claims the output makes are checked the same way: that a table of
+independent variables does not report an association, and that partially
+pooled pairwise intervals rarely separate groups that are identical.
 
 ## Pedagogical regression tests
 
@@ -101,7 +127,8 @@ pytest                    # everything above except the slow Monte Carlo runs
 pytest -m ''              # including those
 pytest -m validation      # only the cross-implementation checks
 pytest -m pedagogy        # only the numbers a lecture depends on
+pytest -m coverage        # only the coverage checks
 ```
 
 Full citations for everything referenced above are on the
-{doc}`references <references>` page.
+{doc}`references <reference/references>` page.

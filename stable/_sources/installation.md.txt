@@ -20,6 +20,14 @@ The extras are genuinely optional. Every analysis, every summary, every
 interval and Bayes factor works without them; you lose `.plot()` and
 `bayesplain.datasets` and nothing else.
 
+## Import time
+
+`import bayesplain` is immediate. Each function loads when it is first used, as
+[SPEC 1](https://scientific-python.org/specs/spec-0001/) describes, so the first
+analysis in a session takes about half a second longer than the rest, while
+scipy loads. Set the environment variable `EAGER_IMPORT=1` to load everything at
+import instead.
+
 ## Development install
 
 ```bash
@@ -47,7 +55,7 @@ cd docs && make html
 
 It is a design constraint rather than an accident, and it does real work.
 Everything in the package is a conjugate posterior, a closed-form Bayes factor,
-or a one-dimensional integral — so anything that would tempt the package toward
+or an integral over a small fixed grid — so anything that would tempt the package toward
 a sampler is out of scope by construction rather than by discipline. When a
 question genuinely needs MCMC, the documentation says so and points at
 [Bambi](https://bambinos.github.io/bambi/) rather than growing a half-hidden
