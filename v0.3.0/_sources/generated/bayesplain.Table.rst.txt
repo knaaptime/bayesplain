@@ -1,0 +1,20 @@
+﻿bayesplain.Table
+================
+
+.. currentmodule:: bayesplain
+
+.. autoclass:: Table
+   :members:
+   :inherited-members:
+   :exclude-members: __init__, __new__
+
+   
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Table.to_frame
+   
+   
