@@ -17,6 +17,7 @@
    
       ~Result.bayes_factor
       ~Result.decide
+      ~Result.effect_size
       ~Result.interval
       ~Result.monte_carlo_error
       ~Result.plot
@@ -25,10 +26,12 @@
       ~Result.predict
       ~Result.probability
       ~Result.probability_of_direction
+      ~Result.report
       ~Result.sensitivity
       ~Result.sentence
       ~Result.summary
       ~Result.to_dict
+      ~Result.to_frame
       ~Result.translate
    
    

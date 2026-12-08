@@ -11,17 +11,17 @@
       
       
       
-        <link rel="prev" href="validation.html">
+        <link rel="prev" href="state-a-prior.html">
       
       
-        <link rel="next" href="references.html">
+        <link rel="next" href="forecast.html">
       
       
       <link rel="icon" href="">
     
     
       
-        <title>Scope, and what is deliberately missing - bayesplain</title>
+        <title>How to plan a sample size - bayesplain</title>
       
     
     
@@ -42,11 +42,11 @@
         <style>:root{--md-text-font:"Roboto";--md-code-font:"Roboto Mono"}</style>
       
     
-        <link rel="stylesheet" type="text/css" href="_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
-        <link rel="stylesheet" type="text/css" href="_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
-        <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
-        <link rel="stylesheet" type="text/css" href="_static/custom.css?v=f4867036" />
-    <script>__md_scope=new URL(".",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
+        <link rel="stylesheet" type="text/css" href="../_static/sphinx_immaterial_theme.6efbe22605a23fcd6.min.css?v=b2ceb110" />
+        <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
+        <link rel="stylesheet" type="text/css" href="../_static/copybutton.css?v=76b2166b" />
+        <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=f4867036" />
+    <script>__md_scope=new URL("..",location),__md_hash=e=>[...e].reduce(((e,_)=>(e<<5)-e+_.charCodeAt(0)),0),__md_get=(e,_=localStorage,t=__md_scope)=>JSON.parse(_.getItem(t.pathname+"."+e)),__md_set=(e,_,t=localStorage,a=__md_scope)=>{try{t.setItem(a.pathname+"."+e,JSON.stringify(_))}catch(e){}}</script>
     
       
 
@@ -72,7 +72,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#not-implemented-on-purpose" class="md-skip">
+        <a href="#a-share" class="md-skip">
           Skip to content
         </a>
       
@@ -88,7 +88,7 @@
 
 <header class="md-header md-header--shadow" data-md-component="header">
   <nav class="md-header__inner md-grid" aria-label="Header">
-    <a href="index.html" title="bayesplain" class="md-header__button md-logo" aria-label="bayesplain" data-md-component="logo">
+    <a href="../index.html" title="bayesplain" class="md-header__button md-logo" aria-label="bayesplain" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -107,7 +107,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Scope, and what is deliberately missing
+              How to plan a sample size
             
           </span>
         </div>
@@ -239,7 +239,7 @@
 
 <nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
   <label class="md-nav__title" for="__drawer">
-    <a href="index.html" title="bayesplain" class="md-nav__button md-logo" aria-label="bayesplain" data-md-component="logo">
+    <a href="../index.html" title="bayesplain" class="md-nav__button md-logo" aria-label="bayesplain" data-md-component="logo">
       
   
   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a3 3 0 0 0 3-3 3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3m0 3.54C9.64 9.35 6.5 8 3 8v11c3.5 0 6.64 1.35 9 3.54 2.36-2.19 5.5-3.54 9-3.54V8c-3.5 0-6.64 1.35-9 3.54"/></svg>
@@ -310,7 +310,7 @@
   
   
     <li class="md-nav__item">
-      <a href="installation.html" class="md-nav__link">
+      <a href="../installation.html" class="md-nav__link">
         
   
   
@@ -334,85 +334,12 @@
   
   
     <li class="md-nav__item">
-      <a href="user-guide/quickstart.html" class="md-nav__link">
+      <a href="../tutorials/first-analysis.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Quickstart</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
-  
-
-    
-      
-      
-  
-  
-  
-  
-    
-    
-      
-        
-        
-      
-    
-    
-    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
-        
-          
-          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
-            
-  
-  
-  <span class="md-ellipsis">
-    <span>Guides</span>
-    
-  </span>
-  
-
-            <span class="md-nav__icon md-icon"></span>
-          </label>
-        
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_2">
-            <span class="md-nav__icon md-icon"></span>
-            <span>Guides</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="user-guide/priors.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>Priors, and how much they matter</span>
+    <span>Your first analysis</span>
     
   </span>
   
@@ -431,36 +358,12 @@
   
   
     <li class="md-nav__item">
-      <a href="user-guide/frequentist-twins.html" class="md-nav__link">
+      <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>The frequentist twin</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="user-guide/datasets.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>The bundled datasets</span>
+    <span>From a table to a memo</span>
     
   </span>
   
@@ -499,15 +402,15 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" checked>
         
           
-          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="">
             
   
   
   <span class="md-ellipsis">
-    <span>Reference</span>
+    <span>How-<wbr>to guides</span>
     
   </span>
   
@@ -515,10 +418,10 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_3">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_2">
             <span class="md-nav__icon md-icon"></span>
-            <span>Reference</span>
+            <span>How-<wbr>to guides</span>
           </label>
           <ul class="md-nav__list" data-md-scrollfix>
             
@@ -530,12 +433,12 @@
   
   
     <li class="md-nav__item">
-      <a href="api.html" class="md-nav__link">
+      <a href="compare-two-rates.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>API reference</span>
+    <span>How to compare two rates</span>
     
   </span>
   
@@ -554,12 +457,12 @@
   
   
     <li class="md-nav__item">
-      <a href="api.html#core-mathematics" class="md-nav__link">
+      <a href="compare-two-averages.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Core mathematics</span>
+    <span>How to compare two averages</span>
     
   </span>
   
@@ -578,12 +481,84 @@
   
   
     <li class="md-nav__item">
-      <a href="validation.html" class="md-nav__link">
+      <a href="compare-several-groups.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Validation</span>
+    <span>How to compare several groups</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="test-a-table.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to tell whether two categorical variables are related</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="compare-acs-estimates.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare ACS estimates</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="state-a-prior.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to state a prior</span>
     
   </span>
   
@@ -614,7 +589,7 @@
   
   
   <span class="md-ellipsis">
-    <span>Scope, and what is deliberately missing</span>
+    <span>How to plan a sample size</span>
     
   </span>
   
@@ -627,7 +602,7 @@
   
   
   <span class="md-ellipsis">
-    <span>Scope, and what is deliberately missing</span>
+    <span>How to plan a sample size</span>
     
   </span>
   
@@ -649,30 +624,40 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#not-implemented-on-purpose" class="md-nav__link">
+  <a href="#a-share" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>Not implemented, on purpose</span>
+      <span>A share</span>
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#known-limitations-of-what-is-implemented" class="md-nav__link">
+  <a href="#an-average" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>Known limitations of what is implemented</span>
+      <span>An average</span>
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-the-line-sits" class="md-nav__link">
+  <a href="#a-difference-between-two-groups" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>Where the line sits</span>
+      <span>A difference between two groups</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#with-a-prior" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>With a prior</span>
     </span>
   </a>
   
@@ -695,12 +680,471 @@
   
   
     <li class="md-nav__item">
-      <a href="references.html" class="md-nav__link">
+      <a href="forecast.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to forecast the next observation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="report-a-result.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to report a result in a paper</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="move-to-bambi.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to move to Bambi</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Explanation</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_3">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Explanation</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/estimates-first.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Why estimates come before Bayes factors</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/frequentist-twins.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>The frequentist twin</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/priors.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Priors, and how much they matter</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/pooling.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Why pooling works</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/scope.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Scope, and what is deliberately missing</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/teaching.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Teaching with bayesplain</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Reference</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_4">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Reference</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>API reference</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../api.html#core-mathematics" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Core mathematics</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/datasets.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>The bundled datasets</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/references.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     <span>References</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+      
+        
+        
+      
+    
+    
+    <li class="md-nav__item md-nav__item--section md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
+            
+  
+  
+  <span class="md-ellipsis">
+    <span>Validation</span>
+    
+  </span>
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Validation</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../validation.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Validation</span>
     
   </span>
   
@@ -743,30 +1187,40 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#not-implemented-on-purpose" class="md-nav__link">
+  <a href="#a-share" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>Not implemented, on purpose</span>
+      <span>A share</span>
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#known-limitations-of-what-is-implemented" class="md-nav__link">
+  <a href="#an-average" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>Known limitations of what is implemented</span>
+      <span>An average</span>
     </span>
   </a>
   
 </li>
       
         <li class="md-nav__item">
-  <a href="#where-the-line-sits" class="md-nav__link">
+  <a href="#a-difference-between-two-groups" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>Where the line sits</span>
+      <span>A difference between two groups</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#with-a-prior" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>With a prior</span>
     </span>
   </a>
   
@@ -789,91 +1243,90 @@
 
 
   
-    <a href="https://github.com/knaaptime/bayesplain/blob/main/docs/scope.md" title="Edit this page" class="md-content__button md-icon">
+    <a href="https://github.com/knaaptime/bayesplain/blob/main/docs/how-to/plan-a-sample-size.md" title="Edit this page" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 9h5.5L13 3.5zM6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4c0-1.11.89-2 2-2m.12 13.5 3.74 3.74 1.42-1.41-2.33-2.33 2.33-2.33-1.42-1.41zm11.16 0-3.74-3.74-1.42 1.41 2.33 2.33-2.33 2.33 1.42 1.41z"/></svg>
     </a>
   
   
 
-<h1 id="scope-and-what-is-deliberately-missing">Scope, and what is deliberately missing<a class="headerlink" href="#scope-and-what-is-deliberately-missing" title="Link to this heading">¶</a></h1>
-<p>A package that names its limits is more trustworthy than one that quietly
-degrades. Here is what <code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> does not do, and why.</p>
-<h2 id="not-implemented-on-purpose">Not implemented, on purpose<a class="headerlink" href="#not-implemented-on-purpose" title="Link to this heading">¶</a></h2>
-<p><strong>Multi-factor ANOVA, interactions, and regression with more than one
-predictor.</strong> <code class="docutils literal notranslate"><span class="pre">regression()</span></code> handles a line with one predictor, which is closed
-form. Anything more requires integrating over several hyperparameters at once,
-which means importance sampling, which means a sampler in the dependency chain.
-That would break the constraint the whole package is organised around. Use
-<a class="reference external" href="https://bambinos.github.io/bambi/">Bambi</a>, which reads much like <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code>
-and is built for exactly this:</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bambi</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bmb</span>
-
-<span class="n">model</span> <span class="o">=</span> <span class="n">bmb</span><span class="o">.</span><span class="n">Model</span><span class="p">(</span><span class="s2">"assessed_value ~ sqft + construction"</span><span class="p">,</span> <span class="n">data</span><span class="p">)</span>
-<span class="n">fitted</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
+<h1 id="how-to-plan-a-sample-size">How to plan a sample size<a class="headerlink" href="#how-to-plan-a-sample-size" title="Link to this heading">¶</a></h1>
+<p>The question to plan around is not “how often would I detect an effect of a
+size I had to guess at” but “how precisely will I know the answer”. Give the
+width of interval you need and a rough expectation.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 </code></pre></div>
 </div>
-<p><strong>Mixed models and anything with random effects beyond one level of pooling.</strong>
-<code class="docutils literal notranslate"><span class="pre">compare_groups(...,</span> <span class="pre">pool=True)</span></code> gives you partial pooling across a single
-grouping. Anything nested or crossed belongs in a real modelling
-framework.</p>
-<p><strong>An omnibus Bayes factor for <code class="docutils literal notranslate"><span class="pre">compare_groups</span></code>.</strong> This one is a judgement call
-rather than a technical limit. The omnibus question — “is there a difference
-somewhere among these groups?” — is one a planner almost never needs answered,
-and grading the evidence for it requires a prior over every pattern of group
-differences at once. <code class="docutils literal notranslate"><span class="pre">.pairwise()</span></code> reports a validated Bayes factor for each
-pair you actually care about, which is both more useful and better grounded.</p>
-<p><strong>The hypergeometric contingency scheme for tables larger than 2×2.</strong> The sum
-runs over every table sharing the observed margins, which is rarely what a
-study design justifies anyway. The error message says so and points at the
-independent-multinomial scheme.</p>
-<p><strong>Causal inference of any kind.</strong> Nothing in this package makes a finding
-causal, and the correlation analysis attaches a note saying so to every result.</p>
-<h2 id="known-limitations-of-what-is-implemented">Known limitations of what is implemented<a class="headerlink" href="#known-limitations-of-what-is-implemented" title="Link to this heading">¶</a></h2>
-<p><strong>Partial pooling has one level, and its spread is integrated on a grid.</strong>
-<code class="docutils literal notranslate"><span class="pre">compare_groups(pool=True)</span></code> and <code class="docutils literal notranslate"><span class="pre">compare_proportions(...,</span> <span class="pre">pool=True)</span></code> learn how
-much the groups differ and carry the uncertainty in that into every interval,
-by weighing each candidate spread on a small grid rather than plugging in one
-estimate. Before 0.3.0 they plugged one in, and with a handful of similar
-groups that estimate was often exactly zero, which gave every group the same
-value with an interval of zero width. For averages, each group’s standard error
-is treated as known once widened for small samples; with groups of five or six
-observations the pooled intervals cover the truth 92–97% of the time rather
-than 95%.</p>
-<p><strong>Means assume roughly normal data.</strong> The Student-t posterior comes from a
-normal likelihood. For small samples the package adds a note telling you to
-look at a histogram. For heavy-tailed or strongly skewed data — house prices,
-for instance — consider working on a log scale and reporting the result as a
-ratio.</p>
-<p><strong>Rates assume a steady Poisson process.</strong> Events that cluster vary more than
-that allows, and the interval comes out too narrow. <code class="docutils literal notranslate"><span class="pre">rate()</span></code> checks per-period
-counts for this and says so, but a single total cannot be checked. Overdispersed
-counts need a negative-binomial model, which is outside the one-dimensional
-line.</p>
-<p><strong>Effect sizes that cannot be negative sit on a boundary.</strong> Cohen’s <em>w</em> and
-Cramér’s <em>V</em> add up the uncertainty in every cell or category without letting
-any of it cancel, so under a flat prior a small sample reports a departure even
-when there is none. Their posteriors are therefore centred on no departure –
-on independence for a table, on the expected shares for <code class="docutils literal notranslate"><span class="pre">categories()</span></code> – with
-the strength of that pull learned from the data. When there truly is no
-departure, the effect size is exactly zero and no interval of a positive
-quantity can contain it; read the probability of clearing a bar such as 0.1
-instead.</p>
-<p><strong>The correlation posterior is grid-based.</strong> Accurate to the resolution of the
-grid, which is adaptive and fine enough that the error is far below anything
-that would change a conclusion. It is not a closed form, and the documentation
-does not pretend otherwise.</p>
-<p><strong>Bayes factors are prior-sensitive, always.</strong> This is not a limitation of the
-implementation but of the quantity. <code class="docutils literal notranslate"><span class="pre">.sensitivity()</span></code> exists to make it visible
-rather than to make it go away, and its output frequently shows the interval
-barely moving while the Bayes factor moves by an order of magnitude. That is the
-honest picture.</p>
-<h2 id="where-the-line-sits">Where the line sits<a class="headerlink" href="#where-the-line-sits" title="Link to this heading">¶</a></h2>
-<p>The rule is simple enough to apply without arguing about it: if a question can
-be answered by a conjugate update, a closed-form Bayes factor, or a
-one-dimensional integral, it belongs here. Otherwise it belongs in a modelling
-framework, and the documentation should hand you over cleanly rather than
-growing a worse version of one.</p>
+</div>
+</div>
+<h2 id="a-share">A share<a class="headerlink" href="#a-share" title="Link to this heading">¶</a></h2>
+<p>To know an eviction-filing rate expected near 15% to within ten percentage
+points, end to end:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>&lt;PrecisionPlan: about 195 observations for a 95% interval of width 0.100 (10.0 percentage points), assuming the true rate is near 15%&gt;
+Call .summary() for the schedule.
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="an-average">An average<a class="headerlink" href="#an-average" title="Link to this heading">¶</a></h2>
+<p>To know an average commute to within four minutes when commutes vary by about
+twelve:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>&lt;PrecisionPlan: about 141 observations for a 95% interval of width 4 minutes, assuming a standard deviation of 12 minutes&gt;
+Call .summary() for the schedule.
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="a-difference-between-two-groups">A difference between two groups<a class="headerlink" href="#a-difference-between-two-groups" title="Link to this heading">¶</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">))</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>&lt;PrecisionPlan: about 278 observations per group for a 95% interval of width 4 minutes, assuming a standard deviation of 12 minutes&gt;
+Call .summary() for the schedule.
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The figure is per group.</p>
+<h2 id="with-a-prior">With a prior<a class="headerlink" href="#with-a-prior" title="Link to this heading">¶</a></h2>
+<p>An informative prior can lower the number, but only when it agrees with the
+rate you expect. One centred elsewhere raises it:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">prior</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"uninformed"</span><span class="p">,</span> <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">from_previous_study</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="s2">"skeptical"</span><span class="p">):</span>
+    <span class="n">plan</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">plan</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">label</span><span class="si">:</span><span class="s2">&lt;45</span><span class="si">}{</span><span class="n">plan</span><span class="o">.</span><span class="n">required_n</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>uninformed — Beta(1, 1)                         195
+prior study — Beta(16, 86)                       95
+skeptical — Beta(10, 10)                        207
+</code></pre></div>
+</div>
+</div>
+</div>
 
 
 
@@ -937,12 +1390,12 @@ growing a worse version of one.</p>
     </div>
     
     
-    <script id="__config" type="application/json">{"base": ".", "features": ["navigation.sections", "navigation.top", "search.share", "search.suggest", "toc.follow", "toc.sticky", "content.code.copy", "content.action.edit"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
+    <script id="__config" type="application/json">{"base": "..", "features": ["navigation.sections", "navigation.top", "search.share", "search.suggest", "toc.follow", "toc.sticky", "content.code.copy", "content.action.edit"], "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}}</script>
     
       
-        <script src="_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
-        <script src="_static/clipboard.min.js?v=a7894cd8"></script>
-        <script src="_static/copybutton.js?v=f281be69"></script>
+        <script src="../_static/sphinx_immaterial_theme.ce3f826234c1e494c.min.js?v=6917d573"></script>
+        <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
+        <script src="../_static/copybutton.js?v=f281be69"></script>
     
   </body>
 </html>

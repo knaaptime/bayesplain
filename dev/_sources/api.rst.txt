@@ -8,8 +8,10 @@ API reference
 The analyses
 ------------
 
-Eleven functions, each returning a :class:`Result`. The frequentist
-counterpart each one is paired with is named in its own documentation.
+Twelve functions, each returning a :class:`Result`. The frequentist
+counterpart each one is paired with is named in its own documentation. Every
+one takes a data frame with ``data=`` and column names, in the order
+``analysis(outcome, by=group, data=df)``.
 
 .. autosummary::
    :toctree: generated/
@@ -25,6 +27,19 @@ counterpart each one is paired with is named in its own documentation.
    correlation
    regression
    compare_groups
+   compare_estimates
+
+
+Planning a study
+----------------
+
+How many observations it takes to know an answer to a stated precision.
+
+.. autosummary::
+   :toctree: generated/
+
+   precision_planning
+   precision_planning_mean
 
 
 The result object
@@ -37,6 +52,7 @@ interface learned for one carries over to all of them.
    :toctree: generated/
 
    Result
+   Table
    Decision
    BayesFactor
    Prediction
@@ -279,7 +295,7 @@ Partial pooling
    between_group_variance
 
 
-Summarising a posterior
+Summarizing a posterior
 -----------------------
 
 .. currentmodule:: bayesplain.core.intervals
