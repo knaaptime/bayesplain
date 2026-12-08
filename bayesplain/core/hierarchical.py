@@ -192,15 +192,15 @@ def shrink(means, standard_errors, df=None) -> dict:
     # Centring keeps the arithmetic accurate when the averages are large
     # numbers that differ by little.
     origin = float(means.mean())
-    centred = means - origin
-    scale = max(float(np.median(se)), float(centred.std(ddof=1)))
+    centered = means - origin
+    scale = max(float(np.median(se)), float(centered.std(ddof=1)))
     coarse = (np.arange(400) + 0.5) / 400
-    u = _zoom(coarse, _spread_posterior(coarse, scale, centred, se)[-1], 400)
-    tau, centre, centre_var, log_post = _spread_posterior(u, scale, centred, se)
+    u = _zoom(coarse, _spread_posterior(coarse, scale, centered, se)[-1], 400)
+    tau, centre, centre_var, log_post = _spread_posterior(u, scale, centered, se)
     prob = _normalize(log_post)
 
     weights = tau[:, None] ** 2 / (tau[:, None] ** 2 + se**2)
-    conditional_mean = weights * centred + (1.0 - weights) * centre[:, None]
+    conditional_mean = weights * centered + (1.0 - weights) * centre[:, None]
     conditional_var = weights * se**2 + (1.0 - weights) ** 2 * centre_var[:, None]
     post_mean = prob @ conditional_mean
     post_var = prob @ (conditional_var + (conditional_mean - post_mean) ** 2)

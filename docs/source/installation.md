@@ -47,7 +47,7 @@ cd docs && make html
 
 It is a design constraint rather than an accident, and it does real work.
 Everything in the package is a conjugate posterior, a closed-form Bayes factor,
-or a one-dimensional integral — so anything that would tempt the package toward
+or an integral over a small fixed grid — so anything that would tempt the package toward
 a sampler is out of scope by construction rather than by discipline. When a
 question genuinely needs MCMC, the documentation says so and points at
 [Bambi](https://bambinos.github.io/bambi/) rather than growing a half-hidden

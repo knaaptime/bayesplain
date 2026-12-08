@@ -43,7 +43,7 @@ Following Jamil et al. (2017), with :math:`y_{rc}` the cell counts,
 
     \mathcal{D}(\vec{v}) = \frac{\prod_i \Gamma(v_i)}{\Gamma(\sum_i v_i)}
 
-the Dirichlet normalising function. Dots denote summation over a dimension.
+the Dirichlet normalizing function. Dots denote summation over a dimension.
 The marginal prior parameters are :math:`\xi_{r\cdot} = a_{r\cdot} - (C-1)a`,
 :math:`\xi_{\cdot c} = a_{\cdot c} - (R-1)a`, and
 :math:`\xi_{\cdot\cdot} = a_{\cdot\cdot} - (R-1)(C-1)a`, which for a symmetric
@@ -213,7 +213,7 @@ def _scalar_concentration(concentration, scheme: str) -> float:
 
 
 def log_multivariate_beta(alpha) -> float:
-    r"""Log of the Dirichlet normalising function.
+    r"""Log of the Dirichlet normalizing function.
 
     .. math::
 
@@ -374,8 +374,8 @@ def log_bayes_factor_independence(
     Returns
     -------
     float
-        ``log(BF10)``. Positive values favour association between rows and
-        columns; negative values favour independence.
+        ``log(BF10)``. Positive values favor association between rows and
+        columns; negative values favor independence.
 
     Notes
     -----
@@ -490,7 +490,7 @@ def pooled_cell_draws(
     that strong associations are typical, and since Cramer's V adds up the
     noise in every cell without letting any of it cancel, a modest table of
     unrelated variables comes back looking associated. Here the prior is
-    centred on independence instead, and how strongly it pulls is learned from
+    centered on independence instead, and how strongly it pulls is learned from
     the table:
 
     .. math::
@@ -553,14 +553,14 @@ def pooled_share_draws(
     """Draw category shares, pulled toward the expected ones.
 
     The one-variable counterpart of :func:`pooled_cell_draws`: the prior is
-    centred on the expected shares, and its strength is learned from the data.
+    centered on the expected shares, and its strength is learned from the data.
 
     Parameters
     ----------
     counts : array_like
         Count in each category.
     expected_shares : array_like
-        Expected shares. Normalised to sum to one.
+        Expected shares. Normalized to sum to one.
     size : int, default 100_000
         Number of draws.
     rng : numpy.random.Generator, optional
@@ -699,7 +699,7 @@ def log_bayes_factor_goodness_of_fit(counts, expected_shares, concentration=1.0)
     counts : array_like
         Count in each category.
     expected_shares : array_like
-        Shares under the null. Normalised to sum to one.
+        Shares under the null. Normalized to sum to one.
     concentration : float or array_like, default 1.0
         Dirichlet concentration under the alternative.
 
@@ -749,7 +749,7 @@ def cohens_w(share_draws, expected_shares) -> np.ndarray:
     share_draws : array_like
         Shares, shape ``(K,)`` or ``(draws, K)``.
     expected_shares : array_like
-        Expected shares, length ``K``. Normalised to sum to one.
+        Expected shares, length ``K``. Normalized to sum to one.
 
     Returns
     -------

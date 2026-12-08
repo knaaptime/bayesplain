@@ -201,7 +201,7 @@ class TestBayesFactor:
         # exp(log_alt - log_null) leaves float64 range well before this. These
         # are not exotic inputs: testing a mean against a reference far from
         # the data does it immediately, which is what bp.mean() does by default
-        # on any variable that is not centred near zero.
+        # on any variable that is not centered near zero.
         value = nt.log_bayes_factor_ttest(t, n_effective=df + 1, df=df)
         assert np.isfinite(value)
         assert value > 0

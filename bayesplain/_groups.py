@@ -247,7 +247,7 @@ def compare_groups(
 
 
 def _read_groups(data, by, labels):
-    """Normalise the several accepted input shapes into names and arrays."""
+    """Normalize the several accepted input shapes into names and arrays."""
     if by is not None:
         values = np.asarray(getattr(data, "to_numpy", lambda: data)()).ravel()
         keys = np.asarray(getattr(by, "to_numpy", lambda: by)()).ravel()
@@ -417,9 +417,9 @@ def _make_pairwise(result):
                 "probability_first_higher": prob,
             }
             label = f"{a} − {b}"
-            span = f"{lo:.2f} to {hi:.2f}"
+            span = f"{_num(lo)} to {_num(hi)}"
             lines.append(
-                f"{label[:29]:<30}{np.median(diff):<12.2f}{span:<22}{prob:>11.3f}"
+                f"{label[:29]:<30}{_num(np.median(diff)):<12}{span:<22}{prob:>11.3f}"
             )
 
         # Per-pair Bayes factors, which are the validated two-sample JZS
@@ -443,9 +443,9 @@ def _make_pairwise(result):
                 )
             )
             verdict = (
-                "favours a difference"
+                "favors a difference"
                 if bf > 3
-                else ("favours no difference" if bf < 1 / 3 else "inconclusive")
+                else ("favors no difference" if bf < 1 / 3 else "inconclusive")
             )
             lines.append(f"{(a + ' − ' + b)[:29]:<30}{bf:>12.3g}   {verdict}")
             rows[(a, b)]["bf10"] = float(bf)
@@ -621,14 +621,14 @@ def _pairwise_plot(result):
             diff = (result.group_draws[a] - result.group_draws[b]) * scale
             lo, hi = np.quantile(diff, [0.025, 0.975])
             crosses = lo < 0 < hi
-            colour = "#9a8c98" if crosses else "#22223b"
-            ax.plot([lo, hi], [row, row], color=colour, lw=1.6, zorder=2)
+            color = "#9a8c98" if crosses else "#22223b"
+            ax.plot([lo, hi], [row, row], color=color, lw=1.6, zorder=2)
             ax.plot(
                 np.median(diff),
                 row,
                 "o",
                 color="white",
-                markeredgecolor=colour,
+                markeredgecolor=color,
                 markersize=7,
                 zorder=4,
             )

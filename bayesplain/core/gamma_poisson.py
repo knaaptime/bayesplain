@@ -38,7 +38,7 @@ for ``b = 0`` the Bayes factors here are built on the *ratio* of the rate to
 its comparison instead, which is scale-free:
 
 * one rate against a reference ``\lambda_0``: under the alternative,
-  ``\lambda / \lambda_0 \sim \mathrm{BetaPrime}(a, a)``, a prior centred (in
+  ``\lambda / \lambda_0 \sim \mathrm{BetaPrime}(a, a)``, a prior centered (in
   median) on the reference and symmetric on the log scale;
 * two rates: conditional on the total number of events, the second group's
   share is binomial, and under the alternative the rate ratio is again
@@ -339,7 +339,7 @@ def log_bayes_factor_point_null(
         Prior rate parameter. When positive, the alternative uses the proper
         ``Gamma(a, b)`` prior directly and the result is closed form. When
         zero, the alternative puts ``BetaPrime(a, a)`` on the ratio of the
-        rate to ``rate0``, so the prior is centred on the reference and
+        rate to ``rate0``, so the prior is centered on the reference and
         carries no units.
 
     Returns

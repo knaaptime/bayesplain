@@ -269,7 +269,7 @@ def load(name: str):
     ImportError
         If pandas is not installed.
     ValueError
-        If the name is not recognised.
+        If the name is not recognized.
     """
     info = _lookup(name)
     try:

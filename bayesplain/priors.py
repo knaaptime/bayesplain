@@ -130,8 +130,8 @@ PROPORTION_PRIORS: dict[str, BetaPrior] = {
         0.5,
         0.5,
         "jeffreys",
-        "the conventional reference choice; slightly favours rates near 0 "
-        "and 1, and is invariant to how the question is parameterised",
+        "the conventional reference choice; slightly favors rates near 0 "
+        "and 1, and is invariant to how the question is parameterized",
     ),
     "gentle": BetaPrior(
         2.0,
@@ -211,7 +211,7 @@ class ConcentrationPrior:
 
 @dataclass(frozen=True)
 class EffectSizePrior:
-    """A Cauchy prior on standardised effect size, for a Bayes factor.
+    """A Cauchy prior on standardized effect size, for a Bayes factor.
 
     Used by ``bf_prior=`` in :func:`bayesplain.mean`,
     :func:`bayesplain.compare_means`, and :func:`bayesplain.regression`. It
@@ -251,9 +251,9 @@ class EffectSizePrior:
         return f"{self.name} — Cauchy({self.scale:g})"
 
     def dist(self):
-        """Return the prior on standardised effect size as a frozen scipy dist.
+        """Return the prior on standardized effect size as a frozen scipy dist.
 
-        Note this lives on the *standardised* scale, not the scale of the data,
+        Note this lives on the *standardized* scale, not the scale of the data,
         so it cannot be overlaid directly on a posterior for a difference in
         dollars or minutes. Plotting code treats it accordingly.
         """
@@ -317,7 +317,7 @@ class NormalPrior:
     Attributes
     ----------
     mean : float
-        Where the prior is centred.
+        Where the prior is centered.
     sd : float
         Its standard deviation. Infinite for the flat reference prior.
     name : str
@@ -449,9 +449,9 @@ def location_ladder(centre: float, scale: float, unit: str = "") -> tuple:
     Parameters
     ----------
     centre : float
-        Where the informative priors are centred, usually "no difference".
+        Where the informative priors are centered, usually "no difference".
     scale : float
-        One standardised unit, in the data's units.
+        One standardized unit, in the data's units.
     unit : str, optional
         Display unit, for the rationale.
 
@@ -724,7 +724,7 @@ def resolve_effect_size(prior) -> EffectSizePrior:
             raise ValueError(
                 f"unknown prior {prior!r}. Available presets: {options}. You "
                 "can also pass a positive number, read as the Cauchy scale on "
-                "standardised effect size."
+                "standardized effect size."
             )
         return EFFECT_SIZE_PRIORS[key]
     try:
@@ -741,7 +741,7 @@ def resolve_effect_size(prior) -> EffectSizePrior:
 class CorrelationPrior:
     """A stretched-beta prior on a correlation coefficient.
 
-    Parameterised by a width ``kappa``: the prior density is proportional to
+    Parameterized by a width ``kappa``: the prior density is proportional to
     ``(1 - rho**2) ** (1/kappa - 1)`` on (-1, 1). At ``kappa = 1`` it is flat,
     meaning every correlation from -1 to 1 is equally plausible before seeing
     data. Below 1 it concentrates near zero; above 1 it pushes mass toward the

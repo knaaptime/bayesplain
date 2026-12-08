@@ -37,10 +37,10 @@ estimated.
 | `correlation` | the correlation, as a stretched beta | `concentrated`, `modest`, `uninformed`, `generous` |
 | `rate`, `compare_rates` | the rate, as `Gamma(shape, exposure)` | `jeffreys` (default), `uninformed` |
 | `regression` | the slope, as `Normal(mean, sd)` in the data's units | same as means |
-| `categories` | category shares, as `Dirichlet`, centred on the expected shares | same four as proportions |
+| `categories` | category shares, as `Dirichlet`, centered on the expected shares | same four as proportions |
 
 `mean`, `compare_means`, and `regression` also take `bf_prior=`, a Cauchy prior
-on standardised effect size with the presets `modest`, `conventional` (the
+on standardized effect size with the presets `modest`, `conventional` (the
 default), `uninformed`, and `generous`. It is used by the Bayes factor and by
 nothing else.
 

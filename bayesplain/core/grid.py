@@ -1,6 +1,6 @@
 """Grid approximation: the general fallback for awkward one-parameter posteriors.
 
-Evaluate an unnormalised log density on a dense grid, normalise it by
+Evaluate an unnormalised log density on a dense grid, normalize it by
 numerical integration, and sample from it by inverting the cumulative
 distribution. That handles any single-parameter posterior whose density can be
 written down, whether or not it has a conjugate form -- the correlation
@@ -43,7 +43,7 @@ def normalize_log_density(log_density, grid) -> np.ndarray:
     Returns
     -------
     ndarray
-        Normalised density values, integrating to 1 over the grid.
+        Normalized density values, integrating to 1 over the grid.
     """
     grid = np.asarray(grid, dtype=float)
     log_density = np.asarray(log_density, dtype=float)
@@ -86,7 +86,7 @@ def grid_mean(density, grid) -> float:
     Parameters
     ----------
     density : array_like
-        Normalised density values.
+        Normalized density values.
     grid : array_like
         Grid points.
 
@@ -106,7 +106,7 @@ def grid_quantile(density, grid, q) -> np.ndarray:
     Parameters
     ----------
     density : array_like
-        Normalised density values.
+        Normalized density values.
     grid : array_like
         Grid points.
     q : float or array_like
@@ -139,7 +139,7 @@ def sample_from_grid(
     Parameters
     ----------
     density : array_like
-        Normalised density values.
+        Normalized density values.
     grid : array_like
         Grid points.
     size : int, default 100_000

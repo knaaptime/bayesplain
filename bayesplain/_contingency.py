@@ -8,7 +8,7 @@ uncertainty attached. Drawing whole tables of cell probabilities from a
 posterior and computing an effect size once per draw gives that quantity a
 full posterior, with no sampler.
 
-For Cramér's V the posterior over the cells is centred on independence, with
+For Cramér's V the posterior over the cells is centered on independence, with
 the strength of that pull learned from the table. A flat prior over the cells
 would be simpler and is badly wrong: V adds up the noise in every cell without
 letting any of it cancel, so a modest table of unrelated variables would come
@@ -67,7 +67,7 @@ def contingency(
     prior : str, float, or ConcentrationPrior, default 'uninformed'
         Dirichlet concentration over the cells, used by the Bayes factor and
         by the log odds ratio of a 2x2 table. The interval for Cramér's V does
-        not use it: its prior is centred on independence, with a strength
+        not use it: its prior is centered on independence, with a strength
         learned from the table. See :func:`bayesplain.priors.describe`.
     scheme : str, default 'independent_multinomial'
         Which Gunel-Dickey sampling scheme the study design justifies; one of
@@ -105,7 +105,7 @@ def contingency(
 
     Examples
     --------
-    The doll-preference study of Hraba and Grant (1970), as analysed by Jamil
+    The doll-preference study of Hraba and Grant (1970), as analyzed by Jamil
     et al. (2017): 62 of 89 African American children preferred a black doll,
     while 60 of 71 white children preferred a white doll.
 
@@ -160,7 +160,7 @@ def contingency(
         )
     else:
         # A flat prior over the cells inflates V, which adds up the noise in
-        # every cell; this one is centred on independence instead.
+        # every cell; this one is centered on independence instead.
         cells = dm.pooled_cell_draws(counts, size=n_draws, rng=rng)
     if effect == "log_odds_ratio":
         draws = dm.log_odds_ratio(cells)
@@ -236,7 +236,7 @@ def contingency(
         interval_prior_note=(
             ""
             if effect == "log_odds_ratio"
-            else "the interval for Cramér's V uses a prior centred on "
+            else "the interval for Cramér's V uses a prior centered on "
             "independence, whose strength is learned from the table."
         ),
         model=(
@@ -244,7 +244,7 @@ def contingency(
             f"{_prior_phrase(resolved)} on the cell probabilities"
             if effect == "log_odds_ratio"
             else "a multinomial likelihood over the cells of the table and a "
-            "Dirichlet prior centred on independence, its concentration "
+            "Dirichlet prior centered on independence, its concentration "
             "integrated over on a grid under a prior flat in "
             "1/√(concentration + 1)"
         ),

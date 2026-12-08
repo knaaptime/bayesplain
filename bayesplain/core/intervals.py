@@ -1,4 +1,4 @@
-"""Summarising a posterior: intervals, threshold probabilities, Monte Carlo error.
+"""Summarizing a posterior: intervals, threshold probabilities, Monte Carlo error.
 
 Two kinds of interval appear throughout the package:
 
@@ -105,7 +105,7 @@ def hdi_from_dist(dist, level: float = 0.95) -> tuple[float, float]:
     """Highest-density interval of an analytic, unimodal distribution.
 
     The shortest interval holding ``level`` of the mass, found by choosing how
-    much probability to leave in the lower tail. Exact up to the optimiser's
+    much probability to leave in the lower tail. Exact up to the optimizer's
     tolerance, with no Monte Carlo error -- and when the density piles up
     against a boundary, as a rate posterior does after zero successes, the
     interval starts exactly at that boundary rather than a hair above it.
@@ -159,7 +159,7 @@ def interval(
 
     If a frozen scipy distribution is supplied, the bounds come from it -- the
     quantile function for an equal-tailed interval, a one-dimensional
-    optimisation for a highest-density one -- and carry no Monte Carlo error
+    optimization for a highest-density one -- and carry no Monte Carlo error
     at all. Otherwise they are estimated from draws.
 
     Parameters
