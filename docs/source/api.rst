@@ -40,6 +40,7 @@ How many observations it takes to know an answer to a stated precision.
 
    precision_planning
    precision_planning_mean
+   PrecisionPlan
 
 
 The result object
@@ -131,12 +132,9 @@ course.
    grid_posterior
    binomial_likelihood
    sequential
-   precision_planning
-   precision_planning_mean
    NaturalFrequencies
    GridPosterior
    SequentialUpdate
-   PrecisionPlan
 
 
 Datasets

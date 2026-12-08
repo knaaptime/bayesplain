@@ -43,7 +43,7 @@ __all__ = ["compare_groups"]
 
 
 def compare_groups(
-    x=None,
+    x,
     by=None,
     labels=None,
     pool: bool = False,
@@ -51,7 +51,6 @@ def compare_groups(
     unit: str = "",
     n_draws: int | None = None,
     seed="unset",
-    values: str | None = None,
     data=None,
 ) -> Result:
     """Compare the averages of three or more groups.
@@ -67,7 +66,7 @@ def compare_groups(
         Group label for each observation, or the name of the column holding
         the labels.
     labels : sequence of str, optional
-        Group names, when they cannot be read from ``data``.
+        Group names, when they cannot be read from ``x``.
     pool : bool, default False
         Partially pool the group estimates, pulling each toward the overall
         average in proportion to how noisy it is. Small groups get pulled the
@@ -84,10 +83,6 @@ def compare_groups(
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
         Seed for the draws.
-    values : str, optional
-        The form before 0.3.0, still accepted: a data frame as ``x`` and the
-        column holding the observations here,
-        ``compare_groups(df, by="district", values="rent")``.
     data : data frame, optional
         Where to look up ``x`` and ``by`` when they are column names.
 
@@ -113,21 +108,14 @@ def compare_groups(
     3
     >>> print(res.pairwise())          # doctest: +SKIP
     """
-    if x is None:  # compare_groups(data={...}), the form before 0.3.0
-        x, data = data, None
-    frame = data
-    if isinstance(x, str):
-        values, frame = x, data
-    elif values is not None:
-        frame = x
-    if values is not None or isinstance(by, str):
-        if values is None or not isinstance(by, str):
+    if data is not None or isinstance(x, str) or isinstance(by, str):
+        if not (isinstance(x, str) and isinstance(by, str)):
             raise ValueError(
                 "with a data frame, name both columns: "
                 "compare_groups('value column', by='group column', data=df)."
             )
-        observations, _ = column(values, frame, "values")
-        keys, by_name = column(by, frame, "by")
+        observations, _ = column(x, data, "x")
+        keys, by_name = column(by, data, "by")
         names, samples = split_by(observations, keys, by_name)
         samples = [np.asarray(s, dtype=float) for s in samples]
     else:
