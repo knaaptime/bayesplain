@@ -31,7 +31,7 @@ from ._config import get_draws, make_rng
 from ._frame import column
 from .core import correlation as core_corr
 from .core import grid as grid_utils
-from .result import Result, _missing_note
+from .result import Result, _missing_note, _prior_phrase
 
 __all__ = ["correlation"]
 
@@ -155,6 +155,15 @@ def correlation(
         custom_plots={"scatter": _scatter_plot(a, b, labels)},
         refit=_refit,
         prior_ladder=priors.CORRELATION_SENSITIVITY_LADDER,
+        model=(
+            "the exact sampling distribution of Pearson's r under bivariate "
+            f"normality and {_prior_phrase(resolved)} on the correlation, "
+            "evaluated on a grid"
+        ),
+        effects=lambda: [
+            ("correlation", draws),
+            ("share of variance (r squared)", draws**2),
+        ],
         n_draws=n_draws,
         notes=notes,
     )

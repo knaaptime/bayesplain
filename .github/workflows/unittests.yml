@@ -92,6 +92,11 @@ jobs:
       # The whole package, not just bayesplain/tests: pyproject's
       # --doctest-modules then runs every docstring example too, so the
       # numbers printed in the documentation are assertions.
+      # Public names load on first use (SPEC 1). Load them all once here, so a
+      # broken import fails by name rather than inside some test.
+      - name: import everything
+        run: EAGER_IMPORT=1 python -c "import bayesplain"
+
       - name: run tests
         run: |
           pytest bayesplain \

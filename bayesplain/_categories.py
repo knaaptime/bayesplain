@@ -2,7 +2,7 @@
 
 The frequentist counterpart is the chi-square goodness-of-fit test: are
 collisions spread evenly across the days of the week, do a program's
-enrollees match the neighbourhood's demographics, did this year's complaints
+enrollees match the neighborhood's demographics, did this year's complaints
 fall into the same categories as last year's. It completes the chi-square half
 of an introductory course alongside :func:`bayesplain.contingency`.
 
@@ -11,7 +11,7 @@ about *which* categories are off or by how much. A posterior over the shares
 answers both: each category's share gets its own interval, and an overall
 effect size -- Cohen's w -- gets a full posterior.
 
-That posterior is centred on the expected shares, with the strength of the
+That posterior is centered on the expected shares, with the strength of the
 pull learned from the data. A flat prior would be simpler and is badly wrong
 here: w adds up the noise in every share without letting any of it cancel, so
 data matching the expected shares exactly would still report a departure, and
@@ -27,8 +27,9 @@ import numpy as np
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
+from ._frame import column
 from .core import dirichlet_multinomial as dm
-from .result import Result, _Report, _wrap
+from .result import Result, Table, _wrap
 
 __all__ = ["categories", "SMALL_EFFECT_W"]
 
@@ -40,32 +41,34 @@ SMALL_EFFECT_W = 0.1
 
 
 def categories(
-    data,
+    x=None,
     expected=None,
     prior="uninformed",
     labels=None,
     threshold: float | None = None,
     n_draws: int | None = None,
     seed="unset",
+    data=None,
 ) -> Result:
     """Compare how one categorical variable splits against expected shares.
 
     Parameters
     ----------
-    data : array_like, mapping, or pandas Series
+    x : array_like, mapping, pandas Series, or str
         Either the counts in each category -- a list of numbers, a
         ``{category: count}`` mapping, or the output of
         ``Series.value_counts()`` -- or the raw observations themselves, one
-        label per case, which are tallied for you.
+        label per case, which are tallied for you; or the name of a column of
+        them in ``data``.
     expected : array_like or mapping, optional
         The shares each category should hold. Defaults to equal shares.
-        Given as shares or as counts (it is normalised), in the same order as
+        Given as shares or as counts (it is normalized), in the same order as
         the categories, or as a ``{category: share}`` mapping.
     prior : str, float, or ConcentrationPrior, default 'uninformed'
-        Dirichlet concentration over the category shares, centred on the
+        Dirichlet concentration over the category shares, centered on the
         expected shares, for the Bayes factor: ``'uninformed'`` is worth one
         observation per category, spread in the expected proportions. The
-        intervals do not use it: their prior is centred on the expected shares
+        intervals do not use it: their prior is centered on the expected shares
         with a strength learned from the data. See
         :func:`bayesplain.priors.describe`.
     labels : sequence of str, optional
@@ -77,6 +80,8 @@ def categories(
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
         Seed for the draws.
+    data : data frame, optional
+        Where to look ``x`` up when it is a column name.
 
     Returns
     -------
@@ -103,13 +108,16 @@ def categories(
     largest of seven counts runs high by chance. Its interval still includes
     an even share.
     """
-    names, counts = _read_counts(data, labels)
+    if x is None:  # categories(data=counts), the form before 0.3.0
+        x, data = data, None
+    x, _ = column(x, data, "x")
+    names, counts = _read_counts(x, labels)
     shares0 = _read_expected(expected, names)
     resolved = priors.resolve_table(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
-    # The Bayes factor's prior: centred on the expected shares, with the
+    # The Bayes factor's prior: centered on the expected shares, with the
     # same total weight as a symmetric Dirichlet(a), so for an even split the
     # two are identical.
     prior_alpha = resolved.a * len(names) * shares0
@@ -181,10 +189,17 @@ def categories(
         custom_plots={"shares": _shares_plot(names, shares0, marginals)},
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
+        interval_prior_label="learned — centered on the expected shares",
         interval_prior_note=(
-            "the intervals use a prior centred on the expected shares, whose "
+            "the intervals use a prior centered on the expected shares, whose "
             "strength is learned from the data."
         ),
+        model=(
+            "a multinomial likelihood and a Dirichlet prior centered on the "
+            "expected shares, its concentration integrated over on a grid "
+            "under a prior flat in 1/√(concentration + 1)"
+        ),
+        effects=lambda: [("Cohen's w", w_draws)],
         n_draws=n_draws,
         notes=notes,
         next_steps=".shares()  .plot(kind='shares')  .sensitivity()",
@@ -257,7 +272,7 @@ def _read_counts(data, labels):
             "the number of observations first."
         )
     if values.sum() == 0:
-        raise ValueError("every count is zero, so there is nothing to analyse.")
+        raise ValueError("every count is zero, so there is nothing to analyze.")
     return names, values
 
 
@@ -270,7 +285,7 @@ def _is_default_index(index, size: int) -> bool:
 
 
 def _read_expected(expected, names):
-    """Return the expected shares in category order, normalised to sum to one."""
+    """Return the expected shares in category order, normalized to sum to one."""
     if expected is None:
         return np.full(len(names), 1.0 / len(names))
     if isinstance(expected, Mapping):
@@ -325,14 +340,14 @@ def _shares_table(names, counts, shares0, marginals, level: float = 0.95):
 def _make_shares_report(table):
     """Build the ``.shares()`` method bound to this result."""
 
-    def shares() -> _Report:
+    def shares() -> Table:
         """Each category's share, with its interval, against the expected share.
 
         Returns
         -------
-        _Report
-            One row per category. Categories whose interval excludes the
-            expected share are marked.
+        Table
+            One row per category; ``.to_frame()`` for a data frame.
+            Categories whose interval excludes the expected share are marked.
         """
         header = (
             f"{'category':<18}{'count':>7}{'expected':>10}{'estimate':>10}"
@@ -358,7 +373,8 @@ def _make_shares_report(table):
             "without a correction for looking at several categories.",
             prefix="Note: ",
         )
-        return _Report("\n".join(lines))
+        rows = [{"category": name, **row} for name, row in table.items()]
+        return Table("\n".join(lines), rows)
 
     return shares
 

@@ -121,6 +121,19 @@ class TestSensitivityVerdicts:
         text = " ".join(str(bp.contingency(table).sensitivity()).split())
         assert "these priors do not enter the interval" in text
 
+    @pytest.mark.parametrize(
+        ("res", "center"),
+        [
+            (bp.contingency([[20, 15, 10], [12, 18, 25]], prior="gentle"), "indep"),
+            (bp.categories([10, 20, 30], prior="gentle"), "the expected shares"),
+        ],
+    )
+    def test_each_number_is_credited_to_its_own_prior(self, res, center):
+        out = res.to_dict()
+        assert out["prior"].startswith(f"learned — centered on {center}")
+        assert out["bf_prior"] == "gentle — Dirichlet(2)"
+        assert "Bayes factor's prior: gentle — Dirichlet(2)" in str(res.summary())
+
     def test_several_groups_need_distinct_labels(self):
         with pytest.raises(ValueError, match="distinct"):
             bp.compare_proportions([1, 2, 3], [9, 9, 9], labels=["a", "a", "b"])

@@ -9,7 +9,7 @@ Three independent lines of evidence:
    is a one-dimensional integral that ``scipy.integrate.quad`` evaluates to
    machine precision, so the closed form can be checked against it without
    reference to any published value.
-3. **Behavioural properties.** Invariances and monotonicities that must hold
+3. **Behavioral properties.** Invariances and monotonicities that must hold
    whatever the formula.
 """
 
@@ -93,7 +93,7 @@ class TestGoldenMasters:
         # The BF10 ordering P > M > I > H is a fixed algebraic relation (the
         # paper's Table 3) and does not depend on the data, so it still holds
         # here. What the paper calls the reversal is that the *strength of
-        # evidence for the favoured hypothesis* now runs the other way: with
+        # evidence for the favored hypothesis* now runs the other way: with
         # every BF10 below 1, the smallest of them is the largest BF01.
         uniform = np.full((2, 2), 100.0)
         values = {
@@ -194,7 +194,7 @@ class TestAgainstQuadrature:
 
 
 # ---------------------------------------------------------------------------
-# Behaviour
+# Behavior
 # ---------------------------------------------------------------------------
 
 

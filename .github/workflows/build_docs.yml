@@ -79,6 +79,28 @@ jobs:
           name: docs_html
           path: docs/build/html
 
+      # The bare address, knaaptime.com/bayesplain/, has no page of its own;
+      # send it to the latest release. keep_files leaves the versioned
+      # directories in place.
+      - name: Write the root redirect
+        run: |
+          mkdir -p docs/build/root
+          cat > docs/build/root/index.html <<'HTML'
+          <!DOCTYPE html>
+          <meta charset="utf-8">
+          <title>bayesplain</title>
+          <meta http-equiv="refresh" content="0; url=stable/">
+          <link rel="canonical" href="stable/">
+          <p><a href="stable/">bayesplain documentation</a></p>
+          HTML
+
+      - name: Publish the root redirect
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: docs/build/root/
+          keep_files: true
+
       - name: Publish to Github Pages on main (dev)
         if: ${{ github.ref == 'refs/heads/main' }}
         uses: peaceiris/actions-gh-pages@v4

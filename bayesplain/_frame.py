@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["column", "split_by"]
+__all__ = ["binary", "binary_by", "column", "crosstab", "levels", "split_by"]
 
 
 def column(value, data, role: str = "x"):
@@ -90,3 +90,140 @@ def split_by(values, keys, name: str | None = None):
             names.append(str(level))
     samples = [values[present & (keys == level)] for level in levels]
     return names, samples
+
+
+def _present(keys) -> np.ndarray:
+    """Mask of labels that are not missing."""
+    return np.array([k is not None and k == k for k in keys], dtype=bool)
+
+
+def levels(keys, name: str | None = None):
+    """Return the distinct labels in a column, sorted, and their display names.
+
+    Parameters
+    ----------
+    keys : array_like
+        One label per observation. Missing labels are skipped.
+    name : str, optional
+        The column's name, used for bare boolean labels.
+
+    Returns
+    -------
+    tuple
+        ``(levels, names)``: the labels themselves, and how to print them.
+    """
+    keys = np.asarray(keys, dtype=object).ravel()
+    found = sorted(set(keys[_present(keys)].tolist()), key=lambda k: (str(type(k)), k))
+    names = [
+        f"{name}={level}"
+        if isinstance(level, (bool, np.bool_)) and name
+        else str(level)
+        for level in found
+    ]
+    return found, names
+
+
+def binary(values, role: str = "successes") -> np.ndarray:
+    """Read a column of yes/no outcomes as booleans, dropping missing values.
+
+    Accepts booleans, 0 and 1, or any two numbers that are 0 and 1. Anything
+    else is refused with a message saying how to make it binary, since
+    guessing which of two labels counts as a success would be a silent
+    choice the analysis depends on.
+
+    Parameters
+    ----------
+    values : array_like
+        One outcome per case.
+    role : str
+        Which argument this is, for error messages.
+
+    Returns
+    -------
+    ndarray of bool
+        One entry per non-missing case.
+    """
+    arr = np.asarray(values, dtype=object).ravel()
+    arr = arr[_present(arr)]
+    try:
+        numbers = arr.astype(float)
+    except (TypeError, ValueError) as err:
+        raise ValueError(
+            f"{role} should be yes/no outcomes — True/False or 1/0 — but it "
+            f"holds labels such as {arr[0]!r}. Turn them into a yes/no column "
+            "first, e.g. df.severity == 'severe injury'."
+        ) from err
+    if not np.isin(numbers, (0.0, 1.0)).all():
+        raise ValueError(
+            f"{role} should be yes/no outcomes — True/False or 1/0 — but it "
+            "holds other numbers. For counts out of a total, pass the counts "
+            "and the totals instead."
+        )
+    return numbers.astype(bool)
+
+
+def crosstab(rows, columns, row_name=None, column_name=None):
+    """Count how often each pair of labels occurs, skipping missing ones.
+
+    Parameters
+    ----------
+    rows, columns : array_like
+        One label each per observation.
+    row_name, column_name : str, optional
+        Column names, for bare boolean labels.
+
+    Returns
+    -------
+    tuple
+        ``(row_names, column_names, counts)``.
+    """
+    rows = np.asarray(rows, dtype=object).ravel()
+    columns = np.asarray(columns, dtype=object).ravel()
+    if rows.size != columns.size:
+        raise ValueError(
+            f"there are {columns.size} outcomes but {rows.size} group labels; "
+            "they must line up one to one."
+        )
+    keep = _present(rows) & _present(columns)
+    rows, columns = rows[keep], columns[keep]
+    row_levels, row_names = levels(rows, row_name)
+    col_levels, col_names = levels(columns, column_name)
+    counts = np.zeros((len(row_levels), len(col_levels)))
+    row_index = {level: i for i, level in enumerate(row_levels)}
+    col_index = {level: j for j, level in enumerate(col_levels)}
+    for row, col in zip(rows.tolist(), columns.tolist()):
+        counts[row_index[row], col_index[col]] += 1
+    return row_names, col_names, counts
+
+
+def binary_by(values, keys, name: str | None = None):
+    """Count yes/no outcomes within each group.
+
+    Parameters
+    ----------
+    values : array_like
+        One yes/no outcome per case.
+    keys : array_like
+        One group label per case. Cases missing either are dropped.
+    name : str, optional
+        The label column's name, for bare boolean labels.
+
+    Returns
+    -------
+    tuple
+        ``(names, successes, n)``, groups in sorted order of their labels.
+    """
+    values = np.asarray(values, dtype=object).ravel()
+    keys = np.asarray(keys, dtype=object).ravel()
+    if values.size != keys.size:
+        raise ValueError(
+            f"there are {values.size} outcomes but {keys.size} group labels; "
+            "they must line up one to one."
+        )
+    keep = _present(values) & _present(keys)
+    outcomes = binary(values[keep])
+    keys = keys[keep]
+    found, names = levels(keys, name)
+    successes = [int(outcomes[keys == level].sum()) for level in found]
+    n = [int((keys == level).sum()) for level in found]
+    return names, successes, n

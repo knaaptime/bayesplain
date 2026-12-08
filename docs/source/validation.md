@@ -51,7 +51,7 @@ strongest form of check available:
   each marginal likelihood reduces to a one-dimensional integral evaluated to
   machine precision; for three columns it is checked by Monte Carlo integration
   over the Dirichlet priors.
-- **The correlation sampling density against its own normalisation.** The exact
+- **The correlation sampling density against its own normalization.** The exact
   density of an observed correlation must integrate to 1 over (−1, 1) for every
   ρ and *n*. It does, to 1 × 10⁻⁶, which pins the transcription of the
   hypergeometric expression without reference to anyone else's code.
@@ -64,7 +64,7 @@ cancels and the two agree exactly. The advantage of the form used here is that
 it accepts a per-column concentration vector, so a `Beta(a, b)` prior on a rate
 carries into the Bayes factor unchanged.
 
-## Behavioural properties
+## Behavioral properties
 
 Invariances and monotonicities that must hold whatever the formula:
 
@@ -131,4 +131,4 @@ pytest -m coverage        # only the coverage checks
 ```
 
 Full citations for everything referenced above are on the
-{doc}`references <references>` page.
+{doc}`references <reference/references>` page.

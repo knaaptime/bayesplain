@@ -7,18 +7,22 @@
 
 **Bayesian answers to the questions frequentist tests are usually asked.**
 
-`bayesplain` gives you the Bayesian version of the handful of tests an
-introductory statistics course is built around — proportions, rates, means,
-contingency tables, goodness of fit, correlation, a line with one predictor,
-group comparisons — and prints the conventional test alongside it every time.
+`bayesplain` gives you the Bayesian version of the analyses an introductory
+statistics course is built around — proportions, rates, means, contingency
+tables, goodness of fit, correlation, a line with one predictor, group
+comparisons, and published estimates with margins of error — and prints the
+conventional test alongside it every time. It serves a student learning what
+each number means and an analyst who needs the numbers in a paper.
+
+**Documentation:** <https://knaaptime.com/bayesplain/stable/>
 
 It exists because there is a real hole in the Python ecosystem. `pingouin`
-gives you Bayes factors for t-tests and correlations; `PyMC` and `Bambi` own the
-modeling end. Nothing covers the middle: contingency tables, proportions, and
-group comparisons with one consistent interface and output written to be
-*explained* rather than pasted into a methods section. This fills that middle,
-and it is not a port of R's `BayesFactor` — the positioning difference is the
-product.
+reports Bayes factors for t-tests, correlations, and binomial tests, but no
+posteriors; `PyMC` and `Bambi` own the modeling end. Nothing covers the middle:
+posterior estimates for tables, proportions, rates, and group comparisons, with
+one consistent interface, read from a data frame, in output written both to be
+*explained* and to be reported. This fills that middle, and it is not a port of
+R's `BayesFactor` — the positioning difference is the product.
 
 ## Three design commitments
 
@@ -34,8 +38,9 @@ cannot use this package without seeing both numbers for every analysis you run.
 
 **3. No sampler in the dependency chain.** numpy and scipy, full stop, with
 matplotlib optional. Everything is a conjugate posterior, a closed-form Bayes
-factor, or a one-dimensional integral. It installs in a Colab cell in seconds,
-with no compiler and no convergence warnings, ever. This constraint is also the
+factor, or an integral over a small fixed grid. It installs in a Colab cell in
+seconds, with no compiler and no convergence warnings, ever. This constraint is
+also the
 scope police: anything that would need MCMC is out of scope by construction, and
 the docs hand you off to `Bambi` at that boundary.
 
@@ -111,7 +116,18 @@ differ. That is the lesson, not a coincidence to explain away.
 ## What you do with a Result
 
 Every analysis returns the same object with the same methods, so what you learn
-in week 2 still works in week 9.
+in week 2 still works in week 9. Every analysis also reads a data frame
+directly, in one argument order:
+
+```python
+bp.compare_proportions("evicted", by="district", data=df)
+bp.compare_means("rent", by="district", data=df)
+bp.contingency("severity", by="road_surface", data=df)
+bp.compare_estimates("median_income", moe="median_income_moe", labels="tract", data=acs)
+```
+
+Tables — `.pairwise()`, `.groups()`, `.sensitivity()`, `.effect_size()` — print
+as text and convert with `.to_frame()`.
 
 ```python
 res.probability(">", 0.05)     # P(the gap exceeds 5 points)
@@ -123,6 +139,9 @@ res.sensitivity()              # how the conclusion moves as the prior widens
 res.predict(n=100)             # forecast the next 100 cases, uncertainty included
 res.plot(kind="components")    # where the difference came from
 res.plot_kinds()               # what this particular result can draw
+res.effect_size()              # standardized effects, each with an interval
+res.report()                   # a methods-and-results paragraph to edit
+res.to_frame()                 # one tidy row, for pandas.concat and export
 res.to_dict()                  # autograding hook
 res.draws                      # ndarray, so you can compute anything
 res.bayes_factor()             # available, documented, never the headline
@@ -175,13 +194,14 @@ All built, tested, and documented.
 | `compare_proportions` | two-proportion z / chi-square; chi-square of equal proportions for 3+ groups | two Betas, exact draws; pairwise with optional beta-binomial partial pooling for 3+, its spread integrated on a grid |
 | `rate` | exact Poisson test, Garwood interval | Gamma-Poisson, exact; flags overdispersed periods |
 | `compare_rates` | exact conditional test for two Poisson rates | exact beta-prime posterior for the rate ratio |
-| `contingency` | Pearson chi-square test of independence | Gunel-Dickey, all four sampling schemes; posterior over the log odds ratio, or over Cramér's V centred on independence |
-| `categories` | chi-square goodness-of-fit test | shares centred on the expected ones, pulled by a learned amount; Cohen's w |
+| `contingency` | Pearson chi-square test of independence | Gunel-Dickey, all four sampling schemes; posterior over the log odds ratio, or over Cramér's V centered on independence |
+| `categories` | chi-square goodness-of-fit test | shares centered on the expected ones, pulled by a learned amount; Cohen's w |
 | `mean` | one-sample t-test | closed-form Student-t posterior, or a normal prior on a grid; `log=True` for geometric means |
 | `compare_means` | Welch's t-test (or pooled, or paired) | Student-t per group; Behrens-Fisher by draws; a normal prior on a grid; `paired=True`, `log=True` |
 | `correlation` | Pearson r, Fisher-z interval | exact sampling density, grid + inverse CDF |
 | `regression` | t-test on the slope | closed-form Student-t posterior, or a normal prior on a grid; Zellner-Siow Bayes factor |
 | `compare_groups` | one-way ANOVA | pairwise-first, optional partial pooling with its spread integrated on a grid |
+| `compare_estimates` | the Census Bureau's z-test | published estimates with margins of error, as from the ACS; pairwise and pooled for 3+ |
 
 `proportion`, `rate`, `mean`, and `regression` also forecast the next
 observation with `.predict()`, next to the plug-in forecast that ignores the
@@ -197,7 +217,7 @@ the method explains why when you ask for the omnibus version.
 ## Bundled datasets
 
 Four small, real, pre-cleaned planning datasets ship inside the package, so no
-problem set dies because a city reorganised its open-data portal.
+problem set dies because a city reorganized its open-data portal.
 
 ```python
 bp.datasets.describe()             # one line each
@@ -231,11 +251,11 @@ dependency, never required at runtime.
 
 **Self-validation.** Marginal likelihoods are checked against brute-force
 quadrature of the same integral and against summing to 1 over all outcomes. The
-exact correlation sampling density is checked against its own normalisation over
+exact correlation sampling density is checked against its own normalization over
 (−1, 1), which pins the hypergeometric transcription without reference to
 anyone's code.
 
-**Behavioural properties.** Posterior means fall between the prior mean and the
+**Behavioral properties.** Posterior means fall between the prior mean and the
 MLE; interval widths shrink as 1/√n; wider priors weaken the Bayes factor for a
 small effect; swapping group order flips the sign and nothing else; results are
 invariant to relabelling categories.
@@ -263,8 +283,9 @@ pip install -e ".[docs]"
 cd docs && make html
 ```
 
-Sphinx with `sphinx-immaterial` and executed notebooks, in the same shape as
-`bayesplain`. Builds clean with no warnings.
+Sphinx with `sphinx-immaterial` and executed notebooks, organized as
+tutorials, how-to guides, explanation, reference, and validation. Every code
+cell runs on every build.
 
 ## Development
 

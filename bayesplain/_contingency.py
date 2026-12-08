@@ -8,7 +8,7 @@ uncertainty attached. Drawing whole tables of cell probabilities from a
 posterior and computing an effect size once per draw gives that quantity a
 full posterior, with no sampler.
 
-For Cramér's V the posterior over the cells is centred on independence, with
+For Cramér's V the posterior over the cells is centered on independence, with
 the strength of that pull learned from the table. A flat prior over the cells
 would be simpler and is badly wrong: V adds up the noise in every cell without
 letting any of it cancel, so a modest table of unrelated variables would come
@@ -26,8 +26,9 @@ import numpy as np
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
+from ._frame import column, crosstab
 from .core import dirichlet_multinomial as dm
-from .result import Result
+from .result import Result, _prior_phrase
 
 __all__ = ["contingency"]
 
@@ -50,19 +51,23 @@ def contingency(
     col_labels=None,
     n_draws: int | None = None,
     seed="unset",
+    by=None,
+    data=None,
 ) -> Result:
     """Test whether the rows and columns of a table are related.
 
     Parameters
     ----------
-    table : array_like
+    table : array_like or str
         Counts, shape ``(R, C)``. Rows are the groups you sampled; columns are
         the categories you counted within each group. A pandas crosstab works
-        directly, and its labels are picked up automatically.
+        directly, and its labels are picked up automatically. Or, with
+        ``by=``, the category of each case, or the name of a column of them
+        in ``data``, which is tallied for you.
     prior : str, float, or ConcentrationPrior, default 'uninformed'
         Dirichlet concentration over the cells, used by the Bayes factor and
         by the log odds ratio of a 2x2 table. The interval for Cramér's V does
-        not use it: its prior is centred on independence, with a strength
+        not use it: its prior is centered on independence, with a strength
         learned from the table. See :func:`bayesplain.priors.describe`.
     scheme : str, default 'independent_multinomial'
         Which Gunel-Dickey sampling scheme the study design justifies; one of
@@ -86,6 +91,12 @@ def contingency(
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
         Seed for the draws.
+    by : array_like or str, optional
+        The group of each case, which become the rows:
+        ``contingency("severity", by="road_surface", data=df)``. Cases missing
+        either label are dropped, and both are taken in sorted order.
+    data : data frame, optional
+        Where to look up ``table`` and ``by`` when they are column names.
 
     Returns
     -------
@@ -94,7 +105,7 @@ def contingency(
 
     Examples
     --------
-    The doll-preference study of Hraba and Grant (1970), as analysed by Jamil
+    The doll-preference study of Hraba and Grant (1970), as analyzed by Jamil
     et al. (2017): 62 of 89 African American children preferred a black doll,
     while 60 of 71 white children preferred a white doll.
 
@@ -114,6 +125,17 @@ def contingency(
     The Bayes factor is validated against the published values in Jamil et al.
     (2017) for all four sampling schemes.
     """
+    if by is not None:
+        outcome, outcome_name = column(table, data, "table")
+        keys, by_name = column(by, data, "by")
+        rows, cols, table = crosstab(keys, outcome, by_name, outcome_name)
+        row_labels = rows if row_labels is None else row_labels
+        col_labels = cols if col_labels is None else col_labels
+    elif isinstance(table, str):
+        raise ValueError(
+            f"table={table!r} looks like a column name. Pass by= naming the "
+            "column that holds each case's group, and data= the frame."
+        )
     row_labels, col_labels, counts = _read_table(table, row_labels, col_labels)
     resolved = priors.resolve_table(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
@@ -138,7 +160,7 @@ def contingency(
         )
     else:
         # A flat prior over the cells inflates V, which adds up the noise in
-        # every cell; this one is centred on independence instead.
+        # every cell; this one is centered on independence instead.
         cells = dm.pooled_cell_draws(counts, size=n_draws, rng=rng)
     if effect == "log_odds_ratio":
         draws = dm.log_odds_ratio(cells)
@@ -211,11 +233,28 @@ def contingency(
         component_scale=100.0,
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
+        interval_prior_label=(
+            "" if effect == "log_odds_ratio" else "learned — centered on independence"
+        ),
         interval_prior_note=(
             ""
             if effect == "log_odds_ratio"
-            else "the interval for Cramér's V uses a prior centred on "
+            else "the interval for Cramér's V uses a prior centered on "
             "independence, whose strength is learned from the table."
+        ),
+        model=(
+            "a multinomial likelihood over the cells of the table and "
+            f"{_prior_phrase(resolved)} on the cell probabilities"
+            if effect == "log_odds_ratio"
+            else "a multinomial likelihood over the cells of the table and a "
+            "Dirichlet prior centered on independence, its concentration "
+            "integrated over on a grid under a prior flat in "
+            "1/√(concentration + 1)"
+        ),
+        effects=(
+            (lambda: [("odds ratio", np.exp(draws)), ("log odds ratio", draws)])
+            if effect == "log_odds_ratio"
+            else (lambda: [("Cramér's V", draws)])
         ),
         n_draws=n_draws,
         notes=notes,

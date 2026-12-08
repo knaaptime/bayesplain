@@ -1,0 +1,56 @@
+---
+jupytext:
+  text_representation:
+    extension: .md
+    format_name: myst
+kernelspec:
+  display_name: Python 3
+  name: python3
+---
+
+# How to plan a sample size
+
+The question to plan around is not "how often would I detect an effect of a
+size I had to guess at" but "how precisely will I know the answer". Give the
+width of interval you need and a rough expectation.
+
+```{code-cell} ipython3
+import bayesplain as bp
+```
+
+## A share
+
+To know an eviction-filing rate expected near 15% to within ten percentage
+points, end to end:
+
+```{code-cell} ipython3
+print(bp.precision_planning(target_width=0.10, expected_rate=0.15))
+```
+
+## An average
+
+To know an average commute to within four minutes when commutes vary by about
+twelve:
+
+```{code-cell} ipython3
+print(bp.precision_planning_mean(target_width=4, sd=12, unit="minutes"))
+```
+
+## A difference between two groups
+
+```{code-cell} ipython3
+print(bp.precision_planning_mean(target_width=4, sd=12, groups=2, unit="minutes"))
+```
+
+The figure is per group.
+
+## With a prior
+
+An informative prior can lower the number, but only when it agrees with the
+rate you expect. One centred elsewhere raises it:
+
+```{code-cell} ipython3
+for prior in ("uninformed", bp.priors.from_previous_study(15, 100), "skeptical"):
+    plan = bp.precision_planning(0.10, expected_rate=0.15, prior=prior)
+    print(f"{plan.prior.label:<45}{plan.required_n:>6}")
+```

@@ -178,7 +178,7 @@ def log_prior_density(rho, kappa: float = DEFAULT_KAPPA):
     Returns
     -------
     ndarray
-        Log prior density, normalised over (-1, 1).
+        Log prior density, normalized over (-1, 1).
     """
     if kappa <= 0:
         raise ValueError(f"kappa must be positive, got {kappa}.")
@@ -240,7 +240,7 @@ def rho_grid(r: float, n: int, points: int = 1201) -> np.ndarray:
 def posterior_on_grid(
     r: float, n: int, kappa: float = DEFAULT_KAPPA, points: int = 1201
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Evaluate and normalise the posterior over the true correlation.
+    """Evaluate and normalize the posterior over the true correlation.
 
     Parameters
     ----------
@@ -256,7 +256,7 @@ def posterior_on_grid(
     Returns
     -------
     tuple of ndarray
-        ``(grid, density)`` with the density normalised to integrate to 1.
+        ``(grid, density)`` with the density normalized to integrate to 1.
     """
     grid = rho_grid(r, n, points)
     log_post = log_sampling_density(r, grid, n) + log_prior_density(grid, kappa)
@@ -283,7 +283,7 @@ def log_bayes_factor(
     Returns
     -------
     float
-        ``log(BF10)``. Positive favours a relationship; negative favours none.
+        ``log(BF10)``. Positive favors a relationship; negative favors none.
     """
     grid = rho_grid(r, n, points)
     log_joint = log_sampling_density(r, grid, n) + log_prior_density(grid, kappa)

@@ -7,7 +7,7 @@ confidence-interval misreading gets its lecture.
 Two priors appear here, and they do different jobs. ``prior=`` is the prior on
 the average itself, flat by default, which makes the credible interval match
 the t interval digit for digit; give it a ``(mean, sd)`` pair to say what was
-already known. ``bf_prior=`` is the Cauchy prior on standardised effect size
+already known. ``bf_prior=`` is the Cauchy prior on standardized effect size
 that the Bayes factor alone uses. A student can vary ``bf_prior=`` across its
 entire documented range, watch the credible interval not move by a single
 digit, and watch the Bayes factor move a lot. The two numbers are answering
@@ -16,7 +16,7 @@ without argument.
 
 Two options change what is being estimated rather than how. ``paired=True``
 compares two measurements on the same units -- before and after, this year and
-last -- by analysing the within-pair differences, which is the paired t-test's
+last -- by analyzing the within-pair differences, which is the paired t-test's
 model. ``log=True`` works on the log scale and reports the answer as a ratio of
 typical (geometric-mean) values, which is the honest way to handle skewed data
 like prices and incomes.
@@ -33,7 +33,7 @@ from . import frequentist, priors
 from ._config import get_draws, make_rng
 from ._frame import column, split_by
 from .core import normal_t
-from .result import Prediction, Result, _missing_note
+from .result import Prediction, Result, _missing_note, _prior_phrase
 
 __all__ = ["mean", "compare_means"]
 
@@ -45,7 +45,7 @@ def _positive(arr: np.ndarray, name: str) -> np.ndarray:
         raise ValueError(
             f"log=True needs every value of {name} to be positive, but {bad} "
             "are zero or negative. A log scale suits quantities like prices, "
-            "incomes, and travel times; for data that can be zero, analyse the "
+            "incomes, and travel times; for data that can be zero, analyze the "
             "original scale instead."
         )
     return np.log(arr)
@@ -98,7 +98,8 @@ class _LogScalePrior(priors.NormalPrior):
     def label(self) -> str:
         if self.flat:
             return f"{self.name} — flat"
-        return f"{self.name} — Normal({self.mean:.3g}, {self.sd:.3g}) on the log scale"
+        centre, sd = priors._short(self.mean), priors._short(self.sd)
+        return f"{self.name} — Normal({centre}, {sd}) on the log scale"
 
     def dist(self):
         if self.flat:
@@ -116,10 +117,56 @@ _NO_INFORMED_FORECAST = (
 )
 
 
+def _mean_and_spread(n, centre, sd, size, rng):
+    """Joint draws of an average and its spread under the reference prior."""
+    sigma = sd * np.sqrt((n - 1) / rng.chisquare(n - 1, size=size))
+    return rng.normal(centre, sigma / np.sqrt(n)), sigma
+
+
+def _under_prior(values, prior, rng, size):
+    """Pick the indices that turn flat-prior draws into draws under ``prior``.
+
+    Importance resampling: each draw is weighted by the prior's density at its
+    value. Exact as the number of draws grows; refused when too few draws
+    carry the weight, which happens only for a prior far from the data.
+    """
+    if prior.flat:
+        return np.arange(size)
+    log_weight = stats.norm.logpdf(values, prior.mean, prior.sd)
+    weight = np.exp(log_weight - log_weight.max())
+    weight /= weight.sum()
+    if 1.0 / (weight**2).sum() < 500:
+        raise ValueError(
+            "the prior sits so far from these data that the standardized "
+            "effect cannot be computed reliably under it. Report the "
+            "difference on its own scale instead."
+        )
+    return rng.choice(values.size, size=size, p=weight)
+
+
+def _effect_draws(prior, size: int) -> int:
+    """How many flat-prior draws to make, so resampling has room."""
+    return size if prior.flat else 4 * size
+
+
+def _model(subject: str, prior, log: bool) -> str:
+    """Describe a means model in words, for Result.report()."""
+    logged = " of the logged values" if log else ""
+    if prior.flat:
+        return (
+            f"a normal likelihood{logged} and the reference prior on the "
+            f"{subject} and the standard deviation"
+        )
+    return (
+        f"a normal likelihood{logged}, {_prior_phrase(prior)} on the "
+        f"{subject}, and the reference prior on the standard deviation"
+    )
+
+
 def _bf_caveat(statement: str, welch: bool = False) -> str:
     """Write the note under a JZS Bayes factor, naming its own prior."""
     text = (
-        f"{statement}, with a Cauchy prior on standardised effect size, "
+        f"{statement}, with a Cauchy prior on standardized effect size, "
         "bf_prior=. That prior is separate from the prior on the estimate and "
         "does not move the interval above, while this number moves with it — "
         "run the analysis again with another bf_prior= to see by how much."
@@ -191,7 +238,7 @@ def mean(
         incomes -- where the arithmetic mean is dragged around by a few large
         values. ``reference`` stays on the original scale.
     bf_prior : str, float, or EffectSizePrior, default 'conventional'
-        Cauchy prior on standardised effect size, used by the Bayes factor
+        Cauchy prior on standardized effect size, used by the Bayes factor
         only.
     n_draws : int, optional
         Number of draws for derived quantities. Defaults to the package
@@ -329,6 +376,16 @@ def mean(
         if reference_given
         else ()
     )
+
+    def _effects():
+        rng_effect = make_rng(seed)
+        size = _effect_draws(resolved, n_draws)
+        mu, sigma = _mean_and_spread(n, sample_mean, sd, size, rng_effect)
+        keep = _under_prior(mu, resolved, rng_effect, n_draws)
+        name = f"standardized difference from {reference:g}"
+        name += " (log scale)" if log else ""
+        return [(name, ((mu - centre) / sigma)[keep])]
+
     return Result(
         quantity=quantity,
         draws=draws,
@@ -356,9 +413,11 @@ def mean(
         bf_prior=bf_resolved,
         no_sensitivity_reason=(
             "mean() has no natural value to centre a skeptical prior on. Pass "
-            "reference= and the ladder of priors is centred there, or pass "
+            "reference= and the ladder of priors is centered there, or pass "
             "your own: .sensitivity(priors=[(30, 10), (30, 3)])."
         ),
+        model=_model("mean", resolved, log),
+        effects=_effects,
         n_draws=n_draws,
         notes=notes,
     )
@@ -431,7 +490,7 @@ def compare_means(
         Display unit for the difference. Ignored with ``log=True``, where the
         answer is a ratio.
     bf_prior : str, float, or EffectSizePrior, default 'conventional'
-        Cauchy prior on standardised effect size, used by the Bayes factor
+        Cauchy prior on standardized effect size, used by the Bayes factor
         only.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
@@ -627,6 +686,42 @@ def compare_means(
     ladder = priors.location_ladder(
         0.0, float(np.sqrt((sd1**2 + sd2**2) / 2.0)), "" if log else unit
     )
+
+    def _effects():
+        rng_effect = make_rng(seed)
+        size = _effect_draws(resolved, n_draws)
+        if equal_var:
+            df = n1 + n2 - 2
+            pooled = np.sqrt(((n1 - 1) * sd1**2 + (n2 - 1) * sd2**2) / df)
+            scale = pooled * np.sqrt(df / rng_effect.chisquare(df, size=size))
+            mu1 = rng_effect.normal(mean1, scale / np.sqrt(n1))
+            mu2 = rng_effect.normal(mean2, scale / np.sqrt(n2))
+        else:
+            mu1, s1 = _mean_and_spread(n1, mean1, sd1, size, rng_effect)
+            mu2, s2 = _mean_and_spread(n2, mean2, sd2, size, rng_effect)
+            scale = np.sqrt((s1**2 + s2**2) / 2.0)
+        delta = mu2 - mu1
+        keep = _under_prior(delta, resolved, rng_effect, n_draws)
+        name = "standardized difference (Cohen's d)"
+        name += " (log scale)" if log else ""
+        return [(name, (delta / scale)[keep])]
+
+    if equal_var:
+        model = (
+            "normal likelihoods for the two groups with one shared standard "
+            "deviation, and the reference prior on the averages and that "
+            "standard deviation"
+        )
+    else:
+        model = (
+            "independent normal likelihoods for the two groups, each with its "
+            "own standard deviation, and the reference prior on each group's "
+            "average and standard deviation"
+        )
+    if log:
+        model = model.replace("the two groups", "the two groups' logged values")
+    if not resolved.flat:
+        model += f", with {_prior_phrase(resolved)} on the difference"
     components = {
         f"{labels[0]} (n={n1})": post1,
         f"{labels[1]} (n={n2})": post2,
@@ -653,6 +748,8 @@ def compare_means(
             n_draws=n_draws,
             notes=notes,
             welch=not equal_var,
+            model=model,
+            effects=_effects,
         )
 
     return Result(
@@ -680,6 +777,8 @@ def compare_means(
         refit=_refit,
         prior_ladder=ladder,
         bf_prior=bf_resolved,
+        model=model,
+        effects=_effects,
         n_draws=n_draws,
         notes=notes,
     )
@@ -752,6 +851,19 @@ def _compare_paired(
         )
 
     ladder = priors.location_ladder(0.0, sd_d, "" if log else unit)
+
+    def _effects():
+        rng_effect = make_rng(seed)
+        size = _effect_draws(resolved, n_draws)
+        mu, sigma = _mean_and_spread(n, mean_d, sd_d, size, rng_effect)
+        keep = _under_prior(mu, resolved, rng_effect, n_draws)
+        name = "standardized within-pair difference (d_z)"
+        name += " (log scale)" if log else ""
+        return [(name, (mu / sigma)[keep])]
+
+    model = _model("average within-pair difference", resolved, log).replace(
+        "a normal likelihood", "a normal likelihood for the within-pair differences"
+    )
     if log:
         return _ratio_result(
             draws=np.exp(draws),
@@ -774,6 +886,8 @@ def _compare_paired(
             n_draws=n_draws,
             notes=notes,
             paired=True,
+            model=model,
+            effects=_effects,
         )
 
     return Result(
@@ -801,6 +915,8 @@ def _compare_paired(
         refit=_refit,
         prior_ladder=ladder,
         bf_prior=bf_resolved,
+        model=model,
+        effects=_effects,
         n_draws=n_draws,
         notes=notes,
     )
@@ -814,7 +930,7 @@ def _pairing_note(a, b, paired_twin, log) -> str:
     scale = "log-scale " if log else ""
     if width_paired < width_unpaired:
         return (
-            f"pairing matters here: analysed as two independent groups, the "
+            f"pairing matters here: analyzed as two independent groups, the "
             f"{scale}interval would be {width_unpaired / width_paired:.1f} times "
             "as wide, because each unit's own level — shared by both of its "
             "measurements — would count as noise"
@@ -842,6 +958,8 @@ def _ratio_result(
     notes,
     paired=False,
     welch=False,
+    model="",
+    effects=None,
 ):
     """Assemble a log-scale comparison, reported as a ratio of typical values."""
     what = "typical within-pair ratio" if paired else "ratio of typical values"
@@ -873,6 +991,8 @@ def _ratio_result(
         refit=refit,
         prior_ladder=ladder,
         bf_prior=bf_resolved,
+        model=model,
+        effects=effects,
         n_draws=n_draws,
         notes=notes,
     )
