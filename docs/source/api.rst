@@ -73,12 +73,14 @@ nobody can hide which assumption they used.
    BetaPrior
    ConcentrationPrior
    EffectSizePrior
+   OddsRatioPrior
    CorrelationPrior
    RatePrior
    NormalPrior
    resolve_proportion
    resolve_table
    resolve_effect_size
+   resolve_odds_ratio
    resolve_correlation
    resolve_rate
    resolve_location
