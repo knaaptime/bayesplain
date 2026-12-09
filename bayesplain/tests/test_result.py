@@ -319,8 +319,18 @@ class TestHugeBayesFactors:
         assert _format_bf(700.0) == "1.01e+304"
         assert _format_bf(-746.0) == "1.04e-324"
         assert _format_bf(float("inf")) == "inf"
+        assert _format_bf(float("-inf")) == "0"
+        assert _format_bf(float("nan")) == "nan"
+
+    def test_verdict_reports_a_ratio_too_large_for_digits(self):
+        # Two priors whose Bayes factors differ by e^40: the ratio itself is
+        # written from its log rather than as forty-odd digits.
+        res = bp.estimate_proportion(34, 220)
+        text = flat("\n".join(res._bayes_factor_verdict([0.0, 40.0])))
+        assert "a factor of 2.35e+17" in text
 
     def test_tract_correlation_prints_no_infinity(self):
+        pytest.importorskip("pandas")
         tracts = bp.datasets.load_tracts().dropna(
             subset=["median_income", "median_rent"]
         )
