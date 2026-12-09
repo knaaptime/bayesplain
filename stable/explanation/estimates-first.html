@@ -789,10 +789,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#for-averages-and-slopes-the-two-priors-are-separate-arguments" class="md-nav__link">
+  <a href="#the-two-priors-are-separate-arguments" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>For averages and slopes the two priors are separate arguments</span>
+      <span>The two priors are separate arguments</span>
     </span>
   </a>
   
@@ -1255,10 +1255,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#for-averages-and-slopes-the-two-priors-are-separate-arguments" class="md-nav__link">
+  <a href="#the-two-priors-are-separate-arguments" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>For averages and slopes the two priors are separate arguments</span>
+      <span>The two priors are separate arguments</span>
     </span>
   </a>
   
@@ -1326,23 +1326,21 @@ interval in percentage points
 
 prior                         95% interval            P(dir)        BF10
 ------------------------------------------------------------------------
-uninformed — Beta(1, 1)       −1.2 to 12.9             0.945       0.322
-jeffreys — Beta(0.5, 0.5)     −1.2 to 12.9             0.946        0.27
-gentle — Beta(2, 2)           −1.3 to 12.8             0.942       0.284
-skeptical — Beta(10, 10)      −1.8 to 12.3             0.922       0.017
+uninformed — Beta(1, 1)       −1.2 to 12.9             0.945       0.778
+jeffreys — Beta(0.5, 0.5)     −1.2 to 12.9             0.946       0.778
+gentle — Beta(2, 2)           −1.3 to 12.8             0.942       0.778
+skeptical — Beta(10, 10)      −1.8 to 12.3             0.922       0.778
 
 Verdict: the estimate barely moves. The direction probability shifts by
          less than 0.05 across every assumption tried and the interval
          width by less than 1%, so this conclusion is driven by the data.
          Report it, and note that you checked.
 
-But note: the Bayes factor is a different story: it moves by a factor of
-          19 over the same priors, while the interval hardly budged. That
-          gap is not a bug in either number — it is why this package leads
-          with the estimate. Locating a value is a question the data can
-          mostly answer on its own; grading the evidence for one model
-          against another cannot be separated from what you assumed the
-          alternative looked like.
+Note: the Bayes factor has its own prior, bf_prior= (here conventional —
+      Normal(0, 1) on the log odds ratio), which these rows do not vary,
+      so it is the same in every row. To see how much it depends on that
+      prior, rerun with bf_prior= set to 'modest', 'conventional',
+      'uninformed', and 'generous'.
 </code></pre></div>
 </div>
 </div>
@@ -1355,10 +1353,11 @@ correct about different things.</p>
 turns on. A Bayes factor of 4.2 is not a sentence anyone puts in a memo; a gap
 of five points, with a 94% probability that it is real, is. So the summary
 reports the estimate, and the Bayes factor waits until a reviewer asks for it.</p>
-<h2 id="for-averages-and-slopes-the-two-priors-are-separate-arguments">For averages and slopes the two priors are separate arguments<a class="headerlink" href="#for-averages-and-slopes-the-two-priors-are-separate-arguments" title="Link to this heading">¶</a></h2>
+<h2 id="the-two-priors-are-separate-arguments">The two priors are separate arguments<a class="headerlink" href="#the-two-priors-are-separate-arguments" title="Link to this heading">¶</a></h2>
 <p>For <code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code>, and <code class="docutils literal notranslate"><span class="pre">regression</span></code>, <code class="docutils literal notranslate"><span class="pre">prior=</span></code> is the prior
 on the estimate itself, flat by default, and <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> is the Cauchy prior the
-Bayes factor uses. Separating them makes the asymmetry above impossible to
+Bayes factor uses. <code class="docutils literal notranslate"><span class="pre">compare_proportions</span></code> splits them the same way: <code class="docutils literal notranslate"><span class="pre">prior=</span></code> on
+each rate, <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> on the log odds ratio. Separating them makes the asymmetry above impossible to
 miss: vary <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> and the interval does not move at all, while the Bayes
 factor does. <a class="reference internal" href="priors.html"><span class="doc">Priors, and how much they matter</span></a> works through it.</p>
 <h2 id="a-decision-rule-without-a-test">A decision rule without a test<a class="headerlink" href="#a-decision-rule-without-a-test" title="Link to this heading">¶</a></h2>

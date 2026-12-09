@@ -1405,8 +1405,11 @@ estimated.</p>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code>, and <code class="docutils literal notranslate"><span class="pre">regression</span></code> also take <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>, a
 Cauchy prior on standardized effect size with the presets <code class="docutils literal notranslate"><span class="pre">modest</span></code>, <code class="docutils literal notranslate"><span class="pre">conventional</span></code> (the
-default), <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, and <code class="docutils literal notranslate"><span class="pre">generous</span></code>. It is used by the Bayes factor and by
-nothing else.</p>
+default), <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, and <code class="docutils literal notranslate"><span class="pre">generous</span></code>. <code class="docutils literal notranslate"><span class="pre">compare_proportions</span></code> takes one too, a
+Normal prior on the log odds ratio with the same four names (standard
+deviations 0.5, 1, 1.5, and 2; the default of 1 is that of JASP’s A/B test
+<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../reference/references.html#id14" title="Quentin F. Gronau, Akash Raj K. N., and Eric-Jan Wagenmakers. Informed Bayesian inference for the A/B test. Journal of Statistical Software, 100(17):1–39, 2021. doi:10.18637/jss.v100.i17.">Gronau <em>et al.</em>, 2021</a>]</span>). Either way it is used by the Bayes factor and by nothing
+else.</p>
 <p>The rate presets carry no exposure, so neither says anything about how large a
 rate is — only how much to lean when events are rare. To say something about
 size, use an earlier period:
@@ -1559,36 +1562,112 @@ interval in percentage points
 
 prior                         95% interval            P(dir)        BF10
 ------------------------------------------------------------------------
-uninformed — Beta(1, 1)       −1.2 to 12.9             0.945       0.322
-jeffreys — Beta(0.5, 0.5)     −1.2 to 12.9             0.946        0.27
-gentle — Beta(2, 2)           −1.3 to 12.8             0.942       0.284
-skeptical — Beta(10, 10)      −1.8 to 12.3             0.922       0.017
+uninformed — Beta(1, 1)       −1.2 to 12.9             0.945       0.778
+jeffreys — Beta(0.5, 0.5)     −1.2 to 12.9             0.946       0.778
+gentle — Beta(2, 2)           −1.3 to 12.8             0.942       0.778
+skeptical — Beta(10, 10)      −1.8 to 12.3             0.922       0.778
 
 Verdict: the estimate barely moves. The direction probability shifts by
          less than 0.05 across every assumption tried and the interval
          width by less than 1%, so this conclusion is driven by the data.
          Report it, and note that you checked.
 
-But note: the Bayes factor is a different story: it moves by a factor of
-          19 over the same priors, while the interval hardly budged. That
-          gap is not a bug in either number — it is why this package leads
-          with the estimate. Locating a value is a question the data can
-          mostly answer on its own; grading the evidence for one model
-          against another cannot be separated from what you assumed the
-          alternative looked like.
+Note: the Bayes factor has its own prior, bf_prior= (here conventional —
+      Normal(0, 1) on the log odds ratio), which these rows do not vary,
+      so it is the same in every row. To see how much it depends on that
+      prior, rerun with bf_prior= set to 'modest', 'conventional',
+      'uninformed', and 'generous'.
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>Two things to notice. The interval barely moves — this conclusion is driven by
-the data. The Bayes factor moves by a factor of nearly twenty over the same
-range. Both facts are true, and reporting only the second would be misleading
-in one direction while reporting only the first would be misleading in the
-other.</p>
+<p>The interval barely moves, so this conclusion is driven by the data. The Bayes
+factor is the same in every row, because it does not use the prior on the
+rates. It has its own, <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>: how large a difference to expect if there
+is one. Vary that instead:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">ODDS_RATIO_SENSITIVITY_LADDER</span><span class="p">:</span>
+    <span class="n">r</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">([</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">bf_prior</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">interval</span><span class="p">()</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
+        <span class="s2">"bf_prior"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">bf_prior</span><span class="o">.</span><span class="n">label</span><span class="p">,</span>
+        <span class="s2">"interval"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="s2">"BF10"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">bf10</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
+    <span class="p">})</span>
+
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>bf_prior</th>
+      <th>interval</th>
+      <th>BF10</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>modest — Normal(0, 0.5) on the log odds ratio</td>
+      <td>-0.0123 to 0.1286</td>
+      <td>1.213</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>conventional — Normal(0, 1) on the log odds ratio</td>
+      <td>-0.0123 to 0.1286</td>
+      <td>0.778</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>uninformed — Normal(0, 1.5) on the log odds ratio</td>
+      <td>-0.0123 to 0.1286</td>
+      <td>0.547</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>generous — Normal(0, 2) on the log odds ratio</td>
+      <td>-0.0123 to 0.1286</td>
+      <td>0.419</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The interval does not move at all, and the Bayes factor falls by about a
+factor of three, crossing 1 on the way: the wider the alternative, the more of
+its belief it spends on differences far larger than the one observed. Both
+facts are true, and reporting only the second would be misleading in one
+direction while reporting only the first would be misleading in the other.</p>
+<p>The Bayes factor gets its own prior for a reason. A prior on each rate would
+also move it, but mostly through where it puts the rates. <code class="docutils literal notranslate"><span class="pre">skeptical</span></code>,
+<code class="docutils literal notranslate"><span class="pre">Beta(10,</span> <span class="pre">10)</span></code>, centers both rates on 50%; applied to two rates near 10%, it
+disagrees with the data about their level, and a Bayes factor built on it
+falls a thousandfold for that reason alone, which says nothing about whether
+the rates differ.</p>
 <h2 id="the-cleanest-demonstration">The cleanest demonstration<a class="headerlink" href="#the-cleanest-demonstration" title="Link to this heading">¶</a></h2>
-<p>For means the two priors are separate arguments, which makes the contrast
-impossible to miss. <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> enters only the Bayes factor. Vary it across
-its whole range:</p>
+<p>Means split the two priors the same way. <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> enters only the Bayes
+factor. Vary it across its whole range:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>

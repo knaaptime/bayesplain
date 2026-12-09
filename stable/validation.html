@@ -1437,18 +1437,23 @@ number of successes.</p></li>
 each marginal likelihood reduces to a one-dimensional integral evaluated to
 machine precision; for three columns it is checked by Monte Carlo integration
 over the Dirichlet priors.</p></li>
+<li><p><strong>The two-rate Bayes factor against a dense grid.</strong> Its marginal
+likelihoods are integrals over the log odds and the log odds ratio
+<span class="bibtex-citation" id="id5">[<a class="reference internal" href="reference/references.html#id14" title="Quentin F. Gronau, Akash Raj K. N., and Eric-Jan Wagenmakers. Informed Bayesian inference for the A/B test. Journal of Statistical Software, 100(17):1–39, 2021. doi:10.18637/jss.v100.i17.">Gronau <em>et al.</em>, 2021</a>, <a class="reference internal" href="reference/references.html#id13" title="Robert E. Kass and Suresh K. Vaidyanathan. Approximate Bayes factors and orthogonal parameters, with application to testing equality of two binomial proportions. Journal of the Royal Statistical Society: Series B (Methodological), 54(1):129–144, 1992. doi:10.1111/j.2517-6161.1992.tb01868.x.">Kass and Vaidyanathan, 1992</a>]</span>, computed by Gauss-Hermite quadrature at the
+mode. They agree to 1 × 10⁻⁷ on the log scale with the trapezoid rule on a
+0.02 lattice over a wide box, for tables with an empty cell, a full cell,
+and hundreds of cases.</p></li>
 <li><p><strong>The correlation sampling density against its own normalization.</strong> The exact
 density of an observed correlation must integrate to 1 over (−1, 1) for every
 ρ and <em>n</em>. It does, to 1 × 10⁻⁶, which pins the transcription of the
 hypergeometric expression without reference to anyone else’s code.</p></li>
 </ul>
 <p>The independent-multinomial Bayes factor is computed in a form that differs
-algebraically from Equation 10 of <span class="bibtex-citation" id="id5">Jamil <em>et al.</em> [<a class="reference internal" href="reference/references.html#id3" title="Tahira Jamil, Alexander Ly, Richard D. Morey, Jonathon Love, Maarten Marsman, and Eric-Jan Wagenmakers. Default “Gunel and Dickey” Bayes factors for contingency tables. Behavior Research Methods, 49(2):638–652, 2017. doi:10.3758/s13428-016-0739-8.">2017</a>]</span> — each row drawing its own
+algebraically from Equation 10 of <span class="bibtex-citation" id="id6">Jamil <em>et al.</em> [<a class="reference internal" href="reference/references.html#id3" title="Tahira Jamil, Alexander Ly, Richard D. Morey, Jonathon Love, Maarten Marsman, and Eric-Jan Wagenmakers. Default “Gunel and Dickey” Bayes factors for contingency tables. Behavior Research Methods, 49(2):638–652, 2017. doi:10.3758/s13428-016-0739-8.">2017</a>]</span> — each row drawing its own
 column distribution, rather than the paper’s successive conditioning. Expanding
 both in gamma functions, every term involving Γ(<em>RCa</em>) and Γ(<em>y..</em> + <em>RCa</em>)
 cancels and the two agree exactly. The advantage of the form used here is that
-it accepts a per-column concentration vector, so a <code class="docutils literal notranslate"><span class="pre">Beta(a,</span> <span class="pre">b)</span></code> prior on a rate
-carries into the Bayes factor unchanged.</p>
+it accepts a per-column concentration vector.</p>
 <h2 id="behavioral-properties">Behavioral properties<a class="headerlink" href="#behavioral-properties" title="Link to this heading">¶</a></h2>
 <p>Invariances and monotonicities that must hold whatever the formula:</p>
 <ul class="simple">
