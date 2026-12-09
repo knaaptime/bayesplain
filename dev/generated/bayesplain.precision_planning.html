@@ -1250,6 +1250,30 @@
 
               
             
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.PrecisionPlan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>Precision<wbr>Plan</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1753,7 +1777,7 @@
 <h1 id="bayesplain-precision-planning">bayesplain.precision_planning<a class="headerlink" href="#bayesplain-precision-planning" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight sig-wrap py" id="bayesplain.precision_planning">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">precision_planning</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.target_width" title="bayesplain.precision_planning.target_width (Python parameter) — The widest interval you could still act on, on the rate's own scale. 0.05 means five percentage points."><span class="n"><span class="pre">target_width</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.expected_rate" title="bayesplain.precision_planning.expected_rate (Python parameter) — The rate to plan around."><span class="n"><span class="pre">expected_rate</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.5</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.level" title="bayesplain.precision_planning.level (Python parameter) — Credible level."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.prior" title="bayesplain.precision_planning.prior (Python parameter) — Prior on the rate."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'uninformed'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.max_n" title="bayesplain.precision_planning.max_n (Python parameter) — Give up beyond this, rather than searching forever for an unattainable precision."><span class="n"><span class="pre">max_n</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1000000</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/teach.py#L1026-L1139"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.precision_planning" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">precision_planning</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.target_width" title="bayesplain.precision_planning.target_width (Python parameter) — The widest interval you could still act on, on the rate's own scale. 0.05 means five percentage points."><span class="n"><span class="pre">target_width</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.expected_rate" title="bayesplain.precision_planning.expected_rate (Python parameter) — The rate to plan around."><span class="n"><span class="pre">expected_rate</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.5</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.level" title="bayesplain.precision_planning.level (Python parameter) — Credible level."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.prior" title="bayesplain.precision_planning.prior (Python parameter) — Prior on the rate."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'uninformed'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning.max_n" title="bayesplain.precision_planning.max_n (Python parameter) — Give up beyond this, rather than searching forever for an unattainable precision."><span class="n"><span class="pre">max_n</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1000000</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_planning.py#L124-L237"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.precision_planning" title="Link to this definition">¶</a></dt>
 <dd><p>Find the sample size that makes an interval narrow enough to act on.</p>
 <p>Computed exactly rather than through a normal approximation: for each
 candidate <code class="docutils literal notranslate"><span class="pre">n</span></code> the actual Beta posterior interval is measured, and the
@@ -1785,12 +1809,12 @@ unattainable precision.</p>
 <dd class="field-even"><p>Call <code class="docutils literal notranslate"><span class="pre">.summary()</span></code>.</p>
 </dd>
 <dt class="field-odd" id="bayesplain.precision_planning-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.precision_planning-return-type" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p><a class="reference internal" href="bayesplain.teach.PrecisionPlan.html#bayesplain.teach.PrecisionPlan" title="bayesplain.teach.PrecisionPlan (Python class) — How much data a target precision requires.">PrecisionPlan</a></p>
+<dd class="field-odd"><p><a class="reference internal" href="bayesplain.PrecisionPlan.html#bayesplain.PrecisionPlan" title="bayesplain.PrecisionPlan (Python class) — How much data a target precision requires.">PrecisionPlan</a></p>
 </dd>
 </dl>
 <p class="example rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">plan</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plan</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">plan</span><span class="o">.</span><span class="n">required_n</span>
 <span class="go">195</span>
 </code></pre></div>
@@ -1801,9 +1825,9 @@ halves the data you need; one of similar strength centered somewhere else
 <em>increases</em> it, because it drags the posterior toward the middle where a
 rate is hardest to pin down:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">agrees</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">from_previous_study</span><span class="p">(</span><span class="n">successes</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">agrees</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">agrees</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
 <span class="go">95</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="s2">"skeptical"</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="s2">"skeptical"</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
 <span class="go">207</span>
 </code></pre></div>
 </div>
