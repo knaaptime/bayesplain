@@ -51,6 +51,12 @@ strongest form of check available:
   each marginal likelihood reduces to a one-dimensional integral evaluated to
   machine precision; for three columns it is checked by Monte Carlo integration
   over the Dirichlet priors.
+- **The two-rate Bayes factor against a dense grid.** Its marginal
+  likelihoods are integrals over the log odds and the log odds ratio
+  {cite:p}`kass1992,gronau2021`, computed by Gauss-Hermite quadrature at the
+  mode. They agree to 1 × 10⁻⁷ on the log scale with the trapezoid rule on a
+  0.02 lattice over a wide box, for tables with an empty cell, a full cell,
+  and hundreds of cases.
 - **The correlation sampling density against its own normalization.** The exact
   density of an observed correlation must integrate to 1 over (−1, 1) for every
   ρ and *n*. It does, to 1 × 10⁻⁶, which pins the transcription of the
@@ -61,8 +67,7 @@ algebraically from Equation 10 of {cite:t}`jamil2017` — each row drawing its o
 column distribution, rather than the paper's successive conditioning. Expanding
 both in gamma functions, every term involving Γ(*RCa*) and Γ(*y..* + *RCa*)
 cancels and the two agree exactly. The advantage of the form used here is that
-it accepts a per-column concentration vector, so a `Beta(a, b)` prior on a rate
-carries into the Bayes factor unchanged.
+it accepts a per-column concentration vector.
 
 ## Behavioral properties
 

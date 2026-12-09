@@ -1565,23 +1565,21 @@ interval in percentage points
 
 prior                         95% interval            P(dir)        BF10
 ------------------------------------------------------------------------
-uninformed — Beta(1, 1)       1.9 to 4.9               1.000    2.11e+03
-jeffreys — Beta(0.5, 0.5)     1.9 to 4.8               1.000    2.17e+03
-gentle — Beta(2, 2)           2.0 to 4.9               1.000    1.21e+03
-skeptical — Beta(10, 10)      2.2 to 5.1               1.000        1.45
+uninformed — Beta(1, 1)       1.9 to 4.9               1.000    1.06e+04
+jeffreys — Beta(0.5, 0.5)     1.9 to 4.8               1.000    1.06e+04
+gentle — Beta(2, 2)           2.0 to 4.9               1.000    1.06e+04
+skeptical — Beta(10, 10)      2.2 to 5.1               1.000    1.06e+04
 
 Verdict: the estimate barely moves. The direction probability shifts by
          less than 0.05 across every assumption tried and the interval
          width by less than 1%, so this conclusion is driven by the data.
          Report it, and note that you checked.
 
-But note: the Bayes factor is a different story: it moves by a factor of
-          1497 over the same priors, while the interval hardly budged.
-          That gap is not a bug in either number — it is why this package
-          leads with the estimate. Locating a value is a question the data
-          can mostly answer on its own; grading the evidence for one model
-          against another cannot be separated from what you assumed the
-          alternative looked like.
+Note: the Bayes factor has its own prior, bf_prior= (here conventional —
+      Normal(0, 1) on the log odds ratio), which these rows do not vary,
+      so it is the same in every row. To see how much it depends on that
+      prior, rerun with bf_prior= set to 'modest', 'conventional',
+      'uninformed', and 'generous'.
 </code></pre></div>
 </div>
 </div>
@@ -1611,7 +1609,7 @@ results together:</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.2.dev3+gff4df235a (Knaap, 2026; doi:10.5281/zenodo.22801019), using
+0.3.3.dev3+gc3ab14872 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
 rate. Summaries are computed from 100,000 independent posterior draws. The
 posterior median was 3.4 percentage points, with a 95% highest-density
