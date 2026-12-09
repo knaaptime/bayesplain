@@ -229,6 +229,37 @@ class Decision:
         return "\n".join(_wrap(self.explanation, prefix=f"{self.verdict.upper()} — "))
 
 
+def _format_bf(log_bf: float) -> str:
+    """Print a Bayes factor from its log, so that no size overflows.
+
+    ``exp`` overflows past about e^709 and underflows below about e^-745, so a
+    Bayes factor beyond 10^±300 is written from its base-10 log instead. An
+    ordinary one prints as before, ``1.06e+04``; the correlation of income and
+    rent across 2,412 tracts prints ``1.43e+491`` rather than ``inf``.
+
+    Examples
+    --------
+    >>> _format_bf(0.0)
+    '1'
+    >>> _format_bf(1129.418)
+    '3.16e+490'
+    >>> _format_bf(-1129.418)
+    '3.16e-491'
+    """
+    if np.isnan(log_bf):
+        return "nan"
+    if np.isinf(log_bf):
+        return "inf" if log_bf > 0 else "0"
+    log10 = log_bf / np.log(10.0)
+    if abs(log10) < 300:
+        return f"{np.exp(log_bf):.3g}"
+    exponent = int(np.floor(log10))
+    mantissa = 10.0 ** (log10 - exponent)
+    if float(f"{mantissa:.3g}") >= 10.0:
+        mantissa, exponent = mantissa / 10.0, exponent + 1
+    return f"{mantissa:.3g}e{exponent:+03d}"
+
+
 @dataclass(frozen=True)
 class BayesFactor:
     """A Bayes factor, with the caveat it should never be quoted without.
@@ -255,8 +286,8 @@ class BayesFactor:
 
     def __repr__(self) -> str:
         return (
-            f"BF10 = {self.bf10:.3g}  ({self.interpretation})\n"
-            f"BF01 = {self.bf01:.3g}\n{self.caveat}"
+            f"BF10 = {_format_bf(self.log_bf10)}  ({self.interpretation})\n"
+            f"BF01 = {_format_bf(-self.log_bf10)}\n{self.caveat}"
         )
 
 
@@ -281,8 +312,12 @@ def _grade_bayes_factor(bf10: float, alternative: str = "a difference") -> str:
     str
         A phrase such as ``'moderate evidence against a difference'``.
     """
-    bf = bf10 if bf10 >= 1.0 else 1.0 / bf10
-    direction = "for" if bf10 >= 1.0 else "against"
+    # A Bayes factor below about e^-745 underflows to zero; it is extreme
+    # evidence against, not a division error.
+    if bf10 >= 1.0:
+        bf, direction = bf10, "for"
+    else:
+        bf, direction = (np.inf if bf10 <= 0.0 else 1.0 / bf10), "against"
     if bf < 3:
         return f"evidence {direction} {alternative} not worth more than a bare mention"
     if bf < 10:
@@ -1106,9 +1141,9 @@ class Result:
                 "Bayes factor. The posterior and credible interval above "
                 "answer the estimation question directly."
             )
-        # Past about e^709 a Bayes factor overflows a float; infinity is the
-        # honest rendering of "more evidence than the digits can hold".
-        with np.errstate(over="ignore"):
+        # Past about e^709 a Bayes factor overflows a float, so bf10 holds
+        # infinity; everything printed is formatted from log_bf10 instead.
+        with np.errstate(over="ignore", under="ignore"):
             bf10 = float(np.exp(self.log_bf10))
             bf01 = float(np.exp(-self.log_bf10))
         caveat = self.bf_caveat or (
@@ -1218,9 +1253,10 @@ class Result:
             label = getattr(res.prior, "label", str(spec))
             span = res._fmt_range(lo, hi).removesuffix(self.unit).strip()
             try:
-                bf10 = res.bayes_factor().bf10
-                bfs.append(bf10)
-                bf = f"{bf10:.3g}"
+                factor = res.bayes_factor()
+                bf10 = factor.bf10
+                bfs.append(factor.log_bf10)
+                bf = _format_bf(factor.log_bf10)
             except NotImplementedError:
                 bf10, bf = float("nan"), "n/a"
             lines += [f"{label[: width - 1]:<{width}}{span:<21}{shown:>9.3f}{bf:>12}"]
@@ -1237,8 +1273,12 @@ class Result:
         lines += [""] + self._sensitivity_verdict(probs, bounds, bfs)
         return Table("\n".join(lines), rows)
 
-    def _bayes_factor_verdict(self, bfs) -> list[str]:
-        """Say how the Bayes factor moved over the priors tried, if it could."""
+    def _bayes_factor_verdict(self, log_bfs) -> list[str]:
+        """Say how the Bayes factor moved over the priors tried, if it could.
+
+        Works on the log scale, so a Bayes factor too large for a float still
+        has a ratio to report.
+        """
         if self.bf_prior is not None:
             label = getattr(self.bf_prior, "label", str(self.bf_prior))
             return [""] + _wrap(
@@ -1249,14 +1289,16 @@ class Result:
                 "'uninformed', and 'generous'.",
                 prefix="Note: ",
             )
-        usable = [b for b in bfs if np.isfinite(b) and b > 0]
+        usable = [b for b in log_bfs if np.isfinite(b)]
         if len(usable) < 2:
             return []
-        ratio = max(usable) / min(usable)
-        if ratio >= 3.0:
+        spread = max(usable) - min(usable)
+        ratio = float(np.exp(min(spread, 700.0)))
+        if spread >= np.log(3.0):
+            moved = f"{ratio:.0f}" if spread < 30 else _format_bf(spread)
             return [""] + _wrap(
                 f"the Bayes factor is a different story: it moves by a "
-                f"factor of {ratio:.0f} over the same priors, while the "
+                f"factor of {moved} over the same priors, while the "
                 "interval hardly budged. That gap is not a bug in either "
                 "number — it is why this package leads with the estimate. "
                 "Locating a value is a question the data can mostly answer "
@@ -1696,7 +1738,7 @@ class Result:
             prior = self.bf_prior if self.bf_prior is not None else self.prior
             sentences.append(
                 f"The Bayes factor for {self.bf_alternative}, under "
-                f"{_prior_phrase(prior)}, was BF10 = {bf.bf10:.3g}."
+                f"{_prior_phrase(prior)}, was BF10 = {_format_bf(bf.log_bf10)}."
             )
         return _Report("\n".join(_wrap(" ".join(sentences))))
 

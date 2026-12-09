@@ -18,7 +18,7 @@ from . import frequentist, priors
 from ._config import get_draws, make_rng
 from ._frame import binary, binary_by, column
 from .core import beta_binomial, hierarchical, two_rates
-from .result import Prediction, Result, _prior_phrase, _wrap
+from .result import Prediction, Result, _format_bf, _prior_phrase, _wrap
 
 __all__ = ["estimate_proportion", "compare_proportions"]
 
@@ -687,20 +687,17 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
             }
             rows.append(row)
             i, j = index[a], index[b]
-            with np.errstate(over="ignore"):
-                bf = float(
-                    np.exp(
-                        two_rates.log_bayes_factor(
-                            x[i], t[i], x[j], t[j], scale=bf_resolved.scale
-                        )
-                    )
-                )
+            log_bf = two_rates.log_bayes_factor(
+                x[i], t[i], x[j], t[j], scale=bf_resolved.scale
+            )
+            with np.errstate(over="ignore", under="ignore"):
+                bf = float(np.exp(log_bf))
             row["bf10"] = bf
             span = f"{lo * 100:.1f} to {hi * 100:.1f}".replace("-", "−")
             middle = f"{np.median(diff) * 100:.1f}".replace("-", "−")
             lines.append(
                 f"{(a + ' − ' + b)[:29]:<30}"
-                f"{middle:>11}{span:>22}{prob:>12.3f}{bf:>10.3g}"
+                f"{middle:>11}{span:>22}{prob:>12.3f}{_format_bf(log_bf):>10}"
             )
             if rope is not None:
                 low, high = sorted(float(v) for v in rope)
