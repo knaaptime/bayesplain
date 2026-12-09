@@ -1394,9 +1394,11 @@ Call .summary() to see the grid.
 </div>
 <p>The detector is 90% accurate in both directions and wrong two times in three,
 because what it looks for is rare. <code class="docutils literal notranslate"><span class="pre">grid_posterior</span></code> steps through prior times
-likelihood over a grid; <code class="docutils literal notranslate"><span class="pre">sequential</span></code> shows a posterior tightening as data
-arrive; <code class="docutils literal notranslate"><span class="pre">precision_planning</span></code> replaces the power calculation with the question
-of how precisely the answer will be known.</p>
+likelihood over a grid, and <code class="docutils literal notranslate"><span class="pre">sequential</span></code> shows a posterior tightening as data
+arrive.</p>
+<p><code class="docutils literal notranslate"><span class="pre">precision_planning</span></code> teaches well too, though it is a working tool and lives at
+the top level. It replaces the power calculation with the question of how
+precisely the answer will be known.</p>
 <h2 id="lessons-the-bundled-data-carry">Lessons the bundled data carry<a class="headerlink" href="#lessons-the-bundled-data-carry" title="Link to this heading">¶</a></h2>
 <p>The tract and block-group files hold the same variables for the same county
 at two scales, and their income-rent correlations have non-overlapping

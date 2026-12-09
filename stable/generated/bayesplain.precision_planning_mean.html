@@ -14,7 +14,7 @@
         <link rel="prev" href="bayesplain.precision_planning.html">
       
       
-        <link rel="next" href="bayesplain.Result.html">
+        <link rel="next" href="bayesplain.PrecisionPlan.html">
       
       
       <link rel="icon" href="">
@@ -1262,6 +1262,30 @@
 
               
             
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.PrecisionPlan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>Precision<wbr>Plan</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1777,7 +1801,7 @@
 <h1 id="bayesplain-precision-planning-mean">bayesplain.precision_planning_mean<a class="headerlink" href="#bayesplain-precision-planning-mean" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight sig-wrap py" id="bayesplain.precision_planning_mean">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">precision_planning_mean</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.target_width" title="bayesplain.precision_planning_mean.target_width (Python parameter) — The widest interval you could still act on, in the data's own units. 4 with unit=&quot;minutes&quot; means an interval four minutes wide, i.e."><span class="n"><span class="pre">target_width</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.sd" title="bayesplain.precision_planning_mean.sd (Python parameter) — The standard deviation you expect in the data -- from a pilot, an earlier study, or a published figure."><span class="n"><span class="pre">sd</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.groups" title="bayesplain.precision_planning_mean.groups (Python parameter) — Plan for one average, or for the difference between two."><span class="n"><span class="pre">groups</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.level" title="bayesplain.precision_planning_mean.level (Python parameter) — Credible level."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.unit" title="bayesplain.precision_planning_mean.unit (Python parameter) — Display unit."><span class="n"><span class="pre">unit</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.max_n" title="bayesplain.precision_planning_mean.max_n (Python parameter) — Give up beyond this."><span class="n"><span class="pre">max_n</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">10000000</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/teach.py#L1142-L1249"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.precision_planning_mean" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">precision_planning_mean</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.target_width" title="bayesplain.precision_planning_mean.target_width (Python parameter) — The widest interval you could still act on, in the data's own units. 4 with unit=&quot;minutes&quot; means an interval four minutes wide, i.e."><span class="n"><span class="pre">target_width</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.sd" title="bayesplain.precision_planning_mean.sd (Python parameter) — The standard deviation you expect in the data -- from a pilot, an earlier study, or a published figure."><span class="n"><span class="pre">sd</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.groups" title="bayesplain.precision_planning_mean.groups (Python parameter) — Plan for one average, or for the difference between two."><span class="n"><span class="pre">groups</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.level" title="bayesplain.precision_planning_mean.level (Python parameter) — Credible level."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.unit" title="bayesplain.precision_planning_mean.unit (Python parameter) — Display unit."><span class="n"><span class="pre">unit</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.max_n" title="bayesplain.precision_planning_mean.max_n (Python parameter) — Give up beyond this."><span class="n"><span class="pre">max_n</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">10000000</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_planning.py#L240-L347"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.precision_planning_mean" title="Link to this definition">¶</a></dt>
 <dd><p>Find the sample size that pins down an average, or a difference.</p>
 <p>Exact under the reference prior used by <a class="reference internal" href="bayesplain.estimate_mean.html#bayesplain.estimate_mean" title="bayesplain.estimate_mean (Python function) — Estimate one unknown average from a sample."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.estimate_mean()</span></code></a> and
 <a class="reference internal" href="bayesplain.compare_means.html#bayesplain.compare_means" title="bayesplain.compare_means (Python function) — Compare the average of two groups."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.compare_means()</span></code></a>: the credible interval for a mean is
@@ -1809,20 +1833,20 @@ earlier study, or a published figure.</p>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">required_n</span></code> is per group when <code class="docutils literal notranslate"><span class="pre">groups=2</span></code>. Call <code class="docutils literal notranslate"><span class="pre">.summary()</span></code>.</p>
 </dd>
 <dt class="field-odd" id="bayesplain.precision_planning_mean-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.precision_planning_mean-return-type" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p><a class="reference internal" href="bayesplain.teach.PrecisionPlan.html#bayesplain.teach.PrecisionPlan" title="bayesplain.teach.PrecisionPlan (Python class) — How much data a target precision requires.">PrecisionPlan</a></p>
+<dd class="field-odd"><p><a class="reference internal" href="bayesplain.PrecisionPlan.html#bayesplain.PrecisionPlan" title="bayesplain.PrecisionPlan (Python class) — How much data a target precision requires.">PrecisionPlan</a></p>
 </dd>
 </dl>
 <p class="example rubric">Examples</p>
 <p>Commute times vary with a standard deviation of about 12 minutes. To know
 the average to within plus or minus two minutes:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
 <span class="go">141</span>
 </code></pre></div>
 </div>
 <p>Comparing two routes to the same precision takes more than twice as many
 observations in total, because both averages are uncertain:</p>
-<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
 <span class="go">278</span>
 </code></pre></div>
 </div>
