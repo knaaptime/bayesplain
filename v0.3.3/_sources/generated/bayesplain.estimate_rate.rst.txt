@@ -1,0 +1,6 @@
+﻿bayesplain.estimate\_rate
+=========================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: estimate_rate

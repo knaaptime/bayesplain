@@ -1,0 +1,6 @@
+﻿bayesplain.priors.location\_ladder
+==================================
+
+.. currentmodule:: bayesplain.priors
+
+.. autofunction:: location_ladder
