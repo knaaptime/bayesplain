@@ -414,6 +414,19 @@ class TestTwoRateBayesFactor:
         with pytest.raises(ValueError, match="positive"):
             bp.compare_proportions([34, 51], [220, 240], bf_prior=-1)
 
+    def test_resolver_accepts_every_form(self):
+        from bayesplain.core import two_rates
+
+        conventional = bp.priors.resolve_odds_ratio(None)
+        assert conventional is bp.priors.ODDS_RATIO_PRIORS["conventional"]
+        assert bp.priors.resolve_odds_ratio(conventional) is conventional
+        assert conventional.dist() is None
+        assert "scale=1.0" in repr(conventional)
+        with pytest.raises(ValueError, match="could not read"):
+            bp.priors.resolve_odds_ratio([1, 2])
+        with pytest.raises(ValueError, match="positive"):
+            two_rates.log_bayes_factor(34, 220, 51, 240, scale=0)
+
     def test_pairwise_bayes_factors_use_bf_prior(self):
         modest = bp.compare_proportions([10, 20, 15], [100, 120, 90], bf_prior="modest")
         generous = bp.compare_proportions(
