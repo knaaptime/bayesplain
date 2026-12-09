@@ -41,7 +41,7 @@ SMALL_EFFECT_W = 0.1
 
 
 def categories(
-    x=None,
+    x,
     expected=None,
     prior="uninformed",
     labels=None,
@@ -72,7 +72,7 @@ def categories(
         with a strength learned from the data. See
         :func:`bayesplain.priors.describe`.
     labels : sequence of str, optional
-        Category names, when they cannot be read from ``data``.
+        Category names, when they cannot be read from ``x``.
     threshold : float, optional
         The value of Cohen's w the reported probability is measured against.
         Defaults to Cohen's "small" bar, 0.1.
@@ -108,8 +108,6 @@ def categories(
     largest of seven counts runs high by chance. Its interval still includes
     an even share.
     """
-    if x is None:  # categories(data=counts), the form before 0.3.0
-        x, data = data, None
     x, _ = column(x, data, "x")
     names, counts = _read_counts(x, labels)
     shares0 = _read_expected(expected, names)

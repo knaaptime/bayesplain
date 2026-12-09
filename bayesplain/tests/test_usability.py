@@ -53,7 +53,7 @@ class TestDataFrames:
         )
 
     def test_compare_groups_with_named_columns(self, frame):
-        res = bp.compare_groups(frame, by="district", values="rent")
+        res = bp.compare_groups("rent", by="district", data=frame)
         assert res.group_names == ["East", "North", "South"]
 
     def test_explicit_labels_win(self, frame):
@@ -80,6 +80,12 @@ class TestDataFrames:
             ),
             (lambda f: bp.compare_means("rent", data=f), "needs a second sample"),
             (lambda f: bp.compare_groups(f, by="district"), "name both columns"),
+            (lambda f: bp.compare_groups("rent", data=f), "name both columns"),
+            (
+                lambda f: bp.compare_groups(f.rent, by=f.district, data=f),
+                "name both columns",
+            ),
+            (lambda f: bp.compare_groups("rent", by="district"), "no data= was given"),
         ],
     )
     def test_mistakes_are_explained(self, frame, call, match):

@@ -22,6 +22,9 @@ from ._estimates import compare_estimates as compare_estimates
 from ._groups import compare_groups as compare_groups
 from ._means import compare_means as compare_means
 from ._means import estimate_mean as estimate_mean
+from ._planning import PrecisionPlan as PrecisionPlan
+from ._planning import precision_planning as precision_planning
+from ._planning import precision_planning_mean as precision_planning_mean
 from ._proportions import compare_proportions as compare_proportions
 from ._proportions import estimate_proportion as estimate_proportion
 from ._rates import compare_rates as compare_rates
@@ -32,5 +35,3 @@ from .result import Decision as Decision
 from .result import Prediction as Prediction
 from .result import Result as Result
 from .result import Table as Table
-from .teach import precision_planning as precision_planning
-from .teach import precision_planning_mean as precision_planning_mean

@@ -58,10 +58,12 @@ class TestColumnsAndGroups:
         res = bp.categories("road_surface", data=crashes)
         assert set(res.shares_table) == set(crashes.road_surface.unique())
 
-    def test_compare_groups_new_and_old_forms_agree(self, parcels):
-        new = bp.compare_groups("assessed_value", by="construction", data=parcels)
-        old = bp.compare_groups(parcels, by="construction", values="assessed_value")
-        assert new.interval() == pytest.approx(old.interval())
+    def test_compare_groups_from_columns_and_from_a_mapping_agree(self, parcels):
+        columns = bp.compare_groups("assessed_value", by="construction", data=parcels)
+        mapping = bp.compare_groups(
+            {k: g.to_numpy() for k, g in parcels.groupby("construction").assessed_value}
+        )
+        assert columns.interval() == pytest.approx(mapping.interval())
 
     @pytest.mark.parametrize(
         ("call", "match"),
@@ -263,19 +265,7 @@ class TestCompareEstimates:
             res.sensitivity()
 
 
-def test_precision_planning_is_available_at_the_top_level():
-    assert bp.precision_planning is bp.teach.precision_planning
-    assert bp.precision_planning_mean is bp.teach.precision_planning_mean
-
-
 class TestLessTravelledPaths:
-    def test_forms_before_0_3_still_work(self):
-        assert bp.categories(data={"a": 3, "b": 5}).quantity.endswith("(Cohen's w)")
-        res = bp.compare_groups(
-            data={"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]}
-        )
-        assert res.group_names == ["a", "b", "c"]
-
     def test_rate_with_an_exposure_column_drops_missing_rows(self):
         frame = pd.DataFrame({"crashes": [3, 5, np.nan, 4], "years": [1.0, 2, 1, 1]})
         res = bp.estimate_rate("crashes", exposure="years", reference=2.0, data=frame)

@@ -58,9 +58,12 @@ print(bp.teach.natural_frequencies(base_rate=0.05, sensitivity=0.9, specificity=
 
 The detector is 90% accurate in both directions and wrong two times in three,
 because what it looks for is rare. `grid_posterior` steps through prior times
-likelihood over a grid; `sequential` shows a posterior tightening as data
-arrive; `precision_planning` replaces the power calculation with the question
-of how precisely the answer will be known.
+likelihood over a grid, and `sequential` shows a posterior tightening as data
+arrive.
+
+`precision_planning` teaches well too, though it is a working tool and lives at
+the top level. It replaces the power calculation with the question of how
+precisely the answer will be known.
 
 ## Lessons the bundled data carry
 
