@@ -306,3 +306,50 @@ class TestPedagogy:
             return max(points) - min(points)
 
         assert spread(20) > 5 * spread(2000)
+
+
+class TestHugeBayesFactors:
+    """A Bayes factor beyond a float's range prints from its log."""
+
+    def test_formatter_spans_the_range(self):
+        from bayesplain.result import _format_bf
+
+        assert _format_bf(0.0) == "1"
+        assert _format_bf(9.21034) == "1e+04"
+        assert _format_bf(700.0) == "1.01e+304"
+        assert _format_bf(-746.0) == "1.04e-324"
+        assert _format_bf(float("inf")) == "inf"
+        assert _format_bf(float("-inf")) == "0"
+        assert _format_bf(float("nan")) == "nan"
+        # A mantissa of 9.9999 rounds to 10 at three figures; carry it.
+        assert _format_bf(np.log(10) * (400 + np.log10(9.9999))) == "1e+401"
+
+    def test_verdict_reports_a_ratio_too_large_for_digits(self):
+        # Two priors whose Bayes factors differ by e^40: the ratio itself is
+        # written from its log rather than as forty-odd digits.
+        res = bp.estimate_proportion(34, 220)
+        text = flat("\n".join(res._bayes_factor_verdict([0.0, 40.0])))
+        assert "a factor of 2.35e+17" in text
+
+    def test_tract_correlation_prints_no_infinity(self):
+        pytest.importorskip("pandas")
+        tracts = bp.datasets.load_tracts().dropna(
+            subset=["median_income", "median_rent"]
+        )
+        res = bp.correlation(tracts.median_income, tracts.median_rent)
+        import re
+
+        # Whole word: "uninformed" contains the letters.
+        assert not re.search(r"\binf\b", str(res.bayes_factor()))
+        table = flat(res.sensitivity())
+        assert not re.search(r"\binf\b", table)
+        assert "e+49" in table
+        # The ratio across priors is computed on the log scale, so it is
+        # reported even though no single Bayes factor fits in a float.
+        assert "moves by a factor of" in table
+        assert "BF10 = 1.43e+491" in flat(res.report(bayes_factor=True))
+
+    def test_underflow_is_extreme_evidence_against(self):
+        from bayesplain.result import _grade_bayes_factor
+
+        assert _grade_bayes_factor(0.0) == "extreme evidence against a difference"

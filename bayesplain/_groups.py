@@ -37,7 +37,7 @@ from . import frequentist
 from ._config import get_draws, make_rng
 from ._frame import column, split_by
 from .core import hierarchical, normal_t
-from .result import Result, Table, _missing_note, _num, _wrap
+from .result import Result, Table, _format_bf, _missing_note, _num, _wrap
 
 __all__ = ["compare_groups"]
 
@@ -425,17 +425,19 @@ def _make_pairwise(result):
                 result.group_sds[j],
                 n2,
             )
-            bf = np.exp(
-                nt.log_bayes_factor_ttest(
-                    twin, n_effective=n1 * n2 / (n1 + n2), df=n1 + n2 - 2
-                )
+            log_bf = nt.log_bayes_factor_ttest(
+                twin, n_effective=n1 * n2 / (n1 + n2), df=n1 + n2 - 2
             )
+            with np.errstate(over="ignore", under="ignore"):
+                bf = np.exp(log_bf)
             verdict = (
                 "favors a difference"
-                if bf > 3
-                else ("favors no difference" if bf < 1 / 3 else "inconclusive")
+                if log_bf > np.log(3)
+                else ("favors no difference" if log_bf < -np.log(3) else "inconclusive")
             )
-            lines.append(f"{(a + ' − ' + b)[:29]:<30}{bf:>12.3g}   {verdict}")
+            lines.append(
+                f"{(a + ' − ' + b)[:29]:<30}{_format_bf(log_bf):>12}   {verdict}"
+            )
             rows[(a, b)]["bf10"] = float(bf)
 
         if rope is not None:
