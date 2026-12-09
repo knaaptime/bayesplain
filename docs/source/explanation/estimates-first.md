@@ -42,11 +42,12 @@ turns on. A Bayes factor of 4.2 is not a sentence anyone puts in a memo; a gap
 of five points, with a 94% probability that it is real, is. So the summary
 reports the estimate, and the Bayes factor waits until a reviewer asks for it.
 
-## For averages and slopes the two priors are separate arguments
+## The two priors are separate arguments
 
 For `estimate_mean`, `compare_means`, and `regression`, `prior=` is the prior
 on the estimate itself, flat by default, and `bf_prior=` is the Cauchy prior the
-Bayes factor uses. Separating them makes the asymmetry above impossible to
+Bayes factor uses. `compare_proportions` splits them the same way: `prior=` on
+each rate, `bf_prior=` on the log odds ratio. Separating them makes the asymmetry above impossible to
 miss: vary `bf_prior=` and the interval does not move at all, while the Bayes
 factor does. {doc}`priors` works through it.
 

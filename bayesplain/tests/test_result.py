@@ -152,10 +152,12 @@ class TestSensitivity:
         # 460 observations: any reasonable prior gives the same answer.
         assert "estimate barely moves" in flat(evictions.sensitivity())
 
-    def test_flags_that_the_bayes_factor_is_not(self, evictions):
-        # ... while the Bayes factor over the same priors moves a lot. This
-        # asymmetry is the reason the package leads with estimation.
-        assert "Bayes factor is a different story" in flat(evictions.sensitivity())
+    def test_says_the_bayes_factor_has_its_own_prior(self, evictions):
+        # The rows vary the prior on each rate, which the Bayes factor does not
+        # use, so the table says so and names the prior that it does use.
+        text = flat(evictions.sensitivity())
+        assert "own prior, bf_prior=" in text
+        assert "Normal(0, 1) on the log odds ratio" in text
 
     def test_small_samples_are_flagged_as_prior_dependent(self):
         res = bp.estimate_proportion(3, 6, reference=0.5)

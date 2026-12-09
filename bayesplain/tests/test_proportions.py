@@ -330,3 +330,108 @@ class TestProportionForecast:
     def test_comparisons_do_not_forecast(self):
         with pytest.raises(NotImplementedError):
             bp.compare_proportions([34, 51], [220, 240]).predict()
+
+
+class TestTwoRateBayesFactor:
+    """The Bayes factor for two rates and its own prior, ``bf_prior=``."""
+
+    @staticmethod
+    def _brute(x1, n1, x2, n2, scale):
+        """The same Bayes factor on a dense grid over a wide box, for comparison.
+
+        Independent of the quadrature under test: no mode, no curvature, just
+        the trapezoid rule on a 0.02 lattice. The box is wide because with a
+        full cell the log odds ratio has a long tail.
+        """
+        from scipy import special
+
+        def loglik(beta, psi):
+            e1, e2 = beta - psi / 2, beta + psi / 2
+            ls = lambda e: -np.logaddexp(0, -e)  # noqa: E731
+            return x1 * ls(e1) + (n1 - x1) * ls(-e1) + x2 * ls(e2) + (n2 - x2) * ls(-e2)
+
+        def log_normal(v, sd):
+            return -0.5 * (v / sd) ** 2 - np.log(sd * np.sqrt(2 * np.pi))
+
+        beta = np.linspace(-20, 20, 2001)
+        psi = np.linspace(-24, 24, 2401)
+        h_beta, h_psi = beta[1] - beta[0], psi[1] - psi[0]
+        log_m0 = special.logsumexp(loglik(beta, 0.0) + log_normal(beta, 1.0)) + np.log(
+            h_beta
+        )
+        b, p = np.meshgrid(beta, psi, indexing="ij")
+        log_m1 = special.logsumexp(
+            loglik(b, p) + log_normal(b, 1.0) + log_normal(p, scale)
+        ) + np.log(h_beta * h_psi)
+        return log_m1 - log_m0
+
+    @pytest.mark.parametrize(
+        ("table", "scale"),
+        [
+            ((34, 220, 51, 240), 0.5),
+            ((0, 50, 6, 50), 1.0),
+            ((12, 12, 5, 10), 2.0),
+        ],
+    )
+    def test_matches_adaptive_quadrature(self, table, scale):
+        from bayesplain.core import two_rates
+
+        got = two_rates.log_bayes_factor(*table, scale=scale)
+        assert got == pytest.approx(self._brute(*table, scale), abs=1e-7)
+
+    def test_bf_prior_moves_the_bayes_factor_and_not_the_interval(self):
+        results = [
+            bp.compare_proportions([34, 51], [220, 240], bf_prior=name)
+            for name in bp.priors.ODDS_RATIO_SENSITIVITY_LADDER
+        ]
+        intervals = {r.interval() for r in results}
+        assert len(intervals) == 1
+        bfs = [r.bayes_factor().bf10 for r in results]
+        # A modest observed difference: the wider the alternative, the more
+        # prior mass it wastes on large differences, and the lower its score.
+        assert bfs == sorted(bfs, reverse=True)
+        assert bfs[0] > 1 > bfs[-1]
+
+    def test_prior_on_the_rates_does_not_move_the_bayes_factor(self):
+        bfs = {
+            round(
+                bp.compare_proportions([803, 243], [9886, 2114], prior=p).log_bf10, 12
+            )
+            for p in bp.priors.SENSITIVITY_LADDER
+        }
+        assert len(bfs) == 1
+
+    def test_default_is_conventional(self):
+        res = bp.compare_proportions([34, 51], [220, 240])
+        assert res.bf_prior.name == "conventional"
+        assert res.bf_prior.scale == 1.0
+        assert res.to_dict()["bf_prior"] == res.bf_prior.label
+
+    def test_custom_scale_and_bad_names(self):
+        assert bp.priors.resolve_odds_ratio(0.8).scale == 0.8
+        with pytest.raises(ValueError, match="unknown bf_prior"):
+            bp.compare_proportions([34, 51], [220, 240], bf_prior="skeptical")
+        with pytest.raises(ValueError, match="positive"):
+            bp.compare_proportions([34, 51], [220, 240], bf_prior=-1)
+
+    def test_resolver_accepts_every_form(self):
+        from bayesplain.core import two_rates
+
+        conventional = bp.priors.resolve_odds_ratio(None)
+        assert conventional is bp.priors.ODDS_RATIO_PRIORS["conventional"]
+        assert bp.priors.resolve_odds_ratio(conventional) is conventional
+        assert conventional.dist() is None
+        assert "scale=1.0" in repr(conventional)
+        with pytest.raises(ValueError, match="could not read"):
+            bp.priors.resolve_odds_ratio([1, 2])
+        with pytest.raises(ValueError, match="positive"):
+            two_rates.log_bayes_factor(34, 220, 51, 240, scale=0)
+
+    def test_pairwise_bayes_factors_use_bf_prior(self):
+        modest = bp.compare_proportions([10, 20, 15], [100, 120, 90], bf_prior="modest")
+        generous = bp.compare_proportions(
+            [10, 20, 15], [100, 120, 90], bf_prior="generous"
+        )
+        a = [row["bf10"] for row in modest.pairwise().rows]
+        b = [row["bf10"] for row in generous.pairwise().rows]
+        assert all(x != y for x, y in zip(a, b))

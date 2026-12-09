@@ -17,7 +17,7 @@ from scipy import stats
 from . import frequentist, priors
 from ._config import get_draws, make_rng
 from ._frame import binary, binary_by, column
-from .core import beta_binomial, dirichlet_multinomial, hierarchical
+from .core import beta_binomial, hierarchical, two_rates
 from .result import Prediction, Result, _prior_phrase, _wrap
 
 __all__ = ["estimate_proportion", "compare_proportions"]
@@ -220,6 +220,7 @@ def compare_proportions(
     estimand: str = "difference",
     pool: bool = False,
     threshold: float = 0.0,
+    bf_prior="conventional",
     n_draws: int | None = None,
     seed="unset",
     by=None,
@@ -250,7 +251,8 @@ def compare_proportions(
     n : array_like, optional
         Trial counts, one per group. Not used with ``by=``.
     prior : str, tuple, or BetaPrior, default 'uninformed'
-        Prior applied to each group's rate independently.
+        Prior applied to each group's rate independently. It gives the
+        interval, and it does not enter the Bayes factor.
     labels : sequence of str, optional
         Group names, used in output and in the plain-English sentence.
         Defaults to ``('group 1', 'group 2', ...)``.
@@ -268,6 +270,12 @@ def compare_proportions(
         With three or more groups, the spread between the highest and lowest
         rate that the reported probability is measured against, as a
         proportion (0.05 for five points).
+    bf_prior : str, float, or OddsRatioPrior, default 'conventional'
+        Prior on the size of the difference that the Bayes factor alone uses:
+        a Normal(0, scale) on the log odds ratio, with the presets
+        ``'modest'`` (0.5), ``'conventional'`` (1), ``'uninformed'`` (1.5), and
+        ``'generous'`` (2). It never moves the estimate. See
+        :func:`bayesplain.core.two_rates.log_bayes_factor`.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -333,7 +341,7 @@ def compare_proportions(
                 "rates; estimand= applies to two groups only."
             )
         return _compare_several(
-            successes, n, prior, labels, pool, threshold, n_draws, seed
+            successes, n, prior, labels, pool, threshold, n_draws, seed, bf_prior
         )
     if pool:
         raise ValueError(
@@ -356,6 +364,7 @@ def compare_proportions(
         raise ValueError(f"labels needs exactly two names, got {len(labels)}.")
 
     resolved = priors.resolve_proportion(prior)
+    bf_resolved = priors.resolve_odds_ratio(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -376,12 +385,12 @@ def compare_proportions(
         draws = odds2 / odds1
         quantity = f"odds ratio ({labels[1]} ÷ {labels[0]})"
 
-    # Columns are [successes, failures], so a [a, b] concentration on the
-    # table is exactly the Beta(a, b) prior used for each group's rate above.
-    # Tying them means .sensitivity() moves the interval and the Bayes factor
-    # with the same assumption rather than varying one and holding the other.
-    table = np.array([[x1, n1 - x1], [x2, n2 - x2]], dtype=float)
-    log_bf10 = _log_bf_two_rates(table, resolved)
+    # The Bayes factor has its own prior, on the log odds ratio. A Beta prior
+    # on each rate would also move it, but mostly through where it put the
+    # rates: Beta(10, 10) on two rates near 10% cuts the Bayes factor a
+    # thousandfold by disagreeing with the data about their level, which says
+    # nothing about whether they differ.
+    log_bf10 = two_rates.log_bayes_factor(x1, n1, x2, n2, scale=bf_resolved.scale)
     twin = frequentist.two_proportions([x1, x2], [n1, n2], estimand=estimand)
 
     notes = []
@@ -398,6 +407,7 @@ def compare_proportions(
             prior=spec,
             labels=labels,
             estimand=estimand,
+            bf_prior=bf_resolved,
             n_draws=n_draws,
             seed=seed,
         )
@@ -410,10 +420,13 @@ def compare_proportions(
         analysis="compare_proportions",
         frequentist=twin,
         log_bf10=log_bf10,
+        bf_prior=bf_resolved,
         bf_caveat=(
             "Compares 'the two groups have different rates' against 'they have "
-            "the same rate', under a flat Dirichlet prior over the 2x2 table. "
-            "Prior-sensitive; run .sensitivity() before quoting it."
+            f"the same rate', under {_prior_phrase(bf_resolved)} (bf_prior=) "
+            "and a Normal(0, 1) prior on the log odds between the groups. It "
+            "depends on bf_prior=, which the interval does not; rerun across "
+            "bp.priors.ODDS_RATIO_SENSITIVITY_LADDER before quoting it."
         ),
         unit=unit,
         display_scale=scale,
@@ -453,25 +466,14 @@ def _two_rate_effects(post1, post2, n_draws, seed):
     ]
 
 
-def _log_bf_two_rates(table, prior) -> float:
-    """Gunel-Dickey Bayes factor for two rates, from their 2x2 table.
-
-    Called on the formula directly rather than through the table analysis,
-    whose checks refuse an empty column. Two groups with no events at all are
-    a legitimate comparison, and with a proper Beta prior on each rate the
-    formula is well defined for them.
-    """
-    return dirichlet_multinomial._log_bf10_independent_multinomial(
-        np.asarray(table, dtype=float), [prior.a, prior.b], "rows"
-    )
-
-
 # ---------------------------------------------------------------------------
 # Three or more rates
 # ---------------------------------------------------------------------------
 
 
-def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed):
+def _compare_several(
+    successes, n, prior, labels, pool, threshold, n_draws, seed, bf_prior="conventional"
+):
     """Compare three or more rates, optionally with partial pooling."""
     from ._groups import _forest_plot, _make_groups_table, _pairwise_plot
 
@@ -488,6 +490,7 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
         raise ValueError("group labels must be distinct.")
 
     resolved = priors.resolve_proportion(prior)
+    bf_resolved = priors.resolve_odds_ratio(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -540,7 +543,9 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
             )
 
     def _refit(spec):
-        return _compare_several(x, t, spec, names, False, threshold, n_draws, seed)
+        return _compare_several(
+            x, t, spec, names, False, threshold, n_draws, seed, bf_resolved
+        )
 
     result = Result(
         quantity="spread between the highest and lowest rate",
@@ -604,7 +609,7 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
     result.group_draws = group_draws
     result.group_scale = 100.0
     result.pooling = pooling
-    result.pairwise = _make_rate_pairwise(result, x, t, resolved)
+    result.pairwise = _make_rate_pairwise(result, x, t, bf_resolved)
     result.groups = _make_groups_table(result, scale=100.0, counts=t)
     result.custom_plots = {
         "forest": _forest_plot(result),
@@ -613,7 +618,7 @@ def _compare_several(successes, n, prior, labels, pool, threshold, n_draws, seed
     return result
 
 
-def _make_rate_pairwise(result, x, t, resolved):
+def _make_rate_pairwise(result, x, t, bf_resolved):
     """Build the ``.pairwise()`` method for a several-rate comparison."""
     from ._groups import POOLED_PAIRS_NOTE, UNPOOLED_PAIRS_NOTE
     from .result import Table
@@ -682,9 +687,14 @@ def _make_rate_pairwise(result, x, t, resolved):
             }
             rows.append(row)
             i, j = index[a], index[b]
-            table = np.array([[x[i], t[i] - x[i]], [x[j], t[j] - x[j]]])
             with np.errstate(over="ignore"):
-                bf = float(np.exp(_log_bf_two_rates(table, resolved)))
+                bf = float(
+                    np.exp(
+                        two_rates.log_bayes_factor(
+                            x[i], t[i], x[j], t[j], scale=bf_resolved.scale
+                        )
+                    )
+                )
             row["bf10"] = bf
             span = f"{lo * 100:.1f} to {hi * 100:.1f}".replace("-", "−")
             middle = f"{np.median(diff) * 100:.1f}".replace("-", "−")
@@ -716,8 +726,8 @@ def _make_rate_pairwise(result, x, t, resolved):
         )
         if result.pooling is not None:
             lines += _wrap(
-                "the Bayes factors use each pair's own counts under the stated "
-                "prior, not the pooled estimates.",
+                "the Bayes factors use each pair's own counts under bf_prior=, "
+                "not the pooled estimates.",
                 prefix="Also: ",
             )
         return Table("\n".join(lines), rows)

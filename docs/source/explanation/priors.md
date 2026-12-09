@@ -41,8 +41,11 @@ estimated.
 
 `estimate_mean`, `compare_means`, and `regression` also take `bf_prior=`, a
 Cauchy prior on standardized effect size with the presets `modest`, `conventional` (the
-default), `uninformed`, and `generous`. It is used by the Bayes factor and by
-nothing else.
+default), `uninformed`, and `generous`. `compare_proportions` takes one too, a
+Normal prior on the log odds ratio with the same four names (standard
+deviations 0.5, 1, 1.5, and 2; the default of 1 is that of JASP's A/B test
+{cite:p}`gronau2021`). Either way it is used by the Bayes factor and by nothing
+else.
 
 The rate presets carry no exposure, so neither says anything about how large a
 rate is — only how much to lean when events are rare. To say something about
@@ -103,17 +106,42 @@ res = bp.compare_proportions([34, 51], [220, 240], labels=["A", "B"])
 print(res.sensitivity())
 ```
 
-Two things to notice. The interval barely moves — this conclusion is driven by
-the data. The Bayes factor moves by a factor of nearly twenty over the same
-range. Both facts are true, and reporting only the second would be misleading
-in one direction while reporting only the first would be misleading in the
-other.
+The interval barely moves, so this conclusion is driven by the data. The Bayes
+factor is the same in every row, because it does not use the prior on the
+rates. It has its own, `bf_prior=`: how large a difference to expect if there
+is one. Vary that instead:
+
+```{code-cell} ipython3
+rows = []
+for name in bp.priors.ODDS_RATIO_SENSITIVITY_LADDER:
+    r = bp.compare_proportions([34, 51], [220, 240], bf_prior=name)
+    lo, hi = r.interval()
+    rows.append({
+        "bf_prior": r.bf_prior.label,
+        "interval": f"{lo:.4f} to {hi:.4f}",
+        "BF10": round(r.bayes_factor().bf10, 3),
+    })
+
+pd.DataFrame(rows)
+```
+
+The interval does not move at all, and the Bayes factor falls by about a
+factor of three, crossing 1 on the way: the wider the alternative, the more of
+its belief it spends on differences far larger than the one observed. Both
+facts are true, and reporting only the second would be misleading in one
+direction while reporting only the first would be misleading in the other.
+
+The Bayes factor gets its own prior for a reason. A prior on each rate would
+also move it, but mostly through where it puts the rates. `skeptical`,
+`Beta(10, 10)`, centers both rates on 50%; applied to two rates near 10%, it
+disagrees with the data about their level, and a Bayes factor built on it
+falls a thousandfold for that reason alone, which says nothing about whether
+the rates differ.
 
 ## The cleanest demonstration
 
-For means the two priors are separate arguments, which makes the contrast
-impossible to miss. `bf_prior=` enters only the Bayes factor. Vary it across
-its whole range:
+Means split the two priors the same way. `bf_prior=` enters only the Bayes
+factor. Vary it across its whole range:
 
 ```{code-cell} ipython3
 import numpy as np

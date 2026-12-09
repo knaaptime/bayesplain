@@ -119,9 +119,11 @@ def _prior_phrase(prior) -> str:
     form = label.split(" — ", 1)[-1]
     if form.startswith("width "):
         return f"a stretched-beta prior of {form}"
-    suffix = " on the log scale"
-    if form.endswith(suffix):
-        return f"a {form[: -len(suffix)]} prior{suffix}"
+    # "Normal(0, 1) on the log odds ratio" reads as "a Normal(0, 1) prior on
+    # the log odds ratio"; the same for anything else placed "on the" a scale.
+    head, sep, tail = form.partition(" on the ")
+    if sep:
+        return f"a {head} prior on the {tail}"
     return f"a {form} prior"
 
 
@@ -282,8 +284,8 @@ def _grade_bayes_factor(bf10: float, alternative: str = "a difference") -> str:
     bf = bf10 if bf10 >= 1.0 else 1.0 / bf10
     direction = "for" if bf10 >= 1.0 else "against"
     if bf < 3:
-        strength = "not worth more than a bare mention"
-    elif bf < 10:
+        return f"evidence {direction} {alternative} not worth more than a bare mention"
+    if bf < 10:
         strength = "moderate"
     elif bf < 30:
         strength = "strong"

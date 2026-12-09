@@ -30,6 +30,9 @@ regression
 correlation
     Exact sampling density of a correlation coefficient, with the posterior and
     Bayes factor that follow from it by one-dimensional integration.
+two_rates
+    The A/B-test Bayes factor for two rates, with its prior on the log odds
+    ratio, by Gauss-Hermite quadrature.
 """
 
 from __future__ import annotations
@@ -44,6 +47,7 @@ from . import (
     intervals,
     normal_t,
     regression,
+    two_rates,
 )
 
 __all__ = [
@@ -56,4 +60,5 @@ __all__ = [
     "intervals",
     "normal_t",
     "regression",
+    "two_rates",
 ]

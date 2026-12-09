@@ -36,6 +36,10 @@ __all__ = [
     "EFFECT_SIZE_PRIORS",
     "EFFECT_SENSITIVITY_LADDER",
     "resolve_effect_size",
+    "OddsRatioPrior",
+    "ODDS_RATIO_PRIORS",
+    "ODDS_RATIO_SENSITIVITY_LADDER",
+    "resolve_odds_ratio",
     "NormalPrior",
     "REFERENCE",
     "resolve_location",
@@ -293,6 +297,89 @@ EFFECT_SIZE_PRIORS: dict[str, EffectSizePrior] = {
 
 #: Effect-size presets ordered by width, for ``Result.sensitivity()``.
 EFFECT_SENSITIVITY_LADDER: tuple[str, ...] = (
+    "modest",
+    "conventional",
+    "uninformed",
+    "generous",
+)
+
+
+@dataclass(frozen=True)
+class OddsRatioPrior:
+    """A Normal prior on the log odds ratio between two rates, for ``bf_prior=``.
+
+    Used by the Bayes factor for two rates and by nothing else. Under the
+    alternative the log odds ratio is Normal(0, ``scale``); the log odds midway
+    between the groups is Normal(0, 1) under both models, as in the A/B test of
+    Gronau, Raj, and Wagenmakers (2021). The interval comes from ``prior=``,
+    the prior on each rate, so varying this one moves the Bayes factor and
+    leaves the interval exactly where it was.
+
+    Attributes
+    ----------
+    scale : float
+        Standard deviation of the log odds ratio under the alternative. About
+        95% of the prior odds ratios lie between ``exp(-2 * scale)`` and
+        ``exp(2 * scale)``.
+    name : str
+        Short label used in printed output.
+    rationale : str
+        Plain-English statement of what this assumption commits you to.
+    """
+
+    scale: float
+    name: str = "custom"
+    rationale: str = ""
+
+    def __post_init__(self) -> None:
+        if self.scale <= 0:
+            raise ValueError(
+                f"log odds ratio prior scale must be positive, got {self.scale}."
+            )
+
+    @property
+    def label(self) -> str:
+        """Name and parameter together, for printing in a summary table."""
+        return f"{self.name} — Normal(0, {self.scale:g}) on the log odds ratio"
+
+    def dist(self):
+        """No overlay: this prior is on the log odds ratio, not the reported scale."""
+        return None
+
+    def __repr__(self) -> str:
+        return f"OddsRatioPrior(scale={self.scale!r}, name={self.name!r})"
+
+
+#: Log odds ratio priors, for ``bf_prior=`` in :func:`compare_proportions`.
+#: These affect the Bayes factor only, never the estimate.
+ODDS_RATIO_PRIORS: dict[str, OddsRatioPrior] = {
+    "modest": OddsRatioPrior(
+        0.5,
+        "modest",
+        "expects odds ratios between about 0.4 and 2.7; appropriate when big "
+        "swings would be surprising in this setting",
+    ),
+    "conventional": OddsRatioPrior(
+        1.0,
+        "conventional",
+        "the default of the abtest package and JASP's A/B test; odds ratios "
+        "between about 0.14 and 7",
+    ),
+    "uninformed": OddsRatioPrior(
+        1.5,
+        "uninformed",
+        "large differences are nearly as plausible as small ones going in",
+    ),
+    "generous": OddsRatioPrior(
+        2.0,
+        "generous",
+        "expects a large difference if there is one at all; makes the Bayes "
+        "factor harder to move for a small observed difference",
+    ),
+}
+
+#: Log odds ratio presets ordered by width, for varying ``bf_prior=``.
+ODDS_RATIO_SENSITIVITY_LADDER: tuple[str, ...] = (
     "modest",
     "conventional",
     "uninformed",
@@ -818,6 +905,61 @@ CORRELATION_SENSITIVITY_LADDER: tuple[str, ...] = (
     "uninformed",
     "generous",
 )
+
+
+def resolve_odds_ratio(prior) -> OddsRatioPrior:
+    """Turn whatever the user passed as ``bf_prior=`` into an ``OddsRatioPrior``.
+
+    Accepts a preset name, a positive number read as the standard deviation of
+    the log odds ratio, an existing :class:`OddsRatioPrior`, or ``None`` for
+    the conventional default.
+
+    Parameters
+    ----------
+    prior : str, float, OddsRatioPrior, or None
+        The prior specification. ``None`` resolves to ``"conventional"``.
+
+    Returns
+    -------
+    OddsRatioPrior
+        The resolved prior.
+
+    Raises
+    ------
+    ValueError
+        If a name is not a known preset, or the value is not a positive
+        number.
+
+    Examples
+    --------
+    >>> import bayesplain as bp
+    >>> bp.priors.resolve_odds_ratio("modest").scale
+    0.5
+    >>> bp.priors.resolve_odds_ratio(0.8).label
+    'custom — Normal(0, 0.8) on the log odds ratio'
+    """
+    if prior is None:
+        return ODDS_RATIO_PRIORS["conventional"]
+    if isinstance(prior, OddsRatioPrior):
+        return prior
+    if isinstance(prior, str):
+        key = prior.strip().lower()
+        if key not in ODDS_RATIO_PRIORS:
+            options = ", ".join(repr(k) for k in ODDS_RATIO_PRIORS)
+            raise ValueError(
+                f"unknown bf_prior {prior!r}. Available presets: {options}. "
+                "You can also pass a positive number, read as the standard "
+                "deviation of the log odds ratio."
+            )
+        return ODDS_RATIO_PRIORS[key]
+    try:
+        scale = float(prior)
+    except (TypeError, ValueError) as err:
+        raise ValueError(
+            f"could not read {prior!r} as a log odds ratio prior. Pass a "
+            "preset name or a positive number."
+        ) from err
+    return OddsRatioPrior(scale, "custom", f"custom Normal(0, {scale:g}) prior")
 
 
 def resolve_correlation(prior) -> CorrelationPrior:
