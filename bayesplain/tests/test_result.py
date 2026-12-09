@@ -321,6 +321,8 @@ class TestHugeBayesFactors:
         assert _format_bf(float("inf")) == "inf"
         assert _format_bf(float("-inf")) == "0"
         assert _format_bf(float("nan")) == "nan"
+        # A mantissa of 9.9999 rounds to 10 at three figures; carry it.
+        assert _format_bf(np.log(10) * (400 + np.log10(9.9999))) == "1e+401"
 
     def test_verdict_reports_a_ratio_too_large_for_digits(self):
         # Two priors whose Bayes factors differ by e^40: the ratio itself is
