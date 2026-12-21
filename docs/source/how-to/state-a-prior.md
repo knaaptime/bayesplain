@@ -20,7 +20,7 @@ import bayesplain as bp
 ## A named preset
 
 ```{code-cell} ipython3
-print(bp.priors.describe())
+bp.priors.describe()
 ```
 
 ```{code-cell} ipython3
@@ -87,7 +87,7 @@ bp.compare_means(before, after, bf_prior="generous").bayes_factor()
 ## Check how much it mattered
 
 ```{code-cell} ipython3
-print(bp.compare_means(before, after, unit="minutes").sensitivity())
+bp.compare_means(before, after, unit="minutes").sensitivity()
 ```
 
 To try priors of your own, pass them: `.sensitivity(priors=[(0, 2), (0, 5)])`.

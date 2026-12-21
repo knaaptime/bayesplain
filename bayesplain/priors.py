@@ -29,6 +29,8 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import stats
 
+from ._text import as_text
+
 __all__ = [
     "BetaPrior",
     "ConcentrationPrior",
@@ -761,6 +763,7 @@ def available() -> list[str]:
     return list(PROPORTION_PRIORS)
 
 
+@as_text
 def describe(prior=None) -> str:
     """Explain in one line what a prior assumes.
 

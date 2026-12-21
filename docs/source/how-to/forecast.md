@@ -23,7 +23,7 @@ import bayesplain as bp
 Three of twelve inspected buildings failed. How many of the next hundred will?
 
 ```{code-cell} ipython3
-print(bp.estimate_proportion(3, 12).predict(n=100))
+bp.estimate_proportion(3, 12).predict(n=100)
 ```
 
 The plug-in interval treats the estimate as exact and is always too narrow.

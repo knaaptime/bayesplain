@@ -135,7 +135,7 @@ def compare_groups(
     >>> res = bp.compare_groups(data, unit="days")
     >>> len(res.components)
     3
-    >>> print(res.pairwise())          # doctest: +SKIP
+    >>> res.pairwise()                 # doctest: +SKIP
     """
     check_nan_policy(nan_policy)
     unlabeled = 0

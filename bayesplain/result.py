@@ -25,6 +25,7 @@ from typing import Any
 import numpy as np
 
 from ._config import get_style
+from ._text import as_text
 from .core import intervals
 from .frequentist import FrequentistTwin
 
@@ -1124,6 +1125,7 @@ class Result:
 
     # -- language ----------------------------------------------------------
 
+    @as_text
     def sentence(self, level: float = 0.95) -> str:
         """One plain-English line, ready to paste into a memo.
 

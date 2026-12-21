@@ -39,8 +39,7 @@ rng = np.random.default_rng(0)
 x = rng.normal(50, 12, 40)
 
 res = bp.estimate_mean(x)
-print("credible interval :", np.round(res.interval(kind="eti"), 6))
-print("confidence interval:", np.round(res.frequentist.interval, 6))
+{"credible": np.round(res.interval(kind="eti"), 6), "confidence": np.round(res.frequentist.interval, 6)}
 ```
 
 Identical to six decimal places, and not by luck: under the reference prior the
@@ -49,7 +48,7 @@ built from. The arithmetic is the same. What differs is the sentence you are
 allowed to say afterwards.
 
 ```{code-cell} ipython3
-print(res.translate())
+res.translate()
 ```
 
 ## And sometimes they seem not to
@@ -58,7 +57,7 @@ print(res.translate())
 res = bp.compare_proportions(
     [34, 51], [220, 240], labels=["District A", "District B"]
 )
-print(res.explain())
+res.explain()
 ```
 
 "Not significant" and "94% probability District B is higher" are both correct
@@ -73,11 +72,15 @@ Every twin can state its own case:
 
 ```{code-cell} ipython3
 twin = res.frequentist
-print(twin.claims())
-print()
-print(twin.disclaims())
-print()
-print(twin.interval_claims())
+twin.claims()
+```
+
+```{code-cell} ipython3
+twin.disclaims()
+```
+
+```{code-cell} ipython3
+twin.interval_claims()
 ```
 
 That last one is the confidence-interval hook. Most people — including plenty
@@ -118,9 +121,14 @@ parcels = bp.datasets.load_parcels()
 table = pd.crosstab(parcels.construction, parcels.condition)
 
 res = bp.contingency(table)
-lo, hi = res.interval()
-print(f"Cramér's V: {res.point():.3f}, 95% credible interval {lo:.3f} to {hi:.3f}")
-print(f"chi-square point estimate of V: {res.frequentist.estimate:.3f} (no interval available)")
+res.effect_size()
+```
+
+The chi-square test's own estimate of *V* is a single number with nothing
+attached:
+
+```{code-cell} ipython3
+res.frequentist.estimate
 ```
 
 **Sparse tables.** The chi-square approximation needs roughly five expected
@@ -129,6 +137,5 @@ simply widens, which is the honest response to thin data.
 
 ```{code-cell} ipython3
 sparse = bp.contingency([[1, 20], [3, 18]])
-for note in sparse.notes:
-    print("-", note)
+sparse.notes
 ```

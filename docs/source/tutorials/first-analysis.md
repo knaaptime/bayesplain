@@ -36,7 +36,7 @@ counties:
 
 ```{code-cell} ipython3
 res = bp.compare_proportions("alcohol_involved", by="county", data=crashes)
-print(res.summary())
+res.summary()
 ```
 
 The first three lines are the posterior. The best estimate is that San
@@ -49,7 +49,7 @@ prior and say how precisely the numbers were computed.
 To see each of those numbers read in a sentence, ask for the explanation:
 
 ```{code-cell} ipython3
-print(res.explain())
+res.explain()
 ```
 
 ## Ask your own question
@@ -70,7 +70,7 @@ Name the range of differences you would treat as no difference at all, here
 one point either way, and let the interval decide:
 
 ```{code-cell} ipython3
-print(res.decide(rope=(-0.01, 0.01)))
+res.decide(rope=(-0.01, 0.01))
 ```
 
 ## Check the assumption
@@ -79,7 +79,7 @@ Every Bayesian result rests on a prior. Run the same analysis under four of
 them:
 
 ```{code-cell} ipython3
-print(res.sensitivity())
+res.sensitivity()
 ```
 
 The interval barely moves. The conclusion comes from the data, not from the
@@ -95,7 +95,7 @@ That sentence is the finding. For a paper, `report()` writes the methods and
 results together:
 
 ```{code-cell} ipython3
-print(res.report())
+res.report()
 ```
 
 You have now run an analysis, asked it a question of your own, checked its

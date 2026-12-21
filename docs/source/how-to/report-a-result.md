@@ -24,7 +24,7 @@ res = bp.compare_proportions("alcohol_involved", by="county", data=crashes)
 ## The paragraph
 
 ```{code-cell} ipython3
-print(res.report())
+res.report()
 ```
 
 Edit it rather than pasting it unread. It gets every number and every
@@ -32,7 +32,7 @@ assumption right; it is not written for your paper. Add the Bayes factor if a
 reviewer asks for one:
 
 ```{code-cell} ipython3
-print(res.report(bayes_factor=True))
+res.report(bayes_factor=True)
 ```
 
 ## The prior's influence
@@ -76,7 +76,7 @@ Cite the version you used, and the methods behind the numbers. `.cite()`
 writes both as BibTeX, with the version you have installed:
 
 ```{code-cell} ipython3
-print(res.cite())
+res.cite()
 ```
 
 The concept DOI covers every release; each release also has its own.

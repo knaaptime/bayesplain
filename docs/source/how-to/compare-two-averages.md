@@ -59,5 +59,5 @@ bp.estimate_mean(commutes, threshold=30, unit="minutes").sentence()
 ## A standardized effect size
 
 ```{code-cell} ipython3
-print(bp.compare_means("assessed_value", by="rowhouse", data=parcels).effect_size())
+bp.compare_means("assessed_value", by="rowhouse", data=parcels).effect_size()
 ```

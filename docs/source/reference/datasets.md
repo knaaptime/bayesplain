@@ -19,11 +19,11 @@ actual place.
 ```{code-cell} ipython3
 import bayesplain as bp
 
-print(bp.datasets.describe())
+bp.datasets.describe()
 ```
 
 ```{code-cell} ipython3
-print(bp.datasets.describe("collisions"))
+bp.datasets.describe("collisions")
 ```
 
 ## Collisions: the two-group comparison
@@ -52,7 +52,7 @@ table
 ```
 
 ```{code-cell} ipython3
-print(bp.contingency(table).summary())
+bp.contingency(table).summary()
 ```
 
 ## Tracts and block groups: the same place, twice
@@ -64,13 +64,14 @@ aggregations — and a different answer.
 tracts = bp.datasets.load_tracts().dropna(subset=["median_income", "median_rent"])
 blocks = bp.datasets.load_blockgroups().dropna(subset=["median_income", "median_rent"])
 
-for name, d in [("tracts", tracts), ("block groups", blocks)]:
-    res = bp.correlation(
-        d.median_income, d.median_rent,
-        labels=["median income", "median rent"], aggregated=True,
-    )
-    lo, hi = res.interval()
-    print(f"{name:13} n={len(d):5}  r={res.point():.3f}  95% CI [{lo:.3f}, {hi:.3f}]")
+pd.concat(
+    [
+        bp.correlation("median_income", "median_rent", data=d, aggregated=True)
+        .to_frame()
+        .assign(geography=name)
+        for name, d in [("tracts", tracts), ("block groups", blocks)]
+    ]
+).set_index("geography")[["n", "point_median", "interval_low", "interval_high"]].round(3)
 ```
 
 The intervals do not overlap. This is not sampling noise that more data would
@@ -87,8 +88,7 @@ with the analysis rather than living only in the analyst's memory.
 res = bp.correlation(
     tracts.median_income, tracts.median_rent, aggregated=True
 )
-for note in res.notes:
-    print("-", note)
+res.notes
 ```
 
 ## Parcels: groups, and why the smallest one lies
@@ -141,6 +141,5 @@ fig.tight_layout()
 Every dataset records where it came from:
 
 ```{code-cell} ipython3
-for name in bp.datasets.available():
-    print(f"{name}: {bp.datasets.DATASETS[name].source}\n")
+{name: bp.datasets.DATASETS[name].source for name in bp.datasets.available()}
 ```
