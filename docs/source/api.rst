@@ -53,7 +53,6 @@ interface learned for one carries over to all of them.
    :toctree: generated/
 
    Result
-   Table
    Decision
    BayesFactor
    Prediction

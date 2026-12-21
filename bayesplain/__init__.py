@@ -18,7 +18,7 @@ the p-value, the confidence interval -- computed and printed next to the
 posterior, with a plain-English note on what each does and does not claim. You
 cannot use this package without seeing both numbers for every analysis you run.
 
-**No sampler in the dependency chain.** numpy and scipy, full stop, with
+**No sampler in the dependency chain.** numpy, scipy, and pandas, with
 matplotlib optional. Everything is a conjugate posterior, a closed-form Bayes
 factor, or an integral over a small fixed grid. It installs in a Colab cell in
 seconds, with no compiler and no convergence warnings, ever.
@@ -50,7 +50,7 @@ import os
 #: Where each public name lives. Nothing here is imported until it is first
 #: used (SPEC 1, https://scientific-python.org/specs/spec-0001/), so
 #: ``import bayesplain`` does not wait for scipy. Written out rather than
-#: handed to ``lazy_loader``, to keep the dependencies at numpy and scipy.
+#: handed to ``lazy_loader``, to keep it out of the dependencies.
 #: ``__init__.pyi`` says the same thing to editors and type checkers, and a
 #: test holds the two together.
 _SUBMODULES = ("core", "datasets", "frequentist", "priors", "teach")
@@ -75,7 +75,7 @@ _ATTRIBUTES = {
     "_proportions": ("compare_proportions", "estimate_proportion"),
     "_rates": ("compare_rates", "estimate_rate"),
     "_regression": ("regression",),
-    "result": ("BayesFactor", "Decision", "Prediction", "Result", "Table"),
+    "result": ("BayesFactor", "Decision", "Prediction", "Result"),
 }
 _HOME = {name: module for module, names in _ATTRIBUTES.items() for name in names}
 
@@ -134,7 +134,6 @@ __all__ = [
     "BayesFactor",
     "Prediction",
     "PrecisionPlan",
-    "Table",
     # sub-packages
     "priors",
     "frequentist",

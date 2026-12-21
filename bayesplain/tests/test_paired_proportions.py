@@ -45,8 +45,10 @@ def test_labels_counts_and_direction(res):
 
 
 def test_sensitivity_and_effects_run(res):
-    assert len(res.sensitivity().rows) == 4
-    names = [row["effect"] for row in res.effect_size().rows]
+    assert len(res.sensitivity().reset_index().to_dict("records")) == 4
+    names = [
+        row["effect"] for row in res.effect_size().reset_index().to_dict("records")
+    ]
     assert "ratio of rates" in names
 
 

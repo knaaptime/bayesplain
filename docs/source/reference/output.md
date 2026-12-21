@@ -58,24 +58,26 @@ change when a method is corrected.
 ## Tables
 
 `.pairwise()`, `.groups()`, `.sensitivity()`, `.effect_size()`, and, for
-`categories()`, `.shares()` each return a {class}`~bayesplain.Table`. It prints
-as text; `.to_frame()` gives one row per line, unrounded, and `.rows` the same
-as a list of dictionaries.
+`categories()`, `.shares()` each return a pandas data frame, unrounded,
+indexed by what each row describes. What a reader needs to read it right, such
+as why pooled pairs need no correction for multiple comparisons, is in
+`.attrs["notes"]`. `.sensitivity()` also carries `.attrs["verdict"]`, which
+`res.sensitivity_verdict()` prints on its own, and `.attrs["quantity"]` and
+`.attrs["unit"]`.
 
 With `by=`, `estimate_proportion`, `estimate_mean`, and `estimate_rate`
 return the quantity over all units as the headline, and `.groups()` gives one
 row per unit: `unit`, `n`, `estimate` (the posterior median), `interval_low`
 and `interval_high` (equal-tailed), `interval_level`, and, when pooled,
-`weight`, the share of its own estimate the unit keeps. The printed table
-shows the first 25 units; `.to_frame()` holds every one.
+`weight`, the share of its own estimate the unit keeps, indexed by `unit`.
 
-| Table | Columns |
-| --- | --- |
-| `.pairwise()` | `first`, `second`, `difference`, `interval_low`, `interval_high`, `interval_level`, `probability_first_higher`, and `bf10`, `rope_verdict`, or `z_test_p_value` where they apply |
-| `.groups()` | `group`, `n`, `estimate`, `interval_low`, `interval_high`, `interval_level`, and `weight` when pooled |
-| `.sensitivity()` | `prior`, `interval_low`, `interval_high`, `probability_of_direction`, `bf10` |
-| `.effect_size()` | `effect`, `estimate`, `interval_low`, `interval_high`, `interval_level` |
-| `.shares()` | `category`, `observed`, `observed_share`, `expected_share`, `share_median`, `interval_low`, `interval_high`, `probability_above_expected` |
+| Table | Index | Columns |
+| --- | --- | --- |
+| `.pairwise()` | `comparison` | `first`, `second`, `difference`, `interval_low`, `interval_high`, `interval_level`, `probability_first_higher`, and `bf10`, `log_bf10`, `bf_verdict`, `rope_verdict`, or `z_test_p_value` where they apply |
+| `.groups()` | `group` or `unit` | `n`, `estimate`, `interval_low`, `interval_high`, `interval_level`, and `weight` when pooled |
+| `.sensitivity()` | `prior` | `interval_low`, `interval_high`, `probability_of_direction`, `bf10`, `log_bf10` |
+| `.effect_size()` | `effect` | `estimate`, `interval_low`, `interval_high`, `interval_level` |
+| `.shares()` | `category` | `observed`, `observed_share`, `expected_share`, `share_median`, `interval_low`, `interval_high`, `probability_above_expected`, `excludes_expected` |
 
 ## The draws
 

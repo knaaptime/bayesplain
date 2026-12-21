@@ -36,4 +36,3 @@ from .result import BayesFactor as BayesFactor
 from .result import Decision as Decision
 from .result import Prediction as Prediction
 from .result import Result as Result
-from .result import Table as Table

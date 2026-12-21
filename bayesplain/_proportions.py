@@ -34,12 +34,9 @@ from .core import weights as weights_core
 from .result import (
     Prediction,
     Result,
-    _format_bf,
-    _label_width,
     _missing_note,
     _prior_phrase,
     _weighting_note,
-    _wrap,
 )
 
 __all__ = ["estimate_proportion", "compare_proportions"]
@@ -858,11 +855,11 @@ def _compare_several(
 def _make_rate_pairwise(result, x, t, bf_resolved):
     """Build the ``.pairwise()`` method for a several-rate comparison."""
     from ._groups import POOLED_PAIRS_NOTE, UNPOOLED_PAIRS_NOTE
-    from .result import Table
+    from .result import _table
 
     index = {name: i for i, name in enumerate(result.group_names)}
 
-    def pairwise(level: float = 0.95, only=None, rope=None) -> Table:
+    def pairwise(level: float = 0.95, only=None, rope=None):
         """Compare every pair of groups' rates, or only the pairs that matter.
 
         Parameters
@@ -877,10 +874,11 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
 
         Returns
         -------
-        _Report
-            For each pair: the difference in percentage points, its credible
-            interval, the probability the first rate is higher, and a
-            Gunel-Dickey Bayes factor for that pair's 2x2 table.
+        pandas.DataFrame
+            One row per pair, indexed by ``"first − second"``: the difference
+            in rates, its credible interval, the probability the first rate is
+            higher, and that pair's two-rate Bayes factor, with
+            ``rope_verdict`` when ``rope=`` is given.
         """
         names = result.group_names
         pairs = (
@@ -899,73 +897,47 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
                         f"unknown group {name!r}; available: {', '.join(names)}."
                     )
         tail = (1.0 - level) / 2.0
-        pct = f"{level:.0%}"
-        width = _label_width([f"{a} − {b}" for a, b in pairs])
-        lines = [
-            "PAIRWISE COMPARISONS"
-            + (" (partially pooled)" if result.pooling is not None else ""),
-            "",
-            f"{'comparison':<{width}}{'diff (pts)':>11}{pct + ' interval':>22}"
-            f"{'P(1st>2nd)':>12}{'BF10':>10}",
-            "-" * (width + 55),
-        ]
-        verdicts, rows = [], []
+        rows = []
         for a, b in pairs:
             diff = result.group_draws[a] - result.group_draws[b]
             lo, hi = np.quantile(diff, [tail, 1.0 - tail])
-            prob = float((diff > 0).mean())
-            row = {
-                "first": a,
-                "second": b,
-                "difference": float(np.median(diff)),
-                "interval_low": float(lo),
-                "interval_high": float(hi),
-                "interval_level": level,
-                "probability_first_higher": prob,
-            }
-            rows.append(row)
             i, j = index[a], index[b]
             log_bf = two_rates.log_bayes_factor(
                 x[i], t[i], x[j], t[j], scale=bf_resolved.scale
             )
             with np.errstate(over="ignore", under="ignore"):
                 bf = float(np.exp(log_bf))
-            row["bf10"] = bf
-            span = f"{lo * 100:.1f} to {hi * 100:.1f}".replace("-", "−")
-            middle = f"{np.median(diff) * 100:.1f}".replace("-", "−")
-            lines.append(
-                f"{f'{a} − {b}':<{width}}"
-                f"{middle:>11}{span:>22}{prob:>12.3f}{_format_bf(log_bf):>10}"
-            )
+            row = {
+                "comparison": f"{a} − {b}",
+                "first": a,
+                "second": b,
+                "difference": float(np.median(diff)),
+                "interval_low": float(lo),
+                "interval_high": float(hi),
+                "interval_level": level,
+                "probability_first_higher": float((diff > 0).mean()),
+                "bf10": bf,
+                "log_bf10": float(log_bf),
+            }
             if rope is not None:
                 low, high = sorted(float(v) for v in rope)
                 if lo >= low and hi <= high:
-                    verdicts.append((a, b, "practically equivalent"))
+                    row["rope_verdict"] = "practically equivalent"
                 elif hi < low or lo > high:
-                    verdicts.append((a, b, "practically different"))
+                    row["rope_verdict"] = "practically different"
                 else:
-                    verdicts.append((a, b, "too uncertain to call"))
-                row["rope_verdict"] = verdicts[-1][2]
-        if rope is not None:
-            low, high = sorted(float(v) for v in rope)
-            lines += [
-                "",
-                f"AGAINST A ROPE OF {low * 100:g} TO {high * 100:g} POINTS",
-                "-" * 85,
-            ]
-            lines += [f"{f'{a} − {b}':<{width}}{verdict}" for a, b, verdict in verdicts]
-        lines += [""]
-        lines += _wrap(
+                    row["rope_verdict"] = "too uncertain to call"
+            rows.append(row)
+        notes = [
+            "Differences are in proportions; multiply by 100 for percentage points.",
             POOLED_PAIRS_NOTE if result.pooling is not None else UNPOOLED_PAIRS_NOTE,
-            prefix="Note: ",
-        )
+        ]
         if result.pooling is not None:
-            lines += _wrap(
-                "the Bayes factors use each pair's own counts under bf_prior=, "
-                "not the pooled estimates.",
-                prefix="Also: ",
+            notes.append(
+                "The Bayes factors use each pair's own counts under bf_prior=, "
+                "not the pooled estimates."
             )
-        return Table("\n".join(lines), rows)
+        return _table(rows, index="comparison", notes=notes)
 
     return pairwise
 
@@ -1173,15 +1145,13 @@ def _estimate_proportion_by(
     result.pooling = pooling
     result.group_names = names
     result.groups = unit_table(
-        "EACH UNIT" + (" (partially pooled)" if pooling is not None else ""),
         names,
         t,
         lambda level: proportion_quantiles(
             x, t, resolved.a, resolved.b, pooling, level, lambda: make_rng(seed)
         ),
         None if pooling is None else pooling["weights"],
-        100.0,
-        "Estimates are percentages, with equal-tailed intervals"
+        "Estimates are proportions, with equal-tailed intervals"
         + (" from 10,000 draws per unit." if pooling is not None else "; exact."),
     )
     return result

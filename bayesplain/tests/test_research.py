@@ -97,42 +97,50 @@ class TestTables:
         res = bp.compare_groups(
             "assessed_value", by="construction", data=parcels, pool=True
         )
-        pairs = res.pairwise().to_frame()
+        pairs = res.pairwise()
         assert len(pairs) == 15
         assert {"difference", "bf10", "probability_first_higher"} <= set(pairs)
-        groups = res.groups().to_frame()
-        assert list(groups.group) == res.group_names
+        groups = res.groups()
+        assert list(groups.index) == res.group_names
         assert "weight" in groups
 
     def test_rate_pairwise_and_groups_tables(self, crashes):
         res = bp.compare_proportions(
             "pedestrian", by="severity", data=crashes, pool=True
         )
-        assert len(res.pairwise(rope=(-0.01, 0.01)).to_frame()) == 10
-        assert "Estimates are percentages" in str(res.groups())
+        assert len(res.pairwise(rope=(-0.01, 0.01))) == 10
+        assert "Estimates are proportions" in " ".join(res.groups().attrs["notes"])
 
     def test_sensitivity_and_shares_tables(self, crashes):
-        sens = bp.compare_proportions([34, 51], [220, 240]).sensitivity().to_frame()
+        sens = bp.compare_proportions([34, 51], [220, 240]).sensitivity()
         assert len(sens) == len(bp.priors.SENSITIVITY_LADDER)
-        shares = bp.categories("road_surface", data=crashes).shares().to_frame()
-        assert {"category", "interval_low", "expected_share"} <= set(shares)
+        shares = bp.categories("road_surface", data=crashes).shares()
+        assert {"interval_low", "expected_share", "excludes_expected"} <= set(shares)
+        assert shares.index.name == "category"
 
     def test_tables_print_as_before(self):
         res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
-        assert str(res.pairwise()).startswith("PAIRWISE COMPARISONS")
+        for table in (res.pairwise(), res.groups()):
+            assert isinstance(table, pd.DataFrame)
+            assert table.attrs["notes"]
 
 
 class TestEffectSizes:
     def test_standardized_difference_matches_cohens_d(self):
         rng = np.random.default_rng(3)
         x, y = rng.normal(0, 1, 200), rng.normal(0.5, 1, 200)
-        row = bp.compare_means(x, y).effect_size().rows[0]
+        row = bp.compare_means(x, y).effect_size().reset_index().to_dict("records")[0]
         d = (y.mean() - x.mean()) / np.sqrt((x.var(ddof=1) + y.var(ddof=1)) / 2)
         assert row["estimate"] == pytest.approx(d, abs=0.02)
         assert row["interval_low"] < d < row["interval_high"]
 
     def test_two_proportions_report_three_effects(self):
-        rows = bp.compare_proportions([34, 51], [220, 240]).effect_size().rows
+        rows = (
+            bp.compare_proportions([34, 51], [220, 240])
+            .effect_size()
+            .reset_index()
+            .to_dict("records")
+        )
         assert [r["effect"] for r in rows] == [
             "difference in rate (percentage points)",
             "risk ratio",
@@ -149,8 +157,18 @@ class TestEffectSizes:
     def test_effect_size_under_an_informed_prior_is_pulled_in(self):
         rng = np.random.default_rng(3)
         x, y = rng.normal(0, 1, 15), rng.normal(0.8, 1, 15)
-        flat = bp.compare_means(x, y).effect_size().rows[0]["estimate"]
-        firm = bp.compare_means(x, y, prior=(0, 0.2)).effect_size().rows[0]["estimate"]
+        flat = (
+            bp.compare_means(x, y)
+            .effect_size()
+            .reset_index()
+            .to_dict("records")[0]["estimate"]
+        )
+        firm = (
+            bp.compare_means(x, y, prior=(0, 0.2))
+            .effect_size()
+            .reset_index()
+            .to_dict("records")[0]["estimate"]
+        )
         assert abs(firm) < abs(flat)
 
     @pytest.mark.parametrize(
@@ -170,7 +188,7 @@ class TestEffectSizes:
         ],
     )
     def test_every_effect_size_has_an_interval(self, make):
-        for row in make().effect_size().rows:
+        for row in make().effect_size().reset_index().to_dict("records"):
             assert row["interval_low"] <= row["estimate"] <= row["interval_high"]
 
     def test_groups_point_to_pairwise(self):
@@ -236,9 +254,9 @@ class TestCompareEstimates:
         )
         weights = dict(zip(res.group_names, res.pooling["weights"]))
         assert min(weights, key=weights.get) == "D"
-        pairs = res.pairwise(only=[("D", "C")]).to_frame()
-        assert pairs.loc[0, "z_test_p_value"] < 0.05
-        assert "n" not in res.groups().to_frame()
+        pairs = res.pairwise(only=[("D", "C")])
+        assert pairs.loc["D − C", "z_test_p_value"] < 0.05
+        assert "n" not in res.groups()
 
     @pytest.mark.parametrize(
         ("kwargs", "match"),
@@ -296,7 +314,12 @@ class TestLessTravelledPaths:
     def test_equal_spread_effect_size(self):
         rng = np.random.default_rng(3)
         x, y = rng.normal(0, 1, 200), rng.normal(0.5, 1, 200)
-        row = bp.compare_means(x, y, equal_var=True).effect_size().rows[0]
+        row = (
+            bp.compare_means(x, y, equal_var=True)
+            .effect_size()
+            .reset_index()
+            .to_dict("records")[0]
+        )
         assert row["estimate"] == pytest.approx(0.5, abs=0.15)
 
     def test_effect_size_refuses_a_prior_far_from_the_data(self):

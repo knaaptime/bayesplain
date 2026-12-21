@@ -88,7 +88,7 @@ def test_rate_prior_mean():
 
 def test_describe_and_available():
     assert priors.available() == list(priors.PROPORTION_PRIORS)
-    assert "Beta(10, 10)" in priors.describe()
+    assert priors.describe().loc["skeptical", ["a", "b"]].tolist() == [10, 10]
     assert priors.describe((2, 5)).startswith("custom:")
 
 

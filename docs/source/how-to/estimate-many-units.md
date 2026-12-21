@@ -28,10 +28,10 @@ res.summary()
 ```
 
 The headline is the share over all tracts together. The per-tract estimates
-are in `.groups()`, which prints the first few and holds them all:
+are in `.groups()`, a data frame with one row per tract:
 
 ```{code-cell} ipython3
-tracts = res.groups().to_frame()
+tracts = res.groups()
 tracts.sort_values("n").head()
 ```
 
@@ -53,7 +53,7 @@ enough = parcels.groupby("tract")["assessed_value"].transform(
 values = bp.estimate_mean(
     "assessed_value", by="tract", pool=True, data=parcels[enough], unit="dollars"
 )
-values.groups().to_frame().head()
+values.groups().head()
 ```
 
 ## A rate per unit of exposure

@@ -18,7 +18,9 @@ def flat(text):
 def test_a_moving_interval_is_reported_as_moving():
     tracts = bp.datasets.load_tracts().sample(30, random_state=7)
     text = flat(
-        bp.correlation("median_income", "median_rent", data=tracts).sensitivity()
+        bp.correlation(
+            "median_income", "median_rent", data=tracts
+        ).sensitivity_verdict()
     )
     assert "its lower end runs from 0.540 to 0.627" in text
     assert "moves by 0.00" not in text
@@ -26,7 +28,7 @@ def test_a_moving_interval_is_reported_as_moving():
 
 
 def test_a_steady_interval_still_reads_as_steady():
-    text = flat(bp.compare_proportions([34, 51], [220, 240]).sensitivity())
+    text = flat(bp.compare_proportions([34, 51], [220, 240]).sensitivity_verdict())
     assert "the estimate barely moves" in text
 
 
@@ -44,14 +46,10 @@ def test_a_strong_sentence_does_not_claim_certainty():
     assert "100% probability" not in res.sentence()
 
 
-def test_pairwise_columns_share_one_precision_and_keep_long_labels():
+def test_pairwise_keeps_long_labels_whole():
     parcels = bp.datasets.load_parcels()
     table = bp.compare_groups("assessed_value", by="construction", data=parcels)
-    text = str(table.pairwise())
-    assert "Shingle Asbestos − Shingle Wood" in text
-    numbers = re.findall(r"−?[\d,]+(?:\.\d+)?", text.split("BF10")[0])
-    money = [n for n in numbers if "," in n]
-    assert money and all("." not in n for n in money)
+    assert "Shingle Asbestos − Shingle Wood" in table.pairwise().index
 
 
 def test_owner_occupancy_is_the_owner_share():
@@ -102,11 +100,11 @@ class TestContingencyBayesFactorPrior:
         big = [[20, 15, 10], [12, 18, 25]]
         with pytest.raises(ValueError, match="bf_prior="):
             bp.contingency(big, prior="gentle")
-        rows = bp.contingency(big).sensitivity().rows
+        rows = bp.contingency(big).sensitivity().reset_index().to_dict("records")
         assert len({round(r["bf10"], 6) for r in rows}) == len(rows)
 
     def test_note_names_the_table_presets(self):
-        text = flat(bp.contingency(self.TABLE).sensitivity())
+        text = flat(bp.contingency(self.TABLE).sensitivity_verdict())
         assert "'jeffreys', 'gentle', and 'skeptical'" in text
 
 
@@ -159,17 +157,6 @@ def test_package_ships_its_type_marker():
     from pathlib import Path
 
     assert (Path(bp.__file__).parent / "py.typed").exists()
-
-
-def test_column_formatting_edges():
-    from bayesplain.result import _decimals_for, _fixed
-
-    assert _decimals_for([0.0, 0.0]) == 2
-    assert (_fixed(np.inf, 2), _fixed(-np.inf, 2), _fixed(np.nan, 2)) == (
-        "∞",
-        "−∞",
-        "nan",
-    )
 
 
 def test_a_direction_whose_probability_moves_says_so():

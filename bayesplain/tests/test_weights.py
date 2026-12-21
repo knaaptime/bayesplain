@@ -80,7 +80,7 @@ def test_weights_are_reported(name):
 def test_weighted_sensitivity_refits(name):
     res = CALLS[name]("w")
     if res._refit is not None and res.prior_ladder:
-        rows = res.sensitivity().rows
+        rows = res.sensitivity().reset_index().to_dict("records")
         assert rows[0]["interval_low"] == pytest.approx(res.interval()[0], rel=1e-6)
 
 

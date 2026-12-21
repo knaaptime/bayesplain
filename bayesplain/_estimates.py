@@ -34,7 +34,7 @@ from ._config import get_draws, make_rng
 from ._frame import check_nan_policy, column, enforce_nan_policy
 from .core import hierarchical
 from .frequentist import FrequentistTwin
-from .result import Result, Table, _label_width, _missing_note, _wrap
+from .result import Result, _missing_note, _table
 
 __all__ = ["compare_estimates"]
 
@@ -363,7 +363,7 @@ def _make_pairwise(result, est, se, pooled_note, unpooled_note):
     """Build ``.pairwise()``: each pair's difference, with the z-test beside it."""
     index = {name: i for i, name in enumerate(result.group_names)}
 
-    def pairwise(level: float = 0.95, only=None) -> Table:
+    def pairwise(level: float = 0.95, only=None):
         """Compare every pair of estimates, or only the pairs that matter.
 
         Parameters
@@ -375,9 +375,10 @@ def _make_pairwise(result, est, se, pooled_note, unpooled_note):
 
         Returns
         -------
-        Table
-            For each pair: the difference, its credible interval, the
-            probability the first is higher, and the z-test's p-value.
+        pandas.DataFrame
+            One row per pair, indexed by ``"first − second"``: the
+            difference, its credible interval, the probability the first is
+            higher, and the z-test's p-value.
         """
         names = result.group_names
         pairs = (
@@ -396,52 +397,34 @@ def _make_pairwise(result, est, se, pooled_note, unpooled_note):
                         f"unknown estimate {name!r}; available: {', '.join(names)}."
                     )
         tail = (1.0 - level) / 2.0
-        width = _label_width([f"{a} − {b}" for a, b in pairs])
-        lines = [
-            "PAIRWISE COMPARISONS"
-            + (" (partially pooled)" if result.pooling is not None else ""),
-            "",
-            f"{'comparison':<{width}}{'difference':>12}{f'{level:.0%} interval':>24}"
-            f"{'P(1st>2nd)':>11}{'z-test p':>10}",
-            "-" * (width + 57),
-        ]
         rows = []
         for a, b in pairs:
             diff = result.group_draws[a] - result.group_draws[b]
             lo, mid, hi = np.quantile(diff, [tail, 0.5, 1.0 - tail])
-            prob = float((diff > 0).mean())
             i, j = index[a], index[b]
             z = (est[i] - est[j]) / np.hypot(se[i], se[j])
-            p = float(2.0 * stats.norm.sf(abs(z)))
-            span = f"{result._fmt_range(lo, hi)}".removesuffix(result.unit).strip()
-            lines.append(
-                f"{f'{a} − {b}':<{width}}"
-                f"{result._fmt(mid).removesuffix(result.unit).strip():>12}"
-                f"{span:>24}{prob:>11.3f}{p:>10.3g}"
-            )
             rows.append(
                 {
+                    "comparison": f"{a} − {b}",
                     "first": a,
                     "second": b,
                     "difference": float(mid),
                     "interval_low": float(lo),
                     "interval_high": float(hi),
                     "interval_level": level,
-                    "probability_first_higher": prob,
-                    "z_test_p_value": p,
+                    "probability_first_higher": float((diff > 0).mean()),
+                    "z_test_p_value": float(2.0 * stats.norm.sf(abs(z))),
                 }
             )
-        lines += [""]
-        lines += _wrap(
-            pooled_note if result.pooling is not None else unpooled_note,
-            prefix="Note: ",
+        return _table(
+            rows,
+            index="comparison",
+            notes=[
+                pooled_note if result.pooling is not None else unpooled_note,
+                "The z-test p-values are uncorrected and use the published "
+                "estimates, not the pooled ones.",
+            ],
         )
-        lines += _wrap(
-            "the z-test p-values are uncorrected and use the published "
-            "estimates, not the pooled ones.",
-            prefix="Also: ",
-        )
-        return Table("\n".join(lines), rows)
 
     return pairwise
 

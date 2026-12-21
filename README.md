@@ -14,7 +14,7 @@ published estimates with margins of error. Each result leads with a posterior
 estimate and its credible interval and reports the conventional test on the
 same data beside it, so a paper can give both and a reader can see where they
 agree. It reads a data frame, returns tidy tables, writes the methods
-paragraph, and installs with numpy and scipy alone.
+paragraph, and installs with numpy, scipy, and pandas alone.
 
 Each analysis is named for the question it answers rather than for the test it
 runs: `compare_proportions`, not a chi-square; `compare_means`, not a *t*-test.
@@ -45,7 +45,7 @@ t, the p-value, the confidence interval — computed and printed next to the
 posterior, with a plain-English note on what each does and does not claim. You
 cannot use this package without seeing both numbers for every analysis you run.
 
-**3. No sampler in the dependency chain.** numpy and scipy, full stop, with
+**3. No sampler in the dependency chain.** numpy, scipy, and pandas, with
 matplotlib optional. Everything is a conjugate posterior, a closed-form Bayes
 factor, or an integral over a small fixed grid. It installs in a Colab cell in
 seconds, with no compiler and no convergence warnings, ever. This constraint is
@@ -56,7 +56,7 @@ the docs hand you off to `Bambi` at that boundary.
 ## Install
 
 ```bash
-pip install bayesplain          # numpy + scipy only
+pip install bayesplain          # numpy, scipy, and pandas
 pip install bayesplain[plot]    # adds matplotlib
 ```
 
@@ -108,8 +108,8 @@ bp.contingency("severity", by="road_surface", data=df)
 bp.compare_estimates("median_income", moe="median_income_moe", labels="tract", data=acs)
 ```
 
-Tables — `.pairwise()`, `.groups()`, `.sensitivity()`, `.effect_size()` — print
-as text and convert with `.to_frame()`.
+Tables — `.pairwise()`, `.groups()`, `.sensitivity()`, `.effect_size()` — are
+pandas data frames, with what to read them by in `.attrs["notes"]`.
 
 ```python
 res.probability(">", 0.05)     # P(the gap exceeds 5 points)
@@ -118,7 +118,8 @@ res.decide(rope=(-0.02, 0.02)) # HDI + ROPE, in place of "reject the null"
 res.explain()                  # each number read in a sentence
 res.sentence()                 # one memo-ready line
 res.translate()                # what the p-value claims vs the posterior
-res.sensitivity()              # how the conclusion moves as the prior widens
+res.sensitivity()              # the result under each prior, as a data frame
+res.sensitivity_verdict()      # whether the conclusion survived
 res.predict(n=100)             # forecast the next 100 cases, uncertainty included
 res.plot(kind="components")    # where the difference came from
 res.plot_kinds()               # what this particular result can draw
@@ -132,11 +133,11 @@ res.bayes_factor()             # available, documented, never the headline
 
 `.sensitivity()` is a first-class method, not an advanced footnote. Prior
 sensitivity is the strongest legitimate objection to canned Bayesian analysis,
-and reporting it by default converts that objection into a scheduled lecture. On
-the example above it also surfaces something worth teaching: the credible
-interval barely moves across every prior in the ladder, while the Bayes factor
-moves by a factor of 19. That asymmetry is the reason this package leads with
-the estimate.
+and a table that varies the prior answers it with evidence. On the example
+above, the interval's ends move by about half a point across the priors on
+each rate, while varying the Bayes factor's own prior, `bf_prior=`, leaves the
+interval exactly where it is and moves the Bayes factor by a factor of almost
+three. That asymmetry is the reason this package leads with the estimate.
 
 ## Priors have names
 

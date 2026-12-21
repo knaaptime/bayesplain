@@ -29,7 +29,7 @@ from ._text import as_text
 from .core import intervals
 from .frequentist import FrequentistTwin
 
-__all__ = ["Result", "Decision", "BayesFactor", "Prediction", "Table"]
+__all__ = ["Result", "Decision", "BayesFactor", "Prediction"]
 
 _RULE = "=" * 74
 _THIN = "-" * 74
@@ -137,38 +137,6 @@ class _Report:
         return self.text
 
 
-def _decimals_for(values) -> int:
-    """Decimal places that show every value in a column to the same precision.
-
-    Chosen from the largest magnitude, so a column of thousands prints whole
-    numbers and a column of correlations three places, and no entry switches
-    style because it crossed a threshold the others did not.
-
-    >>> _decimals_for([-3187.2, 1746.0, 15272.9]), _decimals_for([-2.7, 10.3])
-    (0, 1)
-    >>> _decimals_for([0.54, 0.906])
-    3
-    """
-    finite = [abs(float(v)) for v in values if np.isfinite(v)]
-    top = max(finite, default=0.0)
-    if top == 0:
-        return 2
-    return int(np.clip(2 - np.floor(np.log10(top)), 0, 4))
-
-
-def _fixed(value: float, decimals: int) -> str:
-    """Format a table entry to a fixed number of decimals, with a true minus."""
-    value = float(value)
-    if not np.isfinite(value):
-        return "∞" if value > 0 else ("−∞" if value < 0 else "nan")
-    return f"{value:,.{decimals}f}".replace("-", "−")
-
-
-def _label_width(labels, floor: int = 30, cap: int = 60) -> int:
-    """Size a label column to the longest label, within limits."""
-    return min(max([floor - 2, *(len(str(v)) for v in labels)]) + 2, cap)
-
-
 def _prior_phrase(prior) -> str:
     """Name a prior inside a sentence: 'a Beta(1, 1) prior', 'a flat prior'."""
     if prior is None:
@@ -187,47 +155,43 @@ def _prior_phrase(prior) -> str:
     return f"a {form} prior"
 
 
-def _data_frame(rows):
-    """Build a pandas data frame, saying how to get pandas if it is missing."""
-    try:
-        import pandas as pd
-    except ImportError as err:  # pragma: no cover - depends on environment
-        raise ImportError(
-            "to_frame() needs pandas: pip install pandas, or "
-            "pip install bayesplain[data]."
-        ) from err
-    return pd.DataFrame(list(rows))
-
-
-class Table(_Report):
-    """A printed table that also holds its rows, for analysis or export.
-
-    What ``.pairwise()``, ``.sensitivity()``, ``.shares()``,
-    ``.effect_size()``, and ``.groups()`` return. It prints exactly as the
-    text it was built with; ``.to_frame()`` gives the same numbers as a data
-    frame, one row per line of the table, unrounded.
+def _table(rows, index: str | None = None, notes=()):
+    """Build the data frame a table method returns.
 
     Parameters
     ----------
-    text : str
-        The printed form.
     rows : sequence of dict
-        One mapping per row of the table.
+        One mapping per row.
+    index : str, optional
+        The column to index the rows by.
+    notes : sequence of str
+        What a reader needs to read the table right, kept in
+        ``attrs["notes"]``.
+
+    Returns
+    -------
+    pandas.DataFrame
+        The rows, unrounded.
     """
+    import pandas as pd
 
-    def __init__(self, text: str, rows) -> None:
-        super().__init__(text)
-        self.rows = [dict(row) for row in rows]
+    frame = pd.DataFrame([dict(row) for row in rows])
+    if index is not None and index in frame:
+        frame = frame.set_index(index)
+    frame.attrs["notes"] = [note for note in notes if note]
+    return frame
 
-    def to_frame(self):
-        """Return the rows as a pandas data frame.
 
-        Returns
-        -------
-        pandas.DataFrame
-            One row per line of the printed table.
-        """
-        return _data_frame(self.rows)
+def _paragraphs(lines) -> list[str]:
+    """Join wrapped lines back into paragraphs, dropping the labels' padding."""
+    out, current = [], []
+    for line in list(lines) + [""]:
+        if line.strip():
+            current.append(line.strip())
+        elif current:
+            out.append(" ".join(current))
+            current = []
+    return out
 
 
 def _wrap(text: str, prefix: str = "", width: int = 74) -> list[str]:
@@ -1390,15 +1354,15 @@ class Result:
 
     # -- sensitivity -------------------------------------------------------
 
-    def sensitivity(self, priors: Sequence[Any] | None = None) -> _Report:
+    def sensitivity(self, priors: Sequence[Any] | None = None):
         """Rerun the analysis under a range of priors and show what moves.
 
         A first-class method rather than an advanced footnote, because prior
         sensitivity is the strongest legitimate objection to canned Bayesian
-        analysis, and a package that reports it by default converts that
-        objection into a scheduled lecture. No frequentist package has an
-        equivalent -- which is not because frequentist methods have no
-        assumptions, only because theirs are not parameters you can vary.
+        analysis, and a table that varies the prior answers it with evidence
+        rather than argument. No frequentist package has an equivalent --
+        which is not because frequentist methods have no assumptions, only
+        because theirs are not parameters you can vary.
 
         Parameters
         ----------
@@ -1408,16 +1372,44 @@ class Result:
 
         Returns
         -------
-        _Report
-            A table of the interval, the direction probability, and the Bayes
-            factor under each prior, plus a verdict on whether the conclusion
-            survived.
+        pandas.DataFrame
+            One row per prior, indexed by the prior's name: the interval, the
+            direction probability, and the Bayes factor. ``attrs["verdict"]``
+            says whether the conclusion survived, as
+            :meth:`sensitivity_verdict` does.
 
         Raises
         ------
         NotImplementedError
             If this analysis cannot be refit under a different prior.
         """
+        rows, probs, bounds, bfs = self._sensitivity_runs(priors)
+        verdict = self._sensitivity_verdict(probs, bounds, bfs)
+        frame = _table(rows, index="prior", notes=_paragraphs(verdict))
+        frame.attrs["verdict"] = " ".join(frame.attrs["notes"])
+        frame.attrs["quantity"] = self.quantity
+        frame.attrs["unit"] = self.unit
+        return frame
+
+    @as_text
+    def sensitivity_verdict(self, priors: Sequence[Any] | None = None) -> str:
+        """Say whether the conclusion survived the priors in :meth:`sensitivity`.
+
+        Parameters
+        ----------
+        priors : sequence, optional
+            Prior specifications to try, as for :meth:`sensitivity`.
+
+        Returns
+        -------
+        Text
+            The verdict on the estimate, then what the Bayes factor did.
+        """
+        rows, probs, bounds, bfs = self._sensitivity_runs(priors)
+        return "\n".join(self._sensitivity_verdict(probs, bounds, bfs))
+
+    def _sensitivity_runs(self, priors):
+        """Refit under each prior; return the rows and what the verdict needs."""
         if self._refit is None or (priors is None and not self.prior_ladder):
             raise NotImplementedError(
                 self.no_sensitivity_reason
@@ -1427,48 +1419,32 @@ class Result:
         specs = list(priors) if priors is not None else list(self.prior_ladder)
         if not specs:
             raise ValueError("no priors to compare.")
-
-        lines = ["HOW MUCH DOES THE PRIOR MATTER?"]
-        lines += _wrap(self.quantity, prefix="quantity: ")
-        if self.unit:
-            lines += [f"interval in {self.unit}"]
-        refits = [(spec, self._refit(spec)) for spec in specs]
-        labels = [getattr(res.prior, "label", str(spec)) for spec, res in refits]
-        width = max(30, min(44, max(len(label) for label in labels) + 2))
-        lines += [
-            "",
-            f"{'prior':<{width}}{'95% interval':<21}{'P(dir)':>9}{'BF10':>12}",
-            "-" * (width + 42),
-        ]
         probs, bounds, bfs, rows = [], [], [], []
-        for spec, res in refits:
+        for spec in specs:
+            res = self._refit(spec)
             lo, hi = res.interval()
             signed = res.probability(">", res.direction_reference)
-            shown = max(signed, 1.0 - signed) if self.is_comparison else signed
             probs.append(signed)
             bounds.append((lo, hi))
-            label = getattr(res.prior, "label", str(spec))
-            span = res._fmt_range(lo, hi).removesuffix(self.unit).strip()
             try:
                 factor = res.bayes_factor()
-                bf10 = factor.bf10
+                bf10, log_bf10 = factor.bf10, float(factor.log_bf10)
                 bfs.append(factor.log_bf10)
-                bf = _format_bf(factor.log_bf10)
             except NotImplementedError:
-                bf10, bf = float("nan"), "n/a"
-            lines += [f"{label[: width - 1]:<{width}}{span:<21}{shown:>9.3f}{bf:>12}"]
+                bf10 = log_bf10 = float("nan")
             rows.append(
                 {
-                    "prior": label,
+                    "prior": getattr(res.prior, "label", str(spec)),
                     "interval_low": lo,
                     "interval_high": hi,
-                    "probability_of_direction": shown,
+                    "probability_of_direction": (
+                        max(signed, 1.0 - signed) if self.is_comparison else signed
+                    ),
                     "bf10": bf10,
+                    "log_bf10": log_bf10,
                 }
             )
-
-        lines += [""] + self._sensitivity_verdict(probs, bounds, bfs)
-        return Table("\n".join(lines), rows)
+        return rows, probs, bounds, bfs
 
     def _bayes_factor_verdict(self, log_bfs, interval_moved: bool = False) -> list[str]:
         """Say how the Bayes factor moved over the priors tried, if it could.
@@ -1933,9 +1909,9 @@ class Result:
         """
         row = self.to_dict(level=level)
         row["interval_kind"] = "hdi"
-        return _data_frame([row])
+        return _table([row])
 
-    def effect_size(self, level: float = 0.95) -> Table:
+    def effect_size(self, level: float = 0.95):
         """Report standardized effect sizes, each with a credible interval.
 
         What it reports depends on the analysis: the standardized difference
@@ -1950,8 +1926,9 @@ class Result:
 
         Returns
         -------
-        Table
-            One row per effect size; ``.to_frame()`` for a data frame.
+        pandas.DataFrame
+            One row per effect size, indexed by its name, with what to read
+            it by in ``attrs["notes"]``.
 
         Raises
         ------
@@ -1964,37 +1941,28 @@ class Result:
                 or f"{self.analysis or 'this analysis'} reports no effect size "
                 "beyond its headline quantity, which already is one."
             )
-        pct = f"{level:.0%}"
-        lines = [
-            "EFFECT SIZES",
-            "",
-            f"{'effect':<44}{'estimate':>10}{pct + ' interval':>20}",
-            "-" * 74,
-        ]
         rows = []
         for name, draws in self._effects():
             draws = np.asarray(draws, dtype=float)
             draws = draws[np.isfinite(draws)]
             lo, hi = intervals.hdi_from_draws(draws, level)
-            middle = float(np.median(draws))
-            d = _decimals_for([lo, middle, hi])
-            span = f"{_fixed(lo, d)} to {_fixed(hi, d)}"
-            lines.append(f"{name[:43]:<44}{_fixed(middle, d):>10}{span:>20}")
             rows.append(
                 {
                     "effect": name,
-                    "estimate": middle,
+                    "estimate": float(np.median(draws)),
                     "interval_low": lo,
                     "interval_high": hi,
                     "interval_level": level,
                 }
             )
-        lines += [""] + _wrap(
-            "Medians and highest-density intervals of the posterior, from the "
-            "same model as the headline.",
-            prefix="Note: ",
+        return _table(
+            rows,
+            index="effect",
+            notes=[
+                "Medians and highest-density intervals of the posterior, from the "
+                "same model as the headline."
+            ],
         )
-        return Table("\n".join(lines), rows)
 
     def report(
         self, level: float = 0.95, kind: str = "hdi", bayes_factor: bool = False

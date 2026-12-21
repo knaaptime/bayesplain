@@ -628,14 +628,12 @@ def _estimate_rate_by(
     result.pooling = None
     result.group_names = names
     result.groups = unit_table(
-        "EACH UNIT",
         names,
         rows_per,
         lambda level: rate_quantiles(
             totals_y, totals_t, resolved.shape, resolved.exposure, level
         ),
         None,
-        1.0,
         "Rates per unit of exposure, with exact equal-tailed intervals; n is "
         "the number of rows for each unit.",
     )

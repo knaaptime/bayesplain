@@ -47,14 +47,9 @@ from .core import hierarchical, normal_t
 from .core import weights as weights_core
 from .result import (
     Result,
-    Table,
-    _decimals_for,
-    _fixed,
-    _format_bf,
-    _label_width,
     _missing_note,
+    _table,
     _weighting_note,
-    _wrap,
 )
 
 __all__ = ["compare_groups"]
@@ -412,7 +407,7 @@ UNPOOLED_PAIRS_NOTE = (
 def _make_pairwise(result):
     """Build the ``.pairwise()`` method bound to this result."""
 
-    def pairwise(level: float = 0.95, only=None, rope=None) -> Table:
+    def pairwise(level: float = 0.95, only=None, rope=None):
         """Compare every pair of groups, or only the pairs that matter.
 
         Parameters
@@ -431,10 +426,12 @@ def _make_pairwise(result):
 
         Returns
         -------
-        Table
-            A table with, for each pair, the estimated difference, its credible
-            interval, the probability that the first group is higher, and a
-            JZS Bayes factor for that pair.
+        pandas.DataFrame
+            One row per pair, indexed by ``"first − second"``: the estimated
+            difference, its credible interval, the probability that the first
+            group is higher, and a JZS Bayes factor for that pair, with
+            ``rope_verdict`` when ``rope=`` is given. ``attrs["notes"]`` says
+            how to read them.
         """
         from .core import normal_t as nt
 
@@ -455,55 +452,15 @@ def _make_pairwise(result):
                         f"unknown group {name!r}; available: {', '.join(names)}."
                     )
 
-        pct = f"{level:.0%}"
-        width = _label_width([f"{a} − {b}" for a, b in pairs])
         index = {name: i for i, name in enumerate(names)}
-        rows = {}
+        rows = []
         for a, b in pairs:
             diff = result.group_draws[a] - result.group_draws[b]
             lo, hi = np.quantile(diff, [(1 - level) / 2, 1 - (1 - level) / 2])
-            prob = float((diff > 0).mean())
-            rows[(a, b)] = {
-                "first": a,
-                "second": b,
-                "difference": float(np.median(diff)),
-                "interval_low": float(lo),
-                "interval_high": float(hi),
-                "interval_level": level,
-                "probability_first_higher": prob,
-            }
-        values = [
-            v
-            for r in rows.values()
-            for v in (r["difference"], r["interval_low"], r["interval_high"])
-        ]
-        d = _decimals_for(values)
-        spans = {
-            key: f"{_fixed(r['interval_low'], d)} to {_fixed(r['interval_high'], d)}"
-            for key, r in rows.items()
-        }
-        span_width = max(22, *(len(v) + 2 for v in spans.values()))
-        lines = [
-            "PAIRWISE COMPARISONS"
-            + (" (partially pooled)" if result.pooling is not None else ""),
-            "",
-            f"{'comparison':<{width}}{'difference':<12}"
-            f"{pct + ' interval':<{span_width}}{'P(1st>2nd)':>11}",
-            "-" * (width + 12 + span_width + 11),
-        ]
-        for (a, b), r in rows.items():
-            lines.append(
-                f"{f'{a} − {b}':<{width}}{_fixed(r['difference'], d):<12}"
-                f"{spans[(a, b)]:<{span_width}}{r['probability_first_higher']:>11.3f}"
-            )
-
-        # Per-pair Bayes factors, which are the validated two-sample JZS
-        # integral rather than an omnibus number this package does not compute.
-        lines += ["", f"{'comparison':<{width}}{'BF10 (JZS)':>12}   verdict"]
-        lines += ["-" * (width + 46)]
-        for a, b in pairs:
             i, j = index[a], index[b]
             n1, n2 = float(result.group_sizes[i]), float(result.group_sizes[j])
+            # The validated two-sample JZS integral for each pair, rather than
+            # an omnibus number this package does not compute.
             twin = _two_sample_t(
                 result.group_means[i],
                 result.group_sds[i],
@@ -516,43 +473,50 @@ def _make_pairwise(result):
                 twin, n_effective=n1 * n2 / (n1 + n2), df=n1 + n2 - 2
             )
             with np.errstate(over="ignore", under="ignore"):
-                bf = np.exp(log_bf)
-            verdict = (
-                "favors a difference"
-                if log_bf > np.log(3)
-                else ("favors no difference" if log_bf < -np.log(3) else "inconclusive")
-            )
-            lines.append(f"{f'{a} − {b}':<{width}}{_format_bf(log_bf):>12}   {verdict}")
-            rows[(a, b)]["bf10"] = float(bf)
-
-        if rope is not None:
-            low, high = sorted(float(v) for v in rope)
-            lines += ["", f"AGAINST A ROPE OF {low:g} TO {high:g}", "-" * 76]
-            for a, b in pairs:
-                diff = result.group_draws[a] - result.group_draws[b]
-                lo, hi = np.quantile(diff, [(1 - level) / 2, 1 - (1 - level) / 2])
+                bf = float(np.exp(log_bf))
+            row = {
+                "comparison": f"{a} − {b}",
+                "first": a,
+                "second": b,
+                "difference": float(np.median(diff)),
+                "interval_low": float(lo),
+                "interval_high": float(hi),
+                "interval_level": level,
+                "probability_first_higher": float((diff > 0).mean()),
+                "bf10": bf,
+                "log_bf10": float(log_bf),
+                "bf_verdict": (
+                    "favors a difference"
+                    if log_bf > np.log(3)
+                    else (
+                        "favors no difference"
+                        if log_bf < -np.log(3)
+                        else "inconclusive"
+                    )
+                ),
+            }
+            if rope is not None:
+                low, high = sorted(float(v) for v in rope)
                 if lo >= low and hi <= high:
-                    verdict = "practically equivalent"
+                    row["rope_verdict"] = "practically equivalent"
                 elif hi < low or lo > high:
-                    verdict = "practically different"
+                    row["rope_verdict"] = "practically different"
                 else:
-                    verdict = "too uncertain to call"
-                lines.append(f"{f'{a} − {b}':<{width}}{verdict}")
-                rows[(a, b)]["rope_verdict"] = verdict
-
-        lines += [""]
-        lines += _wrap(
-            POOLED_PAIRS_NOTE if result.pooling is not None else UNPOOLED_PAIRS_NOTE,
-            prefix="Note: ",
+                    row["rope_verdict"] = "too uncertain to call"
+            rows.append(row)
+        return _table(
+            rows,
+            index="comparison",
+            notes=[
+                POOLED_PAIRS_NOTE
+                if result.pooling is not None
+                else UNPOOLED_PAIRS_NOTE,
+                "The Bayes factors use each pair's own data, not the pooled "
+                "estimates. They are an approximation when two groups' spreads "
+                "differ: the formula assumes one shared spread and is given "
+                "Welch's t.",
+            ],
         )
-        lines += _wrap(
-            "the Bayes factors use each pair's own data, not the pooled "
-            "estimates. They are an approximation when two groups' spreads "
-            "differ: the formula assumes one shared spread and is given "
-            "Welch's t.",
-            prefix="Also: ",
-        )
-        return Table("\n".join(lines), rows.values())
 
     return pairwise
 
@@ -560,7 +524,7 @@ def _make_pairwise(result):
 def _make_groups_table(result, scale: float = 1.0, counts=None):
     """Build the ``.groups()`` method: each group's own estimate."""
 
-    def groups(level: float = 0.95) -> Table:
+    def groups(level: float = 0.95):
         """Each group's estimate, with its credible interval.
 
         Parameters
@@ -570,34 +534,19 @@ def _make_groups_table(result, scale: float = 1.0, counts=None):
 
         Returns
         -------
-        Table
-            One row per group, partially pooled if the analysis was;
-            ``.to_frame()`` for a data frame.
+        pandas.DataFrame
+            One row per group, indexed by its name, partially pooled if the
+            analysis was, with ``weight`` the share of its own estimate each
+            group keeps.
         """
         tail = (1.0 - level) / 2.0
-        pct = f"{level:.0%}"
         pooled = result.pooling is not None
         sizes = counts if counts is not None else result.group_sizes
-        has_n = sizes is not None
-        lines = [
-            "EACH GROUP" + (" (partially pooled)" if pooled else ""),
-            "",
-            f"{'group':<26}"
-            + (f"{'n':>8}" if has_n else "")
-            + f"{'estimate':>12}{pct + ' interval':>26}"
-            + (f"{'weight':>8}" if pooled else ""),
-            "-" * (64 + 8 * has_n + 8 * pooled),
-        ]
         rows = []
-        quantiles = [
-            np.quantile(result.group_draws[name], [tail, 0.5, 1.0 - tail])
-            for name in result.group_names
-        ]
-        d = _decimals_for([v * scale for q in quantiles for v in q])
         for i, name in enumerate(result.group_names):
-            lo, mid, hi = quantiles[i]
+            lo, mid, hi = np.quantile(result.group_draws[name], [tail, 0.5, 1.0 - tail])
             row = {"group": name}
-            if has_n:
+            if sizes is not None:
                 row["n"] = float(sizes[i])
             row.update(
                 estimate=float(mid),
@@ -605,26 +554,18 @@ def _make_groups_table(result, scale: float = 1.0, counts=None):
                 interval_high=float(hi),
                 interval_level=level,
             )
-            line = (
-                f"{name[:25]:<26}"
-                + (f"{sizes[i]:>8,.0f}" if has_n else "")
-                + f"{_fixed(mid * scale, d):>12}"
-                + f"{f'{_fixed(lo * scale, d)} to {_fixed(hi * scale, d)}':>26}"
-            )
             if pooled:
                 row["weight"] = float(result.pooling["weights"][i])
-                line += f"{row['weight']:>8.2f}"
             rows.append(row)
-            lines.append(line)
+        notes = ["Medians and equal-tailed intervals."]
         if scale == 100.0:
-            lines += ["", "Estimates are percentages."]
+            notes.append("Estimates are proportions; multiply by 100 for percentages.")
         if pooled:
-            lines += [""] + _wrap(
+            notes.append(
                 "weight is the share of its own estimate each group keeps; the "
-                "rest comes from the overall average.",
-                prefix="Note: ",
+                "rest comes from the overall average."
             )
-        return Table("\n".join(lines), rows)
+        return _table(rows, index="group", notes=notes)
 
     return groups
 
