@@ -266,11 +266,6 @@ def crosstab(rows, columns, row_name=None, column_name=None, weights=None):
     """
     rows = np.asarray(rows, dtype=object).ravel()
     columns = np.asarray(columns, dtype=object).ravel()
-    if rows.size != columns.size:
-        raise ValueError(
-            f"there are {columns.size} outcomes but {rows.size} group labels; "
-            "they must line up one to one."
-        )
     keep = _present(rows) & _present(columns)
     if weights is None:
         w = np.ones(rows.size)
@@ -307,11 +302,6 @@ def binary_by(values, keys, name: str | None = None):
     """
     values = np.asarray(values, dtype=object).ravel()
     keys = np.asarray(keys, dtype=object).ravel()
-    if values.size != keys.size:
-        raise ValueError(
-            f"there are {values.size} outcomes but {keys.size} group labels; "
-            "they must line up one to one."
-        )
     keep = _present(values) & _present(keys)
     outcomes = binary(values[keep])
     keys = keys[keep]

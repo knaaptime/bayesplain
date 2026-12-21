@@ -127,3 +127,14 @@ def test_options_are_keyword_only():
         bp.estimate_proportion(34, 220, "skeptical")
     with pytest.raises(TypeError):
         bp.compare_means([1.0, 2, 3], [2.0, 3, 4], "reference")
+
+
+def test_several_groups_note_what_was_dropped():
+    res = bp.compare_proportions("yes", by="g3", data=FRAME)
+    assert res.n_dropped == 3
+    assert any("dropped" in note for note in res.notes)
+
+
+def test_rate_threshold_must_be_positive():
+    with pytest.raises(ValueError, match="threshold must be a positive rate"):
+        bp.estimate_rate(14, exposure=4, threshold=-1)

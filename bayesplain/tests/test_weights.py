@@ -181,3 +181,44 @@ def test_weighted_intervals_cover_the_population():
         hits_mean += lo <= 50 <= hi
     assert 0.92 <= hits_share / reps <= 0.98
     assert 0.92 <= hits_mean / reps <= 0.98
+
+
+def test_forecast_research_summary_and_html():
+    forecast = bp.estimate_mean([31.0, 28, 35, 30, 33, 29, 34]).predict()
+    text = forecast.summary().text
+    assert "frequentist interval" in text and "Read:" not in text
+    assert "<caption" in forecast._repr_html_()
+    bp.set_style("teaching")
+    try:
+        assert forecast._repr_html_() is None
+    finally:
+        bp.set_style("research")
+
+
+def test_core_weight_checks():
+    with pytest.raises(ValueError, match="no weights"):
+        W.validate_weights([])
+    with pytest.raises(ValueError, match="finite"):
+        W.validate_weights([1.0, np.nan])
+    with pytest.raises(ValueError, match="outcomes but"):
+        W.weighted_share([True, False], [1.0])
+    with pytest.raises(ValueError, match="values but"):
+        W.weighted_mean_sd([1.0, 2.0], [1.0])
+
+
+def test_groups_from_three_aligned_arrays():
+    x, g, w = FRAME["value"].to_numpy(), FRAME["g3"].to_numpy(), FRAME["w"].to_numpy()
+    res = bp.compare_groups(x, by=g, weights=w)
+    framed = bp.compare_groups("value", by="g3", weights="w", data=FRAME)
+    assert res.n_effective == pytest.approx(framed.n_effective)
+    with pytest.raises(ValueError, match="one row per case"):
+        bp.compare_groups(
+            {"a": [1.0, 2], "b": [2.0, 3], "c": [3.0, 4]}, weights=[1] * 6
+        )
+
+
+def test_weighted_categories_follow_labels():
+    res = bp.categories("kind", weights="w", data=FRAME, labels=["z", "y", "x"])
+    assert list(res.shares_table) == ["z", "y", "x"]
+    with pytest.raises(ValueError, match="not in labels"):
+        bp.categories("kind", weights="w", data=FRAME, labels=["x", "y"])
