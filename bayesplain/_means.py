@@ -1254,14 +1254,12 @@ def _estimate_mean_by(
     result.pooling = pooling
     result.group_names = names
     result.groups = unit_table(
-        "EACH UNIT" + (" (partially pooled)" if pooling is not None else ""),
         names,
         sizes,
         lambda level: mean_quantiles(
             sizes, means, sds, pooling, level, lambda: make_rng(seed)
         ),
         None if pooling is None else pooling["weights"],
-        1.0,
         "Equal-tailed intervals"
         + (", from 10,000 draws per unit." if pooling is not None else "; exact."),
     )

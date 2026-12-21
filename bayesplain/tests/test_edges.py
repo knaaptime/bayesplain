@@ -114,13 +114,12 @@ class TestPooledModelsRefuseBadInput:
 class TestSensitivityVerdicts:
     def test_several_rates_have_no_bayes_factor_to_show(self):
         res = bp.compare_proportions([10, 20, 15], [100, 120, 90])
-        text = str(res.sensitivity())
-        assert "n/a" in text
-        assert "Bayes factor" not in text.split("Verdict:")[1]
+        assert res.sensitivity()["bf10"].isna().all()
+        assert "Bayes factor" not in str(res.sensitivity_verdict())
 
     def test_cramers_v_sensitivity_says_the_prior_does_not_reach_it(self):
         table = [[20, 15, 10], [12, 18, 25], [8, 14, 30]]
-        text = " ".join(str(bp.contingency(table).sensitivity()).split())
+        text = " ".join(str(bp.contingency(table).sensitivity_verdict()).split())
         assert "these priors do not enter the interval" in text
 
     @pytest.mark.parametrize(

@@ -150,9 +150,11 @@ class TestBayesFactor:
     def test_sensitivity_varies_a_prior_that_reaches_the_interval(self):
         rng = np.random.default_rng(8)
         x, y = rng.normal(0, 1, 15), rng.normal(0.6, 1, 15)
-        text = " ".join(str(bp.compare_means(x, y).sensitivity()).split())
-        assert "skeptical — Normal(0," in text
-        assert "these rows do not vary" in text
+        res = bp.compare_means(x, y)
+        assert any("skeptical — Normal(0," in p for p in res.sensitivity().index)
+        assert "these rows do not vary" in " ".join(
+            str(res.sensitivity_verdict()).split()
+        )
 
     def test_informed_prior_matches_brute_force_integration(self):
         # The posterior under a normal prior, against direct quadrature of
@@ -334,8 +336,8 @@ class TestPaired:
             bp.compare_means(*retiming, paired=True, equal_var=True)
 
     def test_sensitivity_refits_the_paired_model(self, retiming):
-        report = str(bp.compare_means(*retiming, paired=True).sensitivity())
-        assert "within-pair" in report
+        sens = bp.compare_means(*retiming, paired=True).sensitivity()
+        assert "within-pair" in sens.attrs["quantity"]
 
 
 @pytest.fixture(scope="module")

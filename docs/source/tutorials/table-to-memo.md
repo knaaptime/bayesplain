@@ -61,7 +61,7 @@ brick, by about \$36,000.
 
 ```{code-cell} ipython3
 pairs = res.pairwise(only=[("Stucco", "Shingle Wood"), ("Siding", "Brick")])
-pairs.to_frame()[["first", "second", "difference", "interval_low", "interval_high"]]
+pairs[["difference", "interval_low", "interval_high"]]
 ```
 
 ## Write the memo

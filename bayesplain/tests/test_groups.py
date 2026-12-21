@@ -178,23 +178,22 @@ class TestPairwise:
             bp.compare_groups(districts).pairwise(only=[("South", "Nowhere")])
 
     def test_reports_bayes_factors_per_pair(self, districts):
-        text = str(bp.compare_groups(districts).pairwise())
-        assert "BF10 (JZS)" in text
+        pairs = bp.compare_groups(districts).pairwise()
+        assert {"bf10", "log_bf10", "bf_verdict"} <= set(pairs)
 
     def test_rope_adds_practical_verdicts(self, districts):
-        text = str(bp.compare_groups(districts).pairwise(rope=(-1.0, 1.0)))
-        assert "AGAINST A ROPE" in text
-        assert "practically" in text
+        pairs = bp.compare_groups(districts).pairwise(rope=(-1.0, 1.0))
+        assert pairs["rope_verdict"].str.contains("practically|uncertain").all()
 
     def test_unpooled_pairs_warn_about_picking_the_largest(self, districts):
-        text = " ".join(str(bp.compare_groups(districts).pairwise()).split())
+        text = " ".join(bp.compare_groups(districts).pairwise().attrs["notes"])
         assert "not pooled" in text
         assert "rerun with pool=True" in text
         assert "needed" not in text
 
     def test_pooled_pairs_need_no_correction(self, districts):
         res = bp.compare_groups(districts, pool=True)
-        text = " ".join(str(res.pairwise()).split())
+        text = " ".join(res.pairwise().attrs["notes"])
         assert "No multiple-comparisons correction is applied or needed" in text
 
 
@@ -240,7 +239,7 @@ class TestDatasets:
     def test_describe_covers_every_dataset(self):
         for name in bp.datasets.available():
             assert name in bp.datasets.describe(name)
-        assert all(n in bp.datasets.describe() for n in bp.datasets.available())
+        assert list(bp.datasets.describe().index) == bp.datasets.available()
 
     @pytest.mark.pedagogy
     def test_collisions_supports_the_two_group_comparison(self):

@@ -30,19 +30,20 @@ CASES = pd.DataFrame(
 
 
 def test_counts_and_cases_give_the_same_units():
-    from_counts = (
-        bp.estimate_proportion(SUCCESSES, TRIALS, by=UNITS).groups().to_frame()
-    )
-    from_cases = (
-        bp.estimate_proportion("yes", by="unit", data=CASES).groups().to_frame()
-    )
+    from_counts = bp.estimate_proportion(SUCCESSES, TRIALS, by=UNITS).groups()
+    from_cases = bp.estimate_proportion("yes", by="unit", data=CASES).groups()
     assert from_counts["estimate"].to_numpy() == pytest.approx(
         from_cases["estimate"].to_numpy()
     )
 
 
 def test_unpooled_units_are_exact_betas():
-    rows = bp.estimate_proportion(SUCCESSES, TRIALS, by=UNITS).groups().rows
+    rows = (
+        bp.estimate_proportion(SUCCESSES, TRIALS, by=UNITS)
+        .groups()
+        .reset_index()
+        .to_dict("records")
+    )
     for row, x, n in zip(rows, SUCCESSES, TRIALS):
         assert row["estimate"] == pytest.approx(stats.beta.median(1 + x, 1 + n - x))
         assert row["interval_low"] == pytest.approx(
@@ -62,7 +63,7 @@ def test_headline_is_the_rate_over_all_units():
 def test_pooled_units_match_the_pooled_comparison():
     units = bp.estimate_proportion(SUCCESSES, TRIALS, by=UNITS, pool=True)
     compare = bp.compare_proportions(SUCCESSES, TRIALS, labels=UNITS, pool=True)
-    a, b = units.groups().to_frame(), compare.groups().to_frame()
+    a, b = units.groups(), compare.groups()
     assert a["estimate"].to_numpy() == pytest.approx(
         b["estimate"].to_numpy(), abs=0.003
     )
@@ -75,7 +76,7 @@ def test_pooled_units_match_the_pooled_comparison():
 def test_pooled_averages_match_the_pooled_group_comparison():
     units = bp.estimate_mean("value", by="unit", pool=True, data=CASES)
     compare = bp.compare_groups("value", by="unit", pool=True, data=CASES)
-    a, b = units.groups().to_frame(), compare.groups().to_frame()
+    a, b = units.groups(), compare.groups()
     assert a["estimate"].to_numpy() == pytest.approx(b["estimate"].to_numpy(), abs=0.05)
     assert a["interval_low"].to_numpy() == pytest.approx(
         b["interval_low"].to_numpy(), abs=0.1
@@ -83,7 +84,12 @@ def test_pooled_averages_match_the_pooled_group_comparison():
 
 
 def test_unpooled_averages_are_exact_t():
-    rows = bp.estimate_mean("value", by="unit", data=CASES).groups().rows
+    rows = (
+        bp.estimate_mean("value", by="unit", data=CASES)
+        .groups()
+        .reset_index()
+        .to_dict("records")
+    )
     first = CASES.loc[CASES.unit == rows[0]["unit"], "value"].to_numpy()
     lo = stats.t.ppf(
         0.025, first.size - 1, first.mean(), first.std(ddof=1) / np.sqrt(first.size)
@@ -95,7 +101,7 @@ def test_rates_per_unit_are_exact_gammas():
     res = bp.estimate_rate(
         "events", exposure="years", by="unit", threshold=2, data=CASES
     )
-    rows = res.groups().rows
+    rows = res.groups().reset_index().to_dict("records")
     first = CASES[CASES.unit == rows[0]["unit"]]
     shape, exposure = 0.5, 0.0  # the Jeffreys default
     y, t = first.events.sum(), first.years.sum()
@@ -110,8 +116,8 @@ def test_table_prints_the_first_units_and_counts_the_rest():
     out = bp.estimate_proportion(
         np.full(k, 5), n, by=[f"u{i}" for i in range(k)]
     ).groups()
-    assert "... and 15 more" in str(out)
-    assert len(out.rows) == k
+    assert len(out) == k
+    assert out.index.name == "unit"
 
 
 def test_missing_rows_are_dropped():
@@ -187,6 +193,6 @@ def test_rates_per_unit_take_a_number_for_exposure():
     res = bp.estimate_rate(
         [1, 2, 3, 4], exposure=2.0, by=["a", "a", "b", "b"], threshold=1
     )
-    rows = res.groups().rows
+    rows = res.groups().reset_index().to_dict("records")
     assert [r["unit"] for r in rows] == ["a", "b"]
     assert rows[0]["n"] == 2

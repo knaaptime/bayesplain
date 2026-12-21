@@ -32,10 +32,10 @@ classifiers = [
 ]
 requires-python = ">=3.10"
 
-# Deliberately minimal: no sampler anywhere in the required chain, so that
-# `pip install bayesplain` in a Colab cell finishes in seconds with no
-# compiler, no MCMC backend, and no convergence warnings, ever.
-dependencies = ["numpy", "scipy"]
+# No sampler anywhere in the required chain, so that `pip install bayesplain`
+# finishes in seconds with no compiler, no MCMC backend, and no convergence
+# warnings, ever. pandas is required because every table is a data frame.
+dependencies = ["numpy", "scipy", "pandas"]
 
 [project.urls]
 Home = "https://github.com/knaaptime/bayesplain"
@@ -43,8 +43,9 @@ Repository = "https://github.com/knaaptime/bayesplain"
 
 [project.optional-dependencies]
 plot = ["matplotlib"]
-data = ["pandas"]
-tests = ["pytest", "pytest-cov", "pytest-xdist", "matplotlib", "pandas"]
+# Kept so that `bayesplain[data]` still resolves; pandas is now required.
+data = []
+tests = ["pytest", "pytest-cov", "pytest-xdist", "matplotlib"]
 # Cross-validation against independent implementations of the same integrals.
 validate = ["pingouin"]
 docs = [
@@ -56,7 +57,6 @@ docs = [
     "numpydoc",
     "ipykernel",
     "matplotlib",
-    "pandas",
     "packaging",
 ]
 

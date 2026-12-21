@@ -41,7 +41,7 @@ State the prior you used and how much it mattered. One sentence from the
 sensitivity table is enough:
 
 ```{code-cell} ipython3
-res.sensitivity().to_frame()
+res.sensitivity()
 ```
 
 > The estimate was robust to the prior: across four priors from Beta(0.5, 0.5)
@@ -51,7 +51,7 @@ res.sensitivity().to_frame()
 ## Effect sizes
 
 ```{code-cell} ipython3
-res.effect_size().to_frame()
+res.effect_size()
 ```
 
 ## A table of several results

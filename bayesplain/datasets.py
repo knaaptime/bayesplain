@@ -6,11 +6,8 @@ month a city reorganises its open-data portal, and a class that spends its
 first twenty minutes on data wrangling never gets to the statistics. These are
 small, tidy, and permanent.
 
-They are also real. Every one is an extract of a public dataset that the
-accompanying course already uses, cleaned but not invented, so the numbers a
-student reports are numbers about an actual place.
-
-Loading requires pandas (``pip install bayesplain[data]``).
+They are also real: every one is an extract of a public dataset, cleaned but
+not invented, so the numbers they give are numbers about an actual place.
 
 Examples
 --------
@@ -25,7 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from ._text import as_text
+from ._text import Text
 
 __all__ = [
     "available",
@@ -221,24 +218,34 @@ def available() -> list[str]:
     return sorted(DATASETS)
 
 
-@as_text
-def describe(name: str | None = None) -> str:
+def describe(name: str | None = None):
     """Explain what a dataset holds and which analyses it suits.
 
     Parameters
     ----------
     name : str, optional
-        Dataset name. ``None`` gives a one-line summary of each.
+        Dataset name. ``None`` lists every dataset.
 
     Returns
     -------
-    str
-        Printable description.
+    Text or pandas.DataFrame
+        The full description of one dataset; for ``None``, one row per
+        dataset, indexed by name, with its size, summary, and source.
     """
     if name is None:
-        return "\n".join(
-            f"{info.name:<16} {info.rows:>6,} rows   {info.summary}"
-            for info in (DATASETS[k] for k in available())
+        from .result import _table
+
+        return _table(
+            [
+                {
+                    "dataset": info.name,
+                    "rows": info.rows,
+                    "summary": info.summary,
+                    "source": info.source,
+                }
+                for info in (DATASETS[k] for k in available())
+            ],
+            index="dataset",
         )
     info = _lookup(name)
     lines = [
@@ -255,7 +262,7 @@ def describe(name: str | None = None) -> str:
     lines += [f"  {col:<{width}}  {desc}" for col, desc in info.columns.items()]
     lines += ["", "Good for", "--------"]
     lines += [f"  - {item}" for item in info.good_for]
-    return "\n".join(lines)
+    return Text("\n".join(lines))
 
 
 def _lookup(name: str) -> DatasetInfo:
@@ -282,19 +289,12 @@ def load(name: str):
 
     Raises
     ------
-    ImportError
-        If pandas is not installed.
     ValueError
         If the name is not recognized.
     """
+    import pandas as pd
+
     info = _lookup(name)
-    try:
-        import pandas as pd
-    except ImportError as err:  # pragma: no cover - environment dependent
-        raise ImportError(
-            "loading the bundled datasets needs pandas. Install it with "
-            "`pip install bayesplain[data]`."
-        ) from err
 
     path = _DATA_DIR / f"{info.name}.csv.gz"
     if not path.exists():  # pragma: no cover - packaging failure

@@ -38,7 +38,7 @@ from ._frame import (
 )
 from .core import dirichlet_multinomial as dm
 from .core import weights as weights_core
-from .result import Result, Table, _missing_note, _weighting_note, _wrap
+from .result import Result, _missing_note, _table, _weighting_note
 
 __all__ = ["categories", "SMALL_EFFECT_W"]
 
@@ -409,41 +409,37 @@ def _shares_table(names, counts, shares0, marginals, level: float = 0.95):
 def _make_shares_report(table):
     """Build the ``.shares()`` method bound to this result."""
 
-    def shares() -> Table:
+    def shares():
         """Each category's share, with its interval, against the expected share.
 
         Returns
         -------
-        Table
-            One row per category; ``.to_frame()`` for a data frame.
-            Categories whose interval excludes the expected share are marked.
+        pandas.DataFrame
+            One row per category, indexed by its name, with
+            ``excludes_expected`` true where the 95% interval leaves out the
+            expected share.
         """
-        header = (
-            f"{'category':<18}{'count':>7}{'expected':>10}{'estimate':>10}"
-            f"{'95% interval':>18}{'P(above)':>10}"
+        rows = [
+            {
+                "category": name,
+                **row,
+                "excludes_expected": not (
+                    row["interval_low"] <= row["expected_share"] <= row["interval_high"]
+                ),
+            }
+            for name, row in table.items()
+        ]
+        return _table(
+            rows,
+            index="category",
+            notes=[
+                "probability_above_expected is the probability the category's "
+                "true share is higher than expected. The shares are pulled toward "
+                "the expected ones by an amount learned from the data, which is "
+                "what lets every row be read without a correction for looking at "
+                "several categories."
+            ],
         )
-        lines = ["EACH CATEGORY AGAINST ITS EXPECTED SHARE", "", header, "-" * 74]
-        for name, row in table.items():
-            span = f"{row['interval_low']:.1%} to {row['interval_high']:.1%}"
-            off = (
-                not row["interval_low"] <= row["expected_share"] <= row["interval_high"]
-            )
-            lines.append(
-                f"{name[:17]:<18}{row['observed']:>7,}{row['expected_share']:>10.1%}"
-                f"{row['share_median']:>10.1%}{span:>18}"
-                f"{row['probability_above_expected']:>10.3f}" + ("  *" if off else "")
-            )
-        lines += [""]
-        lines += _wrap(
-            "* the 95% interval excludes the expected share. P(above) is the "
-            "probability the category's true share is higher than expected. "
-            "The shares are pulled toward the expected ones by an amount "
-            "learned from the data, which is what lets every row be read "
-            "without a correction for looking at several categories.",
-            prefix="Note: ",
-        )
-        rows = [{"category": name, **row} for name, row in table.items()]
-        return Table("\n".join(lines), rows)
 
     return shares
 

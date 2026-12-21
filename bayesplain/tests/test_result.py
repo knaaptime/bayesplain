@@ -150,18 +150,18 @@ class TestSensitivity:
 
     def test_reports_that_the_estimate_is_robust_here(self, evictions):
         # 460 observations: any reasonable prior gives the same answer.
-        assert "estimate barely moves" in flat(evictions.sensitivity())
+        assert "estimate barely moves" in flat(evictions.sensitivity_verdict())
 
     def test_says_the_bayes_factor_has_its_own_prior(self, evictions):
         # The rows vary the prior on each rate, which the Bayes factor does not
         # use, so the table says so and names the prior that it does use.
-        text = flat(evictions.sensitivity())
+        text = flat(evictions.sensitivity_verdict())
         assert "own prior, bf_prior=" in text
         assert "Normal(0, 1) on the log odds ratio" in text
 
     def test_small_samples_are_flagged_as_prior_dependent(self):
         res = bp.estimate_proportion(3, 6, threshold=0.5)
-        text = flat(res.sensitivity())
+        text = flat(res.sensitivity_verdict())
         # With a symmetric posterior centered exactly on the reference, the
         # direction probability is 0.5 under every prior -- that is maximum
         # uncertainty, not robustness -- and the interval width moves ~44%.
@@ -210,7 +210,7 @@ class TestSummary:
             assert len(line) <= 78, f"line too wide ({len(line)}): {line!r}"
 
     def test_sensitivity_lines_also_fit(self, evictions):
-        for line in str(evictions.sensitivity()).splitlines():
+        for line in str(evictions.sensitivity_verdict()).splitlines():
             assert len(line) <= 78, f"line too wide ({len(line)}): {line!r}"
 
     def test_reports_monte_carlo_error_when_sampled(self, evictions):
@@ -349,9 +349,10 @@ class TestHugeBayesFactors:
 
         # Whole word: "uninformed" contains the letters.
         assert not re.search(r"\binf\b", str(res.bayes_factor()))
-        table = flat(res.sensitivity())
+        sens = res.sensitivity()
+        assert sens["log_bf10"].min() > 1000
+        table = flat(res.sensitivity_verdict())
         assert not re.search(r"\binf\b", table)
-        assert "e+49" in table
         # The ratio across priors is computed on the log scale, so it is
         # reported even though no single Bayes factor fits in a float.
         assert "moves by a factor of" in table

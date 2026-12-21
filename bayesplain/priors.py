@@ -29,7 +29,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy import stats
 
-from ._text import as_text
+from ._text import Text
 
 __all__ = [
     "BetaPrior",
@@ -763,28 +763,33 @@ def available() -> list[str]:
     return list(PROPORTION_PRIORS)
 
 
-@as_text
-def describe(prior=None) -> str:
-    """Explain in one line what a prior assumes.
+def describe(prior=None):
+    """Explain what a prior assumes, or list every preset.
 
     Parameters
     ----------
     prior : str, tuple, BetaPrior, or None, optional
-        Prior specification. ``None`` describes every preset.
+        Prior specification. ``None`` lists every preset.
 
     Returns
     -------
-    str
-        A single line for a specific prior, or one line per preset.
+    Text or pandas.DataFrame
+        One line for a specific prior; for ``None``, one row per preset,
+        indexed by name, with its Beta parameters and what it assumes.
     """
     if prior is None:
-        return "\n".join(
-            f"{p.name:<12} Beta({p.a:g}, {p.b:g})  {p.rationale}"
-            for p in PROPORTION_PRIORS.values()
+        from .result import _table
+
+        return _table(
+            [
+                {"preset": p.name, "a": p.a, "b": p.b, "assumes": p.rationale}
+                for p in PROPORTION_PRIORS.values()
+            ],
+            index="preset",
         )
     resolved = resolve_proportion(prior)
     rationale = resolved.rationale or f"Beta({resolved.a:g}, {resolved.b:g})"
-    return f"{resolved.name}: {rationale}"
+    return Text(f"{resolved.name}: {rationale}")
 
 
 def resolve_effect_size(prior) -> EffectSizePrior:

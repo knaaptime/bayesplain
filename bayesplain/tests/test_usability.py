@@ -268,8 +268,33 @@ def test_text_displays_as_itself_and_is_still_a_string():
         res.frequentist.claims(),
         res.frequentist.disclaims(),
         res.frequentist.interval_claims(),
-        bp.priors.describe(),
+        bp.priors.describe("skeptical"),
         bp.datasets.describe("collisions"),
     ):
         assert isinstance(text, str)
         assert repr(text) == str(text)
+
+
+@pytest.mark.parametrize("name, result", list(_every_result().items()))
+def test_tables_are_data_frames_with_notes(name, result):
+    pd = pytest.importorskip("pandas")
+    methods = ["effect_size", "sensitivity", "groups", "pairwise", "shares"]
+    for method in methods:
+        if not hasattr(result, method):
+            continue
+        try:
+            table = getattr(result, method)()
+        except NotImplementedError:
+            continue
+        assert isinstance(table, pd.DataFrame), (name, method)
+        assert isinstance(table.attrs.get("notes"), list), (name, method)
+        assert len(table) > 0
+
+
+def test_sensitivity_verdict_matches_the_frame():
+    res = bp.compare_proportions([34, 51], [220, 240])
+    frame = res.sensitivity()
+    assert frame.attrs["verdict"] == " ".join(
+        " ".join(p.split()) for p in frame.attrs["notes"]
+    )
+    assert "barely moves" in str(res.sensitivity_verdict())

@@ -199,9 +199,8 @@ class TestPriors:
         assert strong < weak
 
     def test_describe_returns_text_for_every_preset(self):
-        text = bp.priors.describe()
-        for name in bp.priors.available():
-            assert name in text
+        listing = bp.priors.describe()
+        assert list(listing.index) == bp.priors.available()
 
 
 class TestRatioIntervals:
@@ -242,9 +241,8 @@ class TestSeveralProportions:
 
     def test_pairwise_bayes_factor_matches_two_group_analysis(self, districts):
         two = bp.compare_proportions([34, 12], [220, 30])
-        assert f"{two.bayes_factor().bf10:.3g}" in str(
-            districts.pairwise(only=[("A", "C")])
-        )
+        pairs = districts.pairwise(only=[("A", "C")])
+        assert pairs.loc["A − C", "bf10"] == pytest.approx(two.bayes_factor().bf10)
 
     def test_pooling_pulls_the_small_group_the_furthest(self, districts):
         pooled = bp.compare_proportions(
@@ -433,6 +431,8 @@ class TestTwoRateBayesFactor:
         generous = bp.compare_proportions(
             [10, 20, 15], [100, 120, 90], bf_prior="generous"
         )
-        a = [row["bf10"] for row in modest.pairwise().rows]
-        b = [row["bf10"] for row in generous.pairwise().rows]
+        a = [row["bf10"] for row in modest.pairwise().reset_index().to_dict("records")]
+        b = [
+            row["bf10"] for row in generous.pairwise().reset_index().to_dict("records")
+        ]
         assert all(x != y for x, y in zip(a, b))
