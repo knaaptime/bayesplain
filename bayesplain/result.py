@@ -2090,6 +2090,43 @@ class Result:
             )
         return _Report("\n".join(_wrap(" ".join(sentences))))
 
+    def cite(self) -> _Report:
+        """Return BibTeX for the package and for the methods this result used.
+
+        The package entry names the installed version and the Zenodo DOI
+        that covers every release. The method entries are the papers behind
+        the analysis's Bayes factor, and, when survey weights entered, the
+        effective sample size and the weighted pseudo-posterior.
+
+        Returns
+        -------
+        _Report
+            BibTeX, one entry after another; ``str()`` it into a ``.bib``
+            file.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> text = str(bp.correlation([1, 2, 3, 4, 6], [2, 1, 4, 3, 7]).cite())
+        >>> text.startswith("@software{bayesplain,"), "@article{ly2016," in text
+        (True, True)
+        """
+        from . import __version__
+        from ._citations import PACKAGE_DOI, REFERENCES, references_for
+
+        package = (
+            "@software{bayesplain,\n"
+            "  author  = {Knaap, Elijah},\n"
+            "  title   = {bayesplain},\n"
+            f"  version = {{{__version__}}},\n"
+            "  year    = {2026},\n"
+            f"  doi     = {{{PACKAGE_DOI}}},\n"
+            "  url     = {https://github.com/knaaptime/bayesplain},\n"
+            "}"
+        )
+        keys = references_for(self.analysis, weighted=self.n_effective is not None)
+        return _Report("\n\n".join([package, *(REFERENCES[k] for k in keys)]))
+
     # -- plotting ----------------------------------------------------------
 
     def plot_kinds(self) -> list[str]:

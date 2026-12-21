@@ -110,6 +110,57 @@ class TestContingencyBayesFactorPrior:
         assert "'jeffreys', 'gentle', and 'skeptical'" in text
 
 
+class TestCite:
+    def test_package_entry_names_the_version_and_doi(self):
+        text = str(bp.estimate_proportion(34, 220).cite())
+        assert text.startswith("@software{bayesplain,")
+        assert bp.__version__ in text and "10.5281/zenodo.22801019" in text
+        assert text.count("@") == 1
+
+    @pytest.mark.parametrize(
+        "res, keys",
+        [
+            (lambda: bp.contingency([[30, 18], [14, 32]]), ["gunel1974", "jamil2017"]),
+            (
+                lambda: bp.compare_proportions([34, 51], [220, 240]),
+                ["kass1992", "gronau2021"],
+            ),
+            (
+                lambda: bp.regression([1, 2, 3, 4, 6], [2, 1, 4, 3, 7]),
+                ["liang2008", "rouder2012"],
+            ),
+            (
+                lambda: bp.estimate_mean([1.0, 2, 3, 4], weights=[1, 2, 1, 1]),
+                ["rouder2009", "kish1965", "savitsky2016"],
+            ),
+        ],
+    )
+    def test_method_entries_follow_the_analysis(self, res, keys):
+        text = str(res().cite())
+        for key in keys:
+            assert "{" + key + "," in text
+
+    def test_entries_match_the_docs_bibliography(self):
+        from pathlib import Path
+
+        from bayesplain._citations import REFERENCES
+
+        bib = (
+            Path(__file__).parents[2] / "docs" / "source" / "_static" / "references.bib"
+        )
+        if not bib.exists():
+            pytest.skip("the docs are not in this checkout")
+        text = bib.read_text()
+        for entry in REFERENCES.values():
+            assert entry in text
+
+
+def test_package_ships_its_type_marker():
+    from pathlib import Path
+
+    assert (Path(bp.__file__).parent / "py.typed").exists()
+
+
 def test_column_formatting_edges():
     from bayesplain.result import _decimals_for, _fixed
 

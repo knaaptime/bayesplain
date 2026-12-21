@@ -190,10 +190,11 @@ All built, tested, and documented.
 forecast the next observation with `.predict()`, next to the plug-in forecast
 that ignores the uncertainty in the estimate.
 
-Explicitly out of scope: multi-factor ANOVA, interactions, regression with more
-than one predictor, overdispersed counts, mixed models, anything needing importance sampling over
-multiple hyperparameters. For those, go to `Bambi` — the docs include a worked
-handoff. There is also deliberately no *omnibus* Bayes factor for
+Out of scope: generalized linear models such as logistic and Poisson
+regression, overdispersed counts, and mixed models beyond one level of pooling,
+all of which need a sampler; for those, go to `Bambi`, and the docs include a
+worked handoff. Linear regression with several predictors needs no sampler and
+is planned; until it ships, Bambi fits it too. There is also deliberately no *omnibus* Bayes factor for
 `compare_groups`; `.pairwise()` reports a validated one per pair instead, and
 the method explains why when you ask for the omnibus version.
 
