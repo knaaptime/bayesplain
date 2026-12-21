@@ -1,0 +1,6 @@
+﻿bayesplain.core.normal\_t.difference\_log\_density
+==================================================
+
+.. currentmodule:: bayesplain.core.normal_t
+
+.. autofunction:: difference_log_density
