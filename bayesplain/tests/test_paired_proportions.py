@@ -115,3 +115,23 @@ def test_paired_intervals_cover_the_truth():
         ).interval()
         hits += lo <= truth <= hi
     assert 0.92 <= hits / reps <= 0.98
+
+
+def test_pairs_with_nothing_in_common_are_refused():
+    with pytest.raises(ValueError, match="no case has both"):
+        bp.compare_proportions([True, None], [None, False], paired=True)
+    with pytest.raises(ValueError, match="exactly two names"):
+        bp.compare_proportions(
+            [True, False, True],
+            [True, True, False],
+            paired=True,
+            labels=["a", "b", "c"],
+        )
+
+
+@pytest.mark.parametrize(
+    "args, message", [((-1, 3), "negative"), ((1, 3, 0.0), "positive")]
+)
+def test_paired_bayes_factor_refuses_bad_input(args, message):
+    with pytest.raises(ValueError, match=message):
+        log_bayes_factor_paired(*args)

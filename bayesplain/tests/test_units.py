@@ -155,3 +155,38 @@ def test_missing_rows_are_dropped():
 def test_misuse_is_refused(call, message):
     with pytest.raises(ValueError, match=message):
         call()
+
+
+@pytest.mark.parametrize(
+    "call, message",
+    [
+        (lambda: bp.estimate_mean([1.0, 2, 3], pool=True), "needs by="),
+        (lambda: bp.estimate_mean([1.0, 2, 3, 4], by=["a"] * 4), "1 unit"),
+        (
+            lambda: bp.estimate_mean(
+                [1.0, 2, 3, 5], by=["a", "a", "b", "b"], pool=True
+            ),
+            "three",
+        ),
+        (
+            lambda: bp.estimate_proportion([True, False, True], by=["a", "a", "a"]),
+            "1 unit",
+        ),
+        (
+            lambda: bp.estimate_rate([1, 2], exposure=1.0, by=["a", "a"], threshold=1),
+            "1 unit",
+        ),
+    ],
+)
+def test_more_misuse_is_refused(call, message):
+    with pytest.raises(ValueError, match=message):
+        call()
+
+
+def test_rates_per_unit_take_a_number_for_exposure():
+    res = bp.estimate_rate(
+        [1, 2, 3, 4], exposure=2.0, by=["a", "a", "b", "b"], threshold=1
+    )
+    rows = res.groups().rows
+    assert [r["unit"] for r in rows] == ["a", "b"]
+    assert rows[0]["n"] == 2
