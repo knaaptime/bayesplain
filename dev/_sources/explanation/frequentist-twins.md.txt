@@ -58,7 +58,7 @@ print(res.translate())
 res = bp.compare_proportions(
     [34, 51], [220, 240], labels=["District A", "District B"]
 )
-print(res.summary())
+print(res.explain())
 ```
 
 "Not significant" and "94% probability District B is higher" are both correct

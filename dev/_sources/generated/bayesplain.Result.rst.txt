@@ -18,6 +18,7 @@
       ~Result.bayes_factor
       ~Result.decide
       ~Result.effect_size
+      ~Result.explain
       ~Result.interval
       ~Result.monte_carlo_error
       ~Result.plot

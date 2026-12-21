@@ -764,6 +764,30 @@
 
               
             
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1468,6 +1492,34 @@ counties:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_proportions: difference in rate (San Diego − Los Angeles)
+------------------------------------------------------------------------------
+estimate (median)      3.4 percentage points
+95% credible (HDI)     1.9 to 4.9 percentage points
+P(San Diego higher)    1.000
+test                   two-proportion z-test (equivalently chi-square, 1 df)
+                       chi-square (1 df) = 24.89, p = 6.069e-07
+95% confidence (Wald)  1.9 to 4.8 percentage points
+prior                  uninformed — Beta(1, 1)
+precision              100,000 independent draws, Monte Carlo error ±2.4e-05
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The first three lines are the posterior. The best estimate is that San
+Diego’s share is 3.4 percentage points higher, the data are consistent with
+anything from 1.9 to 4.9 points, and the probability that San Diego’s share is
+the higher one is close to 1. The next lines are the conventional test on the
+same data, with its <em>p</em>-value and confidence interval. The last two name the
+prior and say how precisely the numbers were computed.</p>
+<p>To see each of those numbers read in a sentence, ask for the explanation:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">explain</span><span class="p">())</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
  difference in rate (San Diego − Los Angeles)
 ==========================================================================
@@ -1511,9 +1563,6 @@ counties:</p>
 </div>
 </div>
 </div>
-<p>Read the top half first. The best estimate is that San Diego’s share is 3.4
-percentage points higher, and the data are consistent with anything from 1.9
-to 4.9 points. The bottom half is the conventional test on the same data.</p>
 <h2 id="ask-your-own-question">Ask your own question<a class="headerlink" href="#ask-your-own-question" title="Link to this heading">¶</a></h2>
 <p>Suppose a gap smaller than two points would not change any decision. How
 likely is it that the real gap is bigger than that?</p>
@@ -1609,7 +1658,7 @@ results together:</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.4.dev4+g5ac680afc (Knaap, 2026; doi:10.5281/zenodo.22801019), using
+0.3.5.dev2+g512e7fbb7 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
 rate. Summaries are computed from 100,000 independent posterior draws. The
 posterior median was 3.4 percentage points, with a 95% highest-density

@@ -663,6 +663,30 @@
 
               
             
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1517,54 +1541,23 @@ Good for
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
- strength of association (Cramér's V) between rows and columns
-==========================================================================
-
- BAYESIAN — what the data say about the quantity itself
-
-   best estimate (median)    0.011
-   95% credible interval     0.000 to 0.022  (HDI)
-   P(above 0.100)            0.000
-
-   Read: The best estimate of the association strength is 0.011, and the
-         data are consistent with anything from 0.000 to 0.022 (95%
-         credible interval).
-
- FREQUENTIST — Pearson chi-square test of independence
-
-   chi-square (12 df)        14.84
-   p-value                   0.2504  (not significant at 0.05)
-
-   Read: If rows and columns were unrelated, data at least this extreme
-         would turn up 25.0% of the time.
-
-   --------------------------------------------------------------------
-
-   How they line up
-     Neither one finds much. The test cannot rule out that rows and
-     columns were unrelated (p = 0.25), and the posterior puts the
-     effect somewhere in 0.000 to 0.022, measured against a 0.100 bar
-     for a small effect. Note that these are different questions with a
-     common answer here, not one question asked twice: the interval is
-     the more useful of the two, because it is wide enough to show you
-     which conclusions the data cannot yet separate.
-
---------------------------------------------------------------------------
- assumption   prior: learned — centered on independence
-              Bayes factor's prior: uninformed — Dirichlet(1)
- precision    100,000 independent draws; Monte Carlo error on the mean
-              is ±2e-05. These are exact samples, not a Markov chain.
- note         8 of 20 cells have expected counts below 5, where the chi-
-              square approximation is unreliable. The posterior is
-              unaffected — it just gets wider, which is the honest
-              response to thin data.
- note         Cramér's V cannot be negative, so P(above 0.1) is measured
-              against a conventional 'small association' bar rather than a
-              null. Set threshold= to a value that matters for your
-              decision instead.
- next         .probability('&gt;', x)  .decide(rope=(lo, hi))  .sensitivity()
-==========================================================================
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>contingency: strength of association (Cramér's V) between rows and columns
+------------------------------------------------------------------------------
+estimate (median)   0.011
+95% credible (HDI)  0.000 to 0.022
+P(above 0.100)      0.000
+test                Pearson chi-square test of independence
+                    chi-square (12 df) = 14.84, p = 0.2504
+prior               learned — centered on independence
+Bayes factor prior  uninformed — Dirichlet(1)
+precision           100,000 independent draws, Monte Carlo error ±2e-05
+------------------------------------------------------------------------------
+note: 8 of 20 cells have expected counts below 5, where the chi-square
+      approximation is unreliable. The posterior is unaffected — it just gets
+      wider, which is the honest response to thin data.
+note: Cramér's V cannot be negative, so P(above 0.1) is measured against a
+      conventional 'small association' bar rather than a null. Set threshold=
+      to a value that matters for your decision instead.
 </code></pre></div>
 </div>
 </div>

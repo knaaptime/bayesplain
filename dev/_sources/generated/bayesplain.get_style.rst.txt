@@ -1,0 +1,6 @@
+﻿bayesplain.get\_style
+=====================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: get_style

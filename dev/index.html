@@ -661,6 +661,30 @@
 
               
             
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="how-to/teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1197,13 +1221,17 @@
 
 <h1 id="bayesplain">bayesplain<a class="headerlink" href="#bayesplain" title="Link to this heading">¶</a></h1>
 <p><strong>Bayesian answers to the questions frequentist tests are usually asked.</strong></p>
-<p><code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> gives the Bayesian version of the analyses an introductory
-statistics course is built around — proportions, rates, means, contingency
-tables, goodness of fit, correlation, a line with one predictor, comparisons
-of several groups, and published estimates with margins of error — and prints
-the conventional test beside every result. It is written for two readers at
-once: a student learning what each number means, and an analyst who needs the
-numbers in a paper.</p>
+<p><code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> gives the Bayesian version of the analyses most applied work runs
+on: proportions, rates, averages, contingency tables, goodness of fit,
+correlation, a line with one predictor, comparisons of several groups, and
+published estimates with margins of error. Each result leads with a posterior
+estimate and its credible interval and reports the conventional test on the
+same data beside it. It reads a data frame, returns tidy tables, and writes the
+methods paragraph.</p>
+<p>Each analysis is named for the question it answers rather than the test it
+runs, so <a class="reference internal" href="reference/choosing.html"><span class="doc">Which function answers which question</span></a> starts from the question. The package began
+as the software for a course and still serves one; <a class="reference internal" href="how-to/teach-a-course.html"><span class="doc">How to set up bayesplain for a course</span></a>
+sets it up for a class.</p>
 <p>It fills a gap. <a class="reference external" href="https://pingouin-stats.org"><code class="docutils literal notranslate"><span class="pre">pingouin</span></code></a> reports Bayes factors
 for <em>t</em>-tests, correlations, and binomial tests, but no posteriors;
 <a class="reference external" href="https://www.pymc.io"><code class="docutils literal notranslate"><span class="pre">PyMC</span></code></a> and <a class="reference external" href="https://bambinos.github.io/bambi/"><code class="docutils literal notranslate"><span class="pre">Bambi</span></code></a>
@@ -1216,6 +1244,7 @@ reported.</p>
 <span class="n">crashes</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_collisions</span><span class="p">()</span>
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">(</span><span class="s2">"alcohol_involved"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"county"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>     <span class="c1"># the posterior, then the conventional test</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">explain</span><span class="p">())</span>     <span class="c1"># the same numbers, each read in a sentence</span>
 <span class="n">res</span><span class="o">.</span><span class="n">sentence</span><span class="p">()</span>           <span class="c1"># one sentence for a memo</span>
 <span class="n">res</span><span class="o">.</span><span class="n">report</span><span class="p">()</span>             <span class="c1"># a paragraph for a paper</span>
 <span class="n">res</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>           <span class="c1"># one row for a table</span>
@@ -1261,6 +1290,7 @@ convergence warning. Questions that need a sampler go to Bambi.</p>
 <li class="toctree-l1"><a class="reference internal" href="how-to/forecast.html">How to forecast the next observation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how-to/report-a-result.html">How to report a result in a paper</a></li>
 <li class="toctree-l1"><a class="reference internal" href="how-to/move-to-bambi.html">How to move to Bambi</a></li>
+<li class="toctree-l1"><a class="reference internal" href="how-to/teach-a-course.html">How to set up bayesplain for a course</a></li>
 </ul>
 </div>
 <div class="toctree-wrapper compound">

@@ -754,6 +754,30 @@
 
               
             
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
           </ul>
         </nav>
       
@@ -1348,54 +1372,22 @@ error. <code class="docutils literal notranslate"><span class="pre">compare_esti
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
- difference (Tract 2 − Tract 1)
-==========================================================================
-
- BAYESIAN — what the data say about the quantity itself
-
-   best estimate (median)    13,650 dollars
-   95% credible interval     −1,149 to 28,449 dollars  (HDI)
-   P(Tract 2 higher)         0.965
-
-   Read: Tract 2 is higher than Tract 1 with 96% probability; the best
-         estimate of the gap is 13,650 dollars, and the data are
-         consistent with anything from −1,149 to 28,449 dollars (95%
-         credible interval).
-
- FREQUENTIST — z-test for two survey estimates
-
-   z                         1.808
-   p-value                   0.07064  (not significant at 0.05)
-   95% confidence interval   −1,149 to 28,449 dollars  (normal, from the margins of error)
-
-   Read: If the two true values were identical, data at least this extreme
-         would turn up 7.1% of the time.
-
-   --------------------------------------------------------------------
-
-   Why they look like they disagree
-     They are answering different questions. The test asks how
-     surprising this data would be in a world where the two true values
-     were identical, and 7.1% is not surprising enough to clear the
-     conventional bar. The posterior asks how plausible each possible
-     difference is given the data you have, and puts 96% of that
-     plausibility on one side. Neither is wrong. Only the second one is
-     an input to a decision.
-
---------------------------------------------------------------------------
- precision    exact — the posterior is closed form, so these digits are not
-              estimates and there is nothing to converge
- note         the margins of error are read as 90% intervals, the ACS
-              convention; pass level= if they were published at another
-              level
- note         each estimate is treated as independent of the others.
-              Estimates for nested or overlapping areas, or for one area
-              in overlapping five-year periods, are positively correlated,
-              and ignoring that makes the interval on their difference too
-              wide
- next         .probability('&gt;', x)  .decide(rope=(lo, hi))
-==========================================================================
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_estimates: difference (Tract 2 − Tract 1)
+------------------------------------------------------------------------------
+estimate (median)               13,650 dollars
+95% credible (HDI)              −1,149 to 28,449 dollars
+P(Tract 2 higher)               0.965
+test                            z-test for two survey estimates
+                                z = 1.808, p = 0.07064
+95% confidence (normal, from the margins of error)  −1,149 to 28,449 dollars
+precision                       exact: the posterior is closed form
+------------------------------------------------------------------------------
+note: the margins of error are read as 90% intervals, the ACS convention; pass
+      level= if they were published at another level
+note: each estimate is treated as independent of the others. Estimates for
+      nested or overlapping areas, or for one area in overlapping five-year
+      periods, are positively correlated, and ignoring that makes the interval
+      on their difference too wide
 </code></pre></div>
 </div>
 </div>
