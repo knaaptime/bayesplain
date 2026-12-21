@@ -71,7 +71,8 @@ def test_weights_are_reported(name):
     assert res.n == N
     assert res.n_effective < N
     assert res.to_dict()["n_effective"] == res.n_effective
-    assert "after weighting" in res.summary().text
+    info = res.summary().to_frame().attrs["info"]
+    assert info["Effective n"] == f"{res.n_effective:,.1f}"
     assert any(note.startswith("weighted:") for note in res.notes)
     assert "effective sample size" in res.frequentist.test
 
@@ -187,7 +188,7 @@ def test_weighted_intervals_cover_the_population():
 def test_forecast_research_summary_and_html():
     forecast = bp.estimate_mean([31.0, 28, 35, 30, 33, 29, 34]).predict()
     text = forecast.summary().text
-    assert "frequentist interval" in text and "Read:" not in text
+    assert "textbook" in text and "Read:" not in text
     assert "<caption" in forecast._repr_html_()
     bp.set_style("teaching")
     try:

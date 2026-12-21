@@ -1,32 +1,54 @@
 # What a result contains
 
-## The printed summary
+## The summary
 
-`res.summary()` shows one line for each number a paper reports.
+`res.summary()` returns a {class}`~bayesplain.Summary`, laid out the way a
+statsmodels summary is: a title, a header of facts in two columns, a table
+with one row for the posterior and one for its frequentist twin, the test,
+and numbered notes. It prints as 78-column text, displays as HTML tables in a
+notebook, and converts to data frames.
 
-| Line | What it reports |
+| Header | What it reports |
 | --- | --- |
-| first line | the analysis and the quantity it estimated |
-| `estimate (median)` | the posterior median, in the quantity's units |
-| `95% credible (HDI)` | the credible interval; `level=` sets the level and `kind="eti"` gives the equal-tailed interval |
+| `Quantity` | what was estimated, in words |
+| `Units` | the units of the table's estimate and interval columns, where there are any |
+| `Observations` | the observations used; absent when the input is a total with no count of cases, such as events over an exposure |
+| `Effective n` | Kish's effective sample size, for weighted data |
+| `Dropped` | the cases dropped for a missing value, when there were any |
+| `Estimate` | the point estimate in the `posterior` row, the posterior median |
+| `Interval` | the level and kind of the interval columns; `level=` sets the level and `kind="eti"` gives the equal-tailed interval |
 | `P(... higher)`, `P(above ...)` | for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding `threshold=` |
-| `test` | the conventional test on the same data, its statistic, and its *p*-value |
-| `95% confidence (...)` | the conventional confidence interval and its method, where the test has one |
-| `n` | the observations used, how many were dropped for a missing value, and for weighted data the effective sample size; absent when the input is a total with no count of cases, such as events over an exposure |
-| `prior` | the prior on the estimate, by name and parameters |
+| `Draws`, `MC error` | `exact` for a closed-form posterior; otherwise the number of independent draws and the Monte Carlo error of the mean |
+| `Prior` | the prior on the estimate, by name and parameters |
 | `Bayes factor prior` | the prior `prior=` set, when it reaches only the Bayes factor and the estimate has a prior of its own |
-| `precision` | `exact` for a closed-form posterior; otherwise the number of independent draws and the Monte Carlo error of the mean |
-| `note:` | caveats about this data, such as a small sample or sparse cells |
 
-The Bayes factor is not printed; {meth}`~bayesplain.Result.bayes_factor`
-reports it. A *p*-value too small to represent prints as `p < 1e-300`.
+| Column | `posterior` row | `frequentist` row |
+| --- | --- | --- |
+| `estimate` | posterior median | the conventional estimate, where the test has one |
+| `sd` | posterior standard deviation | blank |
+| `[0.025`, `0.975]` | credible interval | confidence interval, where the test has one |
+| `statistic`, `p-value` | blank | the test statistic and its *p*-value |
+
+Under the table, `Test:` names the conventional test, its statistic's degrees
+of freedom, and the confidence interval's method; `Notes:` carries caveats
+about this data, such as a small sample or sparse cells. The Bayes factor is
+not in the summary; {meth}`~bayesplain.Result.bayes_factor` reports it. A
+*p*-value too small to represent prints as `< 1e-300`.
+
+`res.summary().to_frame()` is the table as a data frame, unrounded, indexed by
+`posterior` and `frequentist`, with columns `estimate`, `sd`, `lower`,
+`upper`, `statistic`, and `p_value`; its `attrs` hold the header as `info`,
+and the `test`, `notes`, `unit`, and `level`. `.tables` gives the header and
+the table as two data frames.
 
 `res.explain()` prints the same numbers with each one read in a sentence,
 what the conventional test does and does not claim, why the two answers can
 look as if they disagree, and the methods to try next. Under
-`bp.set_style("teaching")`, `summary()` prints that document instead. In a
-notebook a result displays as the summary's table, or under the teaching style
-as its one-line form. `res.sentence()` gives the one-sentence reading.
+`bp.set_style("teaching")`, `summary()` prints that document instead, and a
+notebook shows a result in its one-line form. `res.sentence()` gives the
+one-sentence reading. A forecast's summary has the same layout, with rows for
+the forecast, the plug-in interval that treats the estimate as exact, and the
+textbook prediction interval.
 
 ## `to_dict()` and `to_frame()`
 

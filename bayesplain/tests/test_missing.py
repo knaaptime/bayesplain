@@ -76,7 +76,9 @@ def test_result_counts_what_it_used_and_dropped(name):
     assert (res.n, res.n_dropped) == (n, dropped)
     out = res.to_dict()
     assert (out["n"], out["n_dropped"]) == (n, dropped)
-    assert f"{dropped:,} dropped" in res.summary().text
+    info = res.summary().to_frame().attrs["info"]
+    assert info["Observations"] == f"{n:,}"
+    assert info.get("Dropped", "0") == f"{dropped:,}"
 
 
 @pytest.mark.parametrize("name", list(CASES))

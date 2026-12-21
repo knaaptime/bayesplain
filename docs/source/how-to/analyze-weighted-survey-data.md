@@ -44,8 +44,8 @@ res = bp.estimate_proportion("burdened", weights="weight", data=survey)
 res.summary()
 ```
 
-The `n` line gives the 600 cases and what they are worth after weighting:
-Kish's effective sample size, which sets the width of the interval. The test
+The summary's `Observations` gives the 600 cases and `Effective n` what they
+are worth after weighting: Kish's effective sample size, which sets the width of the interval. The test
 beside the posterior is computed at the same effective size. Leaving the
 weights out would report the sample's share, pulled toward renters:
 
