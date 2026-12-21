@@ -205,3 +205,61 @@ class TestOutput:
         assert res.reference_is_null is True
         text = " ".join(str(res.explain()).split())
         assert "not aimed at the same target" not in text
+
+
+class TestAxisNames:
+    def test_cramers_v_names_the_variables_of_a_crosstab(self):
+        pd = pytest.importorskip("pandas")
+        table = pd.DataFrame(
+            [[65, 13, 15], [44, 30, 13]],
+            index=pd.Index(["human", "robot"], name="species"),
+            columns=pd.Index(["data", "flower", "puppy"], name="choice"),
+        )
+        res = bp.contingency(table)
+        assert res.quantity.endswith("between species and choice")
+
+    def test_cramers_v_without_names_says_rows_and_columns(self):
+        res = bp.contingency([[65, 13, 15], [44, 30, 13]])
+        assert res.quantity.endswith("between the rows and the columns")
+
+    def test_cramers_v_from_by_names_the_columns(self):
+        pd = pytest.importorskip("pandas")
+        df = pd.DataFrame(
+            {"species": ["human"] * 6 + ["robot"] * 6, "choice": list("abcabc") * 2}
+        )
+        res = bp.contingency("choice", by="species", data=df)
+        assert res.quantity.endswith("between species and choice")
+
+    def test_boolean_levels_of_a_crosstab_carry_their_names(self):
+        pd = pytest.importorskip("pandas")
+        table = pd.DataFrame(
+            [[3, 3], [10, 0]],
+            index=pd.Index([False, True], name="happy"),
+            columns=pd.Index([False, True], name="on.fire"),
+        )
+        res = bp.contingency(table)
+        assert "on.fire=False vs on.fire=True" in res.quantity
+        assert "happy=False and happy=True" in res.quantity
+
+
+class TestFisherTwin:
+    SALEM = [[3, 3], [10, 0]]
+
+    def test_hypergeometric_scheme_reports_fishers_exact_test(self):
+        from scipy import stats
+
+        res = bp.contingency(self.SALEM, scheme="hypergeometric")
+        assert res.frequentist.test == "Fisher's exact test"
+        assert res.frequentist.pvalue == pytest.approx(
+            stats.fisher_exact(self.SALEM).pvalue
+        )
+        assert "Fisher's exact test is built for" in " ".join(res.notes)
+
+    def test_other_schemes_keep_the_chi_square_test(self):
+        for scheme in ("poisson", "joint_multinomial", "independent_multinomial"):
+            res = bp.contingency(self.SALEM, scheme=scheme)
+            assert res.frequentist.test == "Pearson chi-square test of independence"
+
+    def test_larger_table_still_refuses_the_hypergeometric_scheme(self):
+        with pytest.raises(ValueError, match="2x2"):
+            bp.contingency([[3, 3], [10, 0], [4, 4]], scheme="hypergeometric")
