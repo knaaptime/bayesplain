@@ -1644,22 +1644,99 @@ hundred and forty stucco ones.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH GROUP (partially pooled)
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-group                            n    estimate              95% interval  weight
---------------------------------------------------------------------------------
-Brick                        5,802     157,114        154,158 to 160,065    1.00
-Frame                          669     160,498        152,633 to 168,300    0.99
-Shingle Asbestos               287     148,760        142,672 to 154,841    1.00
-Shingle Wood                   140     247,059        219,861 to 274,738    0.93
-Siding                         829     193,260        185,754 to 200,782    0.99
-Stucco                         142     247,125        219,296 to 275,460    0.92
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: weight is the share of its own estimate each group keeps; the rest
-      comes from the overall average.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>n</th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+      <th>weight</th>
+    </tr>
+    <tr>
+      <th>group</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Brick</th>
+      <td>5802.0</td>
+      <td>157114.007202</td>
+      <td>154158.072822</td>
+      <td>160064.919227</td>
+      <td>0.95</td>
+      <td>0.999087</td>
+    </tr>
+    <tr>
+      <th>Frame</th>
+      <td>669.0</td>
+      <td>160498.020226</td>
+      <td>152632.878048</td>
+      <td>168299.620557</td>
+      <td>0.95</td>
+      <td>0.993643</td>
+    </tr>
+    <tr>
+      <th>Shingle Asbestos</th>
+      <td>287.0</td>
+      <td>148760.276437</td>
+      <td>142671.934375</td>
+      <td>154840.848859</td>
+      <td>0.95</td>
+      <td>0.996168</td>
+    </tr>
+    <tr>
+      <th>Shingle Wood</th>
+      <td>140.0</td>
+      <td>247059.318069</td>
+      <td>219861.006991</td>
+      <td>274738.038467</td>
+      <td>0.95</td>
+      <td>0.929222</td>
+    </tr>
+    <tr>
+      <th>Siding</th>
+      <td>829.0</td>
+      <td>193259.614088</td>
+      <td>185754.236460</td>
+      <td>200781.738062</td>
+      <td>0.95</td>
+      <td>0.994161</td>
+    </tr>
+    <tr>
+      <th>Stucco</th>
+      <td>142.0</td>
+      <td>247125.051303</td>
+      <td>219295.829169</td>
+      <td>275459.772965</td>
+      <td>0.95</td>
+      <td>0.924907</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p><code class="docutils literal notranslate"><span class="pre">pool=True</span></code> lets the groups inform one another. Small groups are pulled
 toward the overall average, by an amount the data decide; the <code class="docutils literal notranslate"><span class="pre">weight</span></code> column
@@ -1681,42 +1758,6 @@ siding against brick.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">only</span><span class="o">=</span><span class="p">[(</span><span class="s2">"Stucco"</span><span class="p">,</span> <span class="s2">"Shingle Wood"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Siding"</span><span class="p">,</span> <span class="s2">"Brick"</span><span class="p">)])</span>
-</code></pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>PAIRWISE COMPARISONS (partially pooled)
-
-comparison                    difference  95% interval           P(1st&gt;2nd)
----------------------------------------------------------------------------
-Stucco − Shingle Wood         157         −37,632 to 38,205           0.503
-Siding − Brick                36,146      28,051 to 44,199            1.000
-
-comparison                      BF10 (JZS)   verdict
-----------------------------------------------------------------------------
-Stucco − Shingle Wood                0.131   favors no difference
-Siding − Brick                    1.63e+15   favors a difference
-
-Note: These estimates are partially pooled, which is what lets every row
-      be read at face value. Among groups that are really alike, pooling
-      pulls their differences toward zero, so picking out the largest gap
-      does not overstate it. No multiple-comparisons correction is applied
-      or needed (Gelman, Hill, and Yajima, 2012).
-Also: the Bayes factors use each pair's own data, not the pooled
-      estimates. They are an approximation when two groups' spreads
-      differ: the formula assumes one shared spread and is given Welch's
-      t.
-</code></pre></div>
-</div>
-</div>
-</div>
-<p>Stucco and wood shingle cannot be told apart. Siding is clearly higher than
-brick, by about $36,000.</p>
-<h2 id="put-the-numbers-in-a-table">Put the numbers in a table<a class="headerlink" href="#put-the-numbers-in-a-table" title="Link to this heading">¶</a></h2>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pairs</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">only</span><span class="o">=</span><span class="p">[(</span><span class="s2">"Stucco"</span><span class="p">,</span> <span class="s2">"Shingle Wood"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Siding"</span><span class="p">,</span> <span class="s2">"Brick"</span><span class="p">)])</span>
-<span class="n">pairs</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()[[</span><span class="s2">"first"</span><span class="p">,</span> <span class="s2">"second"</span><span class="p">,</span> <span class="s2">"difference"</span><span class="p">,</span> <span class="s2">"interval_low"</span><span class="p">,</span> <span class="s2">"interval_high"</span><span class="p">]]</span>
 </code></pre></div>
 </div>
 </div>
@@ -1744,21 +1785,106 @@ brick, by about $36,000.</p>
       <th>difference</th>
       <th>interval_low</th>
       <th>interval_high</th>
+      <th>interval_level</th>
+      <th>probability_first_higher</th>
+      <th>bf10</th>
+      <th>log_bf10</th>
+      <th>bf_verdict</th>
+    </tr>
+    <tr>
+      <th>comparison</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
+      <th>Stucco − Shingle Wood</th>
       <td>Stucco</td>
       <td>Shingle Wood</td>
       <td>156.611340</td>
       <td>-37631.849447</td>
       <td>38204.780144</td>
+      <td>0.95</td>
+      <td>0.50326</td>
+      <td>1.309034e-01</td>
+      <td>-2.033296</td>
+      <td>favors no difference</td>
     </tr>
     <tr>
-      <th>1</th>
+      <th>Siding − Brick</th>
       <td>Siding</td>
       <td>Brick</td>
+      <td>36146.483393</td>
+      <td>28050.941937</td>
+      <td>44198.974630</td>
+      <td>0.95</td>
+      <td>1.00000</td>
+      <td>1.631281e+15</td>
+      <td>35.028142</td>
+      <td>favors a difference</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>Stucco and wood shingle cannot be told apart. Siding is clearly higher than
+brick, by about $36,000.</p>
+<h2 id="put-the-numbers-in-a-table">Put the numbers in a table<a class="headerlink" href="#put-the-numbers-in-a-table" title="Link to this heading">¶</a></h2>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pairs</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">only</span><span class="o">=</span><span class="p">[(</span><span class="s2">"Stucco"</span><span class="p">,</span> <span class="s2">"Shingle Wood"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Siding"</span><span class="p">,</span> <span class="s2">"Brick"</span><span class="p">)])</span>
+<span class="n">pairs</span><span class="p">[[</span><span class="s2">"difference"</span><span class="p">,</span> <span class="s2">"interval_low"</span><span class="p">,</span> <span class="s2">"interval_high"</span><span class="p">]]</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>difference</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+    </tr>
+    <tr>
+      <th>comparison</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Stucco − Shingle Wood</th>
+      <td>156.611340</td>
+      <td>-37631.849447</td>
+      <td>38204.780144</td>
+    </tr>
+    <tr>
+      <th>Siding − Brick</th>
       <td>36146.483393</td>
       <td>28050.941937</td>
       <td>44198.974630</td>

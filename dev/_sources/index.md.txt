@@ -45,7 +45,7 @@ Bayes factor is a method call; {doc}`explanation/estimates-first` says why.
 p-value, and the confidence interval are computed and printed beside the
 posterior, each with a plain statement of what it does and does not claim.
 
-**No sampler.** numpy and scipy only, with matplotlib and pandas optional.
+**No sampler.** numpy, scipy, and pandas, with matplotlib optional.
 Everything is a conjugate posterior, a closed-form Bayes factor, or an
 integral over a small fixed grid. It installs in seconds and never prints a
 convergence warning. Questions that need a sampler go to Bambi.

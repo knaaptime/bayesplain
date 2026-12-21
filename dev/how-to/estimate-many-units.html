@@ -1553,10 +1553,10 @@ note: partially pooled: each unit's rate is pulled toward the typical rate,
 </div>
 </div>
 <p>The headline is the share over all tracts together. The per-tract estimates
-are in <code class="docutils literal notranslate"><span class="pre">.groups()</span></code>, which prints the first few and holds them all:</p>
+are in <code class="docutils literal notranslate"><span class="pre">.groups()</span></code>, a data frame with one row per tract:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tracts</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tracts</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
 <span class="n">tracts</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="s2">"n"</span><span class="p">)</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 </code></pre></div>
 </div>
@@ -1580,7 +1580,6 @@ are in <code class="docutils literal notranslate"><span class="pre">.groups()</s
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>unit</th>
       <th>n</th>
       <th>estimate</th>
       <th>interval_low</th>
@@ -1588,11 +1587,19 @@ are in <code class="docutils literal notranslate"><span class="pre">.groups()</s
       <th>interval_level</th>
       <th>weight</th>
     </tr>
+    <tr>
+      <th>unit</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
   </thead>
   <tbody>
     <tr>
-      <th>15</th>
-      <td>24510070200</td>
+      <th>24510070200</th>
       <td>1.0</td>
       <td>0.964634</td>
       <td>0.285891</td>
@@ -1601,8 +1608,7 @@ are in <code class="docutils literal notranslate"><span class="pre">.groups()</s
       <td>0.517262</td>
     </tr>
     <tr>
-      <th>22</th>
-      <td>24510080700</td>
+      <th>24510080700</th>
       <td>1.0</td>
       <td>0.964621</td>
       <td>0.276693</td>
@@ -1611,8 +1617,7 @@ are in <code class="docutils literal notranslate"><span class="pre">.groups()</s
       <td>0.517262</td>
     </tr>
     <tr>
-      <th>21</th>
-      <td>24510080600</td>
+      <th>24510080600</th>
       <td>1.0</td>
       <td>0.965724</td>
       <td>0.267789</td>
@@ -1621,8 +1626,7 @@ are in <code class="docutils literal notranslate"><span class="pre">.groups()</s
       <td>0.517262</td>
     </tr>
     <tr>
-      <th>49</th>
-      <td>24510130805</td>
+      <th>24510130805</th>
       <td>1.0</td>
       <td>0.299916</td>
       <td>0.003121</td>
@@ -1631,8 +1635,7 @@ are in <code class="docutils literal notranslate"><span class="pre">.groups()</s
       <td>0.517262</td>
     </tr>
     <tr>
-      <th>109</th>
-      <td>24510250600</td>
+      <th>24510250600</th>
       <td>1.0</td>
       <td>0.293805</td>
       <td>0.002824</td>
@@ -1660,7 +1663,7 @@ not:</p>
 <span class="n">values</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_mean</span><span class="p">(</span>
     <span class="s2">"assessed_value"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"tract"</span><span class="p">,</span> <span class="n">pool</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">parcels</span><span class="p">[</span><span class="n">enough</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"dollars"</span>
 <span class="p">)</span>
-<span class="n">values</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
+<span class="n">values</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -1683,7 +1686,6 @@ not:</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>unit</th>
       <th>n</th>
       <th>estimate</th>
       <th>interval_low</th>
@@ -1691,11 +1693,19 @@ not:</p>
       <th>interval_level</th>
       <th>weight</th>
     </tr>
+    <tr>
+      <th>unit</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
-      <td>24510010100</td>
+      <th>24510010100</th>
       <td>126.0</td>
       <td>277549.439307</td>
       <td>262484.365267</td>
@@ -1704,8 +1714,7 @@ not:</p>
       <td>0.992487</td>
     </tr>
     <tr>
-      <th>1</th>
-      <td>24510010200</td>
+      <th>24510010200</th>
       <td>132.0</td>
       <td>267112.806551</td>
       <td>253236.288602</td>
@@ -1714,8 +1723,7 @@ not:</p>
       <td>0.993537</td>
     </tr>
     <tr>
-      <th>2</th>
-      <td>24510010300</td>
+      <th>24510010300</th>
       <td>90.0</td>
       <td>260222.215280</td>
       <td>243771.672349</td>
@@ -1724,8 +1732,7 @@ not:</p>
       <td>0.991145</td>
     </tr>
     <tr>
-      <th>3</th>
-      <td>24510010400</td>
+      <th>24510010400</th>
       <td>61.0</td>
       <td>298277.459195</td>
       <td>265737.850128</td>
@@ -1734,8 +1741,7 @@ not:</p>
       <td>0.964949</td>
     </tr>
     <tr>
-      <th>4</th>
-      <td>24510010500</td>
+      <th>24510010500</th>
       <td>47.0</td>
       <td>313355.482643</td>
       <td>271364.017643</td>

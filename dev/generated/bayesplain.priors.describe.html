@@ -1757,7 +1757,7 @@
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.priors.describe (Python function) — Explain in one line what a prior assumes."><span>bayesplain.<wbr>priors.<wbr>describe</span></span>
+      <span title="bayesplain.priors.describe (Python function) — Explain what a prior assumes, or list every preset."><span>bayesplain.<wbr>priors.<wbr>describe</span></span>
     </span>
   </a>
   
@@ -2194,7 +2194,7 @@
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.priors.describe (Python function) — Explain in one line what a prior assumes."><span>bayesplain.<wbr>priors.<wbr>describe</span></span>
+      <span title="bayesplain.priors.describe (Python function) — Explain what a prior assumes, or list every preset."><span>bayesplain.<wbr>priors.<wbr>describe</span></span>
     </span>
   </a>
   
@@ -2281,20 +2281,21 @@
 <h1 id="bayesplain-priors-describe">bayesplain.priors.describe<a class="headerlink" href="#bayesplain-priors-describe" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight py" id="bayesplain.priors.describe">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.priors.</span></span><span class="sig-name descname"><span class="pre">describe</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.priors.describe.prior" title="bayesplain.priors.describe.prior (Python parameter) — Prior specification."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_text.py#L766-L787"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.priors.describe" title="Link to this definition">¶</a></dt>
-<dd><p>Explain in one line what a prior assumes.</p>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.priors.</span></span><span class="sig-name descname"><span class="pre">describe</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.priors.describe.prior" title="bayesplain.priors.describe.prior (Python parameter) — Prior specification."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/priors.py#L766-L792"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.priors.describe" title="Link to this definition">¶</a></dt>
+<dd><p>Explain what a prior assumes, or list every preset.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="bayesplain.priors.describe-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.priors.describe-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="bayesplain.priors.describe.prior"><span class="sig-name descname">prior</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>, <a class="reference internal" href="bayesplain.priors.BetaPrior.html#bayesplain.priors.BetaPrior" title="bayesplain.priors.BetaPrior (Python class) — A Beta prior over a proportion, carrying its own explanation.">BetaPrior</a>, or None, optional</span></span><a class="headerlink" href="#bayesplain.priors.describe.prior" title="Permalink to this definition">¶</a></dt><dd><p>Prior specification. <code class="docutils literal notranslate"><span class="pre">None</span></code> describes every preset.</p>
+<dt id="bayesplain.priors.describe.prior"><span class="sig-name descname">prior</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>, <a class="reference internal" href="bayesplain.priors.BetaPrior.html#bayesplain.priors.BetaPrior" title="bayesplain.priors.BetaPrior (Python class) — A Beta prior over a proportion, carrying its own explanation.">BetaPrior</a>, or None, optional</span></span><a class="headerlink" href="#bayesplain.priors.describe.prior" title="Permalink to this definition">¶</a></dt><dd><p>Prior specification. <code class="docutils literal notranslate"><span class="pre">None</span></code> lists every preset.</p>
 </dd>
 </dl>
 </dd>
 <dt class="field-even" id="bayesplain.priors.describe-returns">Returns<span class="colon">:</span><a class="headerlink" href="#bayesplain.priors.describe-returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p>A single line for a specific prior, or one line per preset.</p>
+<dd class="field-even"><p>One line for a specific prior; for <code class="docutils literal notranslate"><span class="pre">None</span></code>, one row per preset,
+indexed by name, with its Beta parameters and what it assumes.</p>
 </dd>
 <dt class="field-odd" id="bayesplain.priors.describe-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.priors.describe-return-type" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+<dd class="field-odd"><p>Text or <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)">pandas.DataFrame</a></p>
 </dd>
 </dl>
 </dd></dl>

@@ -1568,13 +1568,63 @@ anyone who wants them.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>uninformed   Beta(1, 1)  every rate between 0% and 100% starts out equally plausible
-jeffreys     Beta(0.5, 0.5)  the conventional reference choice; slightly favors rates near 0 and 1, and is invariant to how the question is parameterized
-gentle       Beta(2, 2)  mild pull toward the middle, worth about 2 observations either way; rules out nothing but keeps tiny samples from implying certainty
-skeptical    Beta(10, 10)  assumes the rate is probably near 50% and takes real data to move; worth about 20 observations
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>a</th>
+      <th>b</th>
+      <th>assumes</th>
+    </tr>
+    <tr>
+      <th>preset</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>uninformed</th>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>every rate between 0% and 100% starts out equa...</td>
+    </tr>
+    <tr>
+      <th>jeffreys</th>
+      <td>0.5</td>
+      <td>0.5</td>
+      <td>the conventional reference choice; slightly fa...</td>
+    </tr>
+    <tr>
+      <th>gentle</th>
+      <td>2.0</td>
+      <td>2.0</td>
+      <td>mild pull toward the middle, worth about 2 obs...</td>
+    </tr>
+    <tr>
+      <th>skeptical</th>
+      <td>10.0</td>
+      <td>10.0</td>
+      <td>assumes the rate is probably near 50% and take...</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>The names describe <em>what the assumption says</em>, not what family it belongs to.
 None of them is neutral, and the summary output says so.</p>
@@ -1774,30 +1824,75 @@ rather than argument.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
-quantity: difference in rate (B − A)
-interval in percentage points
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-prior                         95% interval            P(dir)        BF10
-------------------------------------------------------------------------
-uninformed — Beta(1, 1)       −1.2 to 12.9             0.945       0.778
-jeffreys — Beta(0.5, 0.5)     −1.2 to 12.9             0.946       0.778
-gentle — Beta(2, 2)           −1.3 to 12.8             0.942       0.778
-skeptical — Beta(10, 10)      −1.8 to 12.3             0.922       0.778
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Verdict: the estimate barely moves. The direction probability shifts by
-         less than 0.05 across every assumption tried and the interval
-         width by less than 1%, so this conclusion is driven by the data.
-         Report it, and note that you checked.
-
-Note: the Bayes factor has its own prior, bf_prior= (here conventional —
-      Normal(0, 1) on the log odds ratio), which these rows do not vary,
-      so it is the same in every row. To see how much it depends on that
-      prior, rerun with bf_prior= set to 'modest', 'conventional',
-      'uninformed', and 'generous'.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>probability_of_direction</th>
+      <th>bf10</th>
+      <th>log_bf10</th>
+    </tr>
+    <tr>
+      <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>uninformed — Beta(1, 1)</th>
+      <td>-0.012286</td>
+      <td>0.128573</td>
+      <td>0.94482</td>
+      <td>0.777678</td>
+      <td>-0.251443</td>
+    </tr>
+    <tr>
+      <th>jeffreys — Beta(0.5, 0.5)</th>
+      <td>-0.011774</td>
+      <td>0.128953</td>
+      <td>0.94604</td>
+      <td>0.777678</td>
+      <td>-0.251443</td>
+    </tr>
+    <tr>
+      <th>gentle — Beta(2, 2)</th>
+      <td>-0.013416</td>
+      <td>0.127717</td>
+      <td>0.94231</td>
+      <td>0.777678</td>
+      <td>-0.251443</td>
+    </tr>
+    <tr>
+      <th>skeptical — Beta(10, 10)</th>
+      <td>-0.018141</td>
+      <td>0.123144</td>
+      <td>0.92233</td>
+      <td>0.777678</td>
+      <td>-0.251443</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>The interval barely moves, so this conclusion is driven by the data. The Bayes
 factor is the same in every row, because it does not use the prior on the
@@ -2038,28 +2133,75 @@ question “how much did the assumption matter” has an answer for averages too
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
-quantity: difference in average (group 2 − group 1)
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-prior                         95% interval            P(dir)        BF10
-------------------------------------------------------------------------
-reference — flat              −0.08 to 0.69            0.938       0.624
-wide — Normal(0, 0.971)       −0.09 to 0.67            0.935       0.624
-modest — Normal(0, 0.485)     −0.10 to 0.62            0.923       0.624
-skeptical — Normal(0, 0.194)  −0.12 to 0.43            0.860       0.624
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Verdict: the direction holds under every prior tried, but its probability
-         ranges from 0.860 to 0.938. Report the range rather than a single
-         number, and say which prior you used and why.
-
-Note: the Bayes factor has its own prior, bf_prior= (here conventional —
-      Cauchy(0.707)), which these rows do not vary, so it is the same in
-      every row. To see how much it depends on that prior, rerun with
-      bf_prior= set to 'modest', 'conventional', 'uninformed', and
-      'generous'.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>probability_of_direction</th>
+      <th>bf10</th>
+      <th>log_bf10</th>
+    </tr>
+    <tr>
+      <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>reference — flat</th>
+      <td>-0.081127</td>
+      <td>0.692128</td>
+      <td>0.93849</td>
+      <td>0.624178</td>
+      <td>-0.471319</td>
+    </tr>
+    <tr>
+      <th>wide — Normal(0, 0.971)</th>
+      <td>-0.093271</td>
+      <td>0.667996</td>
+      <td>0.93503</td>
+      <td>0.624178</td>
+      <td>-0.471319</td>
+    </tr>
+    <tr>
+      <th>modest — Normal(0, 0.485)</th>
+      <td>-0.103424</td>
+      <td>0.615211</td>
+      <td>0.92334</td>
+      <td>0.624178</td>
+      <td>-0.471319</td>
+    </tr>
+    <tr>
+      <th>skeptical — Normal(0, 0.194)</th>
+      <td>-0.115234</td>
+      <td>0.428490</td>
+      <td>0.85977</td>
+      <td>0.624178</td>
+      <td>-0.471319</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 
 

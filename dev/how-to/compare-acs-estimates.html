@@ -1598,21 +1598,83 @@ for comparing two ACS estimates.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH GROUP (partially pooled)
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-group                         estimate              95% interval  weight
-------------------------------------------------------------------------
-Tract 1                         62,508          53,110 to 71,464    0.75
-Tract 2                         72,465          62,169 to 83,508    0.73
-Tract 3                         58,698          53,889 to 63,546    0.91
-Tract 4                         76,225         59,875 to 101,527    0.46
-Tract 5                         65,931          58,344 to 73,855    0.80
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: weight is the share of its own estimate each group keeps; the rest
-      comes from the overall average.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+      <th>weight</th>
+    </tr>
+    <tr>
+      <th>group</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Tract 1</th>
+      <td>62507.582247</td>
+      <td>53110.165637</td>
+      <td>71464.023173</td>
+      <td>0.95</td>
+      <td>0.753598</td>
+    </tr>
+    <tr>
+      <th>Tract 2</th>
+      <td>72464.946616</td>
+      <td>62169.042476</td>
+      <td>83508.412263</td>
+      <td>0.95</td>
+      <td>0.730386</td>
+    </tr>
+    <tr>
+      <th>Tract 3</th>
+      <td>58698.071209</td>
+      <td>53889.124067</td>
+      <td>63546.289638</td>
+      <td>0.95</td>
+      <td>0.905075</td>
+    </tr>
+    <tr>
+      <th>Tract 4</th>
+      <td>76224.784715</td>
+      <td>59874.883648</td>
+      <td>101526.975439</td>
+      <td>0.95</td>
+      <td>0.459170</td>
+    </tr>
+    <tr>
+      <th>Tract 5</th>
+      <td>65930.550192</td>
+      <td>58343.644985</td>
+      <td>73854.935192</td>
+      <td>0.95</td>
+      <td>0.801617</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>With <code class="docutils literal notranslate"><span class="pre">pool=True</span></code>, estimates with wide margins, like Tract 4’s, are pulled
 furthest toward the others. Pairs come from <code class="docutils literal notranslate"><span class="pre">.pairwise()</span></code>, with the
@@ -1640,19 +1702,62 @@ publishes 95% margins, say so:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-effect                                        estimate        95% interval
---------------------------------------------------------------------------
-difference                                      13,593      −917 to 28,610
-ratio                                             1.22        0.97 to 1.51
-percent change                                    22.2        −3.3 to 50.9
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: Medians and highest-density intervals of the posterior, from the
-      same model as the headline.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+    </tr>
+    <tr>
+      <th>effect</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>difference</th>
+      <td>13593.175401</td>
+      <td>-916.787867</td>
+      <td>28610.152826</td>
+      <td>0.95</td>
+    </tr>
+    <tr>
+      <th>ratio</th>
+      <td>1.221836</td>
+      <td>0.966851</td>
+      <td>1.508502</td>
+      <td>0.95</td>
+    </tr>
+    <tr>
+      <th>percent change</th>
+      <td>22.183567</td>
+      <td>-3.314943</td>
+      <td>50.850239</td>
+      <td>0.95</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <h2 id="what-this-does-not-handle">What this does not handle<a class="headerlink" href="#what-this-does-not-handle" title="Link to this heading">¶</a></h2>
 <p>Each estimate is treated as independent of the others. Estimates for a tract

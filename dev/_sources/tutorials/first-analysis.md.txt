@@ -82,8 +82,13 @@ them:
 res.sensitivity()
 ```
 
-The interval barely moves. The conclusion comes from the data, not from the
-prior.
+The interval barely moves. The verdict says the same in words:
+
+```{code-cell} ipython3
+res.sensitivity_verdict()
+```
+
+The conclusion comes from the data, not from the prior.
 
 ## Write it down
 

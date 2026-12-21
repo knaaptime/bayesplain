@@ -52,7 +52,7 @@ Give a region of practical equivalence, in the units of the data:
 
 ```{code-cell} ipython3
 table = res.pairwise(only=[("Siding", "Brick"), ("Frame", "Brick")], rope=(-10_000, 10_000))
-table.to_frame()[["first", "second", "difference", "rope_verdict"]]
+table[["difference", "interval_low", "interval_high", "rope_verdict"]]
 ```
 
 ## A chart

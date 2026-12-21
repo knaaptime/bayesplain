@@ -1572,13 +1572,63 @@ estimated; <a class="reference internal" href="../explanation/priors.html"><span
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>uninformed   Beta(1, 1)  every rate between 0% and 100% starts out equally plausible
-jeffreys     Beta(0.5, 0.5)  the conventional reference choice; slightly favors rates near 0 and 1, and is invariant to how the question is parameterized
-gentle       Beta(2, 2)  mild pull toward the middle, worth about 2 observations either way; rules out nothing but keeps tiny samples from implying certainty
-skeptical    Beta(10, 10)  assumes the rate is probably near 50% and takes real data to move; worth about 20 observations
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>a</th>
+      <th>b</th>
+      <th>assumes</th>
+    </tr>
+    <tr>
+      <th>preset</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>uninformed</th>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>every rate between 0% and 100% starts out equa...</td>
+    </tr>
+    <tr>
+      <th>jeffreys</th>
+      <td>0.5</td>
+      <td>0.5</td>
+      <td>the conventional reference choice; slightly fa...</td>
+    </tr>
+    <tr>
+      <th>gentle</th>
+      <td>2.0</td>
+      <td>2.0</td>
+      <td>mild pull toward the middle, worth about 2 obs...</td>
+    </tr>
+    <tr>
+      <th>skeptical</th>
+      <td>10.0</td>
+      <td>10.0</td>
+      <td>assumes the rate is probably near 50% and take...</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1696,29 +1746,75 @@ Compares 'the two averages differ' against 'they are identical', with a Cauchy p
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
-quantity: difference in average (group 2 − group 1)
-interval in minutes
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-prior                         95% interval            P(dir)        BF10
-------------------------------------------------------------------------
-reference — flat              −7.32 to 3.00            0.804       0.468
-wide — Normal(0, 6.63)        −6.68 to 2.83            0.787       0.468
-modest — Normal(0, 3.32)      −5.37 to 2.61            0.752       0.468
-skeptical — Normal(0, 1.33)   −2.80 to 1.81            0.658       0.468
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Verdict: the direction holds under every prior tried, but its probability
-         ranges from 0.658 to 0.804. Report the range rather than a single
-         number, and say which prior you used and why.
-
-Note: the Bayes factor has its own prior, bf_prior= (here conventional —
-      Cauchy(0.707)), which these rows do not vary, so it is the same in
-      every row. To see how much it depends on that prior, rerun with
-      bf_prior= set to 'modest', 'conventional', 'uninformed', and
-      'generous'.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>probability_of_direction</th>
+      <th>bf10</th>
+      <th>log_bf10</th>
+    </tr>
+    <tr>
+      <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>reference — flat</th>
+      <td>-7.324944</td>
+      <td>3.003265</td>
+      <td>0.80396</td>
+      <td>0.468353</td>
+      <td>-0.758533</td>
+    </tr>
+    <tr>
+      <th>wide — Normal(0, 6.63)</th>
+      <td>-6.682249</td>
+      <td>2.829807</td>
+      <td>0.78704</td>
+      <td>0.468353</td>
+      <td>-0.758533</td>
+    </tr>
+    <tr>
+      <th>modest — Normal(0, 3.32)</th>
+      <td>-5.365835</td>
+      <td>2.605199</td>
+      <td>0.75191</td>
+      <td>0.468353</td>
+      <td>-0.758533</td>
+    </tr>
+    <tr>
+      <th>skeptical — Normal(0, 1.33)</th>
+      <td>-2.801090</td>
+      <td>1.811826</td>
+      <td>0.65760</td>
+      <td>0.468353</td>
+      <td>-0.758533</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>To try priors of your own, pass them: <code class="docutils literal notranslate"><span class="pre">.sensitivity(priors=[(0,</span> <span class="pre">2),</span> <span class="pre">(0,</span> <span class="pre">5)])</span></code>.</p>
 

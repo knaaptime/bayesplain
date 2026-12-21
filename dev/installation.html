@@ -1538,18 +1538,15 @@
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>bayesplain
 </code></pre></div>
 </div>
-<p>That is numpy and scipy and nothing else. There is no compiler step, no MCMC
-backend, and no optional accelerator that you will later discover was
+<p>That is numpy, scipy, and pandas, and nothing else. There is no compiler step,
+no MCMC backend, and no optional accelerator that you will later discover was
 mandatory. In a Colab cell it finishes in seconds.</p>
 <h2 id="extras">Extras<a class="headerlink" href="#extras" title="Link to this heading">¶</a></h2>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bayesplain[plot]"</span><span class="w">      </span><span class="c1"># matplotlib, for .plot()</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bayesplain[data]"</span><span class="w">      </span><span class="c1"># pandas, for the bundled datasets</span>
-pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bayesplain[plot,data]"</span><span class="w"> </span><span class="c1"># the usual classroom combination</span>
 </code></pre></div>
 </div>
-<p>The extras are genuinely optional. Every analysis, every summary, every
-interval and Bayes factor works without them; you lose <code class="docutils literal notranslate"><span class="pre">.plot()</span></code> and
-<code class="docutils literal notranslate"><span class="pre">bayesplain.datasets</span></code> and nothing else.</p>
+<p>Everything but <code class="docutils literal notranslate"><span class="pre">.plot()</span></code> works without it. The <code class="docutils literal notranslate"><span class="pre">data</span></code> extra of earlier
+releases still resolves and installs nothing, since pandas is now required.</p>
 <h2 id="import-time">Import time<a class="headerlink" href="#import-time" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">import</span> <span class="pre">bayesplain</span></code> is immediate. Each function loads when it is first used, as
 <a class="reference external" href="https://scientific-python.org/specs/spec-0001/">SPEC 1</a> describes, so the first

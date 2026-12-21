@@ -1801,18 +1801,85 @@ them:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
-quantity: difference in rate (San Diego − Los Angeles)
-interval in percentage points
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-prior                         95% interval            P(dir)        BF10
-------------------------------------------------------------------------
-uninformed — Beta(1, 1)       1.9 to 4.9               1.000    1.06e+04
-jeffreys — Beta(0.5, 0.5)     1.9 to 4.8               1.000    1.06e+04
-gentle — Beta(2, 2)           2.0 to 4.9               1.000    1.06e+04
-skeptical — Beta(10, 10)      2.2 to 5.1               1.000    1.06e+04
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Verdict: the estimate barely moves. The direction probability shifts by
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>probability_of_direction</th>
+      <th>bf10</th>
+      <th>log_bf10</th>
+    </tr>
+    <tr>
+      <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>uninformed — Beta(1, 1)</th>
+      <td>0.019489</td>
+      <td>0.048627</td>
+      <td>1.0</td>
+      <td>10609.774357</td>
+      <td>9.269531</td>
+    </tr>
+    <tr>
+      <th>jeffreys — Beta(0.5, 0.5)</th>
+      <td>0.019355</td>
+      <td>0.048482</td>
+      <td>1.0</td>
+      <td>10609.774357</td>
+      <td>9.269531</td>
+    </tr>
+    <tr>
+      <th>gentle — Beta(2, 2)</th>
+      <td>0.019757</td>
+      <td>0.048921</td>
+      <td>1.0</td>
+      <td>10609.774357</td>
+      <td>9.269531</td>
+    </tr>
+    <tr>
+      <th>skeptical — Beta(10, 10)</th>
+      <td>0.021903</td>
+      <td>0.051249</td>
+      <td>1.0</td>
+      <td>10609.774357</td>
+      <td>9.269531</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>The interval barely moves. The verdict says the same in words:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">sensitivity_verdict</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Verdict: the estimate barely moves. The direction probability shifts by
          less than 0.05 across every assumption tried and the interval
          width by less than 1%, so this conclusion is driven by the data.
          Report it, and note that you checked.
@@ -1826,8 +1893,7 @@ Note: the Bayes factor has its own prior, bf_prior= (here conventional —
 </div>
 </div>
 </div>
-<p>The interval barely moves. The conclusion comes from the data, not from the
-prior.</p>
+<p>The conclusion comes from the data, not from the prior.</p>
 <h2 id="write-it-down">Write it down<a class="headerlink" href="#write-it-down" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1851,7 +1917,7 @@ results together:</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.5.dev23+g7236d6d22 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
+0.3.5.dev25+g25907703f (Knaap, 2026; doi:10.5281/zenodo.22801019), using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
 rate. The analysis used 12,000 observations. Summaries are computed from
 100,000 independent posterior draws. The posterior median was 3.4

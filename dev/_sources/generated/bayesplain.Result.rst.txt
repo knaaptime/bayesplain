@@ -30,6 +30,7 @@
       ~Result.probability_of_direction
       ~Result.report
       ~Result.sensitivity
+      ~Result.sensitivity_verdict
       ~Result.sentence
       ~Result.summary
       ~Result.to_dict

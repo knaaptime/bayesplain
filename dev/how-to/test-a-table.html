@@ -1604,18 +1604,55 @@ effect sizes include the odds ratio itself:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-effect                                        estimate        95% interval
---------------------------------------------------------------------------
-odds ratio                                       0.702      0.619 to 0.790
-log odds ratio                                  −0.353    −0.475 to −0.232
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: Medians and highest-density intervals of the posterior, from the
-      same model as the headline.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+    </tr>
+    <tr>
+      <th>effect</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>odds ratio</th>
+      <td>0.702459</td>
+      <td>0.618994</td>
+      <td>0.790057</td>
+      <td>0.95</td>
+    </tr>
+    <tr>
+      <th>log odds ratio</th>
+      <td>-0.353169</td>
+      <td>-0.475229</td>
+      <td>-0.232001</td>
+      <td>0.95</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <h2 id="how-strong-is-strong-enough">How strong is strong enough<a class="headerlink" href="#how-strong-is-strong-enough" title="Link to this heading">¶</a></h2>
 <p>Cramér’s <em>V</em> cannot be negative, so the probability it is above zero is always
@@ -1670,23 +1707,93 @@ use <code class="docutils literal notranslate"><span class="pre">categories()</s
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH CATEGORY AGAINST ITS EXPECTED SHARE
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-category            count  expected  estimate      95% interval  P(above)
---------------------------------------------------------------------------
-dry                11,156     88.0%     92.9%    92.5% to 93.4%     1.000  *
-slippery               26      1.0%      0.2%      0.1% to 0.3%     0.000  *
-snowy or icy           12      1.0%      0.1%      0.1% to 0.2%     0.000  *
-wet                   806     10.0%      6.7%      6.3% to 7.2%     0.000  *
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: * the 95% interval excludes the expected share. P(above) is the
-      probability the category's true share is higher than expected. The
-      shares are pulled toward the expected ones by an amount learned from
-      the data, which is what lets every row be read without a correction
-      for looking at several categories.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>observed</th>
+      <th>observed_share</th>
+      <th>expected_share</th>
+      <th>share_median</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>probability_above_expected</th>
+      <th>excludes_expected</th>
+    </tr>
+    <tr>
+      <th>category</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>dry</th>
+      <td>11156</td>
+      <td>0.929667</td>
+      <td>0.88</td>
+      <td>0.929476</td>
+      <td>0.924822</td>
+      <td>0.933984</td>
+      <td>1.0</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>slippery</th>
+      <td>26</td>
+      <td>0.002167</td>
+      <td>0.01</td>
+      <td>0.002172</td>
+      <td>0.001442</td>
+      <td>0.003113</td>
+      <td>0.0</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>snowy or icy</th>
+      <td>12</td>
+      <td>0.001000</td>
+      <td>0.01</td>
+      <td>0.001009</td>
+      <td>0.000543</td>
+      <td>0.001684</td>
+      <td>0.0</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>wet</th>
+      <td>806</td>
+      <td>0.067167</td>
+      <td>0.10</td>
+      <td>0.067281</td>
+      <td>0.062881</td>
+      <td>0.071851</td>
+      <td>0.0</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 
 

@@ -4,21 +4,18 @@
 pip install bayesplain
 ```
 
-That is numpy and scipy and nothing else. There is no compiler step, no MCMC
-backend, and no optional accelerator that you will later discover was
+That is numpy, scipy, and pandas, and nothing else. There is no compiler step,
+no MCMC backend, and no optional accelerator that you will later discover was
 mandatory. In a Colab cell it finishes in seconds.
 
 ## Extras
 
 ```bash
 pip install "bayesplain[plot]"      # matplotlib, for .plot()
-pip install "bayesplain[data]"      # pandas, for the bundled datasets
-pip install "bayesplain[plot,data]" # the usual classroom combination
 ```
 
-The extras are genuinely optional. Every analysis, every summary, every
-interval and Bayes factor works without them; you lose `.plot()` and
-`bayesplain.datasets` and nothing else.
+Everything but `.plot()` works without it. The `data` extra of earlier
+releases still resolves and installs nothing, since pandas is now required.
 
 ## Import time
 

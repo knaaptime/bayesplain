@@ -1993,20 +1993,21 @@
 <h1 id="bayesplain-datasets-describe">bayesplain.datasets.describe<a class="headerlink" href="#bayesplain-datasets-describe" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight py" id="bayesplain.datasets.describe">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.datasets.</span></span><span class="sig-name descname"><span class="pre">describe</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.datasets.describe.name" title="bayesplain.datasets.describe.name (Python parameter) — Dataset name."><span class="n"><span class="pre">name</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_text.py#L224-L258"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.datasets.describe" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.datasets.</span></span><span class="sig-name descname"><span class="pre">describe</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.datasets.describe.name" title="bayesplain.datasets.describe.name (Python parameter) — Dataset name."><span class="n"><span class="pre">name</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/datasets.py#L221-L265"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.datasets.describe" title="Link to this definition">¶</a></dt>
 <dd><p>Explain what a dataset holds and which analyses it suits.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="bayesplain.datasets.describe-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.datasets.describe-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="bayesplain.datasets.describe.name"><span class="sig-name descname">name</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, optional</span></span><a class="headerlink" href="#bayesplain.datasets.describe.name" title="Permalink to this definition">¶</a></dt><dd><p>Dataset name. <code class="docutils literal notranslate"><span class="pre">None</span></code> gives a one-line summary of each.</p>
+<dt id="bayesplain.datasets.describe.name"><span class="sig-name descname">name</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, optional</span></span><a class="headerlink" href="#bayesplain.datasets.describe.name" title="Permalink to this definition">¶</a></dt><dd><p>Dataset name. <code class="docutils literal notranslate"><span class="pre">None</span></code> lists every dataset.</p>
 </dd>
 </dl>
 </dd>
 <dt class="field-even" id="bayesplain.datasets.describe-returns">Returns<span class="colon">:</span><a class="headerlink" href="#bayesplain.datasets.describe-returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p>Printable description.</p>
+<dd class="field-even"><p>The full description of one dataset; for <code class="docutils literal notranslate"><span class="pre">None</span></code>, one row per
+dataset, indexed by name, with its size, summary, and source.</p>
 </dd>
 <dt class="field-odd" id="bayesplain.datasets.describe-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.datasets.describe-return-type" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></p>
+<dd class="field-odd"><p>Text or <a class="reference external" href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html#pandas.DataFrame" title="(in pandas v3.1)">pandas.DataFrame</a></p>
 </dd>
 </dl>
 </dd></dl>

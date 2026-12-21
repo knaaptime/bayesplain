@@ -1700,19 +1700,75 @@ weighted. The test beside the posterior uses the same effective size.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH GROUP
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-group                            n    estimate              95% interval
-------------------------------------------------------------------------
-East                           214        31.3              25.3 to 37.7
-North                          296        29.4              24.4 to 34.8
-South                          320        43.6              38.2 to 49.1
-West                           205        20.5              15.3 to 26.3
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Estimates are percentages.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>n</th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+    </tr>
+    <tr>
+      <th>group</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>East</th>
+      <td>213.823179</td>
+      <td>0.312659</td>
+      <td>0.253232</td>
+      <td>0.376566</td>
+      <td>0.95</td>
+    </tr>
+    <tr>
+      <th>North</th>
+      <td>295.976916</td>
+      <td>0.294272</td>
+      <td>0.244495</td>
+      <td>0.347708</td>
+      <td>0.95</td>
+    </tr>
+    <tr>
+      <th>South</th>
+      <td>320.390736</td>
+      <td>0.435957</td>
+      <td>0.382055</td>
+      <td>0.490508</td>
+      <td>0.95</td>
+    </tr>
+    <tr>
+      <th>West</th>
+      <td>204.678781</td>
+      <td>0.204731</td>
+      <td>0.153448</td>
+      <td>0.263081</td>
+      <td>0.95</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <h2 id="two-groups-compared">Two groups compared<a class="headerlink" href="#two-groups-compared" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
@@ -1816,7 +1872,7 @@ a concatenation:</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Weighted rate of burdened (1,200 cases) was estimated with bayesplain
-0.3.5.dev23+g7236d6d22 (Knaap, 2026; doi:10.5281/zenodo.22801019), using a
+0.3.5.dev25+g25907703f (Knaap, 2026; doi:10.5281/zenodo.22801019), using a
 binomial likelihood and a Beta(1, 1) prior on the rate. The analysis used
 1,200 observations. The posterior is available in closed form. The
 posterior median was 32.5%, with a 95% highest-density credible interval
@@ -1838,7 +1894,7 @@ of 29.6 to 35.3%.
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>@software{bayesplain,
   author  = {Knaap, Elijah},
   title   = {bayesplain},
-  version = {0.3.5.dev23+g7236d6d22},
+  version = {0.3.5.dev25+g25907703f},
   year    = {2026},
   doi     = {10.5281/zenodo.22801019},
   url     = {https://github.com/knaaptime/bayesplain},

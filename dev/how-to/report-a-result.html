@@ -1557,7 +1557,7 @@ computed it. <code class="docutils literal notranslate"><span class="pre">bayesp
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.5.dev23+g7236d6d22 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
+0.3.5.dev25+g25907703f (Knaap, 2026; doi:10.5281/zenodo.22801019), using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
 rate. The analysis used 12,000 observations. Summaries are computed from
 100,000 independent posterior draws. The posterior median was 3.4
@@ -1581,7 +1581,7 @@ reviewer asks for one:</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.5.dev23+g7236d6d22 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
+0.3.5.dev25+g25907703f (Knaap, 2026; doi:10.5281/zenodo.22801019), using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
 rate. The analysis used 12,000 observations. Summaries are computed from
 100,000 independent posterior draws. The posterior median was 3.4
@@ -1601,7 +1601,7 @@ a difference, under a Normal(0, 1) prior on the log odds ratio, was BF10 =
 sensitivity table is enough:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -1624,45 +1624,53 @@ sensitivity table is enough:</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>prior</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>probability_of_direction</th>
       <th>bf10</th>
+      <th>log_bf10</th>
+    </tr>
+    <tr>
+      <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
-      <td>uninformed — Beta(1, 1)</td>
+      <th>uninformed — Beta(1, 1)</th>
       <td>0.019489</td>
       <td>0.048627</td>
       <td>1.0</td>
       <td>10609.774357</td>
+      <td>9.269531</td>
     </tr>
     <tr>
-      <th>1</th>
-      <td>jeffreys — Beta(0.5, 0.5)</td>
+      <th>jeffreys — Beta(0.5, 0.5)</th>
       <td>0.019355</td>
       <td>0.048482</td>
       <td>1.0</td>
       <td>10609.774357</td>
+      <td>9.269531</td>
     </tr>
     <tr>
-      <th>2</th>
-      <td>gentle — Beta(2, 2)</td>
+      <th>gentle — Beta(2, 2)</th>
       <td>0.019757</td>
       <td>0.048921</td>
       <td>1.0</td>
       <td>10609.774357</td>
+      <td>9.269531</td>
     </tr>
     <tr>
-      <th>3</th>
-      <td>skeptical — Beta(10, 10)</td>
+      <th>skeptical — Beta(10, 10)</th>
       <td>0.021903</td>
       <td>0.051249</td>
       <td>1.0</td>
       <td>10609.774357</td>
+      <td>9.269531</td>
     </tr>
   </tbody>
 </table>
@@ -1676,7 +1684,7 @@ at most 0.3 percentage points.</p>
 <h2 id="effect-sizes">Effect sizes<a class="headerlink" href="#effect-sizes" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -1699,33 +1707,36 @@ at most 0.3 percentage points.</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>effect</th>
       <th>estimate</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>interval_level</th>
     </tr>
+    <tr>
+      <th>effect</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
-      <td>difference in rate (percentage points)</td>
+      <th>difference in rate (percentage points)</th>
       <td>3.389829</td>
       <td>1.948916</td>
       <td>4.862721</td>
       <td>0.95</td>
     </tr>
     <tr>
-      <th>1</th>
-      <td>risk ratio</td>
+      <th>risk ratio</th>
       <td>1.417022</td>
       <td>1.233235</td>
       <td>1.615832</td>
       <td>0.95</td>
     </tr>
     <tr>
-      <th>2</th>
-      <td>odds ratio</td>
+      <th>odds ratio</th>
       <td>1.471315</td>
       <td>1.260694</td>
       <td>1.706009</td>
@@ -1827,7 +1838,7 @@ writes both as BibTeX, with the version you have installed:</p>
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>@software{bayesplain,
   author  = {Knaap, Elijah},
   title   = {bayesplain},
-  version = {0.3.5.dev23+g7236d6d22},
+  version = {0.3.5.dev25+g25907703f},
   year    = {2026},
   doi     = {10.5281/zenodo.22801019},
   url     = {https://github.com/knaaptime/bayesplain},

@@ -1575,22 +1575,99 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH GROUP (partially pooled)
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-group                            n    estimate              95% interval  weight
---------------------------------------------------------------------------------
-Brick                        5,802     157,114        154,158 to 160,065    1.00
-Frame                          669     160,498        152,633 to 168,300    0.99
-Shingle Asbestos               287     148,760        142,672 to 154,841    1.00
-Shingle Wood                   140     247,059        219,861 to 274,738    0.93
-Siding                         829     193,260        185,754 to 200,782    0.99
-Stucco                         142     247,125        219,296 to 275,460    0.92
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: weight is the share of its own estimate each group keeps; the rest
-      comes from the overall average.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>n</th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+      <th>weight</th>
+    </tr>
+    <tr>
+      <th>group</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Brick</th>
+      <td>5802.0</td>
+      <td>157114.007202</td>
+      <td>154158.072822</td>
+      <td>160064.919227</td>
+      <td>0.95</td>
+      <td>0.999087</td>
+    </tr>
+    <tr>
+      <th>Frame</th>
+      <td>669.0</td>
+      <td>160498.020226</td>
+      <td>152632.878048</td>
+      <td>168299.620557</td>
+      <td>0.95</td>
+      <td>0.993643</td>
+    </tr>
+    <tr>
+      <th>Shingle Asbestos</th>
+      <td>287.0</td>
+      <td>148760.276437</td>
+      <td>142671.934375</td>
+      <td>154840.848859</td>
+      <td>0.95</td>
+      <td>0.996168</td>
+    </tr>
+    <tr>
+      <th>Shingle Wood</th>
+      <td>140.0</td>
+      <td>247059.318069</td>
+      <td>219861.006991</td>
+      <td>274738.038467</td>
+      <td>0.95</td>
+      <td>0.929222</td>
+    </tr>
+    <tr>
+      <th>Siding</th>
+      <td>829.0</td>
+      <td>193259.614088</td>
+      <td>185754.236460</td>
+      <td>200781.738062</td>
+      <td>0.95</td>
+      <td>0.994161</td>
+    </tr>
+    <tr>
+      <th>Stucco</th>
+      <td>142.0</td>
+      <td>247125.051303</td>
+      <td>219295.829169</td>
+      <td>275459.772965</td>
+      <td>0.95</td>
+      <td>0.924907</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>Use <code class="docutils literal notranslate"><span class="pre">pool=True</span></code> whenever you will rank the groups or pick out pairs from a
 table. Without it, the most extreme of several similar groups overstates how
@@ -1607,63 +1684,95 @@ only to report each group exactly as its own data describe it.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH GROUP (partially pooled)
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-group                            n    estimate              95% interval  weight
---------------------------------------------------------------------------------
-complaint of pain            2,448         2.1                1.6 to 2.7    1.00
-fatal                           70        28.4              18.8 to 39.6    0.93
-other injury                 1,411         5.0                4.0 to 6.2    1.00
-property damage only         7,747         0.1                0.1 to 0.2    1.00
-severe injury                  324         8.6               5.9 to 11.9    0.98
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Estimates are percentages.
-
-Note: weight is the share of its own estimate each group keeps; the rest
-      comes from the overall average.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>n</th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+      <th>weight</th>
+    </tr>
+    <tr>
+      <th>group</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>complaint of pain</th>
+      <td>2448.0</td>
+      <td>0.020895</td>
+      <td>0.015701</td>
+      <td>0.027014</td>
+      <td>0.95</td>
+      <td>0.997714</td>
+    </tr>
+    <tr>
+      <th>fatal</th>
+      <td>70.0</td>
+      <td>0.284223</td>
+      <td>0.188431</td>
+      <td>0.396158</td>
+      <td>0.95</td>
+      <td>0.928493</td>
+    </tr>
+    <tr>
+      <th>other injury</th>
+      <td>1411.0</td>
+      <td>0.050309</td>
+      <td>0.039740</td>
+      <td>0.062490</td>
+      <td>0.95</td>
+      <td>0.996045</td>
+    </tr>
+    <tr>
+      <th>property damage only</th>
+      <td>7747.0</td>
+      <td>0.001193</td>
+      <td>0.000580</td>
+      <td>0.002135</td>
+      <td>0.95</td>
+      <td>0.999276</td>
+    </tr>
+    <tr>
+      <th>severe injury</th>
+      <td>324.0</td>
+      <td>0.085838</td>
+      <td>0.058720</td>
+      <td>0.119209</td>
+      <td>0.95</td>
+      <td>0.983127</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <h2 id="only-the-pairs-that-matter">Only the pairs that matter<a class="headerlink" href="#only-the-pairs-that-matter" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">only</span><span class="o">=</span><span class="p">[(</span><span class="s2">"Siding"</span><span class="p">,</span> <span class="s2">"Brick"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Frame"</span><span class="p">,</span> <span class="s2">"Brick"</span><span class="p">)])</span>
-</code></pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>PAIRWISE COMPARISONS (partially pooled)
-
-comparison                    difference  95% interval           P(1st&gt;2nd)
----------------------------------------------------------------------------
-Siding − Brick                36,146      28,051 to 44,199            1.000
-Frame − Brick                 3,384       −4,957 to 11,721            0.785
-
-comparison                      BF10 (JZS)   verdict
-----------------------------------------------------------------------------
-Siding − Brick                    1.63e+15   favors a difference
-Frame − Brick                       0.0605   favors no difference
-
-Note: These estimates are partially pooled, which is what lets every row
-      be read at face value. Among groups that are really alike, pooling
-      pulls their differences toward zero, so picking out the largest gap
-      does not overstate it. No multiple-comparisons correction is applied
-      or needed (Gelman, Hill, and Yajima, 2012).
-Also: the Bayes factors use each pair's own data, not the pooled
-      estimates. They are an approximation when two groups' spreads
-      differ: the formula assumes one shared spread and is given Welch's
-      t.
-</code></pre></div>
-</div>
-</div>
-</div>
-<h2 id="which-differences-are-big-enough-to-act-on">Which differences are big enough to act on<a class="headerlink" href="#which-differences-are-big-enough-to-act-on" title="Link to this heading">¶</a></h2>
-<p>Give a region of practical equivalence, in the units of the data:</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">table</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">only</span><span class="o">=</span><span class="p">[(</span><span class="s2">"Siding"</span><span class="p">,</span> <span class="s2">"Brick"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Frame"</span><span class="p">,</span> <span class="s2">"Brick"</span><span class="p">)],</span> <span class="n">rope</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">10_000</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">))</span>
-<span class="n">table</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()[[</span><span class="s2">"first"</span><span class="p">,</span> <span class="s2">"second"</span><span class="p">,</span> <span class="s2">"difference"</span><span class="p">,</span> <span class="s2">"rope_verdict"</span><span class="p">]]</span>
 </code></pre></div>
 </div>
 </div>
@@ -1689,22 +1798,113 @@ Also: the Bayes factors use each pair's own data, not the pooled
       <th>first</th>
       <th>second</th>
       <th>difference</th>
-      <th>rope_verdict</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+      <th>probability_first_higher</th>
+      <th>bf10</th>
+      <th>log_bf10</th>
+      <th>bf_verdict</th>
+    </tr>
+    <tr>
+      <th>comparison</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
+      <th>Siding − Brick</th>
       <td>Siding</td>
       <td>Brick</td>
       <td>36146.483393</td>
-      <td>practically different</td>
+      <td>28050.941937</td>
+      <td>44198.97463</td>
+      <td>0.95</td>
+      <td>1.00000</td>
+      <td>1.631281e+15</td>
+      <td>35.028142</td>
+      <td>favors a difference</td>
     </tr>
     <tr>
-      <th>1</th>
+      <th>Frame − Brick</th>
       <td>Frame</td>
       <td>Brick</td>
       <td>3384.142534</td>
+      <td>-4957.453768</td>
+      <td>11720.54987</td>
+      <td>0.95</td>
+      <td>0.78475</td>
+      <td>6.049800e-02</td>
+      <td>-2.805145</td>
+      <td>favors no difference</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<h2 id="which-differences-are-big-enough-to-act-on">Which differences are big enough to act on<a class="headerlink" href="#which-differences-are-big-enough-to-act-on" title="Link to this heading">¶</a></h2>
+<p>Give a region of practical equivalence, in the units of the data:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">table</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">pairwise</span><span class="p">(</span><span class="n">only</span><span class="o">=</span><span class="p">[(</span><span class="s2">"Siding"</span><span class="p">,</span> <span class="s2">"Brick"</span><span class="p">),</span> <span class="p">(</span><span class="s2">"Frame"</span><span class="p">,</span> <span class="s2">"Brick"</span><span class="p">)],</span> <span class="n">rope</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mi">10_000</span><span class="p">,</span> <span class="mi">10_000</span><span class="p">))</span>
+<span class="n">table</span><span class="p">[[</span><span class="s2">"difference"</span><span class="p">,</span> <span class="s2">"interval_low"</span><span class="p">,</span> <span class="s2">"interval_high"</span><span class="p">,</span> <span class="s2">"rope_verdict"</span><span class="p">]]</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>difference</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>rope_verdict</th>
+    </tr>
+    <tr>
+      <th>comparison</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Siding − Brick</th>
+      <td>36146.483393</td>
+      <td>28050.941937</td>
+      <td>44198.97463</td>
+      <td>practically different</td>
+    </tr>
+    <tr>
+      <th>Frame − Brick</th>
+      <td>3384.142534</td>
+      <td>-4957.453768</td>
+      <td>11720.54987</td>
       <td>too uncertain to call</td>
     </tr>
   </tbody>
