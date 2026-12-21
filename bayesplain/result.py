@@ -212,7 +212,9 @@ def _wrap(text: str, prefix: str = "", width: int = 74) -> list[str]:
     list of str
         The wrapped lines.
     """
-    body = textwrap.wrap(text, width=max(20, width - len(prefix)))
+    body = textwrap.wrap(
+        text, width=max(20, width - len(prefix)), break_on_hyphens=False
+    )
     if not body:
         return [prefix.rstrip()]
     pad = " " * len(prefix)

@@ -159,6 +159,7 @@ class Summary:
             lines += textwrap.wrap(
                 f"{text} {value}",
                 width=WIDTH,
+                break_on_hyphens=False,
                 subsequent_indent=" " * (len(text) + 1),
             )
         if pending is not None:
@@ -194,13 +195,19 @@ class Summary:
         lines += ["=" * WIDTH]
         if self.test:
             lines += textwrap.wrap(
-                f"Test: {self.test}", width=WIDTH, subsequent_indent="      "
+                f"Test: {self.test}",
+                width=WIDTH,
+                break_on_hyphens=False,
+                subsequent_indent="      ",
             )
         if self.notes:
             lines += ["Notes:"]
             for i, note in enumerate(self.notes, start=1):
                 lines += textwrap.wrap(
-                    f"[{i}] {note}", width=WIDTH, subsequent_indent="    "
+                    f"[{i}] {note}",
+                    width=WIDTH,
+                    break_on_hyphens=False,
+                    subsequent_indent="    ",
                 )
         return "\n".join(lines)
 
