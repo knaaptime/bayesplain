@@ -18,7 +18,7 @@ import bayesplain as bp
 
 crashes = bp.datasets.load_collisions()
 res = bp.contingency("alcohol_involved", by="county", data=crashes)
-print(res.cite())
+res.cite()
 ```
 
 Save it to a `.bib` file and cite the keys:

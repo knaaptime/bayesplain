@@ -41,7 +41,7 @@ survey = pd.DataFrame(
 
 ```{code-cell} ipython3
 res = bp.estimate_proportion("burdened", weights="weight", data=survey)
-print(res.summary())
+res.summary()
 ```
 
 The `n` line gives the 600 cases and what they are worth after weighting:
@@ -58,7 +58,7 @@ round(bp.estimate_proportion("burdened", data=survey).point(), 3), round(res.poi
 Comparisons take `by=` as usual; each group gets its own effective size.
 
 ```{code-cell} ipython3
-print(bp.compare_means("commute", by="renter", weights="weight", data=survey).summary())
+bp.compare_means("commute", by="renter", weights="weight", data=survey).summary()
 ```
 
 Within each group here every case carries the same weight, so each group keeps

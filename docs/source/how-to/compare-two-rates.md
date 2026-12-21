@@ -50,7 +50,7 @@ bp.compare_proportions([34, 51], [220, 240], estimand="risk_ratio").sentence()
 To see all three at once, each with an interval:
 
 ```{code-cell} ipython3
-print(res.effect_size())
+res.effect_size()
 ```
 
 ## Events over an exposure

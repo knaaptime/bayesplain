@@ -17,13 +17,15 @@ Examples
 >>> import bayesplain as bp
 >>> bp.datasets.available()
 ['collisions', 'la_blockgroups', 'la_tracts', 'parcels']
->>> print(bp.datasets.describe("collisions"))   # doctest: +SKIP
+>>> bp.datasets.describe("collisions")   # doctest: +SKIP
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+
+from ._text import as_text
 
 __all__ = [
     "available",
@@ -219,6 +221,7 @@ def available() -> list[str]:
     return sorted(DATASETS)
 
 
+@as_text
 def describe(name: str | None = None) -> str:
     """Explain what a dataset holds and which analyses it suits.
 

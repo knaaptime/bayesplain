@@ -73,7 +73,7 @@ res = bp.compare_proportions(
     n=[220, 240],
     labels=["District A", "District B"],
 )
-print(res.summary())
+res.summary()
 ```
 
 ```

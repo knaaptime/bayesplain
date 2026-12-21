@@ -33,7 +33,7 @@ two = bp.compare_estimates(
     "median_income", moe="median_income_moe", labels="tract",
     data=acs.iloc[:2], unit="dollars",
 )
-print(two.summary())
+two.summary()
 ```
 
 The frequentist half is the z-test the Census Bureau's guidance prescribes
@@ -46,7 +46,7 @@ many = bp.compare_estimates(
     "median_income", moe="median_income_moe", labels="tract",
     data=acs, unit="dollars", pool=True,
 )
-print(many.groups())
+many.groups()
 ```
 
 With `pool=True`, estimates with wide margins, like Tract 4's, are pulled
@@ -65,7 +65,7 @@ bp.compare_estimates([12.1, 14.3], moe=[1.5, 1.8], level=0.95).interval()
 ## Ratios and percent change
 
 ```{code-cell} ipython3
-print(two.effect_size())
+two.effect_size()
 ```
 
 ## What this does not handle

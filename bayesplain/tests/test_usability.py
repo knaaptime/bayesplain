@@ -259,3 +259,17 @@ class TestStyle:
         assert forecast.summary().text == forecast.explain().text
         bp.set_style("research")
         assert "Read:" not in forecast.summary().text
+
+
+def test_text_displays_as_itself_and_is_still_a_string():
+    res = bp.compare_proportions([34, 51], [220, 240])
+    for text in (
+        res.sentence(),
+        res.frequentist.claims(),
+        res.frequentist.disclaims(),
+        res.frequentist.interval_claims(),
+        bp.priors.describe(),
+        bp.datasets.describe("collisions"),
+    ):
+        assert isinstance(text, str)
+        assert repr(text) == str(text)

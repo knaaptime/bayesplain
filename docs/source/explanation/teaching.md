@@ -29,7 +29,7 @@ import bayesplain as bp
 
 bp.set_style("teaching")
 res = bp.compare_proportions([34, 51], [220, 240], labels=["District A", "District B"])
-print(res.summary())
+res.summary()
 ```
 
 ```{code-cell} ipython3
@@ -78,7 +78,7 @@ exposes a step the analysis functions do silently, so a class can watch it
 once before trusting the one-liner.
 
 ```{code-cell} ipython3
-print(bp.teach.natural_frequencies(base_rate=0.05, sensitivity=0.9, specificity=0.9))
+bp.teach.natural_frequencies(base_rate=0.05, sensitivity=0.9, specificity=0.9).summary()
 ```
 
 The detector is 90% accurate in both directions and wrong two times in three,

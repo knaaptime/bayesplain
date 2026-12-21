@@ -31,7 +31,7 @@ Getting started
 ...     n=[220, 240],
 ...     labels=["District A", "District B"],
 ... )
->>> print(res.summary())          # doctest: +SKIP
+>>> res.summary()                 # doctest: +SKIP
 >>> round(res.probability(">", 0), 2)
 0.94
 

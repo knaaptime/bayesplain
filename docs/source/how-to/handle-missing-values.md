@@ -29,7 +29,7 @@ survey = pd.DataFrame(
     }
 )
 res = bp.compare_means("commute", by="district", data=survey)
-print(res.summary())
+res.summary()
 ```
 
 The `n` line gives the cases used and the cases dropped: here two are missing
@@ -46,10 +46,9 @@ res.n, res.n_dropped
 When a missing value means the data are not ready, say so:
 
 ```{code-cell} ipython3
-try:
-    bp.compare_means("commute", by="district", data=survey, nan_policy="raise")
-except ValueError as err:
-    print(err)
+:tags: [raises-exception]
+
+bp.compare_means("commute", by="district", data=survey, nan_policy="raise")
 ```
 
 ## Drop or fill them yourself

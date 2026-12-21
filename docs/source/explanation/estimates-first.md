@@ -28,7 +28,7 @@ they overrule a prior on an estimate.
 import bayesplain as bp
 
 res = bp.compare_proportions([34, 51], [220, 240], labels=["District A", "District B"])
-print(res.sensitivity())
+res.sensitivity()
 ```
 
 Across these priors the interval moves by a fraction of a point. The Bayes

@@ -20,6 +20,8 @@ from dataclasses import dataclass, replace
 import numpy as np
 from scipy import stats
 
+from ._text import as_text
+
 __all__ = [
     "FrequentistTwin",
     "one_proportion",
@@ -94,6 +96,7 @@ class FrequentistTwin:
         """Whether the p-value clears the conventional 0.05 threshold."""
         return bool(self.pvalue < 0.05)
 
+    @as_text
     def claims(self) -> str:
         """State, in words, what this p-value does claim.
 
@@ -123,6 +126,7 @@ class FrequentistTwin:
             return "less than once in a million studies"
         return f"fewer than 1 time in {round(1.0 / self.pvalue):,}"
 
+    @as_text
     def disclaims(self) -> str:
         """State what this p-value is routinely but wrongly taken to claim.
 
@@ -139,6 +143,7 @@ class FrequentistTwin:
             f"data given a hypothesis, not about a hypothesis given data."
         )
 
+    @as_text
     def interval_claims(self, formatter=None) -> str:
         """State what the confidence interval does and does not claim.
 
