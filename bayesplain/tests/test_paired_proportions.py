@@ -1,12 +1,13 @@
 """compare_proportions(paired=True): two yes/no measurements on the same cases."""
 
 import numpy as np
-import pandas as pd
 import pytest
 from scipy import integrate, special, stats
 
 import bayesplain as bp
 from bayesplain.core.two_rates import log_bayes_factor_paired
+
+pd = pytest.importorskip("pandas")
 
 RNG = np.random.default_rng(31)
 BEFORE = RNG.random(400) < 0.30

@@ -1,11 +1,12 @@
 """One estimate per unit: estimate_proportion, estimate_mean, estimate_rate with by=."""
 
 import numpy as np
-import pandas as pd
 import pytest
 from scipy import stats
 
 import bayesplain as bp
+
+pd = pytest.importorskip("pandas")
 
 RNG = np.random.default_rng(41)
 K = 8
