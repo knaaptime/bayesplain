@@ -48,7 +48,7 @@ For a rate of events, use an earlier period:
 
 ```{code-cell} ipython3
 last_year = bp.priors.from_previous_period(events=30, exposure=5)
-bp.estimate_rate(14, exposure=4, reference=6.0, prior=last_year).sentence()
+bp.estimate_rate(14, exposure=4, threshold=6.0, prior=last_year).sentence()
 ```
 
 ## A prior on an average, a difference, or a slope

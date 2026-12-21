@@ -358,6 +358,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -487,6 +511,54 @@
   
   <span class="md-ellipsis">
     <span>How to compare several groups</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
     
   </span>
   
@@ -718,6 +790,78 @@
   
   
     <li class="md-nav__item">
+      <a href="cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="move-to-bambi.html" class="md-nav__link">
         
   
@@ -911,6 +1055,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../explanation/weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../explanation/scope.html" class="md-nav__link">
         
   
@@ -1086,6 +1254,30 @@
   
   <span class="md-ellipsis">
     <span>What a result contains</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
     
   </span>
   
@@ -1336,7 +1528,7 @@ With little data, the gap between the two is most of the uncertainty.</p>
 <h2 id="events-in-the-next-period">Events in the next period<a class="headerlink" href="#events-in-the-next-period" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_rate</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">exposure</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"per year"</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_rate</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">exposure</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"per year"</span><span class="p">)</span>
 <span class="n">fc</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">exposure</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="n">fc</span><span class="o">.</span><span class="n">interval</span><span class="p">(),</span> <span class="n">fc</span><span class="o">.</span><span class="n">probability</span><span class="p">(</span><span class="s2">"&gt;="</span><span class="p">,</span> <span class="mi">6</span><span class="p">)</span>
 </code></pre></div>
@@ -1354,7 +1546,7 @@ With little data, the gap between the two is most of the uncertainty.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">crashes</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_collisions</span><span class="p">()</span>
 <span class="n">per_year</span> <span class="o">=</span> <span class="n">crashes</span><span class="p">[</span><span class="n">crashes</span><span class="o">.</span><span class="n">county</span> <span class="o">==</span> <span class="s2">"Los Angeles"</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"year"</span><span class="p">)</span><span class="o">.</span><span class="n">size</span><span class="p">()</span>
-<span class="n">bp</span><span class="o">.</span><span class="n">estimate_rate</span><span class="p">(</span><span class="n">per_year</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">reference</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"per year"</span><span class="p">)</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">estimate_rate</span><span class="p">(</span><span class="n">per_year</span><span class="o">.</span><span class="n">to_numpy</span><span class="p">(),</span> <span class="n">threshold</span><span class="o">=</span><span class="mi">2000</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"per year"</span><span class="p">)</span><span class="o">.</span><span class="n">notes</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 </code></pre></div>
 </div>
 </div>

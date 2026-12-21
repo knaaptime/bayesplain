@@ -116,6 +116,11 @@ Usable on their own when you only want the classical answer.
    correlation
    simple_regression
    one_way_anova
+   paired_proportions
+   weighted_one_proportion
+   weighted_one_mean
+   weighted_two_means
+   weighted_one_way_anova
 
 
 Teaching tools
@@ -193,6 +198,14 @@ Proportions
    log_bayes_factor_point_null
    prior_predictive_mean
    validate_counts
+
+.. currentmodule:: bayesplain.core.two_rates
+
+.. autosummary::
+   :toctree: generated/
+
+   log_bayes_factor
+   log_bayes_factor_paired
 
 
 Rates
@@ -295,6 +308,16 @@ Partial pooling
    shrink_proportions
    shrink_proportions_draws
    between_group_variance
+
+.. currentmodule:: bayesplain.core.weights
+
+.. autosummary::
+   :toctree: generated/
+
+   effective_n
+   weighted_share
+   weighted_mean_sd
+   validate_weights
 
 
 Summarizing a posterior

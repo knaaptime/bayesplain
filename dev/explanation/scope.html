@@ -11,7 +11,7 @@
       
       
       
-        <link rel="prev" href="pooling.html">
+        <link rel="prev" href="weights.html">
       
       
         <link rel="next" href="teaching.html">
@@ -358,6 +358,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -503,6 +527,54 @@
   
   
     <li class="md-nav__item">
+      <a href="../how-to/compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../how-to/test-a-table.html" class="md-nav__link">
         
   
@@ -629,6 +701,78 @@
   
   <span class="md-ellipsis">
     <span>How to report a result in a paper</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
     
   </span>
   
@@ -824,6 +968,30 @@
   
   <span class="md-ellipsis">
     <span>Why pooling works</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
     
   </span>
   
@@ -1104,6 +1272,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../reference/promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../reference/datasets.html" class="md-nav__link">
         
   
@@ -1306,11 +1498,10 @@
 <p>A package that names its limits is more trustworthy than one that quietly
 degrades. Here is what <code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> does not do, and why.</p>
 <h2 id="not-implemented-on-purpose">Not implemented, on purpose<a class="headerlink" href="#not-implemented-on-purpose" title="Link to this heading">¶</a></h2>
-<p><strong>Multi-factor ANOVA, interactions, and regression with more than one
-predictor.</strong> <code class="docutils literal notranslate"><span class="pre">regression()</span></code> handles a line with one predictor, which is closed
-form. Anything more requires integrating over several hyperparameters at once,
-which means importance sampling, which means a sampler in the dependency chain.
-That would break the constraint the whole package is organized around. Use
+<p><strong>Generalized linear models.</strong> Logistic and Poisson regression have no
+closed-form posterior and no small grid to integrate over, so they need a
+sampler, and a sampler in the dependency chain would break the constraint the
+whole package is organized around. Use
 <a class="reference external" href="https://bambinos.github.io/bambi/">Bambi</a>, which reads much like <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code>
 and is built for exactly this:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bambi</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bmb</span>
@@ -1319,6 +1510,13 @@ and is built for exactly this:</p>
 <span class="n">fitted</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">fit</span><span class="p">()</span>
 </code></pre></div>
 </div>
+<p><strong>Linear regression with several predictors, for now.</strong> <code class="docutils literal notranslate"><span class="pre">regression()</span></code> fits a
+line with one predictor. More predictors sit inside the no-sampler line:
+under the reference prior the coefficients have an exact multivariate
+Student-<em>t</em> posterior, and the Zellner–Siow Bayes factor for any number of
+predictors is a one-dimensional integral <span class="bibtex-citation" id="id1">[<a class="reference internal" href="../reference/references.html#id17" title="Feng Liang, Rui Paulo, German Molina, Merlise A. Clyde, and Jim O. Berger. Mixtures of $g$ priors for Bayesian variable selection. Journal of the American Statistical Association, 103(481):410–423, 2008. doi:10.1198/016214507000001337.">Liang <em>et al.</em>, 2008</a>, <a class="reference internal" href="../reference/references.html#id18" title="Jeffrey N. Rouder and Richard D. Morey. Default Bayes factors for model selection in regression. Multivariate Behavioral Research, 47(6):877–903, 2012. doi:10.1080/00273171.2012.734737.">Rouder and Morey, 2012</a>]</span>. That
+regression, with adjustment for covariates, categorical predictors, and
+interactions, is planned; until it ships, Bambi fits it with a sampler.</p>
 <p><strong>Mixed models and anything with random effects beyond one level of pooling.</strong>
 <code class="docutils literal notranslate"><span class="pre">compare_groups(...,</span> <span class="pre">pool=True)</span></code> gives you partial pooling across a single
 grouping. Anything nested or crossed belongs in a real modeling

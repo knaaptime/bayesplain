@@ -16,6 +16,7 @@
    .. autosummary::
    
       ~Result.bayes_factor
+      ~Result.cite
       ~Result.decide
       ~Result.effect_size
       ~Result.explain

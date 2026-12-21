@@ -353,6 +353,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -498,6 +522,54 @@
   
   
     <li class="md-nav__item">
+      <a href="../how-to/compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../how-to/test-a-table.html" class="md-nav__link">
         
   
@@ -624,6 +696,78 @@
   
   <span class="md-ellipsis">
     <span>How to report a result in a paper</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
     
   </span>
   
@@ -817,6 +961,30 @@
   
   <span class="md-ellipsis">
     <span>Why pooling works</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
     
   </span>
   
@@ -1038,6 +1206,30 @@
   
   
     <li class="md-nav__item">
+      <a href="promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="datasets.html" class="md-nav__link">
         
   
@@ -1208,15 +1400,23 @@
 </thead>
 <tbody>
 <tr class="row-even"><td><p>What share of cases has some attribute?</p></td>
-<td><p><a class="reference internal" href="../generated/bayesplain.estimate_proportion.html#bayesplain.estimate_proportion" title="bayesplain.estimate_proportion (Python function) — Estimate one unknown rate from counts."><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_proportion()</span></code></a></p></td>
+<td><p><a class="reference internal" href="../generated/bayesplain.estimate_proportion.html#bayesplain.estimate_proportion" title="bayesplain.estimate_proportion (Python function) — Estimate one unknown rate from counts, or one for each of many units."><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_proportion()</span></code></a></p></td>
 <td><p>exact binomial test, Wilson interval</p></td>
 </tr>
 <tr class="row-odd"><td><p>Do two or more groups’ shares differ?</p></td>
 <td><p><a class="reference internal" href="../generated/bayesplain.compare_proportions.html#bayesplain.compare_proportions" title="bayesplain.compare_proportions (Python function) — Compare a rate between two groups, or across several."><code class="xref py py-func docutils literal notranslate"><span class="pre">compare_proportions()</span></code></a></p></td>
 <td><p>two-proportion <em>z</em>; chi-square of equal proportions for three or more</p></td>
 </tr>
+<tr class="row-even"><td><p>What is the share, average, or rate in each of many units, such as tracts?</p></td>
+<td><p><a class="reference internal" href="../generated/bayesplain.estimate_proportion.html#bayesplain.estimate_proportion" title="bayesplain.estimate_proportion (Python function) — Estimate one unknown rate from counts, or one for each of many units."><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_proportion()</span></code></a>, <a class="reference internal" href="../generated/bayesplain.estimate_mean.html#bayesplain.estimate_mean" title="bayesplain.estimate_mean (Python function) — Estimate one unknown average from a sample, or one for each of many units."><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_mean()</span></code></a>, <a class="reference internal" href="../generated/bayesplain.estimate_rate.html#bayesplain.estimate_rate" title="bayesplain.estimate_rate (Python function) — Estimate one rate of events per unit of exposure, or one per unit."><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_rate()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">by=</span></code>; <code class="docutils literal notranslate"><span class="pre">pool=True</span></code> to pool</p></td>
+<td><p>the test on the units together</p></td>
+</tr>
+<tr class="row-odd"><td><p>Did a share change between two measurements on the same cases?</p></td>
+<td><p><a class="reference internal" href="../generated/bayesplain.compare_proportions.html#bayesplain.compare_proportions" title="bayesplain.compare_proportions (Python function) — Compare a rate between two groups, or across several."><code class="xref py py-func docutils literal notranslate"><span class="pre">compare_proportions()</span></code></a> with <code class="docutils literal notranslate"><span class="pre">paired=True</span></code></p></td>
+<td><p>McNemar’s test</p></td>
+</tr>
 <tr class="row-even"><td><p>How often do events happen, per unit of exposure?</p></td>
-<td><p><a class="reference internal" href="../generated/bayesplain.estimate_rate.html#bayesplain.estimate_rate" title="bayesplain.estimate_rate (Python function) — Estimate one rate of events per unit of exposure."><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_rate()</span></code></a></p></td>
+<td><p><a class="reference internal" href="../generated/bayesplain.estimate_rate.html#bayesplain.estimate_rate" title="bayesplain.estimate_rate (Python function) — Estimate one rate of events per unit of exposure, or one per unit."><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_rate()</span></code></a></p></td>
 <td><p>exact Poisson test</p></td>
 </tr>
 <tr class="row-odd"><td><p>Do two groups’ event rates differ?</p></td>
@@ -1232,7 +1432,7 @@
 <td><p>chi-square goodness of fit</p></td>
 </tr>
 <tr class="row-even"><td><p>What is the average?</p></td>
-<td><p><a class="reference internal" href="../generated/bayesplain.estimate_mean.html#bayesplain.estimate_mean" title="bayesplain.estimate_mean (Python function) — Estimate one unknown average from a sample."><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_mean()</span></code></a></p></td>
+<td><p><a class="reference internal" href="../generated/bayesplain.estimate_mean.html#bayesplain.estimate_mean" title="bayesplain.estimate_mean (Python function) — Estimate one unknown average from a sample, or one for each of many units."><code class="xref py py-func docutils literal notranslate"><span class="pre">estimate_mean()</span></code></a></p></td>
 <td><p>one-sample <em>t</em>-test</p></td>
 </tr>
 <tr class="row-odd"><td><p>Do two averages differ?</p></td>

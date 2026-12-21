@@ -358,6 +358,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -503,6 +527,54 @@
   
   
     <li class="md-nav__item">
+      <a href="../how-to/compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../how-to/test-a-table.html" class="md-nav__link">
         
   
@@ -629,6 +701,78 @@
   
   <span class="md-ellipsis">
     <span>How to report a result in a paper</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
     
   </span>
   
@@ -941,6 +1085,30 @@
   
   
     <li class="md-nav__item">
+      <a href="weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="scope.html" class="md-nav__link">
         
   
@@ -1116,6 +1284,30 @@
   
   <span class="md-ellipsis">
     <span>What a result contains</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
     
   </span>
   
@@ -1402,7 +1594,7 @@ estimated.</p>
 <td><p><code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, <code class="docutils literal notranslate"><span class="pre">jeffreys</span></code>, <code class="docutils literal notranslate"><span class="pre">gentle</span></code>, <code class="docutils literal notranslate"><span class="pre">skeptical</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contingency</span></code></p></td>
-<td><p>cell probabilities, as <code class="docutils literal notranslate"><span class="pre">Dirichlet(a)</span></code></p></td>
+<td><p>cell probabilities, as <code class="docutils literal notranslate"><span class="pre">Dirichlet(a)</span></code>, for the log odds ratio of a 2×2 table; Cramér’s <em>V</em> learns its own</p></td>
 <td><p>same four names</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code></p></td>
@@ -1432,8 +1624,10 @@ Cauchy prior on standardized effect size with the presets <code class="docutils 
 default), <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, and <code class="docutils literal notranslate"><span class="pre">generous</span></code>. <code class="docutils literal notranslate"><span class="pre">compare_proportions</span></code> takes one too, a
 Normal prior on the log odds ratio with the same four names (standard
 deviations 0.5, 1, 1.5, and 2; the default of 1 is that of JASP’s A/B test
-<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../reference/references.html#id14" title="Quentin F. Gronau, Akash Raj K. N., and Eric-Jan Wagenmakers. Informed Bayesian inference for the A/B test. Journal of Statistical Software, 100(17):1–39, 2021. doi:10.18637/jss.v100.i17.">Gronau <em>et al.</em>, 2021</a>]</span>). Either way it is used by the Bayes factor and by nothing
-else.</p>
+<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../reference/references.html#id14" title="Quentin F. Gronau, Akash Raj K. N., and Eric-Jan Wagenmakers. Informed Bayesian inference for the A/B test. Journal of Statistical Software, 100(17):1–39, 2021. doi:10.18637/jss.v100.i17.">Gronau <em>et al.</em>, 2021</a>]</span>). <code class="docutils literal notranslate"><span class="pre">contingency</span></code> takes one as well, the Dirichlet
+concentration of the Gunel–Dickey Bayes factor, with the four table presets
+and <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, Dirichlet(1), as the default. Each is used by the Bayes
+factor and by nothing else.</p>
 <p>The rate presets carry no exposure, so neither says anything about how large a
 rate is — only how much to lean when events are rare. To say something about
 size, use an earlier period:
@@ -1854,9 +2048,9 @@ wide — Normal(0, 0.971)       −0.09 to 0.67            0.935       0.624
 modest — Normal(0, 0.485)     −0.10 to 0.62            0.923       0.624
 skeptical — Normal(0, 0.194)  −0.12 to 0.43            0.860       0.624
 
-Verdict: the direction holds under every prior tried, but its strength
-         moves by 0.08. Report the range rather than a single number, and
-         say which prior you used and why.
+Verdict: the direction holds under every prior tried, but its probability
+         ranges from 0.860 to 0.938. Report the range rather than a single
+         number, and say which prior you used and why.
 
 Note: the Bayes factor has its own prior, bf_prior= (here conventional —
       Cauchy(0.707)), which these rows do not vary, so it is the same in
