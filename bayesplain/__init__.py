@@ -1,10 +1,10 @@
 """Bayesian answers to the questions frequentist tests are usually asked.
 
-``bayesplain`` gives you the Bayesian version of the handful of tests an
-introductory statistics course is built around -- proportions, rates,
-means, contingency tables, goodness of fit, correlation, a line with one
-predictor, group comparisons -- and prints the conventional test alongside it
-every time.
+``bayesplain`` gives the Bayesian version of the analyses most applied work
+runs on -- proportions, rates, averages, contingency tables, goodness of fit,
+correlation, a line with one predictor, comparisons of several groups -- and
+reports the conventional test on the same data beside every result. Each
+analysis is named for the question it answers, not the test it runs.
 
 Three design commitments
 ------------------------
@@ -61,8 +61,10 @@ _ATTRIBUTES = {
         "DEFAULT_SEED",
         "get_draws",
         "get_seed",
+        "get_style",
         "set_draws",
         "set_seed",
+        "set_style",
     ),
     "_contingency": ("SMALL_EFFECT_V", "contingency"),
     "_correlation": ("correlation",),
@@ -144,6 +146,8 @@ __all__ = [
     "set_seed",
     "get_draws",
     "set_draws",
+    "get_style",
+    "set_style",
     "DEFAULT_SEED",
     "DEFAULT_DRAWS",
     "__version__",

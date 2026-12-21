@@ -321,7 +321,8 @@ class TestProportionForecast:
         lo, hi = forecast.interval()
         plo, phi = forecast._interval_of(forecast.plug_in, 0.95)
         assert hi - lo > 2 * (phi - plo)
-        assert "Why:" in str(forecast.summary())
+        assert "Why:" in str(forecast.explain())
+        assert "plug-in interval" in str(forecast.summary())
 
     def test_bad_n_is_rejected(self):
         with pytest.raises(ValueError, match="positive whole number"):

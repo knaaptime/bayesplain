@@ -7,12 +7,20 @@
 
 **Bayesian answers to the questions frequentist tests are usually asked.**
 
-`bayesplain` gives you the Bayesian version of the analyses an introductory
-statistics course is built around — proportions, rates, means, contingency
-tables, goodness of fit, correlation, a line with one predictor, group
-comparisons, and published estimates with margins of error — and prints the
-conventional test alongside it every time. It serves a student learning what
-each number means and an analyst who needs the numbers in a paper.
+`bayesplain` gives the Bayesian version of the analyses most applied work runs
+on: proportions, rates, averages, contingency tables, goodness of fit,
+correlation, a line with one predictor, comparisons of several groups, and
+published estimates with margins of error. Each result leads with a posterior
+estimate and its credible interval and reports the conventional test on the
+same data beside it, so a paper can give both and a reader can see where they
+agree. It reads a data frame, returns tidy tables, writes the methods
+paragraph, and installs with numpy and scipy alone.
+
+Each analysis is named for the question it answers rather than for the test it
+runs: `compare_proportions`, not a chi-square; `compare_means`, not a *t*-test.
+It began as the software for a course that teaches statistics through
+Bayesian estimation, and it still serves one: `bp.set_style("teaching")` makes
+every summary read each number in a sentence.
 
 **Documentation:** <https://knaaptime.com/bayesplain/stable/>
 
@@ -22,7 +30,8 @@ posteriors; `PyMC` and `Bambi` own the modeling end. Nothing covers the middle:
 posterior estimates for tables, proportions, rates, and group comparisons, with
 one consistent interface, read from a data frame, in output written both to be
 *explained* and to be reported. This fills that middle, and it is not a port of
-R's `BayesFactor` — the positioning difference is the product.
+R's `BayesFactor`: it leads with estimates, where `BayesFactor` leads with
+tests.
 
 ## Three design commitments
 
@@ -68,55 +77,28 @@ print(res.summary())
 ```
 
 ```
-==========================================================================
- difference in rate (District B − District A)
-==========================================================================
-
- BAYESIAN — what the data say about the quantity itself
-
-   best estimate (median)    5.7 percentage points
-   95% credible interval     −1.2 to 12.9 percentage points  (HDI)
-   P(District B higher)      0.945
-
-   Read: District B is higher than District A with 94% probability; the
-         best estimate of the gap is 5.7 percentage points, and the data
-         are consistent with anything from −1.2 to 12.9 percentage points
-         (95% credible interval).
-
- FREQUENTIST — two-proportion z-test (equivalently chi-square, 1 df)
-
-   chi-square (1 df)         2.559
-   p-value                   0.1096  (not significant at 0.05)
-   95% confidence interval   −1.2 to 12.8 percentage points  (Wald)
-
-   Read: If the two rates were identical, data at least this extreme would
-         turn up 11.0% of the time.
-
-   --------------------------------------------------------------------
-
-   Why they look like they disagree
-     They are answering different questions. The test asks how surprising
-     this data would be in a world where the two rates were identical,
-     and 11.0% is not surprising enough to clear the conventional bar.
-     The posterior asks how plausible each possible difference is given
-     the data you have, and puts 94% of that plausibility on one side.
-     Neither is wrong. Only the second one is an input to a decision.
-
---------------------------------------------------------------------------
- assumption   prior: uninformed — Beta(1, 1)
- precision    100,000 independent draws; Monte Carlo error on the mean
-              is ±0.00011. These are exact samples, not a Markov chain.
- next         .probability('>', x)  .decide(rope=(lo, hi))  .sensitivity()
-==========================================================================
+compare_proportions: difference in rate (District B − District A)
+------------------------------------------------------------------------------
+estimate (median)      5.7 percentage points
+95% credible (HDI)     −1.2 to 12.9 percentage points
+P(District B higher)   0.945
+test                   two-proportion z-test (equivalently chi-square, 1 df)
+                       chi-square (1 df) = 2.559, p = 0.1096
+95% confidence (Wald)  −1.2 to 12.8 percentage points
+prior                  uninformed — Beta(1, 1)
+precision              100,000 independent draws, Monte Carlo error ±0.00011
 ```
 
-Note the two intervals nearly coincide. The numbers agree; only the sentences
-differ. That is the lesson, not a coincidence to explain away.
+The two intervals nearly coincide: the numbers agree, and only what may be said
+about them differs. The test finds the gap "not significant"; the posterior puts
+a 94.5% probability on District B's rate being the higher one. `res.explain()`
+prints the same numbers with each one read in a sentence, what the test does
+and does not claim, and why the two answers can look as if they disagree.
 
 ## What you do with a Result
 
-Every analysis returns the same object with the same methods, so what you learn
-in week 2 still works in week 9. Every analysis also reads a data frame
+Every analysis returns the same object with the same methods, so what works on
+one analysis works on all of them. Every analysis also reads a data frame
 directly, in one argument order:
 
 ```python
@@ -133,6 +115,7 @@ as text and convert with `.to_frame()`.
 res.probability(">", 0.05)     # P(the gap exceeds 5 points)
 res.interval(0.95, kind="hdi") # or kind="eti" to line up with a CI
 res.decide(rope=(-0.02, 0.02)) # HDI + ROPE, in place of "reject the null"
+res.explain()                  # each number read in a sentence
 res.sentence()                 # one memo-ready line
 res.translate()                # what the p-value claims vs the posterior
 res.sensitivity()              # how the conclusion moves as the prior widens
@@ -177,12 +160,12 @@ The resolved prior and its parameters print in every summary.
 
 ## Reproducibility
 
-The default seed is fixed (`bp.get_seed()` → `12345`). That is unusual for a
-research package and correct for a teaching one: if every student gets different
-digits in the last decimal place, office hours fill with questions about Monte
-Carlo noise instead of questions about statistics. Having hidden that noise, the
-package then surfaces it — every sampled quantity prints its Monte Carlo
-standard error. Use `bp.set_seed(None)` to demonstrate that the wobble is real.
+The default seed is fixed (`bp.get_seed()` → `12345`), so the same code gives
+the same digits on every run and every machine, and a reader who reruns an
+analysis gets the numbers that were reported. The Monte Carlo noise is fixed,
+not hidden: every sampled quantity prints its Monte Carlo standard error, and
+`bp.set_seed(None)` makes the draws vary. Many quantities are closed form and
+carry no Monte Carlo error at all.
 
 ## The analyses
 
@@ -216,8 +199,8 @@ the method explains why when you ask for the omnibus version.
 
 ## Bundled datasets
 
-Four small, real, pre-cleaned planning datasets ship inside the package, so no
-problem set dies because a city reorganized its open-data portal.
+Four small, real, pre-cleaned planning datasets ship inside the package, so
+examples and exercises do not depend on an open-data portal staying put.
 
 ```python
 bp.datasets.describe()             # one line each

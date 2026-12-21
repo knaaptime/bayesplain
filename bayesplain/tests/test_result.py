@@ -198,8 +198,12 @@ class TestLanguage:
 
 class TestSummary:
     def test_posterior_comes_before_the_frequentist_twin(self, evictions):
-        text = flat(evictions.summary())
+        text = flat(evictions.explain())
         assert text.index("BAYESIAN") < text.index("FREQUENTIST")
+        text = flat(evictions.summary())
+        assert (
+            text.index("credible") < text.index("chi-square") < text.index("confidence")
+        )
 
     def test_every_line_fits_in_a_terminal(self, evictions):
         for line in str(evictions.summary()).splitlines():
@@ -223,8 +227,12 @@ class TestSummary:
     def test_unit_appears_once_per_interval(self, evictions):
         line = next(
             line
-            for line in str(evictions.summary()).splitlines()
+            for line in str(evictions.explain()).splitlines()
             if "credible interval" in line
+        )
+        assert line.count("percentage points") == 1
+        line = next(
+            line for line in str(evictions.summary()).splitlines() if "credible" in line
         )
         assert line.count("percentage points") == 1
 
@@ -285,7 +293,7 @@ class TestPedagogy:
 
     @pytest.mark.pedagogy
     def test_week4_summary_explains_the_apparent_disagreement(self, evictions):
-        assert "Why they look like they disagree" in flat(evictions.summary())
+        assert "Why they look like they disagree" in flat(evictions.explain())
 
     @pytest.mark.pedagogy
     def test_week7_small_cells_degrade_gracefully(self):

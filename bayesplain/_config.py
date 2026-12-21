@@ -1,14 +1,17 @@
-"""Package-wide defaults, chosen for a classroom rather than for a lab.
+"""Package-wide defaults: the seed, the number of draws, and the output style.
 
-The seed is fixed by default. That is unusual for a research package and
-correct for a teaching one: if every student in the room gets different digits
-in the last decimal place, office hours fill up with questions about Monte
-Carlo noise instead of questions about statistics.
+The seed is fixed by default, so the same analysis gives the same digits on
+every run and every machine. That is reproducibility by default, which a
+paper needs as much as a classroom does: a reader rerunning the code gets the
+numbers that were reported, and a class running the same cell gets one answer
+to discuss. Having fixed the Monte Carlo noise, the package reports it: every
+summary of a sampled quantity prints its Monte Carlo standard error.
 
-Having hidden that noise, the package then surfaces it deliberately -- every
-summary of a sampled quantity prints its Monte Carlo standard error, and one
-short lesson on why the last digit wobbles costs less than a term of
-confusion.
+The style decides what :meth:`Result.summary` prints. ``'research'``, the
+default, gives the numbers a paper reports, compactly. ``'teaching'`` gives the
+full side-by-side document that :meth:`Result.explain` prints, with each
+number read in a sentence and the two answers reconciled; a course sets it once,
+in its first cell.
 """
 
 from __future__ import annotations
@@ -18,17 +21,23 @@ import numpy as np
 __all__ = [
     "DEFAULT_SEED",
     "DEFAULT_DRAWS",
+    "STYLES",
     "get_seed",
     "set_seed",
     "get_draws",
     "set_draws",
+    "get_style",
+    "set_style",
     "make_rng",
 ]
 
 DEFAULT_SEED = 12345
 DEFAULT_DRAWS = 100_000
 
-_state = {"seed": DEFAULT_SEED, "draws": DEFAULT_DRAWS}
+#: The output styles :func:`set_style` accepts.
+STYLES = ("research", "teaching")
+
+_state = {"seed": DEFAULT_SEED, "draws": DEFAULT_DRAWS, "style": "research"}
 
 
 def get_seed() -> int | None:
@@ -84,6 +93,43 @@ def set_draws(n_draws: int) -> None:
             "Carlo error is large enough to change a reported probability."
         )
     _state["draws"] = n_draws
+
+
+def get_style() -> str:
+    """Return the current output style.
+
+    Returns
+    -------
+    str
+        ``'research'`` or ``'teaching'``; see :func:`set_style`.
+    """
+    return _state["style"]
+
+
+def set_style(style: str) -> None:
+    """Set what :meth:`Result.summary` prints for every subsequent result.
+
+    Parameters
+    ----------
+    style : {'research', 'teaching'}
+        ``'research'``, the default, prints the numbers a paper reports.
+        ``'teaching'`` prints the full document :meth:`Result.explain` gives,
+        with each number read in a sentence; set it once at the top of a
+        course notebook.
+
+    Examples
+    --------
+    >>> import bayesplain as bp
+    >>> bp.set_style("teaching")
+    >>> bp.get_style()
+    'teaching'
+    >>> bp.set_style("research")
+    """
+    if style not in STYLES:
+        raise ValueError(
+            f"style must be one of {', '.join(repr(s) for s in STYLES)}, got {style!r}."
+        )
+    _state["style"] = style
 
 
 def make_rng(seed: int | None = "unset") -> np.random.Generator:

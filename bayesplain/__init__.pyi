@@ -13,8 +13,10 @@ from ._config import DEFAULT_DRAWS as DEFAULT_DRAWS
 from ._config import DEFAULT_SEED as DEFAULT_SEED
 from ._config import get_draws as get_draws
 from ._config import get_seed as get_seed
+from ._config import get_style as get_style
 from ._config import set_draws as set_draws
 from ._config import set_seed as set_seed
+from ._config import set_style as set_style
 from ._contingency import SMALL_EFFECT_V as SMALL_EFFECT_V
 from ._contingency import contingency as contingency
 from ._correlation import correlation as correlation

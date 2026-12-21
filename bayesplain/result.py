@@ -1,8 +1,7 @@
 """The object every analysis returns.
 
-One class for every analysis, so that the methods a student learns in week
-2 are the same methods they use in week 9. The muscle memory transfers; only
-the question changes.
+One class for every analysis, so that the methods learned on one analysis work
+on every other; only the question changes.
 
 The ordering of the printed output encodes the package's main opinion. A
 posterior, a credible interval, and a probability of clearing a threshold come
@@ -17,6 +16,7 @@ one of these.
 
 from __future__ import annotations
 
+import html
 import textwrap
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -24,6 +24,7 @@ from typing import Any
 
 import numpy as np
 
+from ._config import get_style
 from .core import intervals
 from .frequentist import FrequentistTwin
 
@@ -71,6 +72,11 @@ def _missing_note(dropped: int, kept: int, unit: str = "missing values") -> str 
         f"leaving {kept:,}. That assumes the missing cases look like the rest; "
         "if they differ systematically, so will the answer"
     )
+
+
+def _fmt_p(pvalue: float) -> str:
+    """Format a p-value after its sign, saying so when it underflowed to zero."""
+    return "< 1e-300" if pvalue == 0 else f"= {pvalue:.4g}"
 
 
 def _pad_label(label: str, width: int) -> str:
@@ -193,6 +199,62 @@ def _wrap(text: str, prefix: str = "", width: int = 74) -> list[str]:
         return [prefix.rstrip()]
     pad = " " * len(prefix)
     return [prefix + body[0]] + [pad + line for line in body[1:]]
+
+
+def _render_rows(header: str, rows, notes=()) -> str:
+    """Lay out a research summary: a header, labeled rows, then any notes.
+
+    Parameters
+    ----------
+    header : str
+        What was estimated, by which analysis.
+    rows : sequence of (str, sequence of str)
+        Each label with its values; a second value prints on its own line
+        under the first.
+    notes : sequence of str
+        Caveats specific to this data.
+
+    Returns
+    -------
+    str
+        The summary as text.
+    """
+    width = 78
+    rule = "-" * width
+    pad = min(max(len(label) for label, _ in rows) + 2, 32) if rows else 0
+    lines = _wrap(header, width=width) + [rule]
+    for label, values in rows:
+        for i, value in enumerate(values):
+            lead = _pad_label(label, pad) if i == 0 else " " * pad
+            lines += _wrap(value, prefix=lead, width=width)
+    if notes:
+        lines += [rule]
+        for note in notes:
+            lines += _wrap(note, prefix="note: ", width=width)
+    return "\n".join(lines)
+
+
+def _render_html(header: str, rows, notes=()) -> str:
+    """Lay out the same summary as :func:`_render_rows`, as an HTML table.
+
+    The header is the table's caption and each label a row header, so a
+    screen reader announces every value with what it is.
+    """
+    esc = html.escape
+    body = "".join(
+        '<tr><th scope="row" style="text-align:left;padding-right:1.5em">'
+        f'{esc(label)}</th><td style="text-align:left">'
+        f"{'<br>'.join(esc(value) for value in values)}</td></tr>"
+        for label, values in rows
+    )
+    foot = "".join(
+        f'<p style="margin:0.25em 0"><small>{esc(note)}</small></p>' for note in notes
+    )
+    return (
+        '<div class="bayesplain-summary"><table>'
+        '<caption style="text-align:left;font-weight:bold;caption-side:top">'
+        f"{esc(header)}</caption><tbody>{body}</tbody></table>{foot}</div>"
+    )
 
 
 @dataclass(frozen=True)
@@ -472,6 +534,63 @@ class Prediction:
 
     def summary(self, level: float = 0.95) -> _Report:
         """Report the forecast next to the plug-in forecast it improves on.
+
+        Under the default ``'research'`` style this is a short table: the
+        median, the forecast interval, the plug-in interval that treats the
+        estimate as exact, and the textbook prediction interval where one
+        exists. Under the ``'teaching'`` style it is what :meth:`explain`
+        prints.
+
+        Parameters
+        ----------
+        level : float, default 0.95
+            Forecast level.
+
+        Returns
+        -------
+        _Report
+            Printable text.
+        """
+        if get_style() == "teaching":
+            return self.explain(level=level)
+        return _Report(_render_rows(*self._summary_parts(level)))
+
+    def _summary_parts(self, level: float):
+        """Assemble the header and labeled rows of the research summary."""
+        pct = f"{level:.0%}"
+        lo, hi = self.interval(level)
+        rows = [
+            ("median", [_join_unit(self._fmt(self.point()), self.unit)]),
+            (f"{pct} forecast interval", [self._fmt_range(lo, hi)]),
+        ]
+        if self.plug_in is not None:
+            plo, phi = self._interval_of(self.plug_in, level)
+            rows.append(
+                (
+                    "plug-in interval",
+                    [f"{self._fmt_range(plo, phi)} (estimate as exact)"],
+                )
+            )
+        if self.frequentist_interval is not None:
+            flo, fhi = self.frequentist_interval
+            label = "frequentist interval"
+            rows.append(
+                (label, [f"{self._fmt_range(flo, fhi)} ({self.frequentist_method})"])
+            )
+        return f"forecast: {self.what}", rows, []
+
+    def _repr_html_(self) -> str | None:
+        """Show the research summary as a table in a notebook."""
+        if get_style() == "teaching":
+            return None
+        return _render_html(*self._summary_parts(0.95))
+
+    def explain(self, level: float = 0.95) -> _Report:
+        """Report the forecast with a reading of each interval.
+
+        The same numbers as :meth:`summary`, with the forecast read in a plain
+        sentence and why the plug-in interval is narrower. This is what
+        :meth:`summary` prints under the ``'teaching'`` style.
 
         Parameters
         ----------
@@ -1432,7 +1551,103 @@ class Result:
         return "  ".join(parts)
 
     def summary(self, level: float = 0.95, kind: str = "hdi") -> _Report:
+        """Report the headline numbers: the posterior, then its frequentist twin.
+
+        Under the default ``'research'`` style this is a short table of what a
+        paper reports: the estimate, the credible interval, the probability of
+        direction, the conventional test with its *p*-value and confidence
+        interval, the prior, and the precision of the computation, then any
+        notes about this data. Under :func:`bayesplain.set_style`
+        ``('teaching')`` it is the full document :meth:`explain` prints.
+
+        Parameters
+        ----------
+        level : float, default 0.95
+            Credible and confidence level to report.
+        kind : {'hdi', 'eti'}, default 'hdi'
+            Interval type for the Bayesian half.
+
+        Returns
+        -------
+        _Report
+            Printable text. Use ``print(res.summary())`` in a script, or let
+            Jupyter display it directly.
+        """
+        if get_style() == "teaching":
+            return self.explain(level=level, kind=kind)
+        return _Report(_render_rows(*self._summary_parts(level, kind)))
+
+    def _summary_parts(self, level: float, kind: str):
+        """Assemble the header, labeled rows, and notes of the research summary."""
+        pct = f"{level:.0%}"
+        lo, hi = self.interval(level=level, kind=kind)
+        prob = self.probability(">", self.direction_reference)
+        prob = max(prob, 1.0 - prob) if self.is_comparison else prob
+        rows = [
+            ("estimate (median)", [self._fmt(self.point())]),
+            (f"{pct} credible ({kind.upper()})", [self._fmt_range(lo, hi)]),
+            (self._direction_label(), [f"{prob:.3f}"]),
+        ]
+        f = self.frequentist
+        if f is not None:
+            dof = f" ({_fmt_dof(f.dof)} df)" if f.dof is not None else ""
+            rows.append(
+                (
+                    "test",
+                    [
+                        f.test,
+                        f"{f.statistic_name}{dof} = {f.statistic:.4g}, "
+                        f"p {_fmt_p(f.pvalue)}",
+                    ],
+                )
+            )
+            if f.interval is not None:
+                label = f"{pct} confidence"
+                if f.interval_method:
+                    label += f" ({f.interval_method})"
+                rows.append((label, [self._fmt_range(*f.interval)]))
+        # When prior= reaches only the Bayes factor, the interval has a prior of
+        # its own; name both, so the one the caller chose is never hidden.
+        prior_label = getattr(self.prior, "label", None)
+        if self.interval_prior_label:
+            rows.append(("prior", [self.interval_prior_label]))
+            if prior_label:
+                rows.append(("Bayes factor prior", [prior_label]))
+        elif prior_label:
+            rows.append(("prior", [prior_label]))
+        if self.exact:
+            rows.append(("precision", ["exact: the posterior is closed form"]))
+        else:
+            rows.append(
+                (
+                    "precision",
+                    [
+                        f"{self.n_draws:,} independent draws, Monte Carlo error "
+                        f"±{self.monte_carlo_error():.2g}"
+                    ],
+                )
+            )
+        header = f"{self.analysis}: {self.quantity}" if self.analysis else self.quantity
+        return header, rows, list(self.notes)
+
+    def _repr_html_(self) -> str | None:
+        """Show the research summary as a table in a notebook.
+
+        Under the ``'teaching'`` style this returns ``None``, so a notebook
+        shows the plain one-line form, as it did before the style existed.
+        """
+        if get_style() == "teaching":
+            return None
+        return _render_html(*self._summary_parts(0.95, "hdi"))
+
+    def explain(self, level: float = 0.95, kind: str = "hdi") -> _Report:
         """Build the full side-by-side report: posterior first, then its twin.
+
+        The same numbers as :meth:`summary`, each read in a plain sentence, with
+        what the conventional test does and does not claim, a paragraph on why
+        the two answers can look as if they disagree, and the methods to try
+        next. This is what :meth:`summary` prints under the ``'teaching'``
+        style.
 
         Parameters
         ----------

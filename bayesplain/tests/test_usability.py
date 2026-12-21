@@ -156,8 +156,9 @@ class TestExactIntervals:
         assert a == b
 
     def test_summary_names_the_median(self):
+        assert "estimate (median)" in str(bp.estimate_proportion(34, 220).summary())
         assert "best estimate (median)" in str(
-            bp.estimate_proportion(34, 220).summary()
+            bp.estimate_proportion(34, 220).explain()
         )
 
 
@@ -199,3 +200,62 @@ def test_every_plot_kind_draws(name, result):
     result.plot(threshold=lo)
     result.plot(threshold=hi)
     plt.close("all")
+
+
+@pytest.fixture
+def teaching():
+    """Switch to the teaching style for one test, then back."""
+    bp.set_style("teaching")
+    try:
+        yield
+    finally:
+        bp.set_style("research")
+
+
+class TestStyle:
+    def test_research_is_the_default(self):
+        assert bp.get_style() == "research"
+
+    def test_unknown_style_is_refused(self):
+        with pytest.raises(ValueError, match="research"):
+            bp.set_style("lab")
+        assert bp.get_style() == "research"
+
+    @pytest.mark.parametrize("name, result", list(_every_result().items()))
+    def test_teaching_summary_is_explain(self, name, result, teaching):
+        # The course's printed output depends on this: under the teaching
+        # style, summary() prints exactly what it printed before 0.4.0.
+        assert result.summary().text == result.explain().text
+        assert result._repr_html_() is None
+
+    @pytest.mark.parametrize("name, result", list(_every_result().items()))
+    def test_research_summary_is_short_and_fits(self, name, result):
+        text = result.summary().text
+        assert len(text.splitlines()) < len(result.explain().text.splitlines())
+        assert "Read:" not in text
+        for line in text.splitlines():
+            assert len(line) <= 78, f"{name}: line too wide: {line!r}"
+
+    @pytest.mark.parametrize("name, result", list(_every_result().items()))
+    def test_research_summary_carries_the_twin(self, name, result):
+        text = " ".join(result.summary().text.split())
+        assert "estimate (median)" in text
+        if result.frequentist is not None:
+            assert result.frequentist.test in text
+            assert "p =" in text or "p <" in text
+
+    def test_html_is_a_captioned_table(self):
+        out = bp.compare_proportions([34, 51], [220, 240])._repr_html_()
+        assert out.count("<caption") == 1 and '<th scope="row"' in out
+
+    def test_underflowed_p_value_is_not_printed_as_zero(self):
+        x = np.linspace(0, 1, 3000)
+        res = bp.correlation(x, x + np.random.default_rng(0).normal(0, 0.01, x.size))
+        assert res.frequentist.pvalue == 0
+        assert "p < 1e-300" in res.summary().text
+
+    def test_forecast_follows_the_style(self, teaching):
+        forecast = bp.estimate_proportion(3, 20).predict(n=10)
+        assert forecast.summary().text == forecast.explain().text
+        bp.set_style("research")
+        assert "Read:" not in forecast.summary().text

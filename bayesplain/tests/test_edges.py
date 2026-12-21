@@ -134,7 +134,9 @@ class TestSensitivityVerdicts:
         out = res.to_dict()
         assert out["prior"].startswith(f"learned — centered on {center}")
         assert out["bf_prior"] == "gentle — Dirichlet(2)"
-        assert "Bayes factor's prior: gentle — Dirichlet(2)" in str(res.summary())
+        assert "Bayes factor's prior: gentle — Dirichlet(2)" in str(res.explain())
+        research = " ".join(str(res.summary()).split())
+        assert "Bayes factor prior gentle — Dirichlet(2)" in research
 
     def test_several_groups_need_distinct_labels(self):
         with pytest.raises(ValueError, match="distinct"):
