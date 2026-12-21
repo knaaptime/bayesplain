@@ -92,9 +92,8 @@ DATASETS: dict[str, DatasetInfo] = {
             "killed": "number of people killed",
         },
         good_for=[
-            "proportion — the share of collisions involving alcohol",
-            "compare_proportions — alcohol involvement in the two counties, "
-            "which is the two-group comparison the course pivots on",
+            "estimate_proportion — the share of collisions involving alcohol",
+            "compare_proportions — alcohol involvement in the two counties",
             "contingency — severity against road surface",
             "compare_means — people injured per collision, by county",
             "compare_rates — people killed per 1,000 collisions, by county",
@@ -109,13 +108,19 @@ DATASETS: dict[str, DatasetInfo] = {
             "American Community Survey estimates for Los Angeles County "
             "census tracts, 2021."
         ),
-        source=("ACS 5-year estimates, via github.com/oturns/example_datasets."),
+        source=(
+            "ACS 5-year estimates, via github.com/oturns/example_datasets; "
+            "pct_owner_occupied is owner-occupied over occupied units, from "
+            "the unit counts."
+        ),
         columns={
             "geoid": "census tract identifier",
             "median_income": "median household income, dollars",
             "median_rent": "median contract rent, dollars",
             "median_home_value": "median home value, dollars",
-            "pct_owner_occupied": "percent of units owner-occupied",
+            "pct_owner_occupied": (
+                "percent of occupied housing units that are owner-occupied"
+            ),
             "pct_multifamily": "percent of units in multi-unit structures",
             "pct_over_60": "percent of persons over 60",
             "pct_poverty": "percent of persons below the poverty line",
@@ -125,7 +130,7 @@ DATASETS: dict[str, DatasetInfo] = {
             "correlation — income against rent, at tract level",
             "correlation with aggregated=True, paired with la_blockgroups to "
             "show the same relationship changing with the geography",
-            "mean — the average tract's median rent",
+            "estimate_mean — the average tract's median rent",
         ],
     ),
     "la_blockgroups": DatasetInfo(
@@ -135,13 +140,19 @@ DATASETS: dict[str, DatasetInfo] = {
             "The same ACS variables as la_tracts, for Los Angeles County "
             "block groups — a finer geography over identical ground."
         ),
-        source="ACS 5-year estimates, via github.com/oturns/example_datasets.",
+        source=(
+            "ACS 5-year estimates, via github.com/oturns/example_datasets; "
+            "pct_owner_occupied is owner-occupied over occupied units, from "
+            "the unit counts."
+        ),
         columns={
             "geoid": "census block group identifier",
             "median_income": "median household income, dollars",
             "median_rent": "median contract rent, dollars",
             "median_home_value": "median home value, dollars",
-            "pct_owner_occupied": "percent of units owner-occupied",
+            "pct_owner_occupied": (
+                "percent of occupied housing units that are owner-occupied"
+            ),
             "pct_multifamily": "percent of units in multi-unit structures",
             "pct_over_60": "percent of persons over 60",
             "n_total_pop": "total population",
@@ -185,6 +196,8 @@ DATASETS: dict[str, DatasetInfo] = {
             "regression — dollars of assessed value per square foot",
             "compare_means(log=True) — skewed values compared as a ratio",
             "contingency — construction type against condition",
+            "estimate_proportion with by= and pool=True — the share of "
+            "rowhouses in each tract, for many small areas at once",
         ],
     ),
 }

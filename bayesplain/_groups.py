@@ -48,9 +48,11 @@ from .core import weights as weights_core
 from .result import (
     Result,
     Table,
+    _decimals_for,
+    _fixed,
     _format_bf,
+    _label_width,
     _missing_note,
-    _num,
     _weighting_note,
     _wrap,
 )
@@ -454,18 +456,7 @@ def _make_pairwise(result):
                     )
 
         pct = f"{level:.0%}"
-        header = (
-            f"{'comparison':<30}{'difference':<12}{pct + ' interval':<22}"
-            f"{'P(1st>2nd)':>11}"
-        )
-        lines = [
-            "PAIRWISE COMPARISONS"
-            + (" (partially pooled)" if result.pooling is not None else ""),
-            "",
-            header,
-            "-" * 76,
-        ]
-
+        width = _label_width([f"{a} − {b}" for a, b in pairs])
         index = {name: i for i, name in enumerate(names)}
         rows = {}
         for a, b in pairs:
@@ -481,16 +472,35 @@ def _make_pairwise(result):
                 "interval_level": level,
                 "probability_first_higher": prob,
             }
-            label = f"{a} − {b}"
-            span = f"{_num(lo)} to {_num(hi)}"
+        values = [
+            v
+            for r in rows.values()
+            for v in (r["difference"], r["interval_low"], r["interval_high"])
+        ]
+        d = _decimals_for(values)
+        spans = {
+            key: f"{_fixed(r['interval_low'], d)} to {_fixed(r['interval_high'], d)}"
+            for key, r in rows.items()
+        }
+        span_width = max(22, *(len(v) + 2 for v in spans.values()))
+        lines = [
+            "PAIRWISE COMPARISONS"
+            + (" (partially pooled)" if result.pooling is not None else ""),
+            "",
+            f"{'comparison':<{width}}{'difference':<12}"
+            f"{pct + ' interval':<{span_width}}{'P(1st>2nd)':>11}",
+            "-" * (width + 12 + span_width + 11),
+        ]
+        for (a, b), r in rows.items():
             lines.append(
-                f"{label[:29]:<30}{_num(np.median(diff)):<12}{span:<22}{prob:>11.3f}"
+                f"{f'{a} − {b}':<{width}}{_fixed(r['difference'], d):<12}"
+                f"{spans[(a, b)]:<{span_width}}{r['probability_first_higher']:>11.3f}"
             )
 
         # Per-pair Bayes factors, which are the validated two-sample JZS
         # integral rather than an omnibus number this package does not compute.
-        lines += ["", f"{'comparison':<30}{'BF10 (JZS)':>12}   verdict"]
-        lines += ["-" * 76]
+        lines += ["", f"{'comparison':<{width}}{'BF10 (JZS)':>12}   verdict"]
+        lines += ["-" * (width + 46)]
         for a, b in pairs:
             i, j = index[a], index[b]
             n1, n2 = float(result.group_sizes[i]), float(result.group_sizes[j])
@@ -512,9 +522,7 @@ def _make_pairwise(result):
                 if log_bf > np.log(3)
                 else ("favors no difference" if log_bf < -np.log(3) else "inconclusive")
             )
-            lines.append(
-                f"{(a + ' − ' + b)[:29]:<30}{_format_bf(log_bf):>12}   {verdict}"
-            )
+            lines.append(f"{f'{a} − {b}':<{width}}{_format_bf(log_bf):>12}   {verdict}")
             rows[(a, b)]["bf10"] = float(bf)
 
         if rope is not None:
@@ -529,7 +537,7 @@ def _make_pairwise(result):
                     verdict = "practically different"
                 else:
                     verdict = "too uncertain to call"
-                lines.append(f"{a + ' − ' + b:<30}{verdict}")
+                lines.append(f"{f'{a} − {b}':<{width}}{verdict}")
                 rows[(a, b)]["rope_verdict"] = verdict
 
         lines += [""]
@@ -581,9 +589,13 @@ def _make_groups_table(result, scale: float = 1.0, counts=None):
             "-" * (64 + 8 * has_n + 8 * pooled),
         ]
         rows = []
+        quantiles = [
+            np.quantile(result.group_draws[name], [tail, 0.5, 1.0 - tail])
+            for name in result.group_names
+        ]
+        d = _decimals_for([v * scale for q in quantiles for v in q])
         for i, name in enumerate(result.group_names):
-            draws = result.group_draws[name]
-            lo, mid, hi = np.quantile(draws, [tail, 0.5, 1.0 - tail])
+            lo, mid, hi = quantiles[i]
             row = {"group": name}
             if has_n:
                 row["n"] = float(sizes[i])
@@ -596,8 +608,8 @@ def _make_groups_table(result, scale: float = 1.0, counts=None):
             line = (
                 f"{name[:25]:<26}"
                 + (f"{sizes[i]:>8,.0f}" if has_n else "")
-                + f"{_num(mid * scale):>12}"
-                + f"{f'{_num(lo * scale)} to {_num(hi * scale)}':>26}"
+                + f"{_fixed(mid * scale, d):>12}"
+                + f"{f'{_fixed(lo * scale, d)} to {_fixed(hi * scale, d)}':>26}"
             )
             if pooled:
                 row["weight"] = float(result.pooling["weights"][i])

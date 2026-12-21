@@ -84,6 +84,25 @@ def _weighting_note(cases: int, n_effective: float) -> str:
     )
 
 
+def _pct_prob(p: float) -> str:
+    """Format a probability as a percent without rounding it into certainty.
+
+    A posterior probability of 0.998 is not 100%, and printing it so turns a
+    strong conclusion into an impossible one.
+
+    >>> _pct_prob(0.94), _pct_prob(0.998), _pct_prob(0.99996), _pct_prob(1.0)
+    ('94%', '99.8%', 'over 99.99%', '100%')
+    """
+    p = float(p)
+    if p in (0.0, 1.0):
+        return f"{p:.0%}"
+    for decimals in (0, 1, 2):
+        text = f"{p:.{decimals}%}"
+        if text not in (f"{100:.{decimals}f}%", f"{0:.{decimals}f}%"):
+            return text
+    return "over 99.99%" if p > 0.5 else "under 0.01%"
+
+
 def _fmt_p(pvalue: float) -> str:
     """Format a p-value after its sign, saying so when it underflowed to zero."""
     return "< 1e-300" if pvalue == 0 else f"= {pvalue:.4g}"
@@ -117,12 +136,36 @@ class _Report:
         return self.text
 
 
-def _num(value: float) -> str:
-    """Format a table entry: whole numbers with commas once they are large."""
+def _decimals_for(values) -> int:
+    """Decimal places that show every value in a column to the same precision.
+
+    Chosen from the largest magnitude, so a column of thousands prints whole
+    numbers and a column of correlations three places, and no entry switches
+    style because it crossed a threshold the others did not.
+
+    >>> _decimals_for([-3187.2, 1746.0, 15272.9]), _decimals_for([-2.7, 10.3])
+    (0, 1)
+    >>> _decimals_for([0.54, 0.906])
+    3
+    """
+    finite = [abs(float(v)) for v in values if np.isfinite(v)]
+    top = max(finite, default=0.0)
+    if top == 0:
+        return 2
+    return int(np.clip(2 - np.floor(np.log10(top)), 0, 4))
+
+
+def _fixed(value: float, decimals: int) -> str:
+    """Format a table entry to a fixed number of decimals, with a true minus."""
     value = float(value)
-    if abs(value) >= 1e4 and np.isfinite(value):
-        return f"{value:,.0f}".replace("-", "−")
-    return f"{value:.4g}".replace("-", "−")
+    if not np.isfinite(value):
+        return "∞" if value > 0 else ("−∞" if value < 0 else "nan")
+    return f"{value:,.{decimals}f}".replace("-", "−")
+
+
+def _label_width(labels, floor: int = 30, cap: int = 60) -> int:
+    """Size a label column to the longest label, within limits."""
+    return min(max([floor - 2, *(len(str(v)) for v in labels)]) + 2, cap)
 
 
 def _prior_phrase(prior) -> str:
@@ -1115,7 +1158,7 @@ class Result:
             # parse; name the quantity for what it is.
             size = "ratio" if self.direction_reference == 1.0 else "gap"
             return (
-                f"{higher} is higher than {lower} with {p:.0%} probability; the "
+                f"{higher} is higher than {lower} with {_pct_prob(p)} probability; the "
                 f"best estimate of the {size} is {point}, and the data are "
                 f"consistent with anything from {span} ({pct} credible interval)."
             )
@@ -1157,7 +1200,7 @@ class Result:
         lines += _wrap(
             f"Given this data and the stated prior, there is a {pct} probability "
             f"the value lies in the range {self._fmt_range(lo, hi)}, and a "
-            f"{prob:.0%} probability it {exceeds}. Both are statements about "
+            f"{_pct_prob(prob)} probability it {exceeds}. Both are statements about "
             "the quantity itself.",
             prefix="  ",
         )
@@ -1212,6 +1255,15 @@ class Result:
                     f"question is nearly always settled, which is why the "
                     f"second one is the one worth reporting."
                 )
+            elif hi < self.direction_reference:
+                body = (
+                    f"The test cannot rule out that {null} (p = {p:.3g}). The "
+                    f"posterior says more: it puts the effect in "
+                    f"{self._fmt_range(lo, hi)}, wholly below {bar}, a "
+                    f"conventional bar for a small effect. Whatever association "
+                    f"there is, the data rule out one that large, which is a "
+                    f"finding the p-value alone cannot state."
+                )
             else:
                 body = (
                     f"Neither one finds much. The test cannot rule out that "
@@ -1220,7 +1272,7 @@ class Result:
                     f"a {bar} bar for a small effect. Note that these are "
                     f"different questions with a common answer here, not one "
                     f"question asked twice: the interval is the more useful of "
-                    f"the two, because it is wide enough to show you which "
+                    f"the two, because it spans the bar, and so shows which "
                     f"conclusions the data cannot yet separate."
                 )
             return [title, *_wrap(body, prefix="  ", width=68)]
@@ -1232,7 +1284,7 @@ class Result:
                 f"surprising this data would be in a world where {null}, and "
                 f"{p:.1%} is not surprising enough to clear the conventional "
                 f"bar. The posterior asks how plausible each possible {thing} "
-                f"is given the data you have, and puts {prob:.0%} of that "
+                f"is given the data you have, and puts {_pct_prob(prob)} of that "
                 "plausibility on one side. Neither is wrong. Only the second "
                 "one is an input to a decision."
             )
@@ -1416,7 +1468,7 @@ class Result:
         lines += [""] + self._sensitivity_verdict(probs, bounds, bfs)
         return Table("\n".join(lines), rows)
 
-    def _bayes_factor_verdict(self, log_bfs) -> list[str]:
+    def _bayes_factor_verdict(self, log_bfs, interval_moved: bool = False) -> list[str]:
         """Say how the Bayes factor moved over the priors tried, if it could.
 
         Works on the log scale, so a Bayes factor too large for a float still
@@ -1424,12 +1476,20 @@ class Result:
         """
         if self.bf_prior is not None:
             label = getattr(self.bf_prior, "label", str(self.bf_prior))
+            # A table's Bayes factor takes the table presets; the rest take
+            # the effect-size ladder.
+            table = type(self.bf_prior).__name__ == "ConcentrationPrior"
+            ladder = (
+                ("uninformed", "jeffreys", "gentle", "skeptical")
+                if table
+                else ("modest", "conventional", "uninformed", "generous")
+            )
+            names = ", ".join(f"'{n}'" for n in ladder[:-1]) + f", and '{ladder[-1]}'"
             return [""] + _wrap(
                 "the Bayes factor has its own prior, bf_prior= (here "
                 f"{label}), which these rows do not vary, so it is the same "
                 "in every row. To see how much it depends on that prior, "
-                "rerun with bf_prior= set to 'modest', 'conventional', "
-                "'uninformed', and 'generous'.",
+                f"rerun with bf_prior= set to {names}.",
                 prefix="Note: ",
             )
         usable = [b for b in log_bfs if np.isfinite(b)]
@@ -1439,6 +1499,14 @@ class Result:
         ratio = float(np.exp(min(spread, 700.0)))
         if spread >= np.log(3.0):
             moved = f"{ratio:.0f}" if spread < 30 else _format_bf(spread)
+            if interval_moved:
+                return [""] + _wrap(
+                    f"the Bayes factor moves too, by a factor of {moved} over "
+                    "the same priors. Grading the evidence for one model "
+                    "against another cannot be separated from what you "
+                    "assumed the alternative looked like.",
+                    prefix="Also: ",
+                )
             return [""] + _wrap(
                 f"the Bayes factor is a different story: it moves by a "
                 f"factor of {moved} over the same priors, while the "
@@ -1489,6 +1557,12 @@ class Result:
         same_side = all(p >= 0.5 for p in probs) or all(p <= 0.5 for p in probs)
         widths = [hi - lo for lo, hi in bounds]
         width_change = (max(widths) - min(widths)) / max(widths)
+        lows, highs = [lo for lo, _ in bounds], [hi for _, hi in bounds]
+        # How far the interval travels, not only how wide it is: a prior can
+        # pull an interval aside while leaving its width alone.
+        shift = max(max(lows) - min(lows), max(highs) - min(highs)) / max(widths)
+        moved = width_change >= 0.15 or shift >= 0.15
+        shown = [max(p, 1.0 - p) for p in probs] if self.is_comparison else list(probs)
 
         if self.interval_prior_note:
             body = (
@@ -1496,7 +1570,9 @@ class Result:
                 f"with them: {self.interval_prior_note} Only the Bayes factor "
                 "responds to the priors in this table."
             )
-            return _wrap(body, prefix="Note: ") + self._bayes_factor_verdict(bfs)
+            return _wrap(body, prefix="Note: ") + self._bayes_factor_verdict(
+                bfs, interval_moved=False
+            )
         if pinned:
             if width_change < 0.15:
                 body = (
@@ -1514,7 +1590,7 @@ class Result:
                     f"width moves by {width_change:.0%} across them, so the "
                     "answer reflects the assumption as much as the evidence."
                 )
-        elif spread < 0.05 and same_side and width_change < 0.15:
+        elif spread < 0.05 and same_side and not moved:
             width_text = (
                 "by less than 1%" if width_change < 0.01 else f"by {width_change:.0%}"
             )
@@ -1524,11 +1600,24 @@ class Result:
                 f"width {width_text}, so this conclusion is driven by the data. "
                 "Report it, and note that you checked."
             )
+        elif same_side and spread < 0.05:
+            floor = "near 1" if min(shown) > 0.999 else f"of at least {min(shown):.3f}"
+            low_range = self._fmt_range(min(lows), max(lows))
+            high_range = self._fmt_range(min(highs), max(highs))
+            body = (
+                "the direction holds under every prior tried, with probability "
+                f"{floor}, but the interval moves with the "
+                f"prior: its lower end runs from {low_range} "
+                f"and its upper end from {high_range}. "
+                "Report that range rather than a single interval, and say which "
+                "prior you used and why."
+            )
         elif same_side:
             body = (
-                "the direction holds under every prior tried, but its strength "
-                f"moves by {spread:.2f}. Report the range rather than a single "
-                "number, and say which prior you used and why."
+                "the direction holds under every prior tried, but its "
+                f"probability ranges from {min(shown):.3f} to {max(shown):.3f}. "
+                "Report the range rather than a single number, and say which "
+                "prior you used and why."
             )
         else:
             body = (
@@ -1539,7 +1628,7 @@ class Result:
             )
         out = _wrap(body, prefix="Verdict: ")
 
-        out += self._bayes_factor_verdict(bfs)
+        out += self._bayes_factor_verdict(bfs, interval_moved=moved)
         return out
 
     # -- output ------------------------------------------------------------
@@ -1886,8 +1975,9 @@ class Result:
             draws = draws[np.isfinite(draws)]
             lo, hi = intervals.hdi_from_draws(draws, level)
             middle = float(np.median(draws))
-            span = f"{_num(lo)} to {_num(hi)}"
-            lines.append(f"{name[:43]:<44}{_num(middle):>10}{span:>20}")
+            d = _decimals_for([lo, middle, hi])
+            span = f"{_fixed(lo, d)} to {_fixed(hi, d)}"
+            lines.append(f"{name[:43]:<44}{_fixed(middle, d):>10}{span:>20}")
             rows.append(
                 {
                     "effect": name,

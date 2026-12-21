@@ -13,7 +13,7 @@ from __future__ import annotations
 import numpy as np
 from scipy import stats
 
-from .result import Table, _num, _wrap
+from .result import Table, _decimals_for, _fixed, _wrap
 
 #: Units printed in a table before it says how many more there are.
 MAX_ROWS = 25
@@ -133,6 +133,12 @@ def unit_table(title, names, sizes, quantiles, weights, scale, unit_note):
             "-" * (74 + 8 * pooled),
         ]
         rows = []
+        d = _decimals_for(
+            [
+                v * scale
+                for v in np.concatenate([lo[:MAX_ROWS], mid[:MAX_ROWS], hi[:MAX_ROWS]])
+            ]
+        )
         for i, name in enumerate(names):
             row = {
                 "unit": name,
@@ -146,10 +152,10 @@ def unit_table(title, names, sizes, quantiles, weights, scale, unit_note):
                 row["weight"] = float(weights[i])
             rows.append(row)
             if i < MAX_ROWS:
-                span = f"{_num(lo[i] * scale)} to {_num(hi[i] * scale)}"
+                span = f"{_fixed(lo[i] * scale, d)} to {_fixed(hi[i] * scale, d)}"
                 lines.append(
                     f"{str(name)[:25]:<26}{sizes[i]:>10,.0f}"
-                    f"{_num(mid[i] * scale):>12}{span:>26}"
+                    f"{_fixed(mid[i] * scale, d):>12}{span:>26}"
                     + (f"{weights[i]:>8.2f}" if pooled else "")
                 )
         if len(names) > MAX_ROWS:

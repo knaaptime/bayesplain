@@ -35,6 +35,7 @@ from .result import (
     Prediction,
     Result,
     _format_bf,
+    _label_width,
     _missing_note,
     _prior_phrase,
     _weighting_note,
@@ -899,13 +900,14 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
                     )
         tail = (1.0 - level) / 2.0
         pct = f"{level:.0%}"
+        width = _label_width([f"{a} − {b}" for a, b in pairs])
         lines = [
             "PAIRWISE COMPARISONS"
             + (" (partially pooled)" if result.pooling is not None else ""),
             "",
-            f"{'comparison':<30}{'diff (pts)':>11}{pct + ' interval':>22}"
+            f"{'comparison':<{width}}{'diff (pts)':>11}{pct + ' interval':>22}"
             f"{'P(1st>2nd)':>12}{'BF10':>10}",
-            "-" * 85,
+            "-" * (width + 55),
         ]
         verdicts, rows = [], []
         for a, b in pairs:
@@ -932,7 +934,7 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
             span = f"{lo * 100:.1f} to {hi * 100:.1f}".replace("-", "−")
             middle = f"{np.median(diff) * 100:.1f}".replace("-", "−")
             lines.append(
-                f"{(a + ' − ' + b)[:29]:<30}"
+                f"{f'{a} − {b}':<{width}}"
                 f"{middle:>11}{span:>22}{prob:>12.3f}{_format_bf(log_bf):>10}"
             )
             if rope is not None:
@@ -951,7 +953,7 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
                 f"AGAINST A ROPE OF {low * 100:g} TO {high * 100:g} POINTS",
                 "-" * 85,
             ]
-            lines += [f"{a + ' − ' + b:<30}{verdict}" for a, b, verdict in verdicts]
+            lines += [f"{f'{a} − {b}':<{width}}{verdict}" for a, b, verdict in verdicts]
         lines += [""]
         lines += _wrap(
             POOLED_PAIRS_NOTE if result.pooling is not None else UNPOOLED_PAIRS_NOTE,
