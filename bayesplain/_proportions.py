@@ -295,6 +295,7 @@ def compare_proportions(
     labels=None,
     estimand: str = "difference",
     pool: bool = False,
+    paired: bool = False,
     threshold: float = 0.0,
     bf_prior="conventional",
     weights=None,
@@ -326,8 +327,9 @@ def compare_proportions(
         Success counts, one per group: ``[x1, x2]``, or more. Or, with
         ``by=``, the yes/no outcomes themselves, one per case, or the name of
         a column of them in ``data``.
-    n : array_like, optional
-        Trial counts, one per group. Not used with ``by=``.
+    n : array_like or str, optional
+        Trial counts, one per group. Not used with ``by=``. With
+        ``paired=True``, the second yes/no measurement on each case.
     prior : str, tuple, or BetaPrior, default 'uninformed'
         Prior applied to each group's rate independently. It gives the
         interval, and it does not enter the Bayes factor.
@@ -344,6 +346,12 @@ def compare_proportions(
         smallest district from topping the ranking on noise alone, and lets
         the table from ``.pairwise()`` be read without a correction for
         multiple comparisons.
+    paired : bool, default False
+        The first two arguments are two yes/no measurements on the same
+        cases, such as the same households in two years: the analysis is of
+        the change in the rate, from the cases that changed. The posterior is
+        an exact Dirichlet on the four combinations of answers, with
+        ``prior=`` a preset for tables, and McNemar's exact test is the twin.
     threshold : float, default 0.0
         With three or more groups, the spread between the highest and lowest
         rate that the reported probability is measured against, as a
@@ -396,6 +404,26 @@ def compare_proportions(
     True
     """
     check_nan_policy(nan_policy)
+    if paired:
+        if by is not None or pool or weights is not None or estimand != "difference":
+            raise ValueError(
+                "paired=True takes the two measurements side by side, "
+                "compare_proportions('before', 'after', paired=True, data=df), "
+                "and reports the difference in rates; by=, pool=, weights=, "
+                "and other estimands do not apply."
+            )
+        return _compare_paired(
+            successes,
+            n,
+            prior=prior,
+            labels=labels,
+            threshold=threshold,
+            bf_prior=bf_prior,
+            nan_policy=nan_policy,
+            n_draws=n_draws,
+            seed=seed,
+            data=data,
+        )
     dropped = 0
     whole, cases, weighted = weights is None, None, None
     if weights is not None and by is None:
@@ -910,3 +938,122 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
         return Table("\n".join(lines), rows)
 
     return pairwise
+
+
+# ---------------------------------------------------------------------------
+# Two measurements on the same cases
+# ---------------------------------------------------------------------------
+
+
+def _compare_paired(
+    first,
+    second,
+    *,
+    prior,
+    labels,
+    threshold,
+    bf_prior,
+    nan_policy,
+    n_draws,
+    seed,
+    data,
+):
+    """Change in a rate between two yes/no measurements on the same cases."""
+    first, first_name = column(first, data, "x")
+    second, second_name = column(second, data, "y")
+    a = np.asarray(first, dtype=object).ravel()
+    b = np.asarray(second, dtype=object).ravel()
+    n_missing(a, b)  # refuses measurements that do not line up
+    keep = _present(a) & _present(b)
+    dropped = int((~keep).sum())
+    enforce_nan_policy(nan_policy, dropped, "incomplete pairs")
+    a, b = binary(a[keep], "x"), binary(b[keep], "y")
+    n = int(a.size)
+    if n == 0:
+        raise ValueError("no case has both measurements.")
+    n11, n10 = int((a & b).sum()), int((a & ~b).sum())
+    n01, n00 = int((~a & b).sum()), int((~a & ~b).sum())
+    if labels is None:
+        labels = (first_name, second_name) if first_name and second_name else None
+    labels = tuple(str(v) for v in (labels or ("first", "second")))
+    if len(labels) != 2:
+        raise ValueError(f"labels needs exactly two names, got {len(labels)}.")
+
+    resolved = priors.resolve_table(prior)
+    bf_resolved = priors.resolve_odds_ratio(bf_prior)
+    n_draws = get_draws() if n_draws is None else int(n_draws)
+    rng = make_rng(seed)
+    cells = rng.dirichlet(np.array([n11, n10, n01, n00], float) + resolved.a, n_draws)
+    rate1, rate2 = cells[:, 0] + cells[:, 1], cells[:, 0] + cells[:, 2]
+    draws = cells[:, 2] - cells[:, 1]
+    log_bf10 = two_rates.log_bayes_factor_paired(n10, n01, scale=bf_resolved.scale)
+    twin = frequentist.paired_proportions(n10, n01, n)
+
+    notes = [note for note in [_missing_note(dropped, n, "incomplete pairs")] if note]
+    changed = n10 + n01
+    if changed < 10:
+        notes.append(
+            f"only {changed} of the {n:,} cases changed between the two "
+            "measurements, and the comparison rests on them alone"
+        )
+
+    def _refit(spec):
+        return _compare_paired(
+            a,
+            b,
+            prior=spec,
+            labels=labels,
+            threshold=threshold,
+            bf_prior=bf_resolved,
+            nan_policy="omit",
+            n_draws=n_draws,
+            seed=seed,
+            data=None,
+        )
+
+    return Result(
+        quantity=f"difference in rate within cases ({labels[1]} − {labels[0]})",
+        draws=draws,
+        posterior=None,
+        prior=resolved,
+        subject="difference in rate",
+        analysis="compare_proportions",
+        frequentist=twin,
+        log_bf10=log_bf10,
+        bf_caveat=(
+            "Compares 'the rate changed' against 'it did not', using only the "
+            f"{changed} cases whose answer changed, with "
+            f"{_prior_phrase(bf_resolved)}: for paired data, the ratio of "
+            "changes from no to yes to changes from yes to no. Set bf_prior= "
+            "to see how much that matters."
+        ),
+        bf_alternative="a change in the rate",
+        bf_prior=bf_resolved,
+        unit="percentage points",
+        display_scale=100.0,
+        decimals=1,
+        direction_reference=float(threshold),
+        higher_label=labels[1],
+        lower_label=labels[0],
+        components={labels[0]: rate1, labels[1]: rate2},
+        component_axis="rate (%)",
+        component_scale=100.0,
+        refit=_refit,
+        prior_ladder=priors.SENSITIVITY_LADDER,
+        model=(
+            "a multinomial likelihood for the four combinations of the two "
+            f"answers and {_prior_phrase(resolved)} on their shares"
+        ),
+        effects=lambda: [
+            ("difference in rate (percentage points)", draws * 100),
+            ("ratio of rates", rate2 / rate1),
+        ],
+        no_predict_reason=(
+            "a paired comparison has no single next observation to forecast. "
+            "Run estimate_proportion() on either measurement and call .predict()."
+        ),
+        n_draws=n_draws,
+        n=n,
+        n_dropped=dropped,
+        notes=notes,
+    )

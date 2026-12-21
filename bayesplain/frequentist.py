@@ -35,6 +35,7 @@ __all__ = [
     "two_means",
     "correlation",
     "one_way_anova",
+    "paired_proportions",
     "weighted_one_proportion",
     "weighted_one_mean",
     "weighted_two_means",
@@ -1047,4 +1048,46 @@ def weighted_one_way_anova(groups, weights) -> FrequentistTwin:
         interval_level=0.95,
         interval_method="none reported for eta-squared",
         null_statement="every group had the same mean",
+    )
+
+
+def paired_proportions(n10, n01, n, level: float = 0.95) -> FrequentistTwin:
+    """McNemar's exact test, with a Wald interval on the paired difference.
+
+    Parameters
+    ----------
+    n10 : int
+        Cases that were yes on the first measurement and no on the second.
+    n01 : int
+        Cases that were no on the first and yes on the second.
+    n : int
+        All cases with both measurements.
+    level : float, default 0.95
+        Confidence level.
+
+    Returns
+    -------
+    FrequentistTwin
+        The conventional result on the second rate minus the first. The
+        chi-square statistic is reported for orientation; the p-value is the
+        exact binomial test on the cases that changed.
+    """
+    n10, n01, n = int(n10), int(n01), int(n)
+    d = n10 + n01
+    pvalue = float(stats.binomtest(n01, d, 0.5).pvalue) if d > 0 else 1.0
+    chi2 = (n01 - n10) ** 2 / d if d > 0 else 0.0
+    diff = (n01 - n10) / n
+    se = np.sqrt(max(d - (n01 - n10) ** 2 / n, 0.0)) / n
+    crit = stats.norm.ppf(0.5 + level / 2.0)
+    return FrequentistTwin(
+        test="McNemar's test, exact p-value",
+        statistic_name="chi-square",
+        statistic=float(chi2),
+        pvalue=pvalue,
+        dof=1.0,
+        estimate=float(diff),
+        interval=(float(diff - crit * se), float(diff + crit * se)),
+        interval_level=level,
+        interval_method="Wald, paired",
+        null_statement="the two rates were identical",
     )

@@ -36,7 +36,7 @@ from __future__ import annotations
 import numpy as np
 from scipy import special
 
-__all__ = ["log_bayes_factor"]
+__all__ = ["log_bayes_factor", "log_bayes_factor_paired"]
 
 #: Quadrature nodes per dimension. Forty already agrees with adaptive
 #: quadrature to about 1e-10 on the log scale; the cost is 1,600 likelihood
@@ -178,3 +178,66 @@ def log_bayes_factor(
     return _log_marginal_alternative(
         x1, n1, x2, n2, scale, beta_scale
     ) - _log_marginal_null(x1, n1, x2, n2, beta_scale)
+
+
+def log_bayes_factor_paired(n10: float, n01: float, scale: float = 1.0) -> float:
+    r"""Log Bayes factor for a change between two paired yes/no measurements.
+
+    Only the cases whose answer changed carry information about a change. Of
+    the :math:`D = n_{10} + n_{01}` of them, :math:`n_{01}` changed from no to
+    yes. With no change that count is Binomial(:math:`D`, 1/2); with a change,
+    its log odds :math:`\psi = \operatorname{logit}\theta` is Normal(0,
+    ``scale``), the paired form of the prior that :func:`log_bayes_factor`
+    puts on the log odds ratio. The one-dimensional integral is taken by
+    Gauss-Hermite quadrature centered on the mode.
+
+    Parameters
+    ----------
+    n10 : float
+        Cases that were yes on the first measurement and no on the second.
+    n01 : float
+        Cases that were no on the first and yes on the second.
+    scale : float, default 1.0
+        Standard deviation of the Normal prior on :math:`\psi` under the
+        alternative.
+
+    Returns
+    -------
+    float
+        ``log(BF10)``; zero when no case changed, since the data then say
+        nothing about a change.
+
+    Examples
+    --------
+    >>> round(log_bayes_factor_paired(5, 5), 3) < 0
+    True
+    >>> log_bayes_factor_paired(0, 0)
+    0.0
+    """
+    n10, n01 = float(n10), float(n01)
+    if n10 < 0 or n01 < 0:
+        raise ValueError("counts of changed cases cannot be negative.")
+    if scale <= 0:
+        raise ValueError(f"scale must be positive, got {scale}.")
+    d = n10 + n01
+    if d == 0:
+        return 0.0
+    psi = special.logit((n01 + 0.5) / (d + 1.0))
+    for _ in range(100):
+        p = special.expit(psi)
+        grad = n01 - d * p - psi / scale**2
+        hess = -d * p * (1.0 - p) - 1.0 / scale**2
+        step = grad / hess
+        psi -= step
+        if abs(step) < 1e-12:
+            break
+    sd = np.sqrt(-1.0 / hess)
+    t, w = special.roots_hermite(NODES)
+    nodes = psi + np.sqrt(2.0) * sd * t
+    log_f = (
+        n01 * _log_sigmoid(nodes)
+        + n10 * _log_sigmoid(-nodes)
+        + _log_normal(nodes, scale)
+    )
+    log_alt = special.logsumexp(np.log(w) + t**2 + log_f) + np.log(np.sqrt(2.0) * sd)
+    return float(log_alt - d * np.log(0.5))

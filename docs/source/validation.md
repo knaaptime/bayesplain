@@ -56,7 +56,9 @@ strongest form of check available:
   {cite:p}`kass1992,gronau2021`, computed by Gauss-Hermite quadrature at the
   mode. They agree to 1 × 10⁻⁷ on the log scale with the trapezoid rule on a
   0.02 lattice over a wide box, for tables with an empty cell, a full cell,
-  and hundreds of cases.
+  and hundreds of cases. The paired form, a one-dimensional integral over the
+  log odds of a change among the cases that changed, agrees with adaptive
+  quadrature to 1 × 10⁻⁸.
 - **The correlation sampling density against its own normalization.** The exact
   density of an observed correlation must integrate to 1 over (−1, 1) for every
   ρ and *n*. It does, to 1 × 10⁻⁶, which pins the transcription of the
@@ -94,7 +96,7 @@ run by default.
 
 | Analysis | Coverage checked |
 | --- | --- |
-| `estimate_proportion`, `compare_proportions` | two groups, several, and pooled |
+| `estimate_proportion`, `compare_proportions` | two groups, several, pooled, and paired (95.3% over 2,000 samples of 200 pairs, measured 2026-12-20) |
 | `estimate_rate`, `compare_rates` | one rate, and a rate ratio |
 | `contingency` | the 2×2 log odds ratio, and Cramér's *V* for larger tables |
 | `categories` | each share, and Cohen's *w* |

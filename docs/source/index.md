@@ -74,6 +74,7 @@ tutorials/table-to-memo
 how-to/compare-two-rates
 how-to/compare-two-averages
 how-to/compare-several-groups
+how-to/compare-paired-proportions
 how-to/test-a-table
 how-to/compare-acs-estimates
 how-to/state-a-prior
