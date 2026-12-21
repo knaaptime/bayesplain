@@ -34,7 +34,7 @@ from ._config import get_draws, make_rng
 from ._frame import check_nan_policy, column, enforce_nan_policy
 from .core import hierarchical
 from .frequentist import FrequentistTwin
-from .result import Result, Table, _missing_note, _wrap
+from .result import Result, Table, _label_width, _missing_note, _wrap
 
 __all__ = ["compare_estimates"]
 
@@ -396,13 +396,14 @@ def _make_pairwise(result, est, se, pooled_note, unpooled_note):
                         f"unknown estimate {name!r}; available: {', '.join(names)}."
                     )
         tail = (1.0 - level) / 2.0
+        width = _label_width([f"{a} − {b}" for a, b in pairs])
         lines = [
             "PAIRWISE COMPARISONS"
             + (" (partially pooled)" if result.pooling is not None else ""),
             "",
-            f"{'comparison':<30}{'difference':>12}{f'{level:.0%} interval':>24}"
+            f"{'comparison':<{width}}{'difference':>12}{f'{level:.0%} interval':>24}"
             f"{'P(1st>2nd)':>11}{'z-test p':>10}",
-            "-" * 87,
+            "-" * (width + 57),
         ]
         rows = []
         for a, b in pairs:
@@ -414,7 +415,7 @@ def _make_pairwise(result, est, se, pooled_note, unpooled_note):
             p = float(2.0 * stats.norm.sf(abs(z)))
             span = f"{result._fmt_range(lo, hi)}".removesuffix(result.unit).strip()
             lines.append(
-                f"{(a + ' − ' + b)[:29]:<30}"
+                f"{f'{a} − {b}':<{width}}"
                 f"{result._fmt(mid).removesuffix(result.unit).strip():>12}"
                 f"{span:>24}{prob:>11.3f}{p:>10.3g}"
             )

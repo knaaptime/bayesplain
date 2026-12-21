@@ -62,7 +62,8 @@ The Bayes factor depends on what the design fixed in advance. The default,
 `scheme="independent_multinomial"`, fits a sample of a fixed size from each
 row group. Use `"joint_multinomial"` when only the total was fixed, and
 `"poisson"` when nothing was. The estimate is the same under all three; only
-the Bayes factor changes.
+the Bayes factor changes. Its prior is `bf_prior=`, a Dirichlet concentration
+that defaults to 1 and reaches nothing but the Bayes factor.
 
 ```{code-cell} ipython3
 for scheme in ("poisson", "joint_multinomial", "independent_multinomial"):
