@@ -75,7 +75,7 @@ _ATTRIBUTES = {
     "_proportions": ("compare_proportions", "estimate_proportion"),
     "_rates": ("compare_rates", "estimate_rate"),
     "_regression": ("regression",),
-    "result": ("BayesFactor", "Decision", "Prediction", "Result"),
+    "result": ("BayesFactor", "Decision", "Prediction", "Result", "Summary"),
 }
 _HOME = {name: module for module, names in _ATTRIBUTES.items() for name in names}
 
@@ -133,6 +133,7 @@ __all__ = [
     "Decision",
     "BayesFactor",
     "Prediction",
+    "Summary",
     "PrecisionPlan",
     # sub-packages
     "priors",

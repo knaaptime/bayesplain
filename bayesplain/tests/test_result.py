@@ -200,10 +200,10 @@ class TestSummary:
     def test_posterior_comes_before_the_frequentist_twin(self, evictions):
         text = flat(evictions.explain())
         assert text.index("BAYESIAN") < text.index("FREQUENTIST")
-        text = flat(evictions.summary())
-        assert (
-            text.index("credible") < text.index("chi-square") < text.index("confidence")
-        )
+        assert list(evictions.summary().to_frame().index) == [
+            "posterior",
+            "frequentist",
+        ]
 
     def test_every_line_fits_in_a_terminal(self, evictions):
         for line in str(evictions.summary()).splitlines():
@@ -214,7 +214,7 @@ class TestSummary:
             assert len(line) <= 78, f"line too wide ({len(line)}): {line!r}"
 
     def test_reports_monte_carlo_error_when_sampled(self, evictions):
-        assert "Monte Carlo error" in flat(evictions.summary())
+        assert "MC error" in flat(evictions.summary())
 
     def test_says_so_when_exact(self):
         text = flat(bp.estimate_proportion(34, 220).summary())
@@ -231,10 +231,8 @@ class TestSummary:
             if "credible interval" in line
         )
         assert line.count("percentage points") == 1
-        line = next(
-            line for line in str(evictions.summary()).splitlines() if "credible" in line
-        )
-        assert line.count("percentage points") == 1
+        # The research summary names the unit once, in its header.
+        assert str(evictions.summary()).count("percentage points") == 1
 
     def test_repr_is_short_and_points_at_summary(self, evictions):
         text = repr(evictions)

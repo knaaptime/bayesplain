@@ -16,7 +16,6 @@ one of these.
 
 from __future__ import annotations
 
-import html
 import textwrap
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
@@ -25,11 +24,12 @@ from typing import Any
 import numpy as np
 
 from ._config import get_style
+from ._summary import Summary
 from ._text import as_text
 from .core import intervals
 from .frequentist import FrequentistTwin
 
-__all__ = ["Result", "Decision", "BayesFactor", "Prediction"]
+__all__ = ["Result", "Decision", "BayesFactor", "Prediction", "Summary"]
 
 _RULE = "=" * 74
 _THIN = "-" * 74
@@ -217,62 +217,6 @@ def _wrap(text: str, prefix: str = "", width: int = 74) -> list[str]:
         return [prefix.rstrip()]
     pad = " " * len(prefix)
     return [prefix + body[0]] + [pad + line for line in body[1:]]
-
-
-def _render_rows(header: str, rows, notes=()) -> str:
-    """Lay out a research summary: a header, labeled rows, then any notes.
-
-    Parameters
-    ----------
-    header : str
-        What was estimated, by which analysis.
-    rows : sequence of (str, sequence of str)
-        Each label with its values; a second value prints on its own line
-        under the first.
-    notes : sequence of str
-        Caveats specific to this data.
-
-    Returns
-    -------
-    str
-        The summary as text.
-    """
-    width = 78
-    rule = "-" * width
-    pad = min(max(len(label) for label, _ in rows) + 2, 32) if rows else 0
-    lines = _wrap(header, width=width) + [rule]
-    for label, values in rows:
-        for i, value in enumerate(values):
-            lead = _pad_label(label, pad) if i == 0 else " " * pad
-            lines += _wrap(value, prefix=lead, width=width)
-    if notes:
-        lines += [rule]
-        for note in notes:
-            lines += _wrap(note, prefix="note: ", width=width)
-    return "\n".join(lines)
-
-
-def _render_html(header: str, rows, notes=()) -> str:
-    """Lay out the same summary as :func:`_render_rows`, as an HTML table.
-
-    The header is the table's caption and each label a row header, so a
-    screen reader announces every value with what it is.
-    """
-    esc = html.escape
-    body = "".join(
-        '<tr><th scope="row" style="text-align:left;padding-right:1.5em">'
-        f'{esc(label)}</th><td style="text-align:left">'
-        f"{'<br>'.join(esc(value) for value in values)}</td></tr>"
-        for label, values in rows
-    )
-    foot = "".join(
-        f'<p style="margin:0.25em 0"><small>{esc(note)}</small></p>' for note in notes
-    )
-    return (
-        '<div class="bayesplain-summary"><table>'
-        '<caption style="text-align:left;font-weight:bold;caption-side:top">'
-        f"{esc(header)}</caption><tbody>{body}</tbody></table>{foot}</div>"
-    )
 
 
 @dataclass(frozen=True)
@@ -550,13 +494,15 @@ class Prediction:
     def _fmt_range(self, low: float, high: float) -> str:
         return _join_unit(f"{self._fmt(low)} to {self._fmt(high)}", self.unit)
 
-    def summary(self, level: float = 0.95) -> _Report:
+    def summary(self, level: float = 0.95) -> Summary | _Report:
         """Report the forecast next to the plug-in forecast it improves on.
 
-        Under the default ``'research'`` style this is a short table: the
-        median, the forecast interval, the plug-in interval that treats the
-        estimate as exact, and the textbook prediction interval where one
-        exists. Under the ``'teaching'`` style it is what :meth:`explain`
+        Under the default ``'research'`` style this is a :class:`Summary`
+        laid out as statsmodels lays one out: the median forecast and its
+        interval, the plug-in interval that treats the estimate as exact, and
+        the textbook prediction interval where one exists. It displays as
+        tables in a notebook, and ``.to_frame()`` gives the numbers as a data
+        frame. Under the ``'teaching'`` style it is what :meth:`explain`
         prints.
 
         Parameters
@@ -566,42 +512,47 @@ class Prediction:
 
         Returns
         -------
-        _Report
-            Printable text.
+        Summary or _Report
+            A :class:`Summary` under the research style; the text of
+            :meth:`explain` under the teaching style.
         """
         if get_style() == "teaching":
             return self.explain(level=level)
-        return _Report(_render_rows(*self._summary_parts(level)))
+        return self._summary_table(level)
 
-    def _summary_parts(self, level: float):
-        """Assemble the header and labeled rows of the research summary."""
-        pct = f"{level:.0%}"
+    def _summary_table(self, level: float) -> Summary:
+        """Build the research summary of the forecast."""
         lo, hi = self.interval(level)
-        rows = [
-            ("median", [_join_unit(self._fmt(self.point()), self.unit)]),
-            (f"{pct} forecast interval", [self._fmt_range(lo, hi)]),
-        ]
+        rows = [("forecast", {"estimate": self.point(), "lower": lo, "upper": hi})]
         if self.plug_in is not None:
             plo, phi = self._interval_of(self.plug_in, level)
-            rows.append(
-                (
-                    "plug-in interval",
-                    [f"{self._fmt_range(plo, phi)} (estimate as exact)"],
-                )
-            )
+            rows.append(("plug-in", {"lower": plo, "upper": phi}))
         if self.frequentist_interval is not None:
             flo, fhi = self.frequentist_interval
-            label = "frequentist interval"
-            rows.append(
-                (label, [f"{self._fmt_range(flo, fhi)} ({self.frequentist_method})"])
-            )
-        return f"forecast: {self.what}", rows, []
+            rows.append(("textbook", {"lower": flo, "upper": fhi}))
+        info = [("Forecast", self.what), ("Interval", f"{level:.0%}")]
+        if self.unit:
+            info.append(("Units", self.unit))
+        notes = []
+        if self.plug_in is not None:
+            notes.append("plug-in treats the estimate as known exactly.")
+        if self.frequentist_interval is not None:
+            notes.append(f"textbook is the {self.frequentist_method}.")
+        return Summary(
+            "forecast",
+            info,
+            rows,
+            level=level,
+            decimals=0 if self.discrete else None,
+            notes=notes,
+            unit=self.unit,
+        )
 
     def _repr_html_(self) -> str | None:
-        """Show the research summary as a table in a notebook."""
+        """Show the research summary as tables in a notebook."""
         if get_style() == "teaching":
             return None
-        return _render_html(*self._summary_parts(0.95))
+        return self._summary_table(0.95).as_html()
 
     def explain(self, level: float = 0.95) -> _Report:
         """Report the forecast with a reading of each interval.
@@ -1641,15 +1592,19 @@ class Result:
             parts.append(".sensitivity()")
         return "  ".join(parts)
 
-    def summary(self, level: float = 0.95, kind: str = "hdi") -> _Report:
+    def summary(self, level: float = 0.95, kind: str = "hdi") -> Summary | _Report:
         """Report the headline numbers: the posterior, then its frequentist twin.
 
-        Under the default ``'research'`` style this is a short table of what a
-        paper reports: the estimate, the credible interval, the probability of
-        direction, the conventional test with its *p*-value and confidence
-        interval, the prior, and the precision of the computation, then any
-        notes about this data. Under :func:`bayesplain.set_style`
-        ``('teaching')`` it is the full document :meth:`explain` prints.
+        Under the default ``'research'`` style this is a :class:`Summary`
+        laid out as statsmodels lays one out: a header of facts (the
+        quantity, its units, the observations, the interval, the probability
+        of direction, the draws, the prior), then a table with the posterior
+        on one row and its frequentist twin on the next, with the estimate,
+        spread, interval, statistic, and *p*-value in columns, then the test
+        and any notes about this data. It displays as tables in a notebook,
+        and ``.to_frame()`` gives the table as a data frame. Under
+        :func:`bayesplain.set_style` ``('teaching')`` it is the full document
+        :meth:`explain` prints.
 
         Parameters
         ----------
@@ -1660,86 +1615,102 @@ class Result:
 
         Returns
         -------
-        _Report
-            Printable text. Use ``print(res.summary())`` in a script, or let
-            Jupyter display it directly.
+        Summary or _Report
+            A :class:`Summary` under the research style; the text of
+            :meth:`explain` under the teaching style.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> table = bp.compare_proportions([34, 51], [220, 240]).summary().to_frame()
+        >>> list(table.index)
+        ['posterior', 'frequentist']
         """
         if get_style() == "teaching":
             return self.explain(level=level, kind=kind)
-        return _Report(_render_rows(*self._summary_parts(level, kind)))
+        return self._summary_table(level, kind)
 
-    def _summary_parts(self, level: float, kind: str):
-        """Assemble the header, labeled rows, and notes of the research summary."""
-        pct = f"{level:.0%}"
+    def _summary_table(self, level: float, kind: str) -> Summary:
+        """Build the research summary: the posterior and its twin, side by side."""
+        scale = self.display_scale
         lo, hi = self.interval(level=level, kind=kind)
         prob = self.probability(">", self.direction_reference)
         prob = max(prob, 1.0 - prob) if self.is_comparison else prob
+        spread = (
+            float(self.posterior.std())
+            if self.posterior is not None and hasattr(self.posterior, "std")
+            else float(np.std(self.draws))
+        )
         rows = [
-            ("estimate (median)", [self._fmt(self.point())]),
-            (f"{pct} credible ({kind.upper()})", [self._fmt_range(lo, hi)]),
-            (self._direction_label(), [f"{prob:.3f}"]),
+            (
+                "posterior",
+                {
+                    "estimate": self.point() * scale,
+                    "sd": spread * scale,
+                    "lower": lo * scale,
+                    "upper": hi * scale,
+                },
+            )
         ]
+        test = ""
         f = self.frequentist
         if f is not None:
-            dof = f" ({_fmt_dof(f.dof)} df)" if f.dof is not None else ""
-            rows.append(
-                (
-                    "test",
-                    [
-                        f.test,
-                        f"{f.statistic_name}{dof} = {f.statistic:.4g}, "
-                        f"p {_fmt_p(f.pvalue)}",
-                    ],
-                )
-            )
+            twin = {"statistic": f.statistic, "p_value": f.pvalue}
             if f.interval is not None:
-                label = f"{pct} confidence"
-                if f.interval_method:
-                    label += f" ({f.interval_method})"
-                rows.append((label, [self._fmt_range(*f.interval)]))
+                twin["lower"], twin["upper"] = (v * scale for v in f.interval)
+                if f.estimate is not None:
+                    twin["estimate"] = f.estimate * scale
+            rows.append(("frequentist", twin))
+            dof = f" ({_fmt_dof(f.dof)} df)" if f.dof is not None else ""
+            test = f"{f.test}; the statistic is {f.statistic_name}{dof}"
+            if f.interval is not None and f.interval_method:
+                test += f", the interval {f.interval_method}"
+            test += "."
+        info = [("Quantity", self.quantity)]
+        if self.unit:
+            info.append(("Units", self.unit))
         if self.n is not None:
-            count = f"{self.n:,}"
-            extra = []
-            if self.n_effective is not None:
-                extra.append(f"effective {self.n_effective:,.1f} after weighting")
-            if self.n_dropped:
-                extra.append(f"{self.n_dropped:,} dropped")
-            if extra:
-                count += f" ({'; '.join(extra)})"
-            rows.append(("n", [count]))
+            info.append(("Observations", f"{self.n:,}"))
+        if self.n_effective is not None:
+            info.append(("Effective n", f"{self.n_effective:,.1f}"))
+        if self.n_dropped:
+            info.append(("Dropped", f"{self.n_dropped:,}"))
+        info.append(("Estimate", "posterior median"))
+        info.append(("Interval", f"{level:.0%} {kind.upper()}"))
+        info.append((self._direction_label(), f"{prob:.3f}"))
+        if self.exact:
+            info.append(("Draws", "exact"))
+        else:
+            info.append(("Draws", f"{self.n_draws:,}"))
+            info.append(("MC error", f"{self.monte_carlo_error():.2g}"))
         # When prior= reaches only the Bayes factor, the interval has a prior of
         # its own; name both, so the one the caller chose is never hidden.
         prior_label = getattr(self.prior, "label", None)
         if self.interval_prior_label:
-            rows.append(("prior", [self.interval_prior_label]))
+            info.append(("Prior", self.interval_prior_label))
             if prior_label:
-                rows.append(("Bayes factor prior", [prior_label]))
+                info.append(("Bayes factor prior", prior_label))
         elif prior_label:
-            rows.append(("prior", [prior_label]))
-        if self.exact:
-            rows.append(("precision", ["exact: the posterior is closed form"]))
-        else:
-            rows.append(
-                (
-                    "precision",
-                    [
-                        f"{self.n_draws:,} independent draws, Monte Carlo error "
-                        f"±{self.monte_carlo_error():.2g}"
-                    ],
-                )
-            )
-        header = f"{self.analysis}: {self.quantity}" if self.analysis else self.quantity
-        return header, rows, list(self.notes)
+            info.append(("Prior", prior_label))
+        return Summary(
+            self.analysis or "result",
+            info,
+            rows,
+            level=level,
+            test=test,
+            notes=list(self.notes),
+            unit=self.unit,
+        )
 
     def _repr_html_(self) -> str | None:
-        """Show the research summary as a table in a notebook.
+        """Show the research summary as tables in a notebook.
 
         Under the ``'teaching'`` style this returns ``None``, so a notebook
         shows the plain one-line form, as it did before the style existed.
         """
         if get_style() == "teaching":
             return None
-        return _render_html(*self._summary_parts(0.95, "hdi"))
+        return self._summary_table(0.95, "hdi").as_html()
 
     def explain(self, level: float = 0.95, kind: str = "hdi") -> _Report:
         """Build the full side-by-side report: posterior first, then its twin.

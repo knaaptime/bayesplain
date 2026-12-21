@@ -156,7 +156,7 @@ class TestExactIntervals:
         assert a == b
 
     def test_summary_names_the_median(self):
-        assert "estimate (median)" in str(bp.estimate_proportion(34, 220).summary())
+        assert "posterior median" in str(bp.estimate_proportion(34, 220).summary())
         assert "best estimate (median)" in str(
             bp.estimate_proportion(34, 220).explain()
         )
@@ -238,11 +238,16 @@ class TestStyle:
 
     @pytest.mark.parametrize("name, result", list(_every_result().items()))
     def test_research_summary_carries_the_twin(self, name, result):
-        text = " ".join(result.summary().text.split())
-        assert "estimate (median)" in text
+        summary = result.summary()
+        text = " ".join(summary.text.split())
+        assert "posterior median" in text
+        frame = summary.to_frame()
+        assert frame.loc["posterior", "estimate"] == pytest.approx(
+            result.point() * result.display_scale
+        )
         if result.frequentist is not None:
             assert result.frequentist.test in text
-            assert "p =" in text or "p <" in text
+            assert frame.loc["frequentist", "p_value"] == result.frequentist.pvalue
 
     def test_html_is_a_captioned_table(self):
         out = bp.compare_proportions([34, 51], [220, 240])._repr_html_()
@@ -252,7 +257,7 @@ class TestStyle:
         x = np.linspace(0, 1, 3000)
         res = bp.correlation(x, x + np.random.default_rng(0).normal(0, 0.01, x.size))
         assert res.frequentist.pvalue == 0
-        assert "p < 1e-300" in res.summary().text
+        assert "< 1e-300" in res.summary().text
 
     def test_forecast_follows_the_style(self, teaching):
         forecast = bp.estimate_proportion(3, 20).predict(n=10)

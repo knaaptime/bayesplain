@@ -77,16 +77,21 @@ res.summary()
 ```
 
 ```
-compare_proportions: difference in rate (District B − District A)
+                             compare_proportions
+==============================================================================
+Quantity: difference in rate (District B − District A)
+Units:              percentage points    Observations:                     460
+Estimate:            posterior median    Interval:                     95% HDI
+P(District B higher):           0.945    Draws:                        100,000
+MC error:                     0.00011    Prior:        uninformed — Beta(1, 1)
+==============================================================================
+               estimate         sd     [0.025     0.975]  statistic    p-value
 ------------------------------------------------------------------------------
-estimate (median)      5.7 percentage points
-95% credible (HDI)     −1.2 to 12.9 percentage points
-P(District B higher)   0.945
-test                   two-proportion z-test (equivalently chi-square, 1 df)
-                       chi-square (1 df) = 2.559, p = 0.1096
-95% confidence (Wald)  −1.2 to 12.8 percentage points
-prior                  uninformed — Beta(1, 1)
-precision              100,000 independent draws, Monte Carlo error ±0.00011
+posterior          5.72       3.58      -1.23      12.86
+frequentist        5.80                 -1.25      12.84      2.559     0.1096
+==============================================================================
+Test: two-proportion z-test (equivalently chi-square, 1 df); the statistic is
+      chi-square (1 df), the interval Wald.
 ```
 
 The two intervals nearly coincide: the numbers agree, and only what may be said
@@ -115,6 +120,7 @@ pandas data frames, with what to read them by in `.attrs["notes"]`.
 res.probability(">", 0.05)     # P(the gap exceeds 5 points)
 res.interval(0.95, kind="hdi") # or kind="eti" to line up with a CI
 res.decide(rope=(-0.02, 0.02)) # HDI + ROPE, in place of "reject the null"
+res.summary().to_frame()       # the summary's table, as a data frame
 res.explain()                  # each number read in a sentence
 res.sentence()                 # one memo-ready line
 res.translate()                # what the p-value claims vs the posterior
