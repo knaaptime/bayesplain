@@ -1,0 +1,22 @@
+﻿bayesplain.Summary
+==================
+
+.. currentmodule:: bayesplain
+
+.. autoclass:: Summary
+   :members:
+   :inherited-members:
+   :exclude-members: __init__, __new__
+
+   
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Summary.as_html
+      ~Summary.as_text
+      ~Summary.to_frame
+   
+   

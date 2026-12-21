@@ -1,0 +1,20 @@
+﻿bayesplain.priors.OddsRatioPrior
+================================
+
+.. currentmodule:: bayesplain.priors
+
+.. autoclass:: OddsRatioPrior
+   :members:
+   :inherited-members:
+   :exclude-members: __init__, __new__
+
+   
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~OddsRatioPrior.dist
+   
+   
