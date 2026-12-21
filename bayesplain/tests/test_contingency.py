@@ -260,6 +260,12 @@ class TestFisherTwin:
             res = bp.contingency(self.SALEM, scheme=scheme)
             assert res.frequentist.test == "Pearson chi-square test of independence"
 
+    def test_fisher_twin_takes_only_a_2x2_table(self):
+        from bayesplain.frequentist import fisher_exact
+
+        with pytest.raises(ValueError, match="2x2"):
+            fisher_exact([[3, 3, 1], [10, 0, 2]])
+
     def test_larger_table_still_refuses_the_hypergeometric_scheme(self):
         with pytest.raises(ValueError, match="2x2"):
             bp.contingency([[3, 3], [10, 0], [4, 4]], scheme="hypergeometric")

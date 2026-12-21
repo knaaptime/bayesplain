@@ -402,7 +402,7 @@ def _read_table(table, row_labels, col_labels, whole=True):
 
 
 def _axis_names(table):
-    """The names of a pandas table's row and column variables, if it has them."""
+    """Return the names of a pandas table's row and column variables, if any."""
     if not (hasattr(table, "columns") and hasattr(table, "index")):
         return None, None
     names = []
@@ -413,7 +413,7 @@ def _axis_names(table):
 
 
 def _axis_phrase(name, word):
-    """A variable's name, or "the rows" or "the columns" when it has none."""
+    """Name a table's variable, or say "the rows" or "the columns" for none."""
     return name if name else f"the {word}"
 
 
