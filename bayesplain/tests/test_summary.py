@@ -105,3 +105,14 @@ def test_result_summary_is_a_summary():
     assert frame.loc["posterior", "lower"] == pytest.approx(lo * res.display_scale)
     assert frame.loc["frequentist", "p_value"] == res.frequentist.pvalue
     assert "[0.050" in summary.text
+
+
+@pytest.mark.parametrize("pad", range(50, 78))
+def test_wrapping_keeps_hyphenated_words_whole(pad):
+    """A pasted paragraph must not read "two- sample" wherever a line ends."""
+    from bayesplain.result import _wrap
+
+    text = "a" * pad + " Welch's two-sample t-test"
+    assert "two-sample t-test" in " ".join(_wrap(text, width=74))
+    note = _summary(test=text, notes=[text]).as_text()
+    assert " ".join(note.split()).count("two-sample t-test") == 2
