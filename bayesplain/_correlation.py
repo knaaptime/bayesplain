@@ -28,7 +28,7 @@ import numpy as np
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import column
+from ._frame import check_nan_policy, column, enforce_nan_policy
 from .core import correlation as core_corr
 from .core import grid as grid_utils
 from .result import Result, _missing_note, _prior_phrase
@@ -39,9 +39,11 @@ __all__ = ["correlation"]
 def correlation(
     x,
     y,
+    *,
     prior="uninformed",
     labels=None,
     aggregated: bool = False,
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
@@ -69,6 +71,9 @@ def correlation(
         individuals. This adds the ecological-correlation and modifiable-areal-
         unit warnings to the result, because a correlation between tract
         averages is not a correlation between people.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        Whether to drop pairs with a missing value, which the result
+        reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -96,8 +101,11 @@ def correlation(
     y, y_name = column(y, data, "y")
     if labels is None and x_name and y_name:
         labels = (x_name, y_name)
+    check_nan_policy(nan_policy)
     a, b = core_corr.validate_pair(x, y)
     n = a.size
+    dropped = int(np.asarray(x, dtype=float).size - n)
+    enforce_nan_policy(nan_policy, dropped, "incomplete pairs")
     resolved = priors.resolve_correlation(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
@@ -116,7 +124,7 @@ def correlation(
     log_bf10 = core_corr.log_bayes_factor(r, n, kappa=resolved.kappa)
 
     notes = _build_notes(n, aggregated)
-    missing = _missing_note(np.asarray(x, dtype=float).size - n, n, "incomplete pairs")
+    missing = _missing_note(dropped, n, "incomplete pairs")
     if missing:
         notes.append(missing)
 
@@ -165,6 +173,8 @@ def correlation(
             ("share of variance (r squared)", draws**2),
         ],
         n_draws=n_draws,
+        n=n,
+        n_dropped=dropped,
         notes=notes,
     )
 

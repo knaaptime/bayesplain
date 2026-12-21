@@ -35,7 +35,7 @@ import numpy as np
 
 from . import frequentist
 from ._config import get_draws, make_rng
-from ._frame import column, split_by
+from ._frame import check_nan_policy, column, enforce_nan_policy, n_missing, split_by
 from .core import hierarchical, normal_t
 from .result import Result, Table, _format_bf, _missing_note, _num, _wrap
 
@@ -45,10 +45,12 @@ __all__ = ["compare_groups"]
 def compare_groups(
     x,
     by=None,
+    *,
     labels=None,
     pool: bool = False,
     threshold: float = 0.0,
     unit: str = "",
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
@@ -79,6 +81,9 @@ def compare_groups(
         The spread the reported probability is measured against.
     unit : str, optional
         Display unit.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        Whether to drop observations or group labels that are missing,
+        which the result reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -108,6 +113,8 @@ def compare_groups(
     3
     >>> print(res.pairwise())          # doctest: +SKIP
     """
+    check_nan_policy(nan_policy)
+    unlabeled = 0
     if data is not None or isinstance(x, str) or isinstance(by, str):
         if not (isinstance(x, str) and isinstance(by, str)):
             raise ValueError(
@@ -116,6 +123,7 @@ def compare_groups(
             )
         observations, _ = column(x, data, "x")
         keys, by_name = column(by, data, "by")
+        unlabeled = n_missing(keys)
         names, samples = split_by(observations, keys, by_name)
         samples = [np.asarray(s, dtype=float) for s in samples]
     else:
@@ -127,6 +135,9 @@ def compare_groups(
             "exactly two, use compare_means(), which gives an exact posterior "
             "for the difference."
         )
+    blank = sum(int((~np.isfinite(np.asarray(s, dtype=float))).sum()) for s in samples)
+    dropped = unlabeled + blank
+    enforce_nan_policy(nan_policy, dropped)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -148,10 +159,7 @@ def compare_groups(
     twin = frequentist.one_way_anova(samples)
 
     notes = _build_notes(names, sizes, pooling, threshold)
-    missing = _missing_note(
-        int(sum(np.asarray(s, dtype=float).size for s in samples) - sizes.sum()),
-        int(sizes.sum()),
-    )
+    missing = _missing_note(dropped, int(sizes.sum()))
     if missing:
         notes.append(missing)
 
@@ -174,6 +182,8 @@ def compare_groups(
         },
         component_axis=f"group average ({unit})" if unit else "group average",
         n_draws=n_draws,
+        n=int(sizes.sum()),
+        n_dropped=dropped,
         notes=notes,
         no_sensitivity_reason=(
             "compare_groups has no prior to vary: the group posteriors use the "

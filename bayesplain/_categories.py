@@ -27,9 +27,9 @@ import numpy as np
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import column
+from ._frame import check_nan_policy, column, enforce_nan_policy, n_missing
 from .core import dirichlet_multinomial as dm
-from .result import Result, Table, _wrap
+from .result import Result, Table, _missing_note, _wrap
 
 __all__ = ["categories", "SMALL_EFFECT_W"]
 
@@ -43,9 +43,11 @@ SMALL_EFFECT_W = 0.1
 def categories(
     x,
     expected=None,
+    *,
     prior="uninformed",
     labels=None,
     threshold: float | None = None,
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
@@ -76,6 +78,9 @@ def categories(
     threshold : float, optional
         The value of Cohen's w the reported probability is measured against.
         Defaults to Cohen's "small" bar, 0.1.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        For one label per case, whether to drop missing ones, which the
+        result reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -108,7 +113,11 @@ def categories(
     largest of seven counts runs high by chance. Its interval still includes
     an even share.
     """
+    check_nan_policy(nan_policy)
     x, _ = column(x, data, "x")
+    raw = np.asarray(x.to_numpy() if hasattr(x, "to_numpy") else x).ravel()
+    dropped = 0 if raw.dtype.kind in "biuf" else n_missing(raw)
+    enforce_nan_policy(nan_policy, dropped)
     names, counts = _read_counts(x, labels)
     shares0 = _read_expected(expected, names)
     resolved = priors.resolve_table(prior)
@@ -139,6 +148,9 @@ def categories(
         "from the data, because the most extreme of several categories runs "
         "high by chance",
     ]
+    missing = _missing_note(dropped, int(counts.sum()))
+    if missing:
+        notes.insert(0, missing)
     sparse = int((total * shares0 < 5).sum())
     if sparse:
         notes.append(
@@ -199,6 +211,8 @@ def categories(
         ),
         effects=lambda: [("Cohen's w", w_draws)],
         n_draws=n_draws,
+        n=int(counts.sum()),
+        n_dropped=dropped,
         notes=notes,
         next_steps=".shares()  .plot(kind='shares')  .sensitivity()",
         no_predict_reason=(

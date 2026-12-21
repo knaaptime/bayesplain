@@ -25,7 +25,7 @@ from scipy import stats
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import column
+from ._frame import check_nan_policy, column, enforce_nan_policy
 from .core import normal_t
 from .core import regression as core_reg
 from .result import Prediction, Result, _missing_note, _prior_phrase
@@ -36,11 +36,13 @@ __all__ = ["regression"]
 def regression(
     x,
     y,
+    *,
     prior="reference",
     labels=None,
     unit: str = "",
-    reference: float = 0.0,
+    threshold: float = 0.0,
     bf_prior="conventional",
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
@@ -61,12 +63,15 @@ def regression(
         Names of the predictor and the outcome, used in output.
     unit : str, optional
         Unit of the slope, e.g. ``"dollars per square foot"``.
-    reference : float, default 0.0
+    threshold : float, default 0.0
         The slope to compare against. Zero means "no relationship"; set a
         policy-relevant value when one exists.
     bf_prior : str, float, or EffectSizePrior, default 'conventional'
         Cauchy prior on the standardized slope, used by the Bayes factor only.
         R's ``regressionBF`` uses 0.354.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        Whether to drop rows with a missing value, which the result
+        reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -100,6 +105,12 @@ def regression(
     y, y_name = column(y, data, "y")
     if labels is None and x_name and y_name:
         labels = (x_name, y_name)
+    check_nan_policy(nan_policy)
+    complete = np.isfinite(np.asarray(x, dtype=float).ravel()) & np.isfinite(
+        np.asarray(y, dtype=float).ravel()
+    )
+    dropped = int((~complete).sum())
+    enforce_nan_policy(nan_policy, dropped, "incomplete rows")
     fit = core_reg.fit_line(x, y)
     resolved = priors.resolve_location(prior)
     bf_resolved = priors.resolve_effect_size(bf_prior)
@@ -127,11 +138,11 @@ def regression(
         )
         post = None
     twin = frequentist.simple_regression(x, y)
-    if reference != 0.0:
-        # The twin's p-value is for a zero slope; rebuild it for the reference.
-        t_ref = (fit.slope - reference) / fit.slope_se
-        twin = _retarget(twin, t_ref, fit.n - 2, reference)
-    log_bf10 = _log_bf(fit, reference, bf_resolved.scale)
+    if threshold != 0.0:
+        # The twin's p-value is for a zero slope; rebuild it for the threshold.
+        t_ref = (fit.slope - threshold) / fit.slope_se
+        twin = _retarget(twin, t_ref, fit.n - 2, threshold)
+    log_bf10 = _log_bf(fit, threshold, bf_resolved.scale)
 
     a = np.asarray(x, dtype=float).ravel()
     b = np.asarray(y, dtype=float).ravel()
@@ -186,7 +197,7 @@ def regression(
             prior=spec,
             labels=labels,
             unit=unit,
-            reference=reference,
+            threshold=threshold,
             bf_prior=bf_resolved,
             n_draws=n_draws,
             seed=seed,
@@ -195,7 +206,7 @@ def regression(
     # One standardized unit of slope: a change of one sd in x moving y by one
     # sd of y.
     ladder = priors.location_ladder(
-        reference, float(b.std(ddof=1) / a.std(ddof=1)), unit
+        threshold, float(b.std(ddof=1) / a.std(ddof=1)), unit
     )
 
     return Result(
@@ -207,10 +218,10 @@ def regression(
         analysis="regression",
         frequentist=twin,
         log_bf10=log_bf10,
-        bf_alternative="a slope different from the reference",
+        bf_alternative=f"a slope different from {threshold:g}",
         bf_caveat=(
-            f"Compares 'the slope differs from {reference:g}' against 'it is "
-            f"exactly {reference:g}', with a Cauchy prior on the standardized "
+            f"Compares 'the slope differs from {threshold:g}' against 'it is "
+            f"exactly {threshold:g}', with a Cauchy prior on the standardized "
             "slope (Zellner-Siow), bf_prior=. R's regressionBF uses a narrower "
             "default, 0.354; pass bf_prior=0.354 to match it. That prior is "
             "separate from the prior on the slope and does not move the "
@@ -219,7 +230,7 @@ def regression(
         unit=unit,
         display_scale=1.0,
         decimals=_decimals_for(fit.slope_se),
-        direction_reference=float(reference),
+        direction_reference=float(threshold),
         components=None,
         # The band and the forecast are those of the flat prior.
         custom_plots={"line": _line_plot(a, b, fit, labels)} if post else None,
@@ -243,6 +254,8 @@ def regression(
             )
         ],
         n_draws=n_draws,
+        n=fit.n,
+        n_dropped=dropped,
         notes=notes,
         next_steps=(
             ".predict(x=...)  .plot(kind='line')  .sensitivity()"

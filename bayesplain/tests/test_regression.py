@@ -99,12 +99,12 @@ class TestRegression:
 
     def test_nonzero_reference_retargets_both_halves(self, line):
         fit = core_reg.fit_line(*line)
-        res = bp.regression(*line, reference=0.8)
+        res = bp.regression(*line, threshold=0.8)
         t = (fit.slope - 0.8) / fit.slope_se
         assert res.frequentist.pvalue == pytest.approx(2 * stats.t.sf(abs(t), 38))
         # A reference sitting exactly on the fitted slope is what the data
         # look like under that null, so the evidence must favor it.
-        on_the_line = bp.regression(*line, reference=fit.slope)
+        on_the_line = bp.regression(*line, threshold=fit.slope)
         assert on_the_line.frequentist.pvalue == pytest.approx(1.0)
         assert on_the_line.bayes_factor().bf10 < 1
 

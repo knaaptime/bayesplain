@@ -31,7 +31,7 @@ from scipy import stats
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import column, split_by
+from ._frame import check_nan_policy, column, enforce_nan_policy, n_missing, split_by
 from .core import normal_t
 from .result import Prediction, Result, _missing_note, _prior_phrase
 
@@ -196,12 +196,14 @@ def _exp_twin(twin, test_suffix: str, null_statement: str):
 
 def estimate_mean(
     x,
+    *,
     prior="reference",
-    reference: float | None = None,
+    threshold: float | None = None,
     label: str = "",
     unit: str = "",
     log: bool = False,
     bf_prior="conventional",
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
@@ -223,7 +225,7 @@ def estimate_mean(
         in the units of the data, is a normal prior: ``(30, 5)`` says the
         average was probably between 20 and 40 before these data. With
         ``log=True`` the pair is on the log scale.
-    reference : float, optional
+    threshold : float, optional
         The value to compare against: the null for the t-test, the threshold
         for the reported probability, and the point null for the Bayes factor.
         Defaults to 0. With ``log=True`` it is required, on the original
@@ -236,10 +238,13 @@ def estimate_mean(
         Work on the log scale and report the typical (geometric-mean) value
         on the original scale. For skewed, strictly positive data -- prices,
         incomes -- where the arithmetic mean is dragged around by a few large
-        values. ``reference`` stays on the original scale.
+        values. ``threshold`` stays on the original scale.
     bf_prior : str, float, or EffectSizePrior, default 'conventional'
         Cauchy prior on standardized effect size, used by the Bayes factor
         only.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        Whether to drop missing values, which the result reports, or to raise
+        an error.
     n_draws : int, optional
         Number of draws for derived quantities. Defaults to the package
         setting.
@@ -260,7 +265,7 @@ def estimate_mean(
     >>> import numpy as np, bayesplain as bp
     >>> commutes = np.array([28, 35, 42, 31, 25, 38, 45, 33, 29, 40.0])
     >>> res = bp.estimate_mean(
-    ...     commutes, reference=30, label="commute time", unit="minutes"
+    ...     commutes, threshold=30, label="commute time", unit="minutes"
     ... )
     >>> round(res.point("mean"), 2)
     34.6
@@ -278,21 +283,22 @@ def estimate_mean(
     label = label or name or ""
     values = _finite(x)
     dropped = np.asarray(x, dtype=float).size - values.size
-    reference_given = reference is not None
+    enforce_nan_policy(nan_policy, dropped)
+    threshold_given = threshold is not None
     if log:
-        if reference is None:
+        if threshold is None:
             raise ValueError(
-                "with log=True, pass reference= a typical value to compare "
+                "with log=True, pass threshold= a typical value to compare "
                 "against, on the original scale — last year's median price, "
                 "a target commute. The raw-scale default of 0 has no logarithm."
             )
-        if not reference > 0:
+        if not threshold > 0:
             raise ValueError(
-                f"with log=True the reference must be positive, got {reference}."
+                f"with log=True the threshold must be positive, got {threshold}."
             )
         values = _positive(values, "x")
-    elif reference is None:
-        reference = 0.0
+    elif threshold is None:
+        threshold = 0.0
     n, sample_mean, sd = normal_t.summarise(values, "x")
     resolved = priors.resolve_location(prior)
     bf_resolved = priors.resolve_effect_size(bf_prior)
@@ -312,16 +318,16 @@ def estimate_mean(
 
     if log:
         twin = _exp_twin(
-            frequentist.one_mean(values, mu0=np.log(reference)),
+            frequentist.one_mean(values, mu0=np.log(threshold)),
             " on the log scale",
-            f"the true typical value were exactly {reference:g}",
+            f"the true typical value were exactly {threshold:g}",
         )
         # Back on the original scale the posterior is exp of a Student-t,
         # which has no finite mean; the draws carry everything that is
         # reported.
         draws, post = np.exp(draws), None
     else:
-        twin = frequentist.one_mean(values, mu0=reference)
+        twin = frequentist.one_mean(values, mu0=threshold)
     log_bf10 = normal_t.log_bayes_factor_ttest(
         twin.statistic, n_effective=n, df=n - 1, scale=bf_resolved.scale
     )
@@ -363,7 +369,7 @@ def estimate_mean(
         return estimate_mean(
             x,
             prior=spec,
-            reference=reference,
+            threshold=threshold,
             label=label,
             unit=unit,
             log=log,
@@ -372,10 +378,10 @@ def estimate_mean(
             seed=seed,
         )
 
-    centre = np.log(reference) if log else reference
+    centre = np.log(threshold) if log else threshold
     ladder = (
         priors.location_ladder(centre, sd, "" if log else unit)
-        if reference_given
+        if threshold_given
         else ()
     )
 
@@ -384,7 +390,7 @@ def estimate_mean(
         size = _effect_draws(resolved, n_draws)
         mu, sigma = _mean_and_spread(n, sample_mean, sd, size, rng_effect)
         keep = _under_prior(mu, resolved, rng_effect, n_draws)
-        name = f"standardized difference from {reference:g}"
+        name = f"standardized difference from {threshold:g}"
         name += " (log scale)" if log else ""
         return [(name, ((mu - centre) / sigma)[keep])]
 
@@ -397,15 +403,15 @@ def estimate_mean(
         analysis="estimate_mean",
         frequentist=twin,
         log_bf10=log_bf10,
-        bf_alternative="a real difference from the reference",
+        bf_alternative=f"a real difference from {threshold:g}",
         bf_caveat=_bf_caveat(
             f"Compares 'the {'typical value' if log else 'average'} differs "
-            f"from {reference:g}' against 'it is exactly {reference:g}'"
+            f"from {threshold:g}' against 'it is exactly {threshold:g}'"
         ),
         unit=unit,
         display_scale=1.0,
         decimals=2,
-        direction_reference=reference,
+        direction_reference=threshold,
         components={subject: post if post is not None else draws},
         component_axis=f"{subject} ({unit})" if unit else subject,
         predictor=_predictor if resolved.flat else None,
@@ -415,12 +421,14 @@ def estimate_mean(
         bf_prior=bf_resolved,
         no_sensitivity_reason=(
             "estimate_mean() has no natural value to centre a skeptical prior on. Pass "
-            "reference= and the ladder of priors is centered there, or pass "
+            "threshold= and the ladder of priors is centered there, or pass "
             "your own: .sensitivity(priors=[(30, 10), (30, 3)])."
         ),
         model=_model("mean", resolved, log),
         effects=_effects,
         n_draws=n_draws,
+        n=n,
+        n_dropped=dropped,
         notes=notes,
     )
 
@@ -428,6 +436,7 @@ def estimate_mean(
 def compare_means(
     x,
     y=None,
+    *,
     prior="reference",
     labels=None,
     equal_var: bool = False,
@@ -435,6 +444,7 @@ def compare_means(
     log: bool = False,
     unit: str = "",
     bf_prior="conventional",
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     by=None,
@@ -533,6 +543,8 @@ def compare_means(
     0.77
     """
     x, x_name = column(x, data, "x")
+    check_nan_policy(nan_policy)
+    unlabeled = 0
     if by is not None:
         if y is not None:
             raise ValueError("pass either y or by=, not both.")
@@ -542,6 +554,7 @@ def compare_means(
                 "y columns; by= splits one column into independent groups."
             )
         keys, by_name = column(by, data, "by")
+        unlabeled = n_missing(keys)
         names, samples = split_by(x, keys, by_name)
         if len(names) != 2:
             raise ValueError(
@@ -592,6 +605,8 @@ def compare_means(
             - a.size
             - b.size
         )
+    dropped += unlabeled
+    enforce_nan_policy(nan_policy, dropped)
     if log:
         a, b = _positive(a, "x"), _positive(b, "y")
 
@@ -748,6 +763,8 @@ def compare_means(
             },
             refit=_refit,
             n_draws=n_draws,
+            n=n1 + n2,
+            n_dropped=dropped,
             notes=notes,
             welch=not equal_var,
             model=model,
@@ -782,6 +799,8 @@ def compare_means(
         model=model,
         effects=_effects,
         n_draws=n_draws,
+        n=n1 + n2,
+        n_dropped=dropped,
         notes=notes,
     )
 
@@ -886,6 +905,8 @@ def _compare_paired(
             },
             refit=_refit,
             n_draws=n_draws,
+            n=n,
+            n_dropped=dropped,
             notes=notes,
             paired=True,
             model=model,
@@ -920,6 +941,8 @@ def _compare_paired(
         model=model,
         effects=_effects,
         n_draws=n_draws,
+        n=n,
+        n_dropped=dropped,
         notes=notes,
     )
 
@@ -958,6 +981,8 @@ def _ratio_result(
     refit,
     n_draws,
     notes,
+    n=None,
+    n_dropped=0,
     paired=False,
     welch=False,
     model="",
@@ -996,5 +1021,7 @@ def _ratio_result(
         model=model,
         effects=effects,
         n_draws=n_draws,
+        n=n,
+        n_dropped=n_dropped,
         notes=notes,
     )

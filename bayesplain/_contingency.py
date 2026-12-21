@@ -26,9 +26,9 @@ import numpy as np
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import column, crosstab
+from ._frame import check_nan_policy, column, crosstab, enforce_nan_policy, n_missing
 from .core import dirichlet_multinomial as dm
-from .result import Result, _prior_phrase
+from .result import Result, _missing_note, _prior_phrase
 
 __all__ = ["contingency"]
 
@@ -42,6 +42,7 @@ SMALL_EFFECT_V = 0.1
 
 def contingency(
     table,
+    *,
     prior="uninformed",
     scheme: str = "independent_multinomial",
     fixed: str = "rows",
@@ -49,6 +50,7 @@ def contingency(
     threshold: float | None = None,
     row_labels=None,
     col_labels=None,
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     by=None,
@@ -87,6 +89,9 @@ def contingency(
     row_labels, col_labels : sequence of str, optional
         Names for the rows and columns. Read from a pandas object when not
         supplied.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        For one label per case, whether to drop missing ones, which the
+        result reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -125,9 +130,13 @@ def contingency(
     The Bayes factor is validated against the published values in Jamil et al.
     (2017) for all four sampling schemes.
     """
+    check_nan_policy(nan_policy)
+    dropped = 0
     if by is not None:
         outcome, outcome_name = column(table, data, "table")
         keys, by_name = column(by, data, "by")
+        dropped = n_missing(keys, outcome)
+        enforce_nan_policy(nan_policy, dropped)
         rows, cols, table = crosstab(keys, outcome, by_name, outcome_name)
         row_labels = rows if row_labels is None else row_labels
         col_labels = cols if col_labels is None else col_labels
@@ -188,6 +197,9 @@ def contingency(
     twin = frequentist.chi_square_independence(counts)
 
     notes = _build_notes(counts, twin, effect, reference)
+    missing = _missing_note(dropped, int(counts.sum()))
+    if missing:
+        notes.insert(0, missing)
 
     def _refit(spec):
         return contingency(
@@ -257,6 +269,8 @@ def contingency(
             else (lambda: [("Cramér's V", draws)])
         ),
         n_draws=n_draws,
+        n=int(counts.sum()),
+        n_dropped=dropped,
         notes=notes,
     )
 

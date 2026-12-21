@@ -9,9 +9,10 @@
 | first line | the analysis and the quantity it estimated |
 | `estimate (median)` | the posterior median, in the quantity's units |
 | `95% credible (HDI)` | the credible interval; `level=` sets the level and `kind="eti"` gives the equal-tailed interval |
-| `P(... higher)`, `P(above ...)` | for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding the reference |
+| `P(... higher)`, `P(above ...)` | for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding `threshold=` |
 | `test` | the conventional test on the same data, its statistic, and its *p*-value |
 | `95% confidence (...)` | the conventional confidence interval and its method, where the test has one |
+| `n` | the observations used, and how many were dropped for a missing value; absent when the input is a total with no count of cases, such as events over an exposure |
 | `prior` | the prior on the estimate, by name and parameters |
 | `Bayes factor prior` | the prior `prior=` set, when it reaches only the Bayes factor and the estimate has a prior of its own |
 | `precision` | `exact` for a closed-form posterior; otherwise the number of independent draws and the Monte Carlo error of the mean |
@@ -40,9 +41,10 @@ change when a method is corrected.
 | `point_median`, `point_mean` | posterior median and mean |
 | `interval_low`, `interval_high` | the credible interval, highest-density by default |
 | `interval_level` | its level |
-| `probability_of_direction` | posterior probability of the more likely side of the reference |
-| `probability_above_reference` | posterior probability of exceeding the reference |
+| `probability_of_direction` | posterior probability of the more likely side of `threshold=` |
+| `probability_above_reference` | posterior probability of exceeding `threshold=`; the key keeps its older name |
 | `exact` | whether the posterior is closed form |
+| `n`, `n_dropped` | the observations used, or `None` for a total with no count of cases; and the cases dropped for a missing value |
 | `n_draws`, `monte_carlo_se` | the draws used, and the Monte Carlo error of the mean |
 | `prior` | the prior on the estimate, by name and parameters |
 | `bf_prior` | the Bayes factor's own prior, where it has one |

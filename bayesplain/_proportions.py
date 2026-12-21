@@ -16,9 +16,23 @@ from scipy import stats
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import binary, binary_by, column
+from ._frame import (
+    binary,
+    binary_by,
+    check_nan_policy,
+    column,
+    enforce_nan_policy,
+    n_missing,
+)
 from .core import beta_binomial, hierarchical, two_rates
-from .result import Prediction, Result, _format_bf, _prior_phrase, _wrap
+from .result import (
+    Prediction,
+    Result,
+    _format_bf,
+    _missing_note,
+    _prior_phrase,
+    _wrap,
+)
 
 __all__ = ["estimate_proportion", "compare_proportions"]
 
@@ -37,8 +51,10 @@ _ESTIMANDS = {
 def estimate_proportion(
     successes,
     n=None,
+    *,
     prior="uninformed",
-    reference: float = 0.5,
+    threshold: float = 0.5,
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
@@ -62,11 +78,14 @@ def estimate_proportion(
         A preset name, an ``(a, b)`` pair, or the result of
         ``bayesplain.priors.from_previous_study(...)``. See
         :func:`bayesplain.priors.describe`.
-    reference : float, default 0.5
+    threshold : float, default 0.5
         The rate to compare against: the null value for the frequentist test,
-        the threshold for the reported direction probability, and the point
-        null for the Bayes factor. Set this to a policy-relevant number rather
-        than leaving it at 0.5 whenever one exists.
+        the threshold for the reported probability, and the point null for
+        the Bayes factor. Set this to a policy-relevant number rather than
+        leaving it at 0.5 whenever one exists.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        For outcomes given case by case, whether to drop missing ones, which
+        the result reports, or to raise an error.
     n_draws : int, optional
         Draws to take for derived quantities. Defaults to the package setting.
     seed : int or None, optional
@@ -84,7 +103,7 @@ def estimate_proportion(
     Examples
     --------
     >>> import bayesplain as bp
-    >>> res = bp.estimate_proportion(successes=34, n=220, reference=0.10)
+    >>> res = bp.estimate_proportion(successes=34, n=220, threshold=0.10)
     >>> round(res.point(), 4)
     0.1566
     >>> round(res.probability(">", 0.10), 3)
@@ -104,13 +123,18 @@ def estimate_proportion(
     them is rarely about arithmetic.
     """
     successes, name = column(successes, data, "successes")
+    check_nan_policy(nan_policy)
+    dropped = 0
     if n is None:
         if np.ndim(successes) == 0:
             raise ValueError(
                 "estimate_proportion() needs n, the number of cases, or the yes/no "
                 "outcomes themselves in place of a count."
             )
+        raw = np.size(successes)
         outcomes = binary(successes)
+        dropped = raw - outcomes.size
+        enforce_nan_policy(nan_policy, dropped)
         successes, n = int(outcomes.sum()), int(outcomes.size)
     successes, n = beta_binomial.validate_counts(successes, n)
     resolved = priors.resolve_proportion(prior)
@@ -120,19 +144,19 @@ def estimate_proportion(
     post = beta_binomial.posterior(successes, n, resolved.a, resolved.b)
     draws = post.rvs(size=n_draws, random_state=rng)
 
-    if not 0.0 < reference < 1.0:
+    if not 0.0 < threshold < 1.0:
         raise ValueError(
-            f"reference must be strictly between 0 and 1, got {reference}. It "
+            f"threshold must be strictly between 0 and 1, got {threshold}. It "
             "is a rate to compare against, e.g. 0.10 for 10%."
         )
 
     log_bf10 = beta_binomial.log_bayes_factor_point_null(
-        successes, n, p0=reference, a=resolved.a, b=resolved.b
+        successes, n, p0=threshold, a=resolved.a, b=resolved.b
     )
-    twin = frequentist.one_proportion(successes, n, p0=reference)
+    twin = frequentist.one_proportion(successes, n, p0=threshold)
 
     total = n
-    notes = []
+    notes = [note for note in [_missing_note(dropped, n)] if note]
     if n < 30:
         notes.append(
             f"only {n} observations, so the prior is doing visible work here — "
@@ -164,7 +188,7 @@ def estimate_proportion(
             successes,
             n,
             prior=spec,
-            reference=reference,
+            threshold=threshold,
             n_draws=n_draws,
             seed=seed,
         )
@@ -184,13 +208,13 @@ def estimate_proportion(
         log_bf10=log_bf10,
         bf_caveat=(
             f"Compares 'the rate is unknown' against 'the rate is exactly "
-            f"{reference:.4g}'. A point null like that is rarely what anyone "
+            f"{threshold:.4g}'. A point null like that is rarely what anyone "
             f"believes, and the number moves with the prior. Run .sensitivity()."
         ),
         unit="%",
         display_scale=100.0,
         decimals=1,
-        direction_reference=reference,
+        direction_reference=threshold,
         components={f"rate ({successes}/{n})": post},
         component_axis="rate (%)",
         component_scale=100.0,
@@ -199,10 +223,12 @@ def estimate_proportion(
         prior_ladder=priors.SENSITIVITY_LADDER,
         model=(f"a binomial likelihood and {_prior_phrase(resolved)} on the rate"),
         effects=lambda: [
-            ("difference from the reference (points)", (draws - reference) * 100),
-            ("ratio to the reference", draws / reference),
+            ("difference from the threshold (points)", (draws - threshold) * 100),
+            ("ratio to the threshold", draws / threshold),
         ],
         n_draws=n_draws,
+        n=n,
+        n_dropped=dropped,
         notes=notes,
     )
 
@@ -215,12 +241,14 @@ def estimate_proportion(
 def compare_proportions(
     successes,
     n=None,
+    *,
     prior="uninformed",
     labels=None,
     estimand: str = "difference",
     pool: bool = False,
     threshold: float = 0.0,
     bf_prior="conventional",
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     by=None,
@@ -276,6 +304,9 @@ def compare_proportions(
         ``'modest'`` (0.5), ``'conventional'`` (1), ``'uninformed'`` (1.5), and
         ``'generous'`` (2). It never moves the estimate. See
         :func:`bayesplain.core.two_rates.log_bayes_factor`.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        With ``by=``, whether to drop cases missing an outcome or a group,
+        which the result reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -309,6 +340,8 @@ def compare_proportions(
     >>> res.frequentist.pvalue > 0.05
     True
     """
+    check_nan_policy(nan_policy)
+    dropped = 0
     if by is not None:
         if n is not None:
             raise ValueError(
@@ -317,6 +350,8 @@ def compare_proportions(
             )
         outcomes, _ = column(successes, data, "successes")
         keys, by_name = column(by, data, "by")
+        dropped = n_missing(outcomes, keys)
+        enforce_nan_policy(nan_policy, dropped)
         names, successes, n = binary_by(outcomes, keys, by_name)
         if labels is None:
             labels = names
@@ -341,7 +376,16 @@ def compare_proportions(
                 "rates; estimand= applies to two groups only."
             )
         return _compare_several(
-            successes, n, prior, labels, pool, threshold, n_draws, seed, bf_prior
+            successes,
+            n,
+            prior,
+            labels,
+            pool,
+            threshold,
+            n_draws,
+            seed,
+            bf_prior,
+            n_dropped=dropped,
         )
     if pool:
         raise ValueError(
@@ -393,7 +437,7 @@ def compare_proportions(
     log_bf10 = two_rates.log_bayes_factor(x1, n1, x2, n2, scale=bf_resolved.scale)
     twin = frequentist.two_proportions([x1, x2], [n1, n2], estimand=estimand)
 
-    notes = []
+    notes = [note for note in [_missing_note(dropped, n1 + n2)] if note]
     if min(x1, x2, n1 - x1, n2 - x2) < 5:
         notes.append(
             "at least one cell holds fewer than 5 cases, where the chi-square "
@@ -450,6 +494,8 @@ def compare_proportions(
         ),
         effects=lambda: _two_rate_effects(post1, post2, n_draws, seed),
         n_draws=n_draws,
+        n=n1 + n2,
+        n_dropped=dropped,
         notes=notes,
     )
 
@@ -472,7 +518,16 @@ def _two_rate_effects(post1, post2, n_draws, seed):
 
 
 def _compare_several(
-    successes, n, prior, labels, pool, threshold, n_draws, seed, bf_prior="conventional"
+    successes,
+    n,
+    prior,
+    labels,
+    pool,
+    threshold,
+    n_draws,
+    seed,
+    bf_prior="conventional",
+    n_dropped=0,
 ):
     """Compare three or more rates, optionally with partial pooling."""
     from ._groups import _forest_plot, _make_groups_table, _pairwise_plot
@@ -520,6 +575,9 @@ def _compare_several(
         f"{threshold * 100:g} points) is not a test of anything. The "
         "comparison table from .pairwise() is what this analysis is for."
     ]
+    missing = _missing_note(n_dropped, int(t.sum()))
+    if missing:
+        notes.append(missing)
     smallest = int(t.min())
     if smallest < 30 and not pool:
         notes.append(
@@ -569,6 +627,8 @@ def _compare_several(
         refit=None if pool else _refit,
         prior_ladder=None if pool else priors.SENSITIVITY_LADDER,
         n_draws=n_draws,
+        n=int(t.sum()),
+        n_dropped=n_dropped,
         notes=notes,
         no_sensitivity_reason=(
             "with pool=True the prior on each rate is estimated from the "

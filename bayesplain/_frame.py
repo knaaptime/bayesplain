@@ -10,7 +10,90 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["binary", "binary_by", "column", "crosstab", "levels", "split_by"]
+__all__ = [
+    "NAN_POLICIES",
+    "binary",
+    "binary_by",
+    "check_nan_policy",
+    "column",
+    "crosstab",
+    "enforce_nan_policy",
+    "levels",
+    "n_missing",
+    "split_by",
+]
+
+#: What an analysis may do with missing values: drop them and say how many,
+#: or refuse to run.
+NAN_POLICIES = ("omit", "raise")
+
+
+def check_nan_policy(nan_policy: str) -> str:
+    """Refuse a ``nan_policy`` other than ``'omit'`` or ``'raise'``.
+
+    Parameters
+    ----------
+    nan_policy : str
+        The value passed by the caller.
+
+    Returns
+    -------
+    str
+        The same value, once checked.
+    """
+    if nan_policy not in NAN_POLICIES:
+        raise ValueError(f"nan_policy must be 'omit' or 'raise', got {nan_policy!r}.")
+    return nan_policy
+
+
+def enforce_nan_policy(nan_policy: str, dropped: int, what: str = "missing values"):
+    """Raise when values are missing and the caller asked not to drop them.
+
+    Parameters
+    ----------
+    nan_policy : {'omit', 'raise'}
+        The caller's choice.
+    dropped : int
+        How many cases are missing a value.
+    what : str, default 'missing values'
+        What is missing, plural, for the message.
+    """
+    check_nan_policy(nan_policy)
+    if nan_policy == "raise" and dropped > 0:
+        noun = what[:-1] if dropped == 1 and what.endswith("s") else what
+        them = "it" if dropped == 1 else "them"
+        raise ValueError(
+            f"{dropped:,} {noun} found, and nan_policy='raise'. Drop or fill "
+            f"{them} first, or pass nan_policy='omit' to drop {them} and have "
+            "the result say how many."
+        )
+
+
+def n_missing(*arrays) -> int:
+    """Count the cases missing a value in any of several aligned arrays.
+
+    Parameters
+    ----------
+    *arrays : array_like
+        Arrays of equal length, one entry per case.
+
+    Returns
+    -------
+    int
+        How many cases have at least one missing entry.
+    """
+    columns = [np.asarray(values, dtype=object).ravel() for values in arrays]
+    sizes = {column.size for column in columns}
+    if len(sizes) > 1:
+        raise ValueError(
+            f"got {' and '.join(str(c.size) for c in columns)} entries; the "
+            "columns must line up one to one, one entry per case."
+        )
+    keep = None
+    for values in columns:
+        present = _present(values)
+        keep = present if keep is None else keep & present
+    return 0 if keep is None else int((~keep).sum())
 
 
 def column(value, data, role: str = "x"):

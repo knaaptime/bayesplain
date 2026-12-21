@@ -80,6 +80,7 @@ how-to/state-a-prior
 how-to/plan-a-sample-size
 how-to/forecast
 how-to/report-a-result
+how-to/handle-missing-values
 how-to/move-to-bambi
 how-to/teach-a-course
 ```

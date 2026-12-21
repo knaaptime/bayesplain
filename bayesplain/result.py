@@ -785,6 +785,12 @@ class Result:
         Why :meth:`effect_size` is unavailable, when it is.
     n_draws : int, optional
         Number of draws taken; inferred from ``draws`` when omitted.
+    n : int, optional
+        Number of observations the analysis used, after any were dropped.
+        ``None`` when the input is a summary with no count of cases, such as
+        a total of events over an exposure.
+    n_dropped : int, default 0
+        Number of cases dropped because a value was missing.
     notes : sequence of str, optional
         Warnings or caveats specific to this data, e.g. small cell counts.
     """
@@ -827,6 +833,8 @@ class Result:
         effects: Callable[[], list] | None = None,
         no_effect_reason: str = "",
         n_draws: int | None = None,
+        n: int | None = None,
+        n_dropped: int = 0,
         notes: Sequence[str] | None = None,
     ) -> None:
         self.quantity = quantity
@@ -866,6 +874,8 @@ class Result:
         self._effects = effects
         self.no_effect_reason = no_effect_reason
         self.n_draws = int(n_draws) if n_draws is not None else int(self.draws.size)
+        self.n = int(n) if n is not None else None
+        self.n_dropped = int(n_dropped)
         self.notes = tuple(notes) if notes else ()
 
     # -- basic summaries ----------------------------------------------------
@@ -1606,6 +1616,11 @@ class Result:
                 if f.interval_method:
                     label += f" ({f.interval_method})"
                 rows.append((label, [self._fmt_range(*f.interval)]))
+        if self.n is not None:
+            count = f"{self.n:,}"
+            if self.n_dropped:
+                count += f" ({self.n_dropped:,} dropped)"
+            rows.append(("n", [count]))
         # When prior= reaches only the Bayes factor, the interval has a prior of
         # its own; name both, so the one the caller chose is never hidden.
         prior_label = getattr(self.prior, "label", None)
@@ -1766,6 +1781,8 @@ class Result:
                 ">", self.direction_reference
             ),
             "exact": self.exact,
+            "n": self.n,
+            "n_dropped": self.n_dropped,
             "n_draws": self.n_draws,
             "monte_carlo_se": self.monte_carlo_error(),
             "prior": getattr(self.prior, "label", None),
@@ -1903,6 +1920,11 @@ class Result:
             f"{subject} was estimated with bayesplain {__version__} "
             f"(Knaap, 2026; doi:10.5281/zenodo.22801019), using {model}."
         ]
+        if self.n is not None:
+            used = f"The analysis used {self.n:,} observations"
+            if self.n_dropped:
+                used += f", after {self.n_dropped:,} with a missing value were dropped"
+            sentences.append(used + ".")
         if self.exact:
             sentences.append("The posterior is available in closed form.")
         else:
@@ -1940,7 +1962,8 @@ class Result:
             )
             text = (
                 f"For comparison, {article}{f.test} gave {f.statistic_name}{dof} "
-                f"= {f.statistic:.3g}, p = {f.pvalue:.3g}"
+                f"= {f.statistic:.3g}, "
+                + ("p < 1e-300" if f.pvalue == 0 else f"p = {f.pvalue:.3g}")
             )
             if f.interval is not None:
                 text += (

@@ -160,7 +160,7 @@ class TestSensitivity:
         assert "Normal(0, 1) on the log odds ratio" in text
 
     def test_small_samples_are_flagged_as_prior_dependent(self):
-        res = bp.estimate_proportion(3, 6, reference=0.5)
+        res = bp.estimate_proportion(3, 6, threshold=0.5)
         text = flat(res.sensitivity())
         # With a symmetric posterior centered exactly on the reference, the
         # direction probability is 0.5 under every prior -- that is maximum
