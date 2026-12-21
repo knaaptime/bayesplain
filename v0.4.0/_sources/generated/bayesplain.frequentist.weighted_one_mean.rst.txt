@@ -1,0 +1,6 @@
+﻿bayesplain.frequentist.weighted\_one\_mean
+==========================================
+
+.. currentmodule:: bayesplain.frequentist
+
+.. autofunction:: weighted_one_mean
