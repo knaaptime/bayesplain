@@ -159,3 +159,25 @@ def test_package_ships_its_type_marker():
     from pathlib import Path
 
     assert (Path(bp.__file__).parent / "py.typed").exists()
+
+
+def test_column_formatting_edges():
+    from bayesplain.result import _decimals_for, _fixed
+
+    assert _decimals_for([0.0, 0.0]) == 2
+    assert (_fixed(np.inf, 2), _fixed(-np.inf, 2), _fixed(np.nan, 2)) == (
+        "∞",
+        "−∞",
+        "nan",
+    )
+
+
+def test_a_direction_whose_probability_moves_says_so():
+    res = bp.compare_proportions([34, 51], [220, 240])
+    text = flat("\n".join(res._sensitivity_verdict([0.70, 0.90], [(0.0, 1.0)] * 2)))
+    assert "probability ranges from 0.700 to 0.900" in text
+
+
+def test_weighted_tables_need_one_label_per_case():
+    with pytest.raises(ValueError, match="one label per case"):
+        bp.contingency([[3, 4], [5, 6]], weights=[1, 1, 1, 1])
