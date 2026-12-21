@@ -2,13 +2,18 @@
 
 **Bayesian answers to the questions frequentist tests are usually asked.**
 
-`bayesplain` gives the Bayesian version of the analyses an introductory
-statistics course is built around — proportions, rates, means, contingency
-tables, goodness of fit, correlation, a line with one predictor, comparisons
-of several groups, and published estimates with margins of error — and prints
-the conventional test beside every result. It is written for two readers at
-once: a student learning what each number means, and an analyst who needs the
-numbers in a paper.
+`bayesplain` gives the Bayesian version of the analyses most applied work runs
+on: proportions, rates, averages, contingency tables, goodness of fit,
+correlation, a line with one predictor, comparisons of several groups, and
+published estimates with margins of error. Each result leads with a posterior
+estimate and its credible interval and reports the conventional test on the
+same data beside it. It reads a data frame, returns tidy tables, and writes the
+methods paragraph.
+
+Each analysis is named for the question it answers rather than the test it
+runs, so {doc}`reference/choosing` starts from the question. The package began
+as the software for a course and still serves one; {doc}`how-to/teach-a-course`
+sets it up for a class.
 
 It fills a gap. [`pingouin`](https://pingouin-stats.org) reports Bayes factors
 for *t*-tests, correlations, and binomial tests, but no posteriors;
@@ -24,6 +29,7 @@ import bayesplain as bp
 crashes = bp.datasets.load_collisions()
 res = bp.compare_proportions("alcohol_involved", by="county", data=crashes)
 print(res.summary())     # the posterior, then the conventional test
+print(res.explain())     # the same numbers, each read in a sentence
 res.sentence()           # one sentence for a memo
 res.report()             # a paragraph for a paper
 res.to_frame()           # one row for a table
@@ -75,6 +81,7 @@ how-to/plan-a-sample-size
 how-to/forecast
 how-to/report-a-result
 how-to/move-to-bambi
+how-to/teach-a-course
 ```
 
 ```{toctree}

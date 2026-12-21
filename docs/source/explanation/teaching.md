@@ -15,6 +15,31 @@ syllabus through Bayesian estimation, with the conventional test kept beside
 every result. These are the choices that serve a classroom, and how to use
 them.
 
+## The teaching text
+
+A summary is, by default, the short table a paper reports. A class needs more
+than that: each number read in a sentence, what the conventional test does and
+does not claim, and why the two answers can look as if they disagree when
+they do not. `.explain()` prints that document for any result, and
+`bp.set_style("teaching")` makes every summary print it, so a course sets the
+style once in its first cell and students see the full reading every time.
+
+```{code-cell} ipython3
+import bayesplain as bp
+
+bp.set_style("teaching")
+res = bp.compare_proportions([34, 51], [220, 240], labels=["District A", "District B"])
+print(res.summary())
+```
+
+```{code-cell} ipython3
+bp.set_style("research")
+```
+
+The numbers are the same in both styles; only the prose around them changes.
+Students who leave the course with the research style keep the code they
+learned and lose nothing but the commentary.
+
 ## Identical digits across a class
 
 The random seed is fixed by default, so every student running the same

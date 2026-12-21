@@ -194,7 +194,7 @@ class TestOutput:
         counts = np.array([[7134, 613], [1209, 202], [261, 63]])
         res = bp.contingency(counts)
         assert res.frequentist.pvalue < 1e-10
-        text = " ".join(str(res.summary()).split())
+        text = " ".join(str(res.explain()).split())
         assert "Neither framework finds much to report" not in text
         assert "not aimed at the same target" in text
 
@@ -203,5 +203,5 @@ class TestOutput:
         # the sign-based reconciliation remains the right one there.
         res = bp.contingency(DOLLS)
         assert res.reference_is_null is True
-        text = " ".join(str(res.summary()).split())
+        text = " ".join(str(res.explain()).split())
         assert "not aimed at the same target" not in text

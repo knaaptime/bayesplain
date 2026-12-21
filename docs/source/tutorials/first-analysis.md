@@ -39,9 +39,18 @@ res = bp.compare_proportions("alcohol_involved", by="county", data=crashes)
 print(res.summary())
 ```
 
-Read the top half first. The best estimate is that San Diego's share is 3.4
-percentage points higher, and the data are consistent with anything from 1.9
-to 4.9 points. The bottom half is the conventional test on the same data.
+The first three lines are the posterior. The best estimate is that San
+Diego's share is 3.4 percentage points higher, the data are consistent with
+anything from 1.9 to 4.9 points, and the probability that San Diego's share is
+the higher one is close to 1. The next lines are the conventional test on the
+same data, with its *p*-value and confidence interval. The last two name the
+prior and say how precisely the numbers were computed.
+
+To see each of those numbers read in a sentence, ask for the explanation:
+
+```{code-cell} ipython3
+print(res.explain())
+```
 
 ## Ask your own question
 
