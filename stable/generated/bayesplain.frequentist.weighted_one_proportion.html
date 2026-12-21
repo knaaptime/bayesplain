@@ -1489,6 +1489,30 @@
   
   
     <li class="md-nav__item">
+      <a href="bayesplain.frequentist.fisher_exact.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>frequentist.<wbr>fisher_<wbr>exact</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="bayesplain.frequentist.goodness_of_fit.html" class="md-nav__link">
         
   
@@ -2353,7 +2377,7 @@
 <h1 id="bayesplain-frequentist-weighted-one-proportion">bayesplain.frequentist.weighted_one_proportion<a class="headerlink" href="#bayesplain-frequentist-weighted-one-proportion" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight sig-wrap py" id="bayesplain.frequentist.weighted_one_proportion">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.frequentist.</span></span><span class="sig-name descname"><span class="pre">weighted_one_proportion</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.frequentist.weighted_one_proportion.share" title="bayesplain.frequentist.weighted_one_proportion.share (Python parameter) — The weighted share."><span class="n"><span class="pre">share</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.frequentist.weighted_one_proportion.n_effective" title="bayesplain.frequentist.weighted_one_proportion.n_effective (Python parameter) — Kish's effective sample size."><span class="n"><span class="pre">n_effective</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.frequentist.weighted_one_proportion.p0" title="bayesplain.frequentist.weighted_one_proportion.p0 (Python parameter) — Null value for the rate."><span class="n"><span class="pre">p0</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.5</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.frequentist.weighted_one_proportion.level" title="bayesplain.frequentist.weighted_one_proportion.level (Python parameter) — Confidence level."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/frequentist.py#L871-L918"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.frequentist.weighted_one_proportion" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.frequentist.</span></span><span class="sig-name descname"><span class="pre">weighted_one_proportion</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.frequentist.weighted_one_proportion.share" title="bayesplain.frequentist.weighted_one_proportion.share (Python parameter) — The weighted share."><span class="n"><span class="pre">share</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.frequentist.weighted_one_proportion.n_effective" title="bayesplain.frequentist.weighted_one_proportion.n_effective (Python parameter) — Kish's effective sample size."><span class="n"><span class="pre">n_effective</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.frequentist.weighted_one_proportion.p0" title="bayesplain.frequentist.weighted_one_proportion.p0 (Python parameter) — Null value for the rate."><span class="n"><span class="pre">p0</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.5</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.frequentist.weighted_one_proportion.level" title="bayesplain.frequentist.weighted_one_proportion.level (Python parameter) — Confidence level."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/frequentist.py#L916-L963"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.frequentist.weighted_one_proportion" title="Link to this definition">¶</a></dt>
 <dd><p>Score test and Wilson interval for a weighted proportion.</p>
 <p>With weights the exact binomial test does not apply, so the score test is
 used, at Kish’s effective sample size, with the Wilson interval that
