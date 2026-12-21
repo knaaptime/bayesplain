@@ -12,8 +12,8 @@ kernelspec:
 
 No result in this package appears without the conventional test that would
 ordinarily have been run on the same data. The point is not even-handedness for
-its own sake: it is that nobody should finish a course able to produce a
-posterior but unable to read a p-value in someone else's report.
+its own sake: a reader, and a referee, can see what the conventional test says
+about the same data, and where the posterior says more.
 
 | Analysis | Counterpart it prints |
 | --- | --- |
@@ -104,7 +104,7 @@ fq.one_way_anova(groups)
 
 ## Where the Bayesian version genuinely does more
 
-Two places, both worth a class session.
+Two places.
 
 **Effect size with uncertainty.** A chi-square test gives you a statistic and a
 p-value; ask how *strong* the association is and it offers a point estimate with
