@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | What share of cases has some attribute? | {func}`~bayesplain.estimate_proportion` | exact binomial test, Wilson interval |
 | Do two or more groups' shares differ? | {func}`~bayesplain.compare_proportions` | two-proportion *z*; chi-square of equal proportions for three or more |
+| What is the share, average, or rate in each of many units, such as tracts? | {func}`~bayesplain.estimate_proportion`, {func}`~bayesplain.estimate_mean`, {func}`~bayesplain.estimate_rate` with `by=`; `pool=True` to pool | the test on the units together |
 | Did a share change between two measurements on the same cases? | {func}`~bayesplain.compare_proportions` with `paired=True` | McNemar's test |
 | How often do events happen, per unit of exposure? | {func}`~bayesplain.estimate_rate` | exact Poisson test |
 | Do two groups' event rates differ? | {func}`~bayesplain.compare_rates` | exact conditional test for two Poisson rates |

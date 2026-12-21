@@ -62,12 +62,14 @@ def estimate_proportion(
     prior="uninformed",
     threshold: float = 0.5,
     weights=None,
+    by=None,
+    pool: bool = False,
     nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
 ) -> Result:
-    """Estimate one unknown rate from counts.
+    """Estimate one unknown rate from counts, or one for each of many units.
 
     The posterior is exact. With a ``Beta(a, b)`` prior and ``successes`` out of
     ``n``, it is ``Beta(a + successes, b + n - successes)`` -- conjugacy means
@@ -96,6 +98,16 @@ def estimate_proportion(
         ``data``; the outcomes must then be given case by case. The weighted
         share enters the posterior with Kish's effective sample size in place
         of the number of cases. See :mod:`bayesplain.core.weights`.
+    by : array_like or str, optional
+        Units to estimate the rate for, one at a time: with yes/no outcomes,
+        each case's unit; with ``successes`` and ``n`` as counts, each count's
+        unit. The headline is then the rate over all units together, and
+        ``.groups()`` holds one row per unit.
+    pool : bool, default False
+        With ``by=`` and three or more units, partially pool the units'
+        rates: learn how much units like these differ, and pull each toward
+        the typical unit in proportion to how little data it rests on. The
+        small-area estimate for a set of tracts.
     nan_policy : {'omit', 'raise'}, default 'omit'
         For outcomes given case by case, whether to drop missing ones, which
         the result reports, or to raise an error.
@@ -135,6 +147,22 @@ def estimate_proportion(
     *numbers* while licensing very different *sentences*, so the choice between
     them is rarely about arithmetic.
     """
+    if by is not None:
+        return _estimate_proportion_by(
+            successes,
+            n,
+            by=by,
+            pool=pool,
+            prior=prior,
+            threshold=threshold,
+            weights=weights,
+            nan_policy=nan_policy,
+            n_draws=n_draws,
+            seed=seed,
+            data=data,
+        )
+    if pool:
+        raise ValueError("pool=True needs by=, naming the units to pool across.")
     successes, name = column(successes, data, "successes")
     check_nan_policy(nan_policy)
     dropped = 0
@@ -1057,3 +1085,101 @@ def _compare_paired(
         n_dropped=dropped,
         notes=notes,
     )
+
+
+# ---------------------------------------------------------------------------
+# One rate for each of many units
+# ---------------------------------------------------------------------------
+
+
+def _estimate_proportion_by(
+    successes,
+    n,
+    *,
+    by,
+    pool,
+    prior,
+    threshold,
+    weights,
+    nan_policy,
+    n_draws,
+    seed,
+    data,
+):
+    """Estimate a rate for every unit, and the rate over all of them."""
+    from ._units import proportion_quantiles, unit_table
+
+    if weights is not None:
+        raise ValueError(
+            "weights= with by= is not available: estimate each unit's weighted "
+            "rate on its own, or pool the units without weights."
+        )
+    check_nan_policy(nan_policy)
+    if n is None:
+        outcomes, _ = column(successes, data, "successes")
+        keys, by_name = column(by, data, "by")
+        dropped = n_missing(outcomes, keys)
+        enforce_nan_policy(nan_policy, dropped)
+        names, x, t = binary_by(outcomes, keys, by_name)
+        x, t = np.asarray(x, dtype=float), np.asarray(t, dtype=float)
+    else:
+        x = np.asarray(column(successes, data, "successes")[0], dtype=float).ravel()
+        t = np.asarray(column(n, data, "n")[0], dtype=float).ravel()
+        keys = np.asarray(column(by, data, "by")[0], dtype=object).ravel()
+        n_missing(x, t, keys)  # refuses columns that do not line up
+        keep = np.isfinite(x) & np.isfinite(t) & _present(keys)
+        dropped = int((~keep).sum())
+        enforce_nan_policy(nan_policy, dropped, "incomplete rows")
+        x, t, keys = x[keep], t[keep], keys[keep]
+        names = [str(k) for k in keys]
+        if len(set(names)) != len(names):
+            raise ValueError(
+                "with successes and n as counts, by= must name each unit once."
+            )
+        for xi, ti in zip(x, t):
+            beta_binomial.validate_counts(xi, ti)
+    k = len(names)
+    if k < 2:
+        raise ValueError(f"by= gives {k} unit; estimate_proportion() alone does that.")
+    if pool and k < 3:
+        raise ValueError("pool=True needs at least three units.")
+    resolved = priors.resolve_proportion(prior)
+    pooling = hierarchical.shrink_proportions(x, t) if pool else None
+    total_x, total_n = int(x.sum()), int(t.sum())
+    result = estimate_proportion(
+        total_x,
+        total_n,
+        prior=prior,
+        threshold=threshold,
+        n_draws=n_draws,
+        seed=seed,
+    )
+    result.quantity = f"rate over all {k:,} units ({total_x:,} of {total_n:,})"
+    result.n_dropped = dropped
+    notes = [note for note in [_missing_note(dropped, total_n)] if note]
+    notes.append(
+        f"one estimate for each of {k:,} units: .groups() is the table, and "
+        ".groups().to_frame() a data frame"
+    )
+    if pooling is not None:
+        notes.append(
+            "partially pooled: each unit's rate is pulled toward the typical "
+            f"rate, {pooling['grand_mean']:.1%}, the smaller units further; the "
+            f"median unit keeps {np.median(pooling['weights']):.0%} of its own"
+        )
+    result.notes = tuple(notes) + tuple(result.notes)
+    result.pooling = pooling
+    result.group_names = names
+    result.groups = unit_table(
+        "EACH UNIT" + (" (partially pooled)" if pooling is not None else ""),
+        names,
+        t,
+        lambda level: proportion_quantiles(
+            x, t, resolved.a, resolved.b, pooling, level, lambda: make_rng(seed)
+        ),
+        None if pooling is None else pooling["weights"],
+        100.0,
+        "Estimates are percentages, with equal-tailed intervals"
+        + (" from 10,000 draws per unit." if pooling is not None else "; exact."),
+    )
+    return result

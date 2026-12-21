@@ -23,9 +23,16 @@ from scipy import stats
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import _present, check_nan_policy, column, enforce_nan_policy, levels
+from ._frame import (
+    _present,
+    check_nan_policy,
+    column,
+    enforce_nan_policy,
+    levels,
+    n_missing,
+)
 from .core import gamma_poisson as gp
-from .result import Prediction, Result, _prior_phrase
+from .result import Prediction, Result, _missing_note, _prior_phrase
 
 __all__ = ["estimate_rate", "compare_rates"]
 
@@ -144,12 +151,14 @@ def estimate_rate(
     prior="jeffreys",
     label: str = "",
     unit: str = "",
+    by=None,
+    pool: bool = False,
     nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
 ) -> Result:
-    """Estimate one rate of events per unit of exposure.
+    """Estimate one rate of events per unit of exposure, or one per unit.
 
     With a ``Gamma(a, b)`` prior and ``events`` over ``exposure``, the posterior
     is ``Gamma(a + events, b + exposure)`` -- exact, with nothing to converge.
@@ -177,6 +186,13 @@ def estimate_rate(
     unit : str, optional
         How to print the rate, e.g. ``"per year"`` or ``"per 1,000
         households"``.
+    by : array_like or str, optional
+        Each row's unit, to estimate the rate for every unit at once from its
+        total events over its total exposure. The headline is then the rate
+        over all units together, and ``.groups()`` holds one row per unit.
+    pool : bool, default False
+        Not available for rates; pooling across units is offered for
+        proportions and averages.
     nan_policy : {'omit', 'raise'}, default 'omit'
         For data read from columns, whether to drop rows missing a count, an
         exposure, or a group, which the result reports, or to raise an error.
@@ -214,6 +230,26 @@ def estimate_rate(
             "estimate_rate() needs threshold=, a rate to compare against — a citywide "
             "average, last year's figure, a target. It is not optional because "
             "a rate has no neutral default the way a proportion has 50%."
+        )
+    if pool:
+        raise ValueError(
+            "pool=True is not available for rates: estimate_rate(by=...) gives "
+            "each unit's own rate; for pooled small-area estimates of a share, "
+            "use estimate_proportion(by=..., pool=True)."
+        )
+    if by is not None:
+        return _estimate_rate_by(
+            events,
+            exposure,
+            by=by,
+            threshold=threshold,
+            prior=prior,
+            label=label,
+            unit=unit,
+            nan_policy=nan_policy,
+            n_draws=n_draws,
+            seed=seed,
+            data=data,
         )
     check_nan_policy(nan_policy)
     events, exposure, name, dropped = _read_columns(events, exposure, data)
@@ -520,3 +556,87 @@ def _rate_effects(post1, post2, n_draws, seed):
     r1 = post1.rvs(size=n_draws, random_state=rng)
     r2 = post2.rvs(size=n_draws, random_state=rng)
     return [("rate ratio", r2 / r1), ("difference in rate", r2 - r1)]
+
+
+def _estimate_rate_by(
+    events,
+    exposure,
+    *,
+    by,
+    threshold,
+    prior,
+    label,
+    unit,
+    nan_policy,
+    n_draws,
+    seed,
+    data,
+):
+    """Estimate a rate for every unit, and the rate over all of them."""
+    from ._units import rate_quantiles, unit_table
+
+    check_nan_policy(nan_policy)
+    y, name = column(events, data, "events")
+    y = np.asarray(y, dtype=float).ravel()
+    if isinstance(exposure, str):
+        t = np.asarray(column(exposure, data, "exposure")[0], dtype=float).ravel()
+    else:
+        t = np.broadcast_to(np.asarray(exposure, dtype=float), y.shape).ravel()
+    keys, by_name = column(by, data, "by")
+    keys = np.asarray(keys, dtype=object).ravel()
+    n_missing(y, t, keys)  # refuses columns that do not line up
+    keep = np.isfinite(y) & np.isfinite(t) & _present(keys)
+    dropped = int((~keep).sum())
+    enforce_nan_policy(nan_policy, dropped, "incomplete rows")
+    y, t, keys = y[keep], t[keep], keys[keep]
+    found, names = levels(keys, by_name)
+    totals_y = np.array([y[keys == g].sum() for g in found])
+    totals_t = np.array([t[keys == g].sum() for g in found])
+    rows_per = np.array([(keys == g).sum() for g in found], dtype=float)
+    for yi, ti in zip(totals_y, totals_t):
+        gp.validate_events(yi, ti)
+    k = len(names)
+    if k < 2:
+        raise ValueError(f"by= gives {k} unit; estimate_rate() alone does that.")
+    resolved = priors.resolve_rate(prior)
+    result = estimate_rate(
+        float(totals_y.sum()),
+        exposure=float(totals_t.sum()),
+        threshold=threshold,
+        prior=prior,
+        label=label or name or "",
+        unit=unit,
+        n_draws=n_draws,
+        seed=seed,
+    )
+    subject = f"rate of {label or name}" if (label or name) else "rate"
+    result.quantity = (
+        f"{subject} over all {k:,} units ({int(totals_y.sum()):,} events over an "
+        f"exposure of {totals_t.sum():,.4g})"
+    )
+    result.n, result.n_dropped = int(keep.sum()), dropped
+    notes = [
+        note
+        for note in [_missing_note(dropped, int(keep.sum()), "incomplete rows")]
+        if note
+    ]
+    notes.append(
+        f"one estimate for each of {k:,} units: .groups() is the table, and "
+        ".groups().to_frame() a data frame"
+    )
+    result.notes = tuple(notes) + tuple(result.notes)
+    result.pooling = None
+    result.group_names = names
+    result.groups = unit_table(
+        "EACH UNIT",
+        names,
+        rows_per,
+        lambda level: rate_quantiles(
+            totals_y, totals_t, resolved.shape, resolved.exposure, level
+        ),
+        None,
+        1.0,
+        "Rates per unit of exposure, with exact equal-tailed intervals; n is "
+        "the number of rows for each unit.",
+    )
+    return result

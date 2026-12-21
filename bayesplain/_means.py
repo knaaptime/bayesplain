@@ -39,7 +39,7 @@ from ._frame import (
     read_weights,
     split_by,
 )
-from .core import normal_t
+from .core import hierarchical, normal_t
 from .core import weights as weights_core
 from .result import Prediction, Result, _missing_note, _prior_phrase, _weighting_note
 
@@ -212,12 +212,14 @@ def estimate_mean(
     log: bool = False,
     bf_prior="conventional",
     weights=None,
+    by=None,
+    pool: bool = False,
     nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
 ) -> Result:
-    """Estimate one unknown average from a sample.
+    """Estimate one unknown average from a sample, or one for each of many units.
 
     With the default reference prior the posterior is exact: the mean of a
     normal sample has a scaled Student-t posterior with ``n - 1`` degrees of
@@ -256,6 +258,14 @@ def estimate_mean(
         in ``data``. The weighted mean and spread enter the posterior with
         Kish's effective sample size in place of the number of observations.
         See :mod:`bayesplain.core.weights`.
+    by : array_like or str, optional
+        Each observation's unit, to estimate the average for every unit at
+        once. The headline is then the average over all units together, and
+        ``.groups()`` holds one row per unit.
+    pool : bool, default False
+        With ``by=`` and three or more units, partially pool the units'
+        averages toward the typical unit, by an amount learned from all of
+        them.
     nan_policy : {'omit', 'raise'}, default 'omit'
         Whether to drop missing values, which the result reports, or to raise
         an error.
@@ -293,6 +303,25 @@ def estimate_mean(
     >>> bool(30 < informed.point() < res.point())
     True
     """
+    if by is not None:
+        return _estimate_mean_by(
+            x,
+            by=by,
+            pool=pool,
+            prior=prior,
+            threshold=threshold,
+            label=label,
+            unit=unit,
+            log=log,
+            bf_prior=bf_prior,
+            weights=weights,
+            nan_policy=nan_policy,
+            n_draws=n_draws,
+            seed=seed,
+            data=data,
+        )
+    if pool:
+        raise ValueError("pool=True needs by=, naming the units to pool across.")
     x, name = column(x, data, "x")
     label = label or name or ""
     w_full = read_weights(weights, data, int(np.size(x)))
@@ -1139,3 +1168,101 @@ def _ratio_result(
         n_effective=n_effective,
         notes=notes,
     )
+
+
+def _estimate_mean_by(
+    x,
+    *,
+    by,
+    pool,
+    prior,
+    threshold,
+    label,
+    unit,
+    log,
+    bf_prior,
+    weights,
+    nan_policy,
+    n_draws,
+    seed,
+    data,
+):
+    """Estimate an average for every unit, and the average over all of them."""
+    from ._units import mean_quantiles, unit_table
+
+    if weights is not None or log:
+        raise ValueError(
+            "by= estimates each unit's average on the original scale without "
+            "weights; weights= and log=True are not available with it."
+        )
+    check_nan_policy(nan_policy)
+    values, name = column(x, data, "x")
+    keys, by_name = column(by, data, "by")
+    values = np.asarray(values, dtype=float).ravel()
+    dropped = n_missing(np.where(np.isfinite(values), values, np.nan), keys)
+    enforce_nan_policy(nan_policy, dropped)
+    names, samples = split_by(values, keys, by_name)
+    samples = [s[np.isfinite(s)] for s in samples]
+    small = [nm for nm, s in zip(names, samples) if s.size < 2 or np.ptp(s) == 0]
+    if small:
+        raise ValueError(
+            f"{len(small)} unit(s) have fewer than two distinct values, so no "
+            f"spread can be estimated for them: {', '.join(small[:5])}"
+            + (", ..." if len(small) > 5 else "")
+            + ". Drop or merge them."
+        )
+    k = len(names)
+    if k < 2:
+        raise ValueError(f"by= gives {k} unit; estimate_mean() alone does that.")
+    if pool and k < 3:
+        raise ValueError("pool=True needs at least three units.")
+    summaries = [normal_t.summarise(s, nm) for s, nm in zip(samples, names)]
+    sizes = np.array([item[0] for item in summaries], dtype=float)
+    means = np.array([item[1] for item in summaries], dtype=float)
+    sds = np.array([item[2] for item in summaries], dtype=float)
+    pooling = (
+        hierarchical.shrink(means, sds / np.sqrt(sizes), df=sizes - 1) if pool else None
+    )
+    every = np.concatenate(samples)
+    result = estimate_mean(
+        every,
+        prior=prior,
+        threshold=threshold,
+        label=label or name or "",
+        unit=unit,
+        bf_prior=bf_prior,
+        n_draws=n_draws,
+        seed=seed,
+    )
+    subject = f"average {label or name or ''}".strip()
+    result.quantity = (
+        f"{subject} over all {k:,} units (from {every.size:,} observations)"
+    )
+    result.n_dropped = dropped
+    notes = [note for note in [_missing_note(dropped, every.size)] if note]
+    notes.append(
+        f"one estimate for each of {k:,} units: .groups() is the table, and "
+        ".groups().to_frame() a data frame"
+    )
+    if pooling is not None:
+        notes.append(
+            "partially pooled: each unit's average is pulled toward the typical "
+            "unit, the noisier units further; the median unit keeps "
+            f"{np.median(pooling['weights']):.0%} of its own"
+        )
+    result.notes = tuple(notes) + tuple(result.notes)
+    result.pooling = pooling
+    result.group_names = names
+    result.groups = unit_table(
+        "EACH UNIT" + (" (partially pooled)" if pooling is not None else ""),
+        names,
+        sizes,
+        lambda level: mean_quantiles(
+            sizes, means, sds, pooling, level, lambda: make_rng(seed)
+        ),
+        None if pooling is None else pooling["weights"],
+        1.0,
+        "Equal-tailed intervals"
+        + (", from 10,000 draws per unit." if pooling is not None else "; exact."),
+    )
+    return result

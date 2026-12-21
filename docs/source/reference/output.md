@@ -62,6 +62,13 @@ change when a method is corrected.
 as text; `.to_frame()` gives one row per line, unrounded, and `.rows` the same
 as a list of dictionaries.
 
+With `by=`, `estimate_proportion`, `estimate_mean`, and `estimate_rate`
+return the quantity over all units as the headline, and `.groups()` gives one
+row per unit: `unit`, `n`, `estimate` (the posterior median), `interval_low`
+and `interval_high` (equal-tailed), `interval_level`, and, when pooled,
+`weight`, the share of its own estimate the unit keeps. The printed table
+shows the first 25 units; `.to_frame()` holds every one.
+
 | Table | Columns |
 | --- | --- |
 | `.pairwise()` | `first`, `second`, `difference`, `interval_low`, `interval_high`, `interval_level`, `probability_first_higher`, and `bf10`, `rope_verdict`, or `z_test_p_value` where they apply |
