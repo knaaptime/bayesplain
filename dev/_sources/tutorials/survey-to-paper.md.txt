@@ -51,8 +51,8 @@ city = bp.estimate_proportion("burdened", weights="weight", data=survey)
 city.summary()
 ```
 
-The `n` line shows the 1,200 households and what they are worth once
-weighted. The test beside the posterior uses the same effective size.
+The summary's `Observations` and `Effective n` show the 1,200 households and
+what they are worth once weighted. The test beside the posterior uses the same effective size.
 
 ## A share for each district
 

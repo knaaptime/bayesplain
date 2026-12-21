@@ -32,8 +32,8 @@ res = bp.compare_means("commute", by="district", data=survey)
 res.summary()
 ```
 
-The `n` line gives the cases used and the cases dropped: here two are missing
-a commute and one a district. The same counts are in `res.n` and
+The summary's `Observations` and `Dropped` give the cases used and the cases
+dropped: here two are missing a commute and one a district. The same counts are in `res.n` and
 `res.n_dropped`, in `to_dict()` and `to_frame()`, and in the sentence
 `report()` writes:
 

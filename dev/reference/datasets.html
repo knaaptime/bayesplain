@@ -1781,27 +1781,7 @@ Good for
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>contingency: strength of association (Cramér's V) between rows and columns
-------------------------------------------------------------------------------
-estimate (median)   0.011
-95% credible (HDI)  0.000 to 0.022
-P(above 0.100)      0.000
-test                Pearson chi-square test of independence
-                    chi-square (12 df) = 14.84, p = 0.2504
-n                   12,000
-prior               learned — centered on independence
-Bayes factor prior  uninformed — Dirichlet(1)
-precision           100,000 independent draws, Monte Carlo error ±2e-05
-------------------------------------------------------------------------------
-note: 8 of 20 cells have expected counts below 5, where the chi-square
-      approximation is unreliable. The posterior is unaffected — it just gets
-      wider, which is the honest response to thin data.
-note: Cramér's V cannot be negative, so P(above 0.1) is measured against a
-      conventional 'small association' bar rather than a null. Set threshold=
-      to a value that matters for your decision instead.
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">contingency</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">strength of association (Cramér&#x27;s V) between rows and columns</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">12,000</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% HDI</td></tr><tr><th scope="row" style="text-align:left">P(above 0.100)</th><td style="text-align:right">0.000</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">100,000</td></tr><tr><th scope="row" style="text-align:left">MC error</th><td style="text-align:right">2e-05</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">learned — centered on independence</td></tr><tr><th scope="row" style="text-align:left">Bayes factor prior</th><td style="text-align:right">uninformed — Dirichlet(1)</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">[0.025</th><th scope="col">0.975]</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">0.0109</td><td style="text-align:right">0.0065</td><td style="text-align:right">0.0001</td><td style="text-align:right">0.0225</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right"></td><td style="text-align:right"></td><td style="text-align:right"></td><td style="text-align:right"></td><td style="text-align:right">14.84</td><td style="text-align:right">0.2504</td></tr></tbody></table><p><small>Test: Pearson chi-square test of independence; the statistic is chi-square (12 df).</small></p><ol><li><small>8 of 20 cells have expected counts below 5, where the chi-square approximation is unreliable. The posterior is unaffected — it just gets wider, which is the honest response to thin data.</small></li><li><small>Cramér&#x27;s V cannot be negative, so P(above 0.1) is measured against a conventional &#x27;small association&#x27; bar rather than a null. Set threshold= to a value that matters for your decision instead.</small></li></ol></div></div></div>
 </div>
 <h2 id="tracts-and-block-groups-the-same-place-twice">Tracts and block groups: the same place, twice<a class="headerlink" href="#tracts-and-block-groups-the-same-place-twice" title="Link to this heading">¶</a></h2>
 <p>This pair exists for one purpose. Identical variables, identical county, two

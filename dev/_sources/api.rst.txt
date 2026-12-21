@@ -56,6 +56,7 @@ interface learned for one carries over to all of them.
    Decision
    BayesFactor
    Prediction
+   Summary
 
 
 Priors

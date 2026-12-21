@@ -72,7 +72,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#the-printed-summary" class="md-skip">
+        <a href="#the-summary" class="md-skip">
           Skip to content
         </a>
       
@@ -1226,10 +1226,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-printed-summary" class="md-nav__link">
+  <a href="#the-summary" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>The printed summary</span>
+      <span>The summary</span>
     </span>
   </a>
   
@@ -1451,10 +1451,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#the-printed-summary" class="md-nav__link">
+  <a href="#the-summary" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>The printed summary</span>
+      <span>The summary</span>
     </span>
   </a>
   
@@ -1515,58 +1515,98 @@
   
 
 <h1 id="what-a-result-contains">What a result contains<a class="headerlink" href="#what-a-result-contains" title="Link to this heading">¶</a></h1>
-<h2 id="the-printed-summary">The printed summary<a class="headerlink" href="#the-printed-summary" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">res.summary()</span></code> shows one line for each number a paper reports.</p>
+<h2 id="the-summary">The summary<a class="headerlink" href="#the-summary" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">res.summary()</span></code> returns a <a class="reference internal" href="../generated/bayesplain.Summary.html#bayesplain.Summary" title="bayesplain.Summary (Python class) — The headline numbers of a result, as text, as HTML, and as data frames."><code class="xref py py-class docutils literal notranslate"><span class="pre">Summary</span></code></a>, laid out the way a
+statsmodels summary is: a title, a header of facts in two columns, a table
+with one row for the posterior and one for its frequentist twin, the test,
+and numbered notes. It prints as 78-column text, displays as HTML tables in a
+notebook, and converts to data frames.</p>
 <table class="docutils data align-default">
 <thead>
-<tr class="row-odd"><th class="head"><p>Line</p></th>
+<tr class="row-odd"><th class="head"><p>Header</p></th>
 <th class="head"><p>What it reports</p></th>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>first line</p></td>
-<td><p>the analysis and the quantity it estimated</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Quantity</span></code></p></td>
+<td><p>what was estimated, in words</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">estimate</span> <span class="pre">(median)</span></code></p></td>
-<td><p>the posterior median, in the quantity’s units</p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Units</span></code></p></td>
+<td><p>the units of the table’s estimate and interval columns, where there are any</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">95%</span> <span class="pre">credible</span> <span class="pre">(HDI)</span></code></p></td>
-<td><p>the credible interval; <code class="docutils literal notranslate"><span class="pre">level=</span></code> sets the level and <code class="docutils literal notranslate"><span class="pre">kind=&quot;eti&quot;</span></code> gives the equal-tailed interval</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Observations</span></code></p></td>
+<td><p>the observations used; absent when the input is a total with no count of cases, such as events over an exposure</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Effective</span> <span class="pre">n</span></code></p></td>
+<td><p>Kish’s effective sample size, for weighted data</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Dropped</span></code></p></td>
+<td><p>the cases dropped for a missing value, when there were any</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Estimate</span></code></p></td>
+<td><p>the point estimate in the <code class="docutils literal notranslate"><span class="pre">posterior</span></code> row, the posterior median</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Interval</span></code></p></td>
+<td><p>the level and kind of the interval columns; <code class="docutils literal notranslate"><span class="pre">level=</span></code> sets the level and <code class="docutils literal notranslate"><span class="pre">kind=&quot;eti&quot;</span></code> gives the equal-tailed interval</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">P(...</span> <span class="pre">higher)</span></code>, <code class="docutils literal notranslate"><span class="pre">P(above</span> <span class="pre">...)</span></code></p></td>
 <td><p>for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding <code class="docutils literal notranslate"><span class="pre">threshold=</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">test</span></code></p></td>
-<td><p>the conventional test on the same data, its statistic, and its <em>p</em>-value</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Draws</span></code>, <code class="docutils literal notranslate"><span class="pre">MC</span> <span class="pre">error</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exact</span></code> for a closed-form posterior; otherwise the number of independent draws and the Monte Carlo error of the mean</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">95%</span> <span class="pre">confidence</span> <span class="pre">(...)</span></code></p></td>
-<td><p>the conventional confidence interval and its method, where the test has one</p></td>
-</tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n</span></code></p></td>
-<td><p>the observations used, how many were dropped for a missing value, and for weighted data the effective sample size; absent when the input is a total with no count of cases, such as events over an exposure</p></td>
-</tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prior</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Prior</span></code></p></td>
 <td><p>the prior on the estimate, by name and parameters</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Bayes</span> <span class="pre">factor</span> <span class="pre">prior</span></code></p></td>
 <td><p>the prior <code class="docutils literal notranslate"><span class="pre">prior=</span></code> set, when it reaches only the Bayes factor and the estimate has a prior of its own</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">precision</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">exact</span></code> for a closed-form posterior; otherwise the number of independent draws and the Monte Carlo error of the mean</p></td>
+</tbody>
+</table>
+<table class="docutils data align-default">
+<thead>
+<tr class="row-odd"><th class="head"><p>Column</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">posterior</span></code> row</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">frequentist</span></code> row</p></th>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">note:</span></code></p></td>
-<td><p>caveats about this data, such as a small sample or sparse cells</p></td>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate</span></code></p></td>
+<td><p>posterior median</p></td>
+<td><p>the conventional estimate, where the test has one</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">sd</span></code></p></td>
+<td><p>posterior standard deviation</p></td>
+<td><p>blank</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">[0.025</span></code>, <code class="docutils literal notranslate"><span class="pre">0.975]</span></code></p></td>
+<td><p>credible interval</p></td>
+<td><p>confidence interval, where the test has one</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">statistic</span></code>, <code class="docutils literal notranslate"><span class="pre">p-value</span></code></p></td>
+<td><p>blank</p></td>
+<td><p>the test statistic and its <em>p</em>-value</p></td>
 </tr>
 </tbody>
 </table>
-<p>The Bayes factor is not printed; <a class="reference internal" href="../generated/bayesplain.Result.html#bayesplain.Result.bayes_factor" title="bayesplain.Result.bayes_factor (Python method) — Evidence for a difference relative to no difference."><code class="xref py py-meth docutils literal notranslate"><span class="pre">bayes_factor()</span></code></a>
-reports it. A <em>p</em>-value too small to represent prints as <code class="docutils literal notranslate"><span class="pre">p</span> <span class="pre">&lt;</span> <span class="pre">1e-300</span></code>.</p>
+<p>Under the table, <code class="docutils literal notranslate"><span class="pre">Test:</span></code> names the conventional test, its statistic’s degrees
+of freedom, and the confidence interval’s method; <code class="docutils literal notranslate"><span class="pre">Notes:</span></code> carries caveats
+about this data, such as a small sample or sparse cells. The Bayes factor is
+not in the summary; <a class="reference internal" href="../generated/bayesplain.Result.html#bayesplain.Result.bayes_factor" title="bayesplain.Result.bayes_factor (Python method) — Evidence for a difference relative to no difference."><code class="xref py py-meth docutils literal notranslate"><span class="pre">bayes_factor()</span></code></a> reports it. A
+<em>p</em>-value too small to represent prints as <code class="docutils literal notranslate"><span class="pre">&lt;</span> <span class="pre">1e-300</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">res.summary().to_frame()</span></code> is the table as a data frame, unrounded, indexed by
+<code class="docutils literal notranslate"><span class="pre">posterior</span></code> and <code class="docutils literal notranslate"><span class="pre">frequentist</span></code>, with columns <code class="docutils literal notranslate"><span class="pre">estimate</span></code>, <code class="docutils literal notranslate"><span class="pre">sd</span></code>, <code class="docutils literal notranslate"><span class="pre">lower</span></code>,
+<code class="docutils literal notranslate"><span class="pre">upper</span></code>, <code class="docutils literal notranslate"><span class="pre">statistic</span></code>, and <code class="docutils literal notranslate"><span class="pre">p_value</span></code>; its <code class="docutils literal notranslate"><span class="pre">attrs</span></code> hold the header as <code class="docutils literal notranslate"><span class="pre">info</span></code>,
+and the <code class="docutils literal notranslate"><span class="pre">test</span></code>, <code class="docutils literal notranslate"><span class="pre">notes</span></code>, <code class="docutils literal notranslate"><span class="pre">unit</span></code>, and <code class="docutils literal notranslate"><span class="pre">level</span></code>. <code class="docutils literal notranslate"><span class="pre">.tables</span></code> gives the header and
+the table as two data frames.</p>
 <p><code class="docutils literal notranslate"><span class="pre">res.explain()</span></code> prints the same numbers with each one read in a sentence,
 what the conventional test does and does not claim, why the two answers can
 look as if they disagree, and the methods to try next. Under
-<code class="docutils literal notranslate"><span class="pre">bp.set_style(&quot;teaching&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">summary()</span></code> prints that document instead. In a
-notebook a result displays as the summary’s table, or under the teaching style
-as its one-line form. <code class="docutils literal notranslate"><span class="pre">res.sentence()</span></code> gives the one-sentence reading.</p>
+<code class="docutils literal notranslate"><span class="pre">bp.set_style(&quot;teaching&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">summary()</span></code> prints that document instead, and a
+notebook shows a result in its one-line form. <code class="docutils literal notranslate"><span class="pre">res.sentence()</span></code> gives the
+one-sentence reading. A forecast’s summary has the same layout, with rows for
+the forecast, the plug-in interval that treats the estimate as exact, and the
+textbook prediction interval.</p>
 <h2 id="to-dict-and-to-frame"><code class="docutils literal notranslate"><span class="pre">to_dict()</span></code> and <code class="docutils literal notranslate"><span class="pre">to_frame()</span></code><a class="headerlink" href="#to-dict-and-to-frame" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">to_dict()</span></code> returns a flat dictionary, and <code class="docutils literal notranslate"><span class="pre">to_frame()</span></code> the same numbers as a
 one-row data frame. The keys below are stable across releases; values can
