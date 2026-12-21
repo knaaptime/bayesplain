@@ -10,8 +10,8 @@ kernelspec:
 
 # Priors, and how much they matter
 
-A student who has never seen a Beta distribution should still be able to state
-an assumption and be held to it. So priors are addressed by name, with the
+Anyone should be able to state an assumption and be held to it without first
+learning the shape parameters of a Beta distribution. So priors are addressed by name, with the
 numbers they resolve to printed in every summary and one keystroke away for
 anyone who wants them.
 
@@ -100,8 +100,8 @@ you should be saying so out loud.
 
 `.sensitivity()` is a first-class method rather than an advanced footnote,
 because prior sensitivity is the strongest legitimate objection to canned
-Bayesian analysis, and reporting it by default converts that objection into a
-scheduled lecture.
+Bayesian analysis, and a table that varies the prior answers it with evidence
+rather than argument.
 
 ```{code-cell} ipython3
 res = bp.compare_proportions([34, 51], [220, 240], labels=["A", "B"])

@@ -61,6 +61,5 @@ question genuinely needs MCMC, the documentation says so and points at
 [Bambi](https://bambinos.github.io/bambi/) rather than growing a half-hidden
 sampler of its own.
 
-The classroom benefit is more mundane and just as real: no student loses an
-afternoon to a build failure, and nobody ever sees a convergence warning they
-have not been taught to interpret.
+The practical benefit is as real: nobody loses an afternoon to a compiler, and
+no result arrives with a convergence warning to interpret.

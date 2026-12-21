@@ -1,6 +1,6 @@
 """Grid approximation: the general fallback for awkward one-parameter posteriors.
 
-Evaluate an unnormalised log density on a dense grid, normalize it by
+Evaluate an unnormalized log density on a dense grid, normalize it by
 numerical integration, and sample from it by inverting the cumulative
 distribution. That handles any single-parameter posterior whose density can be
 written down, whether or not it has a conjugate form -- the correlation
@@ -27,7 +27,7 @@ __all__ = [
 
 
 def normalize_log_density(log_density, grid) -> np.ndarray:
-    """Turn an unnormalised log density on a grid into a proper density.
+    """Turn an unnormalized log density on a grid into a proper density.
 
     Subtracts the maximum before exponentiating, so densities that would
     otherwise underflow to zero are handled without loss of precision, then
@@ -36,7 +36,7 @@ def normalize_log_density(log_density, grid) -> np.ndarray:
     Parameters
     ----------
     log_density : array_like
-        Unnormalised log density evaluated at each grid point.
+        Unnormalized log density evaluated at each grid point.
     grid : array_like
         Strictly increasing grid points.
 

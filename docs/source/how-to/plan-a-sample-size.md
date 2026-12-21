@@ -47,7 +47,7 @@ The figure is per group.
 ## With a prior
 
 An informative prior can lower the number, but only when it agrees with the
-rate you expect. One centred elsewhere raises it:
+rate you expect. One centered elsewhere raises it:
 
 ```{code-cell} ipython3
 for prior in ("uninformed", bp.priors.from_previous_study(15, 100), "skeptical"):

@@ -133,7 +133,7 @@ def set_style(style: str) -> None:
 
 
 def make_rng(seed: int | None = "unset") -> np.random.Generator:
-    """Build a random generator, honouring the package default.
+    """Build a random generator, honoring the package default.
 
     Parameters
     ----------

@@ -11,13 +11,10 @@ kernelspec:
 # The bundled datasets
 
 Four small, pre-cleaned planning datasets travel with the package rather than
-being downloaded. That matters more than it looks: a problem set built on a
-live URL stops working the month a city reorganises its open-data portal, and a
-class that spends its first twenty minutes on data wrangling never gets to the
-statistics.
-
-They are also real — extracts of public data, cleaned but not invented — so the
-numbers a student reports are numbers about an actual place.
+being downloaded, so an example built on them does not break the month a city
+reorganizes its open-data portal. They are real — extracts of public data,
+cleaned but not invented — so the numbers they give are numbers about an
+actual place.
 
 ```{code-cell} ipython3
 import bayesplain as bp
@@ -84,7 +81,7 @@ moves.
 The related warning is ecological correlation: a relationship between area
 averages can differ from the relationship among individuals, sometimes in sign.
 Passing `aggregated=True` attaches both caveats to the result, so they travel
-with the analysis rather than living only in a lecture.
+with the analysis rather than living only in the analyst's memory.
 
 ```{code-cell} ipython3
 res = bp.correlation(

@@ -135,8 +135,9 @@ replications.
 
 ## Pedagogical regression tests
 
-Unusual, and the reason for them is practical: if a refactor breaks a lecture,
-CI should say so rather than a student. Marked `pedagogy` and run by default.
+Unusual, and practical: the package is taught with, and the numbers its
+teaching materials quote are pinned as assertions, so a change that would
+alter one fails CI first. Marked `pedagogy` and run by default.
 
 - the eviction-style two-proportion example yields P ≈ 0.94 while the
   chi-square p-value exceeds 0.05, and the two intervals agree to within a
