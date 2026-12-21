@@ -64,6 +64,7 @@ convergence warning. Questions that need a sampler go to Bambi.
 
 installation
 tutorials/first-analysis
+tutorials/survey-to-paper
 tutorials/table-to-memo
 ```
 
@@ -74,12 +75,17 @@ tutorials/table-to-memo
 how-to/compare-two-rates
 how-to/compare-two-averages
 how-to/compare-several-groups
+how-to/compare-paired-proportions
+how-to/estimate-many-units
 how-to/test-a-table
 how-to/compare-acs-estimates
 how-to/state-a-prior
 how-to/plan-a-sample-size
 how-to/forecast
 how-to/report-a-result
+how-to/cite
+how-to/handle-missing-values
+how-to/analyze-weighted-survey-data
 how-to/move-to-bambi
 how-to/teach-a-course
 ```
@@ -92,6 +98,7 @@ explanation/estimates-first
 explanation/frequentist-twins
 explanation/priors
 explanation/pooling
+explanation/weights
 explanation/scope
 explanation/teaching
 ```
@@ -103,6 +110,7 @@ explanation/teaching
 reference/choosing
 api
 reference/output
+reference/promises
 reference/datasets
 reference/references
 ```

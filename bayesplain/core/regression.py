@@ -26,9 +26,12 @@ only through the slope's t statistic, and equals the JZS t-test integral with
 validation tests already cross-check, rather than by a second implementation
 of the same integral.
 
-The line stops at one predictor on purpose. Two or more require integrating
-over several hyperparameters at once, which is where a sampler becomes
-necessary and this package hands over to Bambi.
+Several predictors need no sampler either: under the reference prior the
+coefficients have an exact multivariate Student-t posterior, and the
+Zellner-Siow Bayes factor stays a one-dimensional integral over :math:`g`
+(Liang et al., 2008). Only one predictor is implemented so far; for more, and
+for generalized linear models, which have no closed form, the package hands
+over to Bambi.
 
 References
 ----------

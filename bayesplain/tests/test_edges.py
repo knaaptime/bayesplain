@@ -45,19 +45,19 @@ class TestPriorOnTheEstimate:
         assert priors.location_ladder(0, np.nan) == (priors.REFERENCE,)
 
     def test_mean_sensitivity_is_centred_on_the_reference(self):
-        res = bp.estimate_mean(COMMUTES, reference=30, unit="minutes")
+        res = bp.estimate_mean(COMMUTES, threshold=30, unit="minutes")
         text = " ".join(str(res.sensitivity()).split())
         assert "skeptical — Normal(30," in text
         assert "reference — flat" in text
 
     def test_log_scale_prior_is_shown_on_the_original_scale(self):
         res = bp.estimate_mean(
-            COMMUTES, reference=30, log=True, prior=(np.log(30), 0.1)
+            COMMUTES, threshold=30, log=True, prior=(np.log(30), 0.1)
         )
         assert res.prior.label.endswith("on the log scale")
         assert res.prior.dist().median() == pytest.approx(30)
         assert 30 < res.point() < np.exp(np.log(COMMUTES).mean())
-        flat = bp.estimate_mean(COMMUTES, reference=30, log=True)
+        flat = bp.estimate_mean(COMMUTES, threshold=30, log=True)
         assert flat.prior.label == "reference — flat"
         assert flat.prior.dist() is None
 
@@ -126,7 +126,7 @@ class TestSensitivityVerdicts:
     @pytest.mark.parametrize(
         ("res", "center"),
         [
-            (bp.contingency([[20, 15, 10], [12, 18, 25]], prior="gentle"), "indep"),
+            (bp.contingency([[20, 15, 10], [12, 18, 25]], bf_prior="gentle"), "indep"),
             (bp.categories([10, 20, 30], prior="gentle"), "the expected shares"),
         ],
     )

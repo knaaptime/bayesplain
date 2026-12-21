@@ -356,15 +356,15 @@ class TestLogScale:
 
     def test_mean_on_the_log_scale_is_the_geometric_mean(self, prices):
         a, _ = prices
-        res = bp.estimate_mean(a, reference=250_000, log=True)
+        res = bp.estimate_mean(a, threshold=250_000, log=True)
         assert res.point() == pytest.approx(np.exp(np.log(a).mean()), rel=0.01)
 
     def test_nonpositive_values_are_rejected(self):
         with pytest.raises(ValueError, match="to be positive"):
             bp.compare_means([1, 2, 0], [3, 4, 5], log=True)
-        with pytest.raises(ValueError, match="reference must be positive"):
-            bp.estimate_mean([1, 2, 3], reference=0, log=True)
-        with pytest.raises(ValueError, match="pass reference="):
+        with pytest.raises(ValueError, match="threshold must be positive"):
+            bp.estimate_mean([1, 2, 3], threshold=0, log=True)
+        with pytest.raises(ValueError, match="pass threshold="):
             bp.estimate_mean([1, 2, 3], log=True)
 
 
@@ -381,7 +381,7 @@ class TestForecast:
     def test_log_forecast_is_back_transformed_exactly(self):
         rng = np.random.default_rng(6)
         x = rng.lognormal(3, 0.5, 30)
-        forecast = bp.estimate_mean(x, reference=20, log=True).predict()
+        forecast = bp.estimate_mean(x, threshold=20, log=True).predict()
         lo, hi = forecast.interval()
         logged = bp.estimate_mean(np.log(x)).predict().interval()
         assert (lo, hi) == pytest.approx(tuple(np.exp(logged)))

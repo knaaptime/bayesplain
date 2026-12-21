@@ -108,7 +108,7 @@ def test_rate():
     # Fixed truth under the improper Jeffreys prior: frequentist coverage.
     def one(rng):
         res = bp.estimate_rate(
-            int(rng.poisson(3.0 * 10)), exposure=10, reference=3.0, n_draws=DRAWS
+            int(rng.poisson(3.0 * 10)), exposure=10, threshold=3.0, n_draws=DRAWS
         )
         return covered(res.interval(LEVEL), 3.0), 1
 

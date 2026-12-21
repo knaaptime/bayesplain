@@ -31,10 +31,10 @@ import numpy as np
 from scipy import special, stats
 
 from ._config import get_draws, make_rng
-from ._frame import column
+from ._frame import check_nan_policy, column, enforce_nan_policy
 from .core import hierarchical
 from .frequentist import FrequentistTwin
-from .result import Result, Table, _wrap
+from .result import Result, Table, _label_width, _missing_note, _wrap
 
 __all__ = ["compare_estimates"]
 
@@ -49,11 +49,13 @@ _COVARIANCE_NOTE = (
 def compare_estimates(
     estimates,
     moe=None,
+    *,
     labels=None,
     level: float = 0.90,
     pool: bool = False,
     threshold: float = 0.0,
     unit: str = "",
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
@@ -84,6 +86,9 @@ def compare_estimates(
         lowest.
     unit : str, optional
         Display unit, e.g. ``"dollars"``.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        Whether to drop rows missing an estimate or a margin, which the
+        result reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -115,7 +120,9 @@ def compare_estimates(
     >>> round(res.frequentist.pvalue, 3)
     0.071
     """
-    values, labels = _read(estimates, moe, labels, data)
+    check_nan_policy(nan_policy)
+    values, labels, dropped = _read(estimates, moe, labels, data)
+    enforce_nan_policy(nan_policy, dropped, "rows missing an estimate or a margin")
     est, margin = values
     if not 0.0 < level < 1.0:
         raise ValueError(f"level must be between 0 and 1, got {level}.")
@@ -133,6 +140,11 @@ def compare_estimates(
         + "; pass level= if they were published at another level",
         _COVARIANCE_NOTE,
     ]
+    missing = _missing_note(
+        dropped, int(est.size), "rows missing an estimate or a margin"
+    )
+    if missing:
+        notes.insert(0, missing)
     model = (
         "a normal likelihood for each published estimate, with its standard "
         f"error recovered from its {level:.0%} margin of error, and a flat "
@@ -147,6 +159,7 @@ def compare_estimates(
         components=components,
         component_axis=f"estimate ({unit})" if unit else "estimate",
         n_draws=n_draws,
+        n_dropped=dropped,
         no_sensitivity_reason=(
             "compare_estimates puts a flat prior on each true value, which "
             "leaves the published estimate and its margin to speak for "
@@ -286,6 +299,7 @@ def _read(estimates, moe, labels, data):
             f"labels has {len(labels)} names but there are {est.size} estimates."
         )
     keep = np.isfinite(est) & np.isfinite(margin)
+    dropped = int((~keep).sum())
     est, margin = est[keep], margin[keep]
     labels = [name for name, k in zip(labels, keep) if k]
     if (margin < 0).any():
@@ -304,7 +318,7 @@ def _read(estimates, moe, labels, data):
         raise ValueError(f"need at least two estimates to compare, got {est.size}.")
     if len(set(labels)) != len(labels):
         raise ValueError("labels must be distinct.")
-    return (est, margin), labels
+    return (est, margin), labels, dropped
 
 
 def _z_test(est, se, level: float = 0.95) -> FrequentistTwin:
@@ -382,13 +396,14 @@ def _make_pairwise(result, est, se, pooled_note, unpooled_note):
                         f"unknown estimate {name!r}; available: {', '.join(names)}."
                     )
         tail = (1.0 - level) / 2.0
+        width = _label_width([f"{a} − {b}" for a, b in pairs])
         lines = [
             "PAIRWISE COMPARISONS"
             + (" (partially pooled)" if result.pooling is not None else ""),
             "",
-            f"{'comparison':<30}{'difference':>12}{f'{level:.0%} interval':>24}"
+            f"{'comparison':<{width}}{'difference':>12}{f'{level:.0%} interval':>24}"
             f"{'P(1st>2nd)':>11}{'z-test p':>10}",
-            "-" * 87,
+            "-" * (width + 57),
         ]
         rows = []
         for a, b in pairs:
@@ -400,7 +415,7 @@ def _make_pairwise(result, est, se, pooled_note, unpooled_note):
             p = float(2.0 * stats.norm.sf(abs(z)))
             span = f"{result._fmt_range(lo, hi)}".removesuffix(result.unit).strip()
             lines.append(
-                f"{(a + ' − ' + b)[:29]:<30}"
+                f"{f'{a} − {b}':<{width}}"
                 f"{result._fmt(mid).removesuffix(result.unit).strip():>12}"
                 f"{span:>24}{prob:>11.3f}{p:>10.3g}"
             )

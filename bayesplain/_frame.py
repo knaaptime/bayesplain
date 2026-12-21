@@ -10,7 +10,91 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["binary", "binary_by", "column", "crosstab", "levels", "split_by"]
+__all__ = [
+    "NAN_POLICIES",
+    "binary",
+    "binary_by",
+    "check_nan_policy",
+    "column",
+    "crosstab",
+    "enforce_nan_policy",
+    "levels",
+    "n_missing",
+    "read_weights",
+    "split_by",
+]
+
+#: What an analysis may do with missing values: drop them and say how many,
+#: or refuse to run.
+NAN_POLICIES = ("omit", "raise")
+
+
+def check_nan_policy(nan_policy: str) -> str:
+    """Refuse a ``nan_policy`` other than ``'omit'`` or ``'raise'``.
+
+    Parameters
+    ----------
+    nan_policy : str
+        The value passed by the caller.
+
+    Returns
+    -------
+    str
+        The same value, once checked.
+    """
+    if nan_policy not in NAN_POLICIES:
+        raise ValueError(f"nan_policy must be 'omit' or 'raise', got {nan_policy!r}.")
+    return nan_policy
+
+
+def enforce_nan_policy(nan_policy: str, dropped: int, what: str = "missing values"):
+    """Raise when values are missing and the caller asked not to drop them.
+
+    Parameters
+    ----------
+    nan_policy : {'omit', 'raise'}
+        The caller's choice.
+    dropped : int
+        How many cases are missing a value.
+    what : str, default 'missing values'
+        What is missing, plural, for the message.
+    """
+    check_nan_policy(nan_policy)
+    if nan_policy == "raise" and dropped > 0:
+        noun = what[:-1] if dropped == 1 and what.endswith("s") else what
+        them = "it" if dropped == 1 else "them"
+        raise ValueError(
+            f"{dropped:,} {noun} found, and nan_policy='raise'. Drop or fill "
+            f"{them} first, or pass nan_policy='omit' to drop {them} and have "
+            "the result say how many."
+        )
+
+
+def n_missing(*arrays) -> int:
+    """Count the cases missing a value in any of several aligned arrays.
+
+    Parameters
+    ----------
+    *arrays : array_like
+        Arrays of equal length, one entry per case.
+
+    Returns
+    -------
+    int
+        How many cases have at least one missing entry.
+    """
+    columns = [np.asarray(values, dtype=object).ravel() for values in arrays]
+    sizes = {column.size for column in columns}
+    if len(sizes) > 1:
+        raise ValueError(
+            f"got {' and '.join(str(c.size) for c in columns)} entries; the "
+            "columns must line up one to one, one entry per case."
+        )
+    keep = None
+    for values in columns:
+        present = _present(values)
+        keep = present if keep is None else keep & present
+    return 0 if keep is None else int((~keep).sum())
 
 
 def column(value, data, role: str = "x"):
@@ -162,7 +246,7 @@ def binary(values, role: str = "successes") -> np.ndarray:
     return numbers.astype(bool)
 
 
-def crosstab(rows, columns, row_name=None, column_name=None):
+def crosstab(rows, columns, row_name=None, column_name=None, weights=None):
     """Count how often each pair of labels occurs, skipping missing ones.
 
     Parameters
@@ -171,6 +255,9 @@ def crosstab(rows, columns, row_name=None, column_name=None):
         One label each per observation.
     row_name, column_name : str, optional
         Column names, for bare boolean labels.
+    weights : array_like, optional
+        One weight per observation; each cell then holds the sum of its
+        weights rather than a count.
 
     Returns
     -------
@@ -179,20 +266,20 @@ def crosstab(rows, columns, row_name=None, column_name=None):
     """
     rows = np.asarray(rows, dtype=object).ravel()
     columns = np.asarray(columns, dtype=object).ravel()
-    if rows.size != columns.size:
-        raise ValueError(
-            f"there are {columns.size} outcomes but {rows.size} group labels; "
-            "they must line up one to one."
-        )
     keep = _present(rows) & _present(columns)
-    rows, columns = rows[keep], columns[keep]
+    if weights is None:
+        w = np.ones(rows.size)
+    else:
+        w = np.asarray(weights, dtype=float).ravel()
+        keep &= np.isfinite(w)
+    rows, columns, w = rows[keep], columns[keep], w[keep]
     row_levels, row_names = levels(rows, row_name)
     col_levels, col_names = levels(columns, column_name)
     counts = np.zeros((len(row_levels), len(col_levels)))
     row_index = {level: i for i, level in enumerate(row_levels)}
     col_index = {level: j for j, level in enumerate(col_levels)}
-    for row, col in zip(rows.tolist(), columns.tolist()):
-        counts[row_index[row], col_index[col]] += 1
+    for row, col, weight in zip(rows.tolist(), columns.tolist(), w.tolist()):
+        counts[row_index[row], col_index[col]] += weight
     return row_names, col_names, counts
 
 
@@ -215,11 +302,6 @@ def binary_by(values, keys, name: str | None = None):
     """
     values = np.asarray(values, dtype=object).ravel()
     keys = np.asarray(keys, dtype=object).ravel()
-    if values.size != keys.size:
-        raise ValueError(
-            f"there are {values.size} outcomes but {keys.size} group labels; "
-            "they must line up one to one."
-        )
     keep = _present(values) & _present(keys)
     outcomes = binary(values[keep])
     keys = keys[keep]
@@ -227,3 +309,35 @@ def binary_by(values, keys, name: str | None = None):
     successes = [int(outcomes[keys == level].sum()) for level in found]
     n = [int((keys == level).sum()) for level in found]
     return names, successes, n
+
+
+def read_weights(weights, data, size: int):
+    """Resolve ``weights=`` to an array of one weight per case, or ``None``.
+
+    Parameters
+    ----------
+    weights : str, array_like, or None
+        A column name in ``data``, or the weights themselves.
+    data : data frame or None
+        Where to look a column name up.
+    size : int
+        The number of cases the weights must line up with.
+
+    Returns
+    -------
+    ndarray or None
+        The weights as floats, missing ones as NaN, or ``None`` when no
+        weights were given.
+    """
+    if weights is None:
+        return None
+    if isinstance(weights, str):
+        values, _ = column(weights, data, "weights")
+    else:
+        values = weights
+    w = np.asarray(values, dtype=float).ravel()
+    if w.size != size:
+        raise ValueError(
+            f"there are {size} cases but {w.size} weights; pass one weight per case."
+        )
+    return w

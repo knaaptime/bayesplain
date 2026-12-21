@@ -35,9 +35,27 @@ import numpy as np
 
 from . import frequentist
 from ._config import get_draws, make_rng
-from ._frame import column, split_by
+from ._frame import (
+    check_nan_policy,
+    column,
+    enforce_nan_policy,
+    n_missing,
+    read_weights,
+    split_by,
+)
 from .core import hierarchical, normal_t
-from .result import Result, Table, _format_bf, _missing_note, _num, _wrap
+from .core import weights as weights_core
+from .result import (
+    Result,
+    Table,
+    _decimals_for,
+    _fixed,
+    _format_bf,
+    _label_width,
+    _missing_note,
+    _weighting_note,
+    _wrap,
+)
 
 __all__ = ["compare_groups"]
 
@@ -45,10 +63,13 @@ __all__ = ["compare_groups"]
 def compare_groups(
     x,
     by=None,
+    *,
     labels=None,
     pool: bool = False,
     threshold: float = 0.0,
     unit: str = "",
+    weights=None,
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
@@ -79,6 +100,14 @@ def compare_groups(
         The spread the reported probability is measured against.
     unit : str, optional
         Display unit.
+    weights : array_like or str, optional
+        Survey weights, one per row, or the name of a column of them in
+        ``data``; needs the observations as one column split by ``by``. Each
+        group's weighted mean and spread enter its posterior with its
+        effective sample size. See :mod:`bayesplain.core.weights`.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        Whether to drop observations or group labels that are missing,
+        which the result reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -108,6 +137,8 @@ def compare_groups(
     3
     >>> print(res.pairwise())          # doctest: +SKIP
     """
+    check_nan_policy(nan_policy)
+    unlabeled = 0
     if data is not None or isinstance(x, str) or isinstance(by, str):
         if not (isinstance(x, str) and isinstance(by, str)):
             raise ValueError(
@@ -116,8 +147,31 @@ def compare_groups(
             )
         observations, _ = column(x, data, "x")
         keys, by_name = column(by, data, "by")
-        names, samples = split_by(observations, keys, by_name)
+        unlabeled = n_missing(keys)
+        if weights is None:
+            names, samples = split_by(observations, keys, by_name)
+        else:
+            w_all = read_weights(weights, data, int(np.size(observations)))
+            names, index = split_by(np.arange(np.size(observations)), keys, by_name)
+            values = np.asarray(observations, dtype=float).ravel()
+            samples = [values[i] for i in index]
+            weight_split = [w_all[i] for i in index]
         samples = [np.asarray(s, dtype=float) for s in samples]
+    elif weights is not None:
+        if by is None:
+            raise ValueError(
+                "weights= needs one row per case: compare_groups('value', "
+                "by='group', weights='weight', data=df), or x, by, and weights "
+                "as three aligned arrays."
+            )
+        values = np.asarray(getattr(x, "to_numpy", lambda: x)(), dtype=float).ravel()
+        keys = np.asarray(getattr(by, "to_numpy", lambda: by)(), dtype=object).ravel()
+        w_all = read_weights(weights, None, values.size)
+        n_missing(values, keys)  # refuses columns that do not line up
+        order = list(dict.fromkeys(keys.tolist()))
+        names = [str(k) for k in order]
+        samples = [values[keys == k] for k in order]
+        weight_split = [w_all[keys == k] for k in order]
     else:
         names, samples = _read_groups(x, by, labels)
     n_groups = len(names)
@@ -127,10 +181,29 @@ def compare_groups(
             "exactly two, use compare_means(), which gives an exact posterior "
             "for the difference."
         )
+    if weights is None:
+        blank = sum(
+            int((~np.isfinite(np.asarray(s, dtype=float))).sum()) for s in samples
+        )
+    else:
+        keeps = [np.isfinite(s) & np.isfinite(w) for s, w in zip(samples, weight_split)]
+        blank = sum(int((~k).sum()) for k in keeps)
+        samples = [s[k] for s, k in zip(samples, keeps)]
+        weight_split = [w[k] for w, k in zip(weight_split, keeps)]
+    dropped = unlabeled + blank
+    enforce_nan_policy(nan_policy, dropped)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
-    stats_per_group = [normal_t.summarise(s, name) for s, name in zip(samples, names)]
+    if weights is None:
+        stats_per_group = [
+            normal_t.summarise(s, name) for s, name in zip(samples, names)
+        ]
+    else:
+        stats_per_group = [
+            weights_core.weighted_mean_sd(s, w) for s, w in zip(samples, weight_split)
+        ]
+    cases = int(sum(np.isfinite(np.asarray(s, dtype=float)).sum() for s in samples))
     sizes = np.array([item[0] for item in stats_per_group], dtype=float)
     means = np.array([item[1] for item in stats_per_group], dtype=float)
     sds = np.array([item[2] for item in stats_per_group], dtype=float)
@@ -145,15 +218,18 @@ def compare_groups(
     # The honest replacement for an omnibus test: how far apart are the best
     # and worst groups, with uncertainty carried through.
     spread = stacked.max(axis=1) - stacked.min(axis=1)
-    twin = frequentist.one_way_anova(samples)
+    twin = (
+        frequentist.one_way_anova(samples)
+        if weights is None
+        else frequentist.weighted_one_way_anova(samples, weight_split)
+    )
 
     notes = _build_notes(names, sizes, pooling, threshold)
-    missing = _missing_note(
-        int(sum(np.asarray(s, dtype=float).size for s in samples) - sizes.sum()),
-        int(sizes.sum()),
-    )
+    missing = _missing_note(dropped, cases)
     if missing:
         notes.append(missing)
+    if weights is not None:
+        notes.append(_weighting_note(cases, float(sizes.sum())))
 
     result = Result(
         quantity="spread between the highest and lowest group average",
@@ -174,6 +250,9 @@ def compare_groups(
         },
         component_axis=f"group average ({unit})" if unit else "group average",
         n_draws=n_draws,
+        n=cases,
+        n_dropped=dropped,
+        n_effective=None if weights is None else float(sizes.sum()),
         notes=notes,
         no_sensitivity_reason=(
             "compare_groups has no prior to vary: the group posteriors use the "
@@ -276,7 +355,7 @@ def _group_draws(names, sizes, means, sds, pooling, n_draws, rng):
     draws = {}
     for i, name in enumerate(names):
         posterior = normal_t.mean_posterior(
-            int(sizes[i]), float(means[i]), float(sds[i])
+            float(sizes[i]), float(means[i]), float(sds[i])
         )
         draws[name] = posterior.rvs(size=n_draws, random_state=rng)
     return draws
@@ -377,18 +456,7 @@ def _make_pairwise(result):
                     )
 
         pct = f"{level:.0%}"
-        header = (
-            f"{'comparison':<30}{'difference':<12}{pct + ' interval':<22}"
-            f"{'P(1st>2nd)':>11}"
-        )
-        lines = [
-            "PAIRWISE COMPARISONS"
-            + (" (partially pooled)" if result.pooling is not None else ""),
-            "",
-            header,
-            "-" * 76,
-        ]
-
+        width = _label_width([f"{a} − {b}" for a, b in pairs])
         index = {name: i for i, name in enumerate(names)}
         rows = {}
         for a, b in pairs:
@@ -404,19 +472,38 @@ def _make_pairwise(result):
                 "interval_level": level,
                 "probability_first_higher": prob,
             }
-            label = f"{a} − {b}"
-            span = f"{_num(lo)} to {_num(hi)}"
+        values = [
+            v
+            for r in rows.values()
+            for v in (r["difference"], r["interval_low"], r["interval_high"])
+        ]
+        d = _decimals_for(values)
+        spans = {
+            key: f"{_fixed(r['interval_low'], d)} to {_fixed(r['interval_high'], d)}"
+            for key, r in rows.items()
+        }
+        span_width = max(22, *(len(v) + 2 for v in spans.values()))
+        lines = [
+            "PAIRWISE COMPARISONS"
+            + (" (partially pooled)" if result.pooling is not None else ""),
+            "",
+            f"{'comparison':<{width}}{'difference':<12}"
+            f"{pct + ' interval':<{span_width}}{'P(1st>2nd)':>11}",
+            "-" * (width + 12 + span_width + 11),
+        ]
+        for (a, b), r in rows.items():
             lines.append(
-                f"{label[:29]:<30}{_num(np.median(diff)):<12}{span:<22}{prob:>11.3f}"
+                f"{f'{a} − {b}':<{width}}{_fixed(r['difference'], d):<12}"
+                f"{spans[(a, b)]:<{span_width}}{r['probability_first_higher']:>11.3f}"
             )
 
         # Per-pair Bayes factors, which are the validated two-sample JZS
         # integral rather than an omnibus number this package does not compute.
-        lines += ["", f"{'comparison':<30}{'BF10 (JZS)':>12}   verdict"]
-        lines += ["-" * 76]
+        lines += ["", f"{'comparison':<{width}}{'BF10 (JZS)':>12}   verdict"]
+        lines += ["-" * (width + 46)]
         for a, b in pairs:
             i, j = index[a], index[b]
-            n1, n2 = int(result.group_sizes[i]), int(result.group_sizes[j])
+            n1, n2 = float(result.group_sizes[i]), float(result.group_sizes[j])
             twin = _two_sample_t(
                 result.group_means[i],
                 result.group_sds[i],
@@ -435,9 +522,7 @@ def _make_pairwise(result):
                 if log_bf > np.log(3)
                 else ("favors no difference" if log_bf < -np.log(3) else "inconclusive")
             )
-            lines.append(
-                f"{(a + ' − ' + b)[:29]:<30}{_format_bf(log_bf):>12}   {verdict}"
-            )
+            lines.append(f"{f'{a} − {b}':<{width}}{_format_bf(log_bf):>12}   {verdict}")
             rows[(a, b)]["bf10"] = float(bf)
 
         if rope is not None:
@@ -452,7 +537,7 @@ def _make_pairwise(result):
                     verdict = "practically different"
                 else:
                     verdict = "too uncertain to call"
-                lines.append(f"{a + ' − ' + b:<30}{verdict}")
+                lines.append(f"{f'{a} − {b}':<{width}}{verdict}")
                 rows[(a, b)]["rope_verdict"] = verdict
 
         lines += [""]
@@ -504,9 +589,13 @@ def _make_groups_table(result, scale: float = 1.0, counts=None):
             "-" * (64 + 8 * has_n + 8 * pooled),
         ]
         rows = []
+        quantiles = [
+            np.quantile(result.group_draws[name], [tail, 0.5, 1.0 - tail])
+            for name in result.group_names
+        ]
+        d = _decimals_for([v * scale for q in quantiles for v in q])
         for i, name in enumerate(result.group_names):
-            draws = result.group_draws[name]
-            lo, mid, hi = np.quantile(draws, [tail, 0.5, 1.0 - tail])
+            lo, mid, hi = quantiles[i]
             row = {"group": name}
             if has_n:
                 row["n"] = float(sizes[i])
@@ -519,8 +608,8 @@ def _make_groups_table(result, scale: float = 1.0, counts=None):
             line = (
                 f"{name[:25]:<26}"
                 + (f"{sizes[i]:>8,.0f}" if has_n else "")
-                + f"{_num(mid * scale):>12}"
-                + f"{f'{_num(lo * scale)} to {_num(hi * scale)}':>26}"
+                + f"{_fixed(mid * scale, d):>12}"
+                + f"{f'{_fixed(lo * scale, d)} to {_fixed(hi * scale, d)}':>26}"
             )
             if pooled:
                 row["weight"] = float(result.pooling["weights"][i])

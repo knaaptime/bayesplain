@@ -11,14 +11,36 @@ The frequentist counterparts are the sample proportion with its standard error
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 from scipy import stats
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import binary, binary_by, column
+from ._frame import (
+    _present,
+    binary,
+    binary_by,
+    check_nan_policy,
+    column,
+    enforce_nan_policy,
+    levels,
+    n_missing,
+    read_weights,
+)
 from .core import beta_binomial, hierarchical, two_rates
-from .result import Prediction, Result, _format_bf, _prior_phrase, _wrap
+from .core import weights as weights_core
+from .result import (
+    Prediction,
+    Result,
+    _format_bf,
+    _label_width,
+    _missing_note,
+    _prior_phrase,
+    _weighting_note,
+    _wrap,
+)
 
 __all__ = ["estimate_proportion", "compare_proportions"]
 
@@ -37,13 +59,18 @@ _ESTIMANDS = {
 def estimate_proportion(
     successes,
     n=None,
+    *,
     prior="uninformed",
-    reference: float = 0.5,
+    threshold: float = 0.5,
+    weights=None,
+    by=None,
+    pool: bool = False,
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     data=None,
 ) -> Result:
-    """Estimate one unknown rate from counts.
+    """Estimate one unknown rate from counts, or one for each of many units.
 
     The posterior is exact. With a ``Beta(a, b)`` prior and ``successes`` out of
     ``n``, it is ``Beta(a + successes, b + n - successes)`` -- conjugacy means
@@ -62,11 +89,29 @@ def estimate_proportion(
         A preset name, an ``(a, b)`` pair, or the result of
         ``bayesplain.priors.from_previous_study(...)``. See
         :func:`bayesplain.priors.describe`.
-    reference : float, default 0.5
+    threshold : float, default 0.5
         The rate to compare against: the null value for the frequentist test,
-        the threshold for the reported direction probability, and the point
-        null for the Bayes factor. Set this to a policy-relevant number rather
-        than leaving it at 0.5 whenever one exists.
+        the threshold for the reported probability, and the point null for
+        the Bayes factor. Set this to a policy-relevant number rather than
+        leaving it at 0.5 whenever one exists.
+    weights : array_like or str, optional
+        Survey weights, one per case, or the name of a column of them in
+        ``data``; the outcomes must then be given case by case. The weighted
+        share enters the posterior with Kish's effective sample size in place
+        of the number of cases. See :mod:`bayesplain.core.weights`.
+    by : array_like or str, optional
+        Units to estimate the rate for, one at a time: with yes/no outcomes,
+        each case's unit; with ``successes`` and ``n`` as counts, each count's
+        unit. The headline is then the rate over all units together, and
+        ``.groups()`` holds one row per unit.
+    pool : bool, default False
+        With ``by=`` and three or more units, partially pool the units'
+        rates: learn how much units like these differ, and pull each toward
+        the typical unit in proportion to how little data it rests on. The
+        small-area estimate for a set of tracts.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        For outcomes given case by case, whether to drop missing ones, which
+        the result reports, or to raise an error.
     n_draws : int, optional
         Draws to take for derived quantities. Defaults to the package setting.
     seed : int or None, optional
@@ -84,7 +129,7 @@ def estimate_proportion(
     Examples
     --------
     >>> import bayesplain as bp
-    >>> res = bp.estimate_proportion(successes=34, n=220, reference=0.10)
+    >>> res = bp.estimate_proportion(successes=34, n=220, threshold=0.10)
     >>> round(res.point(), 4)
     0.1566
     >>> round(res.probability(">", 0.10), 3)
@@ -103,46 +148,90 @@ def estimate_proportion(
     *numbers* while licensing very different *sentences*, so the choice between
     them is rarely about arithmetic.
     """
+    if by is not None:
+        return _estimate_proportion_by(
+            successes,
+            n,
+            by=by,
+            pool=pool,
+            prior=prior,
+            threshold=threshold,
+            weights=weights,
+            nan_policy=nan_policy,
+            n_draws=n_draws,
+            seed=seed,
+            data=data,
+        )
+    if pool:
+        raise ValueError("pool=True needs by=, naming the units to pool across.")
     successes, name = column(successes, data, "successes")
-    if n is None:
+    check_nan_policy(nan_policy)
+    dropped = 0
+    if weights is not None and n is not None:
+        raise ValueError(
+            "weights= needs one outcome per case: pass the yes/no outcomes, "
+            "not a count and n."
+        )
+    w = read_weights(weights, data, int(np.size(successes)))
+    cases = share = None
+    if w is not None:
+        raw = np.asarray(successes, dtype=object).ravel()
+        keep = _present(raw) & np.isfinite(w)
+        dropped = int((~keep).sum())
+        enforce_nan_policy(nan_policy, dropped)
+        outcomes, w = binary(raw[keep]), w[keep]
+        share, n_effective = weights_core.weighted_share(outcomes, w)
+        cases = int(outcomes.size)
+        successes, n = share * n_effective, n_effective
+    elif n is None:
         if np.ndim(successes) == 0:
             raise ValueError(
                 "estimate_proportion() needs n, the number of cases, or the yes/no "
                 "outcomes themselves in place of a count."
             )
+        raw = np.size(successes)
         outcomes = binary(successes)
+        dropped = raw - outcomes.size
+        enforce_nan_policy(nan_policy, dropped)
         successes, n = int(outcomes.sum()), int(outcomes.size)
-    successes, n = beta_binomial.validate_counts(successes, n)
+    whole = w is None
+    successes, n = beta_binomial.validate_counts(successes, n, whole=whole)
     resolved = priors.resolve_proportion(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
-    post = beta_binomial.posterior(successes, n, resolved.a, resolved.b)
+    post = beta_binomial.posterior(successes, n, resolved.a, resolved.b, whole=whole)
     draws = post.rvs(size=n_draws, random_state=rng)
 
-    if not 0.0 < reference < 1.0:
+    if not 0.0 < threshold < 1.0:
         raise ValueError(
-            f"reference must be strictly between 0 and 1, got {reference}. It "
+            f"threshold must be strictly between 0 and 1, got {threshold}. It "
             "is a rate to compare against, e.g. 0.10 for 10%."
         )
 
     log_bf10 = beta_binomial.log_bayes_factor_point_null(
-        successes, n, p0=reference, a=resolved.a, b=resolved.b
+        successes, n, p0=threshold, a=resolved.a, b=resolved.b, whole=whole
     )
-    twin = frequentist.one_proportion(successes, n, p0=reference)
+    if whole:
+        twin = frequentist.one_proportion(successes, n, p0=threshold)
+    else:
+        twin = frequentist.weighted_one_proportion(share, n, p0=threshold)
 
     total = n
-    notes = []
+    shown = f"{n:,}" if whole else f"{n:,.1f} effective"
+    notes = [note for note in [_missing_note(dropped, cases or n)] if note]
+    if not whole:
+        notes.append(_weighting_note(cases, n))
     if n < 30:
         notes.append(
-            f"only {n} observations, so the prior is doing visible work here — "
-            "run .sensitivity()"
+            f"only {shown} observations, so the prior is doing visible work "
+            "here — run .sensitivity()"
         )
     if successes in (0, n):
         notes.append(
-            f"all {n} observations fell on one side; the posterior still gives "
-            "a usable interval where a Wald confidence interval would collapse "
-            "to zero width"
+            f"all {shown} observations fell on one side; the posterior still "
+            "gives a usable interval where a Wald confidence interval would "
+            "collapse to zero width"
         )
 
     def _predictor(n: int = 100) -> Prediction:
@@ -160,18 +249,30 @@ def estimate_proportion(
         )
 
     def _refit(spec):
+        if not whole:
+            return estimate_proportion(
+                outcomes,
+                weights=w,
+                prior=spec,
+                threshold=threshold,
+                n_draws=n_draws,
+                seed=seed,
+            )
         return estimate_proportion(
             successes,
             n,
             prior=spec,
-            reference=reference,
+            threshold=threshold,
             n_draws=n_draws,
             seed=seed,
         )
 
     return Result(
         quantity=(
-            f"rate of {name} ({successes:,} of {n:,})"
+            (f"weighted rate of {name}" if name else "weighted rate")
+            + f" ({cases:,} cases)"
+            if not whole
+            else f"rate of {name} ({successes:,} of {n:,})"
             if name
             else f"rate ({successes} of {n})"
         ),
@@ -184,14 +285,14 @@ def estimate_proportion(
         log_bf10=log_bf10,
         bf_caveat=(
             f"Compares 'the rate is unknown' against 'the rate is exactly "
-            f"{reference:.4g}'. A point null like that is rarely what anyone "
+            f"{threshold:.4g}'. A point null like that is rarely what anyone "
             f"believes, and the number moves with the prior. Run .sensitivity()."
         ),
         unit="%",
         display_scale=100.0,
         decimals=1,
-        direction_reference=reference,
-        components={f"rate ({successes}/{n})": post},
+        direction_reference=threshold,
+        components={f"rate ({successes}/{n})" if whole else "weighted rate": post},
         component_axis="rate (%)",
         component_scale=100.0,
         predictor=_predictor,
@@ -199,10 +300,13 @@ def estimate_proportion(
         prior_ladder=priors.SENSITIVITY_LADDER,
         model=(f"a binomial likelihood and {_prior_phrase(resolved)} on the rate"),
         effects=lambda: [
-            ("difference from the reference (points)", (draws - reference) * 100),
-            ("ratio to the reference", draws / reference),
+            ("difference from the threshold (points)", (draws - threshold) * 100),
+            ("ratio to the threshold", draws / threshold),
         ],
         n_draws=n_draws,
+        n=n if whole else cases,
+        n_dropped=dropped,
+        n_effective=None if whole else n,
         notes=notes,
     )
 
@@ -215,12 +319,16 @@ def estimate_proportion(
 def compare_proportions(
     successes,
     n=None,
+    *,
     prior="uninformed",
     labels=None,
     estimand: str = "difference",
     pool: bool = False,
+    paired: bool = False,
     threshold: float = 0.0,
     bf_prior="conventional",
+    weights=None,
+    nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
     by=None,
@@ -248,8 +356,9 @@ def compare_proportions(
         Success counts, one per group: ``[x1, x2]``, or more. Or, with
         ``by=``, the yes/no outcomes themselves, one per case, or the name of
         a column of them in ``data``.
-    n : array_like, optional
-        Trial counts, one per group. Not used with ``by=``.
+    n : array_like or str, optional
+        Trial counts, one per group. Not used with ``by=``. With
+        ``paired=True``, the second yes/no measurement on each case.
     prior : str, tuple, or BetaPrior, default 'uninformed'
         Prior applied to each group's rate independently. It gives the
         interval, and it does not enter the Bayes factor.
@@ -266,6 +375,12 @@ def compare_proportions(
         smallest district from topping the ranking on noise alone, and lets
         the table from ``.pairwise()`` be read without a correction for
         multiple comparisons.
+    paired : bool, default False
+        The first two arguments are two yes/no measurements on the same
+        cases, such as the same households in two years: the analysis is of
+        the change in the rate, from the cases that changed. The posterior is
+        an exact Dirichlet on the four combinations of answers, with
+        ``prior=`` a preset for tables, and McNemar's exact test is the twin.
     threshold : float, default 0.0
         With three or more groups, the spread between the highest and lowest
         rate that the reported probability is measured against, as a
@@ -276,6 +391,14 @@ def compare_proportions(
         ``'modest'`` (0.5), ``'conventional'`` (1), ``'uninformed'`` (1.5), and
         ``'generous'`` (2). It never moves the estimate. See
         :func:`bayesplain.core.two_rates.log_bayes_factor`.
+    weights : array_like or str, optional
+        Survey weights, one per case, or the name of a column of them in
+        ``data``; needs ``by=``, with one outcome per case. Each group's
+        weighted share enters its posterior with that group's effective
+        sample size. See :mod:`bayesplain.core.weights`.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        With ``by=``, whether to drop cases missing an outcome or a group,
+        which the result reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -309,6 +432,34 @@ def compare_proportions(
     >>> res.frequentist.pvalue > 0.05
     True
     """
+    check_nan_policy(nan_policy)
+    if paired:
+        if by is not None or pool or weights is not None or estimand != "difference":
+            raise ValueError(
+                "paired=True takes the two measurements side by side, "
+                "compare_proportions('before', 'after', paired=True, data=df), "
+                "and reports the difference in rates; by=, pool=, weights=, "
+                "and other estimands do not apply."
+            )
+        return _compare_paired(
+            successes,
+            n,
+            prior=prior,
+            labels=labels,
+            threshold=threshold,
+            bf_prior=bf_prior,
+            nan_policy=nan_policy,
+            n_draws=n_draws,
+            seed=seed,
+            data=data,
+        )
+    dropped = 0
+    whole, cases, weighted = weights is None, None, None
+    if weights is not None and by is None:
+        raise ValueError(
+            "weights= needs one outcome per case: compare_proportions("
+            "'outcome', by='group', weights='weight', data=df)."
+        )
     if by is not None:
         if n is not None:
             raise ValueError(
@@ -317,7 +468,27 @@ def compare_proportions(
             )
         outcomes, _ = column(successes, data, "successes")
         keys, by_name = column(by, data, "by")
-        names, successes, n = binary_by(outcomes, keys, by_name)
+        if whole:
+            dropped = n_missing(outcomes, keys)
+            enforce_nan_policy(nan_policy, dropped)
+            names, successes, n = binary_by(outcomes, keys, by_name)
+        else:
+            raw = np.asarray(outcomes, dtype=object).ravel()
+            w = read_weights(weights, data, raw.size)
+            labels_in = np.asarray(keys, dtype=object).ravel()
+            n_missing(raw, labels_in)  # refuses columns that do not line up
+            keep = _present(raw) & _present(labels_in) & np.isfinite(w)
+            dropped = int((~keep).sum())
+            enforce_nan_policy(nan_policy, dropped)
+            ys, ks, ws = binary(raw[keep]), labels_in[keep], w[keep]
+            found, names = levels(ks, by_name)
+            shares = [
+                weights_core.weighted_share(ys[ks == g], ws[ks == g]) for g in found
+            ]
+            successes = [share * size for share, size in shares]
+            n = [size for _, size in shares]
+            cases = int(keep.sum())
+            weighted = (ys, ks, ws)
         if labels is None:
             labels = names
     elif n is None:
@@ -341,14 +512,27 @@ def compare_proportions(
                 "rates; estimand= applies to two groups only."
             )
         return _compare_several(
-            successes, n, prior, labels, pool, threshold, n_draws, seed, bf_prior
+            successes,
+            n,
+            prior,
+            labels,
+            pool,
+            threshold,
+            n_draws,
+            seed,
+            bf_prior,
+            n_dropped=dropped,
+            whole=whole,
+            cases=cases,
         )
     if pool:
         raise ValueError(
             "pool=True needs at least three groups: with two, the spread "
             "between groups would be estimated from a single difference."
         )
-    pairs = [beta_binomial.validate_counts(s, t) for s, t in zip(successes, n)]
+    pairs = [
+        beta_binomial.validate_counts(s, t, whole=whole) for s, t in zip(successes, n)
+    ]
     (x1, n1), (x2, n2) = pairs
 
     if estimand not in _ESTIMANDS:
@@ -368,8 +552,8 @@ def compare_proportions(
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
-    post1 = beta_binomial.posterior(x1, n1, resolved.a, resolved.b)
-    post2 = beta_binomial.posterior(x2, n2, resolved.a, resolved.b)
+    post1 = beta_binomial.posterior(x1, n1, resolved.a, resolved.b, whole=whole)
+    post2 = beta_binomial.posterior(x2, n2, resolved.a, resolved.b, whole=whole)
     draws1 = post1.rvs(size=n_draws, random_state=rng)
     draws2 = post2.rvs(size=n_draws, random_state=rng)
 
@@ -391,9 +575,13 @@ def compare_proportions(
     # thousandfold by disagreeing with the data about their level, which says
     # nothing about whether they differ.
     log_bf10 = two_rates.log_bayes_factor(x1, n1, x2, n2, scale=bf_resolved.scale)
-    twin = frequentist.two_proportions([x1, x2], [n1, n2], estimand=estimand)
+    twin = frequentist.two_proportions(
+        [x1, x2], [n1, n2], estimand=estimand, effective=not whole
+    )
 
-    notes = []
+    notes = [note for note in [_missing_note(dropped, cases or n1 + n2)] if note]
+    if not whole:
+        notes.append(_weighting_note(cases, n1 + n2))
     if min(x1, x2, n1 - x1, n2 - x2) < 5:
         notes.append(
             "at least one cell holds fewer than 5 cases, where the chi-square "
@@ -401,6 +589,19 @@ def compare_proportions(
         )
 
     def _refit(spec):
+        if weighted is not None:
+            ys, ks, ws = weighted
+            return compare_proportions(
+                ys,
+                by=ks,
+                weights=ws,
+                prior=spec,
+                labels=labels,
+                estimand=estimand,
+                bf_prior=bf_resolved,
+                n_draws=n_draws,
+                seed=seed,
+            )
         return compare_proportions(
             [x1, x2],
             [n1, n2],
@@ -450,6 +651,9 @@ def compare_proportions(
         ),
         effects=lambda: _two_rate_effects(post1, post2, n_draws, seed),
         n_draws=n_draws,
+        n=n1 + n2 if whole else cases,
+        n_dropped=dropped,
+        n_effective=None if whole else n1 + n2,
         notes=notes,
     )
 
@@ -472,12 +676,25 @@ def _two_rate_effects(post1, post2, n_draws, seed):
 
 
 def _compare_several(
-    successes, n, prior, labels, pool, threshold, n_draws, seed, bf_prior="conventional"
+    successes,
+    n,
+    prior,
+    labels,
+    pool,
+    threshold,
+    n_draws,
+    seed,
+    bf_prior="conventional",
+    n_dropped=0,
+    whole=True,
+    cases=None,
 ):
     """Compare three or more rates, optionally with partial pooling."""
     from ._groups import _forest_plot, _make_groups_table, _pairwise_plot
 
-    counts = [beta_binomial.validate_counts(s, t) for s, t in zip(successes, n)]
+    counts = [
+        beta_binomial.validate_counts(s, t, whole=whole) for s, t in zip(successes, n)
+    ]
     x = np.array([c[0] for c in counts], dtype=float)
     t = np.array([c[1] for c in counts], dtype=float)
     k = x.size
@@ -514,12 +731,19 @@ def _compare_several(
     stacked = np.column_stack([group_draws[name] for name in names])
     spread = stacked.max(axis=1) - stacked.min(axis=1)
     twin = frequentist.several_proportions(x, t)
+    if not whole:
+        twin = replace(twin, test=twin.test + " at Kish's effective sample size")
 
     notes = [
         f"The spread reported above cannot be negative, so P(above "
         f"{threshold * 100:g} points) is not a test of anything. The "
         "comparison table from .pairwise() is what this analysis is for."
     ]
+    missing = _missing_note(n_dropped, cases or int(t.sum()))
+    if missing:
+        notes.append(missing)
+    if not whole:
+        notes.append(_weighting_note(cases, float(t.sum())))
     smallest = int(t.min())
     if smallest < 30 and not pool:
         notes.append(
@@ -544,7 +768,17 @@ def _compare_several(
 
     def _refit(spec):
         return _compare_several(
-            x, t, spec, names, False, threshold, n_draws, seed, bf_resolved
+            x,
+            t,
+            spec,
+            names,
+            False,
+            threshold,
+            n_draws,
+            seed,
+            bf_resolved,
+            whole=whole,
+            cases=cases,
         )
 
     result = Result(
@@ -569,6 +803,9 @@ def _compare_several(
         refit=None if pool else _refit,
         prior_ladder=None if pool else priors.SENSITIVITY_LADDER,
         n_draws=n_draws,
+        n=int(t.sum()) if whole else cases,
+        n_dropped=n_dropped,
+        n_effective=None if whole else float(t.sum()),
         notes=notes,
         no_sensitivity_reason=(
             "with pool=True the prior on each rate is estimated from the "
@@ -663,13 +900,14 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
                     )
         tail = (1.0 - level) / 2.0
         pct = f"{level:.0%}"
+        width = _label_width([f"{a} − {b}" for a, b in pairs])
         lines = [
             "PAIRWISE COMPARISONS"
             + (" (partially pooled)" if result.pooling is not None else ""),
             "",
-            f"{'comparison':<30}{'diff (pts)':>11}{pct + ' interval':>22}"
+            f"{'comparison':<{width}}{'diff (pts)':>11}{pct + ' interval':>22}"
             f"{'P(1st>2nd)':>12}{'BF10':>10}",
-            "-" * 85,
+            "-" * (width + 55),
         ]
         verdicts, rows = [], []
         for a, b in pairs:
@@ -696,7 +934,7 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
             span = f"{lo * 100:.1f} to {hi * 100:.1f}".replace("-", "−")
             middle = f"{np.median(diff) * 100:.1f}".replace("-", "−")
             lines.append(
-                f"{(a + ' − ' + b)[:29]:<30}"
+                f"{f'{a} − {b}':<{width}}"
                 f"{middle:>11}{span:>22}{prob:>12.3f}{_format_bf(log_bf):>10}"
             )
             if rope is not None:
@@ -715,7 +953,7 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
                 f"AGAINST A ROPE OF {low * 100:g} TO {high * 100:g} POINTS",
                 "-" * 85,
             ]
-            lines += [f"{a + ' − ' + b:<30}{verdict}" for a, b, verdict in verdicts]
+            lines += [f"{f'{a} − {b}':<{width}}{verdict}" for a, b, verdict in verdicts]
         lines += [""]
         lines += _wrap(
             POOLED_PAIRS_NOTE if result.pooling is not None else UNPOOLED_PAIRS_NOTE,
@@ -730,3 +968,220 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
         return Table("\n".join(lines), rows)
 
     return pairwise
+
+
+# ---------------------------------------------------------------------------
+# Two measurements on the same cases
+# ---------------------------------------------------------------------------
+
+
+def _compare_paired(
+    first,
+    second,
+    *,
+    prior,
+    labels,
+    threshold,
+    bf_prior,
+    nan_policy,
+    n_draws,
+    seed,
+    data,
+):
+    """Change in a rate between two yes/no measurements on the same cases."""
+    first, first_name = column(first, data, "x")
+    second, second_name = column(second, data, "y")
+    a = np.asarray(first, dtype=object).ravel()
+    b = np.asarray(second, dtype=object).ravel()
+    n_missing(a, b)  # refuses measurements that do not line up
+    keep = _present(a) & _present(b)
+    dropped = int((~keep).sum())
+    enforce_nan_policy(nan_policy, dropped, "incomplete pairs")
+    a, b = binary(a[keep], "x"), binary(b[keep], "y")
+    n = int(a.size)
+    if n == 0:
+        raise ValueError("no case has both measurements.")
+    n11, n10 = int((a & b).sum()), int((a & ~b).sum())
+    n01, n00 = int((~a & b).sum()), int((~a & ~b).sum())
+    if labels is None:
+        labels = (first_name, second_name) if first_name and second_name else None
+    labels = tuple(str(v) for v in (labels or ("first", "second")))
+    if len(labels) != 2:
+        raise ValueError(f"labels needs exactly two names, got {len(labels)}.")
+
+    resolved = priors.resolve_table(prior)
+    bf_resolved = priors.resolve_odds_ratio(bf_prior)
+    n_draws = get_draws() if n_draws is None else int(n_draws)
+    rng = make_rng(seed)
+    cells = rng.dirichlet(np.array([n11, n10, n01, n00], float) + resolved.a, n_draws)
+    rate1, rate2 = cells[:, 0] + cells[:, 1], cells[:, 0] + cells[:, 2]
+    draws = cells[:, 2] - cells[:, 1]
+    log_bf10 = two_rates.log_bayes_factor_paired(n10, n01, scale=bf_resolved.scale)
+    twin = frequentist.paired_proportions(n10, n01, n)
+
+    notes = [note for note in [_missing_note(dropped, n, "incomplete pairs")] if note]
+    changed = n10 + n01
+    if changed < 10:
+        notes.append(
+            f"only {changed} of the {n:,} cases changed between the two "
+            "measurements, and the comparison rests on them alone"
+        )
+
+    def _refit(spec):
+        return _compare_paired(
+            a,
+            b,
+            prior=spec,
+            labels=labels,
+            threshold=threshold,
+            bf_prior=bf_resolved,
+            nan_policy="omit",
+            n_draws=n_draws,
+            seed=seed,
+            data=None,
+        )
+
+    return Result(
+        quantity=f"difference in rate within cases ({labels[1]} − {labels[0]})",
+        draws=draws,
+        posterior=None,
+        prior=resolved,
+        subject="difference in rate",
+        analysis="compare_proportions",
+        frequentist=twin,
+        log_bf10=log_bf10,
+        bf_caveat=(
+            "Compares 'the rate changed' against 'it did not', using only the "
+            f"{changed} cases whose answer changed, with "
+            f"{_prior_phrase(bf_resolved)}: for paired data, the ratio of "
+            "changes from no to yes to changes from yes to no. Set bf_prior= "
+            "to see how much that matters."
+        ),
+        bf_alternative="a change in the rate",
+        bf_prior=bf_resolved,
+        unit="percentage points",
+        display_scale=100.0,
+        decimals=1,
+        direction_reference=float(threshold),
+        higher_label=labels[1],
+        lower_label=labels[0],
+        components={labels[0]: rate1, labels[1]: rate2},
+        component_axis="rate (%)",
+        component_scale=100.0,
+        refit=_refit,
+        prior_ladder=priors.SENSITIVITY_LADDER,
+        model=(
+            "a multinomial likelihood for the four combinations of the two "
+            f"answers and {_prior_phrase(resolved)} on their shares"
+        ),
+        effects=lambda: [
+            ("difference in rate (percentage points)", draws * 100),
+            ("ratio of rates", rate2 / rate1),
+        ],
+        no_predict_reason=(
+            "a paired comparison has no single next observation to forecast. "
+            "Run estimate_proportion() on either measurement and call .predict()."
+        ),
+        n_draws=n_draws,
+        n=n,
+        n_dropped=dropped,
+        notes=notes,
+    )
+
+
+# ---------------------------------------------------------------------------
+# One rate for each of many units
+# ---------------------------------------------------------------------------
+
+
+def _estimate_proportion_by(
+    successes,
+    n,
+    *,
+    by,
+    pool,
+    prior,
+    threshold,
+    weights,
+    nan_policy,
+    n_draws,
+    seed,
+    data,
+):
+    """Estimate a rate for every unit, and the rate over all of them."""
+    from ._units import proportion_quantiles, unit_table
+
+    if weights is not None:
+        raise ValueError(
+            "weights= with by= is not available: estimate each unit's weighted "
+            "rate on its own, or pool the units without weights."
+        )
+    check_nan_policy(nan_policy)
+    if n is None:
+        outcomes, _ = column(successes, data, "successes")
+        keys, by_name = column(by, data, "by")
+        dropped = n_missing(outcomes, keys)
+        enforce_nan_policy(nan_policy, dropped)
+        names, x, t = binary_by(outcomes, keys, by_name)
+        x, t = np.asarray(x, dtype=float), np.asarray(t, dtype=float)
+    else:
+        x = np.asarray(column(successes, data, "successes")[0], dtype=float).ravel()
+        t = np.asarray(column(n, data, "n")[0], dtype=float).ravel()
+        keys = np.asarray(column(by, data, "by")[0], dtype=object).ravel()
+        n_missing(x, t, keys)  # refuses columns that do not line up
+        keep = np.isfinite(x) & np.isfinite(t) & _present(keys)
+        dropped = int((~keep).sum())
+        enforce_nan_policy(nan_policy, dropped, "incomplete rows")
+        x, t, keys = x[keep], t[keep], keys[keep]
+        names = [str(k) for k in keys]
+        if len(set(names)) != len(names):
+            raise ValueError(
+                "with successes and n as counts, by= must name each unit once."
+            )
+        for xi, ti in zip(x, t):
+            beta_binomial.validate_counts(xi, ti)
+    k = len(names)
+    if k < 2:
+        raise ValueError(f"by= gives {k} unit; estimate_proportion() alone does that.")
+    if pool and k < 3:
+        raise ValueError("pool=True needs at least three units.")
+    resolved = priors.resolve_proportion(prior)
+    pooling = hierarchical.shrink_proportions(x, t) if pool else None
+    total_x, total_n = int(x.sum()), int(t.sum())
+    result = estimate_proportion(
+        total_x,
+        total_n,
+        prior=prior,
+        threshold=threshold,
+        n_draws=n_draws,
+        seed=seed,
+    )
+    result.quantity = f"rate over all {k:,} units ({total_x:,} of {total_n:,})"
+    result.n_dropped = dropped
+    notes = [note for note in [_missing_note(dropped, total_n)] if note]
+    notes.append(
+        f"one estimate for each of {k:,} units: .groups() is the table, and "
+        ".groups().to_frame() a data frame"
+    )
+    if pooling is not None:
+        notes.append(
+            "partially pooled: each unit's rate is pulled toward the typical "
+            f"rate, {pooling['grand_mean']:.1%}, the smaller units further; the "
+            f"median unit keeps {np.median(pooling['weights']):.0%} of its own"
+        )
+    result.notes = tuple(notes) + tuple(result.notes)
+    result.pooling = pooling
+    result.group_names = names
+    result.groups = unit_table(
+        "EACH UNIT" + (" (partially pooled)" if pooling is not None else ""),
+        names,
+        t,
+        lambda level: proportion_quantiles(
+            x, t, resolved.a, resolved.b, pooling, level, lambda: make_rng(seed)
+        ),
+        None if pooling is None else pooling["weights"],
+        100.0,
+        "Estimates are percentages, with equal-tailed intervals"
+        + (" from 10,000 draws per unit." if pooling is not None else "; exact."),
+    )
+    return result

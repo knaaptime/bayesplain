@@ -19,7 +19,7 @@ class TestProportion:
     def test_credible_interval_close_to_wilson_interval(self):
         # Worth pinning: the two frameworks usually produce nearly the same
         # numbers here while licensing very different sentences.
-        res = bp.estimate_proportion(34, 220, reference=0.10)
+        res = bp.estimate_proportion(34, 220, threshold=0.10)
         lo, hi = res.interval(kind="eti")
         wlo, whi = res.frequentist.interval
         assert lo == pytest.approx(wlo, abs=0.01)
@@ -32,7 +32,7 @@ class TestProportion:
         assert (hdi[1] - hdi[0]) <= (eti[1] - eti[0]) + 1e-9
 
     def test_threshold_probability_is_analytic(self):
-        res = bp.estimate_proportion(34, 220, reference=0.10)
+        res = bp.estimate_proportion(34, 220, threshold=0.10)
         assert res.probability(">", 0.10) == pytest.approx(0.9955, abs=1e-3)
 
     def test_probability_directions_are_complementary(self):
@@ -52,14 +52,14 @@ class TestProportion:
         assert any("prior is doing visible work" in note for note in res.notes)
 
     def test_degenerate_data_gets_a_note_and_still_works(self):
-        res = bp.estimate_proportion(0, 25, reference=0.1)
+        res = bp.estimate_proportion(0, 25, threshold=0.1)
         assert any("all 25 observations" in note for note in res.notes)
         lo, hi = res.interval()
         assert hi > lo >= 0.0
 
     def test_reference_outside_unit_interval_rejected(self):
         with pytest.raises(ValueError, match="strictly between 0 and 1"):
-            bp.estimate_proportion(34, 220, reference=1.5)
+            bp.estimate_proportion(34, 220, threshold=1.5)
 
 
 class TestCompareProportions:

@@ -40,7 +40,7 @@ class TestColumnsAndGroups:
         assert res.higher_label == tally.index[1]
 
     def test_rates_from_columns(self, crashes):
-        res = bp.estimate_rate("killed", reference=0.01, data=crashes)
+        res = bp.estimate_rate("killed", threshold=0.01, data=crashes)
         assert res.quantity.startswith("rate of killed")
         two = bp.compare_rates("killed", by="county", data=crashes)
         sums = crashes.groupby("county").killed.agg(["sum", "size"])
@@ -156,10 +156,10 @@ class TestEffectSizes:
     @pytest.mark.parametrize(
         "make",
         [
-            lambda: bp.estimate_mean([1.0, 2, 3, 4], reference=1),
+            lambda: bp.estimate_mean([1.0, 2, 3, 4], threshold=1),
             lambda: bp.compare_means([1.0, 2, 3, 4], [2.0, 4, 5, 5], paired=True),
-            lambda: bp.estimate_proportion(30, 100, reference=0.2),
-            lambda: bp.estimate_rate(14, 4, reference=2.0),
+            lambda: bp.estimate_proportion(30, 100, threshold=0.2),
+            lambda: bp.estimate_rate(14, 4, threshold=2.0),
             lambda: bp.compare_rates([31, 9], [4, 2]),
             lambda: bp.contingency([[20, 10], [8, 22]]),
             lambda: bp.contingency([[20, 10, 5], [8, 22, 9]]),
@@ -268,7 +268,7 @@ class TestCompareEstimates:
 class TestLessTravelledPaths:
     def test_rate_with_an_exposure_column_drops_missing_rows(self):
         frame = pd.DataFrame({"crashes": [3, 5, np.nan, 4], "years": [1.0, 2, 1, 1]})
-        res = bp.estimate_rate("crashes", exposure="years", reference=2.0, data=frame)
+        res = bp.estimate_rate("crashes", exposure="years", threshold=2.0, data=frame)
         assert "12 events over an exposure of 4" in res.quantity
 
     def test_compare_rates_exposure_forms(self):
@@ -327,5 +327,5 @@ class TestLessTravelledPaths:
 
         assert _prior_phrase(None) == "no prior"
         assert _prior_phrase(bp.priors.REFERENCE) == "a flat prior"
-        res = bp.estimate_mean([3.0, 4, 5, 6], log=True, reference=4, prior=(1.4, 0.1))
+        res = bp.estimate_mean([3.0, 4, 5, 6], log=True, threshold=4, prior=(1.4, 0.1))
         assert _prior_phrase(res.prior) == "a Normal(1.4, 0.1) prior on the log scale"
