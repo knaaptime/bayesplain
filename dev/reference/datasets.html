@@ -1524,12 +1524,12 @@ actual place.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>collisions       12,000 rows   Traffic collisions in Los Angeles and San Diego counties, 2019-2023, one row per collision.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>collisions       12,000 rows   Traffic collisions in Los Angeles and San Diego counties, 2019-2023, one row per collision.
 la_blockgroups    5,361 rows   The same ACS variables as la_tracts, for Los Angeles County block groups — a finer geography over identical ground.
 la_tracts         2,412 rows   American Community Survey estimates for Los Angeles County census tracts, 2021.
 parcels           7,869 rows   Residential parcels in Baltimore with assessed values, size, age, and construction type.
@@ -1539,12 +1539,12 @@ parcels           7,869 rows   Residential parcels in Baltimore with assessed va
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="s2">"collisions"</span><span class="p">))</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="s2">"collisions"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>collisions  (12,000 rows)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>collisions  (12,000 rows)
 
 Traffic collisions in Los Angeles and San Diego counties, 2019-2023, one row per collision.
 
@@ -1638,7 +1638,7 @@ Good for
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'San Diego is higher than Los Angeles with 100% probability; the best estimate of the gap is 3.4 percentage points, and the data are consistent with anything from 1.9 to 4.9 percentage points (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>San Diego is higher than Los Angeles with 100% probability; the best estimate of the gap is 3.4 percentage points, and the data are consistent with anything from 1.9 to 4.9 percentage points (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1726,12 +1726,12 @@ Good for
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>contingency: strength of association (Cramér's V) between rows and columns
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>contingency: strength of association (Cramér's V) between rows and columns
 ------------------------------------------------------------------------------
 estimate (median)   0.011
 95% credible (HDI)  0.000 to 0.022
@@ -1761,22 +1761,67 @@ aggregations — and a different answer.</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tracts</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_tracts</span><span class="p">()</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"median_income"</span><span class="p">,</span> <span class="s2">"median_rent"</span><span class="p">])</span>
 <span class="n">blocks</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_blockgroups</span><span class="p">()</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"median_income"</span><span class="p">,</span> <span class="s2">"median_rent"</span><span class="p">])</span>
 
-<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"tracts"</span><span class="p">,</span> <span class="n">tracts</span><span class="p">),</span> <span class="p">(</span><span class="s2">"block groups"</span><span class="p">,</span> <span class="n">blocks</span><span class="p">)]:</span>
-    <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span>
-        <span class="n">d</span><span class="o">.</span><span class="n">median_income</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">median_rent</span><span class="p">,</span>
-        <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"median income"</span><span class="p">,</span> <span class="s2">"median rent"</span><span class="p">],</span> <span class="n">aggregated</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">13</span><span class="si">}</span><span class="s2"> n=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="si">:</span><span class="s2">5</span><span class="si">}</span><span class="s2">  r=</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">point</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">  95% CI [</span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="n">bp</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="s2">"median_income"</span><span class="p">,</span> <span class="s2">"median_rent"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">d</span><span class="p">,</span> <span class="n">aggregated</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">geography</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"tracts"</span><span class="p">,</span> <span class="n">tracts</span><span class="p">),</span> <span class="p">(</span><span class="s2">"block groups"</span><span class="p">,</span> <span class="n">blocks</span><span class="p">)]</span>
+    <span class="p">]</span>
+<span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"geography"</span><span class="p">)[[</span><span class="s2">"n"</span><span class="p">,</span> <span class="s2">"point_median"</span><span class="p">,</span> <span class="s2">"interval_low"</span><span class="p">,</span> <span class="s2">"interval_high"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>tracts        n= 2412  r=0.781  95% CI [0.765, 0.796]
-block groups  n= 5361  r=0.695  95% CI [0.681, 0.709]
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>n</th>
+      <th>point_median</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+    </tr>
+    <tr>
+      <th>geography</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>tracts</th>
+      <td>2412</td>
+      <td>0.781</td>
+      <td>0.765</td>
+      <td>0.796</td>
+    </tr>
+    <tr>
+      <th>block groups</th>
+      <td>5361</td>
+      <td>0.695</td>
+      <td>0.681</td>
+      <td>0.709</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>The intervals do not overlap. This is not sampling noise that more data would
 settle — it is the modifiable areal unit problem, and it means the correlation
@@ -1791,14 +1836,13 @@ with the analysis rather than living only in the analyst’s memory.</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span>
     <span class="n">tracts</span><span class="o">.</span><span class="n">median_income</span><span class="p">,</span> <span class="n">tracts</span><span class="o">.</span><span class="n">median_rent</span><span class="p">,</span> <span class="n">aggregated</span><span class="o">=</span><span class="kc">True</span>
 <span class="p">)</span>
-<span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">notes</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">note</span><span class="p">)</span>
+<span class="n">res</span><span class="o">.</span><span class="n">notes</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>- A correlation is not a cause. Nothing in this analysis rules out a third variable driving both, or the arrow pointing the other way.
-- These rows are areas, not people. A correlation between area averages can differ from the correlation among individuals, sometimes in sign (Robinson 1950), and it will change if the boundaries are redrawn. Report the geography you used.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>('A correlation is not a cause. Nothing in this analysis rules out a third variable driving both, or the arrow pointing the other way.',
+ 'These rows are areas, not people. A correlation between area averages can differ from the correlation among individuals, sometimes in sign (Robinson 1950), and it will change if the boundaries are redrawn. Report the geography you used.')
 </code></pre></div>
 </div>
 </div>
@@ -1998,19 +2042,15 @@ about its true value than a large group’s is.</p>
 <p>Every dataset records where it came from:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">available</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">DATASETS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">source</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">DATASETS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">source</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">available</span><span class="p">()}</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>collisions: California SWITRS, via github.com/oturns/example_datasets; a random sample of collisions falling inside either county.
-
-la_blockgroups: ACS 5-year estimates, via github.com/oturns/example_datasets; pct_owner_occupied is owner-occupied over occupied units, from the unit counts.
-
-la_tracts: ACS 5-year estimates, via github.com/oturns/example_datasets; pct_owner_occupied is owner-occupied over occupied units, from the unit counts.
-
-parcels: Maryland PropertyView assessor records, via github.com/oturns/example_datasets; residential parcels only, with implausible sizes and values trimmed.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>{'collisions': 'California SWITRS, via github.com/oturns/example_datasets; a random sample of collisions falling inside either county.',
+ 'la_blockgroups': 'ACS 5-year estimates, via github.com/oturns/example_datasets; pct_owner_occupied is owner-occupied over occupied units, from the unit counts.',
+ 'la_tracts': 'ACS 5-year estimates, via github.com/oturns/example_datasets; pct_owner_occupied is owner-occupied over occupied units, from the unit counts.',
+ 'parcels': 'Maryland PropertyView assessor records, via github.com/oturns/example_datasets; residential parcels only, with implausible sizes and values trimmed.'}
 </code></pre></div>
 </div>
 </div>

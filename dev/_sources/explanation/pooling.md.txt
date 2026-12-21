@@ -17,6 +17,8 @@ group of six hundred does not. The ranking rewards that noise.
 
 ```{code-cell} ipython3
 import numpy as np
+import pandas as pd
+
 import bayesplain as bp
 
 true = {"North": 11.0, "South": 14.5, "East": 11.5, "West": 12.0, "Pilot": 12.5}
@@ -26,9 +28,14 @@ sites = {k: rng.normal(true[k], 4.0 if k == "Pilot" else 3.0, sizes[k]) for k in
 
 raw = bp.compare_groups(sites, unit="days")
 pooled = bp.compare_groups(sites, unit="days", pool=True)
-for k in sites:
-    print(f"{k:6}{sizes[k]:4}{true[k]:7.1f}"
-          f"{np.median(raw.group_draws[k]):9.2f}{np.median(pooled.group_draws[k]):9.2f}")
+pd.DataFrame(
+    {
+        "n": sizes,
+        "true average": true,
+        "unpooled": {k: np.median(raw.group_draws[k]) for k in sites},
+        "pooled": {k: np.median(pooled.group_draws[k]) for k in sites},
+    }
+).round(2)
 ```
 
 The columns are each site's size, its true average, its unpooled estimate, and

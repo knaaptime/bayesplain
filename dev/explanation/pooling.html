@@ -1502,6 +1502,8 @@ group of six hundred does not. The ranking rewards that noise.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
 <span class="n">true</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"North"</span><span class="p">:</span> <span class="mf">11.0</span><span class="p">,</span> <span class="s2">"South"</span><span class="p">:</span> <span class="mf">14.5</span><span class="p">,</span> <span class="s2">"East"</span><span class="p">:</span> <span class="mf">11.5</span><span class="p">,</span> <span class="s2">"West"</span><span class="p">:</span> <span class="mf">12.0</span><span class="p">,</span> <span class="s2">"Pilot"</span><span class="p">:</span> <span class="mf">12.5</span><span class="p">}</span>
@@ -1511,21 +1513,81 @@ group of six hundred does not. The ranking rewards that noise.</p>
 
 <span class="n">raw</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_groups</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"days"</span><span class="p">)</span>
 <span class="n">pooled</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_groups</span><span class="p">(</span><span class="n">sites</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"days"</span><span class="p">,</span> <span class="n">pool</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">sites</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">k</span><span class="si">:</span><span class="s2">6</span><span class="si">}{</span><span class="n">sizes</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">4</span><span class="si">}{</span><span class="n">true</span><span class="p">[</span><span class="n">k</span><span class="p">]</span><span class="si">:</span><span class="s2">7.1f</span><span class="si">}</span><span class="s2">"</span>
-          <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">group_draws</span><span class="p">[</span><span class="n">k</span><span class="p">])</span><span class="si">:</span><span class="s2">9.2f</span><span class="si">}{</span><span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">pooled</span><span class="o">.</span><span class="n">group_draws</span><span class="p">[</span><span class="n">k</span><span class="p">])</span><span class="si">:</span><span class="s2">9.2f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
+    <span class="p">{</span>
+        <span class="s2">"n"</span><span class="p">:</span> <span class="n">sizes</span><span class="p">,</span>
+        <span class="s2">"true average"</span><span class="p">:</span> <span class="n">true</span><span class="p">,</span>
+        <span class="s2">"unpooled"</span><span class="p">:</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">raw</span><span class="o">.</span><span class="n">group_draws</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">sites</span><span class="p">},</span>
+        <span class="s2">"pooled"</span><span class="p">:</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">median</span><span class="p">(</span><span class="n">pooled</span><span class="o">.</span><span class="n">group_draws</span><span class="p">[</span><span class="n">k</span><span class="p">])</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">sites</span><span class="p">},</span>
+    <span class="p">}</span>
+<span class="p">)</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>North   52   11.0    11.33    11.41
-South   47   14.5    14.41    14.24
-East    61   11.5    11.89    11.94
-West    44   12.0    12.18    12.22
-Pilot    6   12.5    15.16    13.63
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>n</th>
+      <th>true average</th>
+      <th>unpooled</th>
+      <th>pooled</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>North</th>
+      <td>52</td>
+      <td>11.0</td>
+      <td>11.33</td>
+      <td>11.41</td>
+    </tr>
+    <tr>
+      <th>South</th>
+      <td>47</td>
+      <td>14.5</td>
+      <td>14.41</td>
+      <td>14.24</td>
+    </tr>
+    <tr>
+      <th>East</th>
+      <td>61</td>
+      <td>11.5</td>
+      <td>11.89</td>
+      <td>11.94</td>
+    </tr>
+    <tr>
+      <th>West</th>
+      <td>44</td>
+      <td>12.0</td>
+      <td>12.18</td>
+      <td>12.22</td>
+    </tr>
+    <tr>
+      <th>Pilot</th>
+      <td>6</td>
+      <td>12.5</td>
+      <td>15.16</td>
+      <td>13.63</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>The columns are each site’s size, its true average, its unpooled estimate, and
 its pooled one. The pilot site, on six observations, looks highest before

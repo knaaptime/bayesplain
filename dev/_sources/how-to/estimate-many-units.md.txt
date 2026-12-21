@@ -24,7 +24,7 @@ import bayesplain as bp
 
 parcels = bp.datasets.load_parcels()
 res = bp.estimate_proportion("rowhouse", by="tract", pool=True, data=parcels)
-print(res.summary())
+res.summary()
 ```
 
 The headline is the share over all tracts together. The per-tract estimates

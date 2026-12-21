@@ -1554,7 +1554,7 @@
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'rowhouse=False is higher than rowhouse=True with 99.8% probability; the best estimate of the gap is −9,346.90 dollars, and the data are consistent with anything from −15,565.41 to −2,843.52 dollars (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>rowhouse=False is higher than rowhouse=True with 99.8% probability; the best estimate of the gap is −9,346.90 dollars, and the data are consistent with anything from −15,565.41 to −2,843.52 dollars (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1572,7 +1572,7 @@ scale and the answer comes back as a ratio of typical (geometric-mean) values:</
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'rowhouse=False is higher than rowhouse=True with 69% probability; the best estimate of the ratio is 0.99 times, and the data are consistent with anything from 0.95 to 1.03 times (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>rowhouse=False is higher than rowhouse=True with 69% probability; the best estimate of the ratio is 0.99 times, and the data are consistent with anything from 0.95 to 1.03 times (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1604,7 +1604,7 @@ scale and the answer comes back as a ratio of typical (geometric-mean) values:</
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'The best estimate of the average is 34.60 minutes, and the data are consistent with anything from 29.91 to 39.29 minutes (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The best estimate of the average is 34.60 minutes, and the data are consistent with anything from 29.91 to 39.29 minutes (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1612,12 +1612,12 @@ scale and the answer comes back as a ratio of typical (geometric-mean) values:</
 <h2 id="a-standardized-effect-size">A standardized effect size<a class="headerlink" href="#a-standardized-effect-size" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="s2">"assessed_value"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"rowhouse"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">parcels</span><span class="p">)</span><span class="o">.</span><span class="n">effect_size</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="s2">"assessed_value"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"rowhouse"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">parcels</span><span class="p">)</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
 
 effect                                        estimate        95% interval
 --------------------------------------------------------------------------

@@ -1530,13 +1530,32 @@ width of interval you need and a rough expectation.</p>
 points, end to end:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">))</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>&lt;PrecisionPlan: about 195 observations for a 95% interval of width 0.100 (10.0 percentage points), assuming the true rate is near 15%&gt;
-Call .summary() for the schedule.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DATA IS ENOUGH?
+
+  To get a 95% credible interval no wider than 0.100 (10.0 percentage
+  points), assuming the true rate is near 15%, you need about 195
+  observations.
+
+           n    interval width
+--------------------------------
+          24            0.2925
+          48            0.1992
+          97            0.1436
+         195           0.09982  &lt;- target
+         390           0.07061  &lt;- target
+
+  This is the question a power calculation is usually reaching for, asked
+  in a way that survives contact with a decision. Power asks how often you
+  would detect an effect of a size you had to guess at; this asks how
+  precisely you will know the answer, which is what determines whether you
+  can act on it. Notice the shape of the table: quadrupling the sample
+  halves the width, so there is always a point past which more data stops
+  being worth its cost.
 </code></pre></div>
 </div>
 </div>
@@ -1546,13 +1565,37 @@ Call .summary() for the schedule.
 twelve:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">))</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>&lt;PrecisionPlan: about 141 observations for a 95% interval of width 4 minutes, assuming a standard deviation of 12 minutes&gt;
-Call .summary() for the schedule.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DATA IS ENOUGH?
+
+  To get a 95% credible interval on an average no wider than 4 minutes,
+  assuming a standard deviation of 12 minutes, you need about 141
+  observations.
+
+           n    interval width
+--------------------------------
+          17             12.34
+          35             8.244
+          70             5.723
+         141             3.996  &lt;- target
+         282             2.813  &lt;- target
+
+  This is the question a power calculation is usually reaching for, asked
+  in a way that survives contact with a decision. Power asks how often you
+  would detect an effect of a size you had to guess at; this asks how
+  precisely you will know the answer, which is what determines whether you
+  can act on it. Notice the shape of the table: quadrupling the sample
+  halves the width, so there is always a point past which more data stops
+  being worth its cost.
+
+  The answer is only as good as the standard deviation you assumed, and it
+  scales with its square: plan with twice the spread and you need four
+  times the data. Take it from a pilot or an earlier study, and when in
+  doubt plan with a pessimistic value.
 </code></pre></div>
 </div>
 </div>
@@ -1560,13 +1603,37 @@ Call .summary() for the schedule.
 <h2 id="a-difference-between-two-groups">A difference between two groups<a class="headerlink" href="#a-difference-between-two-groups" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">))</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_mean</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">sd</span><span class="o">=</span><span class="mi">12</span><span class="p">,</span> <span class="n">groups</span><span class="o">=</span><span class="mi">2</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>&lt;PrecisionPlan: about 278 observations per group for a 95% interval of width 4 minutes, assuming a standard deviation of 12 minutes&gt;
-Call .summary() for the schedule.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DATA IS ENOUGH?
+
+  To get a 95% credible interval on the difference between two groups'
+  averages no wider than 4 minutes, assuming a standard deviation of 12
+  minutes, you need about 278 observations in each group.
+
+ n per group    interval width
+--------------------------------
+          34             11.62
+          69              8.08
+         139             5.667
+         278             3.999  &lt;- target
+         556             2.824  &lt;- target
+
+  This is the question a power calculation is usually reaching for, asked
+  in a way that survives contact with a decision. Power asks how often you
+  would detect an effect of a size you had to guess at; this asks how
+  precisely you will know the answer, which is what determines whether you
+  can act on it. Notice the shape of the table: quadrupling the sample
+  halves the width, so there is always a point past which more data stops
+  being worth its cost.
+
+  The answer is only as good as the standard deviation you assumed, and it
+  scales with its square: plan with twice the spread and you need four
+  times the data. Take it from a pilot or an earlier study, and when in
+  doubt plan with a pessimistic value.
 </code></pre></div>
 </div>
 </div>
@@ -1577,16 +1644,18 @@ Call .summary() for the schedule.
 rate you expect. One centered elsewhere raises it:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">prior</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"uninformed"</span><span class="p">,</span> <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">from_previous_study</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="s2">"skeptical"</span><span class="p">):</span>
-    <span class="n">plan</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">plan</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">label</span><span class="si">:</span><span class="s2">&lt;45</span><span class="si">}{</span><span class="n">plan</span><span class="o">.</span><span class="n">required_n</span><span class="si">:</span><span class="s2">&gt;6</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">plans</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">prior</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"uninformed"</span><span class="p">,</span> <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">from_previous_study</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="s2">"skeptical"</span><span class="p">)</span>
+<span class="p">]</span>
+<span class="p">{</span><span class="n">plan</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">label</span><span class="p">:</span> <span class="n">plan</span><span class="o">.</span><span class="n">required_n</span> <span class="k">for</span> <span class="n">plan</span> <span class="ow">in</span> <span class="n">plans</span><span class="p">}</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>uninformed — Beta(1, 1)                         195
-prior study — Beta(16, 86)                       95
-skeptical — Beta(10, 10)                        207
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>{'uninformed — Beta(1, 1)': 195,
+ 'prior study — Beta(16, 86)': 95,
+ 'skeptical — Beta(10, 10)': 207}
 </code></pre></div>
 </div>
 </div>

@@ -1512,12 +1512,12 @@ away what the pairing knows. Pass both measurements with <code class="docutils l
 <span class="n">panel</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span><span class="s2">"owner_2020"</span><span class="p">:</span> <span class="n">owner_2020</span><span class="p">,</span> <span class="s2">"owner_2024"</span><span class="p">:</span> <span class="n">owner_2024</span><span class="p">})</span>
 
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">(</span><span class="s2">"owner_2020"</span><span class="p">,</span> <span class="s2">"owner_2024"</span><span class="p">,</span> <span class="n">paired</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">panel</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_proportions: difference in rate within cases (owner_2024 − owner_2020)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_proportions: difference in rate within cases (owner_2024 − owner_2020)
 ------------------------------------------------------------------------------
 estimate (median)              8.1 percentage points
 95% credible (HDI)             4.7 to 11.8 percentage points
@@ -1549,14 +1549,15 @@ because each household’s tendency to own in both years counts as noise:</p>
     <span class="p">}</span>
 <span class="p">)</span>
 <span class="n">unpaired</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">(</span><span class="s2">"owner"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"year"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">both</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"paired:   </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"unpaired: </span><span class="si">{</span><span class="n">unpaired</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">unpaired</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">0</span><span class="p">]</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="p">{</span>
+    <span class="s2">"paired"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span>
+    <span class="s2">"unpaired"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">unpaired</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">1</span><span class="p">]</span> <span class="o">-</span> <span class="n">unpaired</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span> <span class="mi">3</span><span class="p">),</span>
+<span class="p">}</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>paired:   0.072
-unpaired: 0.128
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>{'paired': 0.072, 'unpaired': 0.128}
 </code></pre></div>
 </div>
 </div>
@@ -1567,12 +1568,12 @@ the cases that changed. Its prior is <code class="docutils literal notranslate">
 ratio of changes from no to yes to changes from yes to no:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>BF10 = 5.24e+03  (extreme evidence for a change in the rate)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>BF10 = 5.24e+03  (extreme evidence for a change in the rate)
 BF01 = 0.000191
 Compares 'the rate changed' against 'it did not', using only the 55 cases whose answer changed, with a Normal(0, 1) prior on the log odds ratio: for paired data, the ratio of changes from no to yes to changes from yes to no. Set bf_prior= to see how much that matters.
 </code></pre></div>

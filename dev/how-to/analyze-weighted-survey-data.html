@@ -1546,12 +1546,12 @@ population, make up half the sample, so each carries a smaller weight:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_proportion</span><span class="p">(</span><span class="s2">"burdened"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"weight"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">survey</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>estimate_proportion: weighted rate of burdened (600 cases)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>estimate_proportion: weighted rate of burdened (600 cases)
 ------------------------------------------------------------------------------
 estimate (median)              30.4%
 95% credible (HDI)             26.6 to 34.3%
@@ -1592,12 +1592,12 @@ weights out would report the sample’s share, pulled toward renters:</p>
 <p>Comparisons take <code class="docutils literal notranslate"><span class="pre">by=</span></code> as usual; each group gets its own effective size.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="s2">"commute"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"renter"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"weight"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">survey</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="s2">"commute"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"renter"</span><span class="p">,</span> <span class="n">weights</span><span class="o">=</span><span class="s2">"weight"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">survey</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_means: difference in average (renter=True − renter=False)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_means: difference in average (renter=True − renter=False)
 ------------------------------------------------------------------------------
 estimate (median)       −6.34
 95% credible (HDI)      −7.85 to −4.84

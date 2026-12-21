@@ -1513,12 +1513,12 @@ instead.</p>
     <span class="p">}</span>
 <span class="p">)</span>
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="s2">"commute"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"district"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">survey</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_means: difference in average (B − A)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_means: difference in average (B − A)
 ------------------------------------------------------------------------------
 estimate (median)       12.34
 95% credible (HDI)      −0.58 to 25.82
@@ -1556,17 +1556,35 @@ a commute and one a district. The same counts are in <code class="docutils liter
 </div>
 <h2 id="refuse-to-drop-anything">Refuse to drop anything<a class="headerlink" href="#refuse-to-drop-anything" title="Link to this heading">¶</a></h2>
 <p>When a missing value means the data are not ready, say so:</p>
-<div class="cell docutils container">
+<div class="cell tag_raises-exception docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">try</span><span class="p">:</span>
-    <span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="s2">"commute"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"district"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">survey</span><span class="p">,</span> <span class="n">nan_policy</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">)</span>
-<span class="k">except</span> <span class="ne">ValueError</span> <span class="k">as</span> <span class="n">err</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">err</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="s2">"commute"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"district"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">survey</span><span class="p">,</span> <span class="n">nan_policy</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>3 missing values found, and nan_policy='raise'. Drop or fill them first, or pass nan_policy='omit' to drop them and have the result say how many.
+<div class="output traceback highlight-ipythontb notranslate"><div class="highlight"><pre><span></span><code><span class="gt">---------------------------------------------------------------------------</span>
+<span class="ne">ValueError</span><span class="g g-Whitespace">                                </span>Traceback (most recent call last)
+<span class="n">Cell</span> <span class="n">In</span><span class="p">[</span><span class="mi">3</span><span class="p">],</span> <span class="n">line</span> <span class="mi">1</span>
+<span class="ne">----&gt; </span><span class="mi">1</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="s2">"commute"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"district"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">survey</span><span class="p">,</span> <span class="n">nan_policy</span><span class="o">=</span><span class="s2">"raise"</span><span class="p">)</span>
+
+<span class="nn">File ~/micromamba/envs/bayesplain-docs/lib/python3.12/site-packages/bayesplain/_means.py:716,</span> in <span class="ni">compare_means</span><span class="nt">(x, y, prior, labels, equal_var, paired, log, unit, bf_prior, weights, nan_policy, n_draws, seed, by, data)</span>
+<span class="g g-Whitespace">    </span><span class="mi">714</span>     <span class="n">dropped</span> <span class="o">=</span> <span class="nb">int</span><span class="p">((</span><span class="o">~</span><span class="n">keep_a</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">+</span> <span class="p">(</span><span class="o">~</span><span class="n">keep_b</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())</span>
+<span class="g g-Whitespace">    </span><span class="mi">715</span> <span class="n">dropped</span> <span class="o">+=</span> <span class="n">unlabeled</span>
+<span class="ne">--&gt; </span><span class="mi">716</span> <span class="n">enforce_nan_policy</span><span class="p">(</span><span class="n">nan_policy</span><span class="p">,</span> <span class="n">dropped</span><span class="p">)</span>
+<span class="g g-Whitespace">    </span><span class="mi">717</span> <span class="k">if</span> <span class="n">log</span><span class="p">:</span>
+<span class="g g-Whitespace">    </span><span class="mi">718</span>     <span class="n">a</span><span class="p">,</span> <span class="n">b</span> <span class="o">=</span> <span class="n">_positive</span><span class="p">(</span><span class="n">a</span><span class="p">,</span> <span class="s2">"x"</span><span class="p">),</span> <span class="n">_positive</span><span class="p">(</span><span class="n">b</span><span class="p">,</span> <span class="s2">"y"</span><span class="p">)</span>
+
+<span class="nn">File ~/micromamba/envs/bayesplain-docs/lib/python3.12/site-packages/bayesplain/_frame.py:66,</span> in <span class="ni">enforce_nan_policy</span><span class="nt">(nan_policy, dropped, what)</span>
+<span class="g g-Whitespace">     </span><span class="mi">64</span> <span class="n">noun</span> <span class="o">=</span> <span class="n">what</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="n">dropped</span> <span class="o">==</span> <span class="mi">1</span> <span class="ow">and</span> <span class="n">what</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"s"</span><span class="p">)</span> <span class="k">else</span> <span class="n">what</span>
+<span class="g g-Whitespace">     </span><span class="mi">65</span> <span class="n">them</span> <span class="o">=</span> <span class="s2">"it"</span> <span class="k">if</span> <span class="n">dropped</span> <span class="o">==</span> <span class="mi">1</span> <span class="k">else</span> <span class="s2">"them"</span>
+<span class="ne">---&gt; </span><span class="mi">66</span> <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+<span class="g g-Whitespace">     </span><span class="mi">67</span>     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">dropped</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">noun</span><span class="si">}</span><span class="s2"> found, and nan_policy='raise'. Drop or fill "</span>
+<span class="g g-Whitespace">     </span><span class="mi">68</span>     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">them</span><span class="si">}</span><span class="s2"> first, or pass nan_policy='omit' to drop </span><span class="si">{</span><span class="n">them</span><span class="si">}</span><span class="s2"> and have "</span>
+<span class="g g-Whitespace">     </span><span class="mi">69</span>     <span class="s2">"the result say how many."</span>
+<span class="g g-Whitespace">     </span><span class="mi">70</span> <span class="p">)</span>
+
+<span class="ne">ValueError</span>: 3 missing values found, and nan_policy='raise'. Drop or fill them first, or pass nan_policy='omit' to drop them and have the result say how many.
 </code></pre></div>
 </div>
 </div>

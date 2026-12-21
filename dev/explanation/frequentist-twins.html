@@ -1591,14 +1591,13 @@ about the same data, and where the posterior says more.</p>
 <span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
 
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_mean</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"credible interval :"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"eti"</span><span class="p">),</span> <span class="mi">6</span><span class="p">))</span>
-<span class="nb">print</span><span class="p">(</span><span class="s2">"confidence interval:"</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">interval</span><span class="p">,</span> <span class="mi">6</span><span class="p">))</span>
+<span class="p">{</span><span class="s2">"credible"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"eti"</span><span class="p">),</span> <span class="mi">6</span><span class="p">),</span> <span class="s2">"confidence"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">interval</span><span class="p">,</span> <span class="mi">6</span><span class="p">)}</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>credible interval : [46.215373 52.333964]
-confidence interval: [46.215373 52.333964]
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>{'credible': array([46.215373, 52.333964]),
+ 'confidence': array([46.215373, 52.333964])}
 </code></pre></div>
 </div>
 </div>
@@ -1609,12 +1608,12 @@ built from. The arithmetic is the same. What differs is the sentence you are
 allowed to say afterwards.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">translate</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">translate</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>THE QUANTITY: average (from 40 observations)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>THE QUANTITY: average (from 40 observations)
 
 What the posterior says
   Given this data and the stated prior, there is a 95% probability the
@@ -1649,12 +1648,12 @@ How they line up
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">(</span>
     <span class="p">[</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"District A"</span><span class="p">,</span> <span class="s2">"District B"</span><span class="p">]</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">explain</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">explain</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
  difference in rate (District B − District A)
 ==========================================================================
 
@@ -1709,20 +1708,36 @@ the second is an input to a decision.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">twin</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">frequentist</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">twin</span><span class="o">.</span><span class="n">claims</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">twin</span><span class="o">.</span><span class="n">disclaims</span><span class="p">())</span>
-<span class="nb">print</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">twin</span><span class="o">.</span><span class="n">interval_claims</span><span class="p">())</span>
+<span class="n">twin</span><span class="o">.</span><span class="n">claims</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>If the two rates were identical, data at least this extreme would turn up 11.0% of the time.
-
-It is not the probability that the null is true, not the probability this finding is wrong, and it says nothing about how large the effect is. p = 0.110 is a statement about data given a hypothesis, not about a hypothesis given data.
-
-Across many repetitions of this study, 95% of intervals built this way would contain the true value. It does not say there is a 95% chance the true value lies in the range -0.01247 to 0.1284 — that sentence is only available for a credible interval.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>If the two rates were identical, data at least this extreme would turn up 11.0% of the time.
+</code></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">twin</span><span class="o">.</span><span class="n">disclaims</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>It is not the probability that the null is true, not the probability this finding is wrong, and it says nothing about how large the effect is. p = 0.110 is a statement about data given a hypothesis, not about a hypothesis given data.
+</code></pre></div>
+</div>
+</div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">twin</span><span class="o">.</span><span class="n">interval_claims</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Across many repetitions of this study, 95% of intervals built this way would contain the true value. It does not say there is a 95% chance the true value lies in the range -0.01247 to 0.1284 — that sentence is only available for a credible interval.
 </code></pre></div>
 </div>
 </div>
@@ -1776,15 +1791,33 @@ full distribution.</p>
 <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">parcels</span><span class="o">.</span><span class="n">construction</span><span class="p">,</span> <span class="n">parcels</span><span class="o">.</span><span class="n">condition</span><span class="p">)</span>
 
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
-<span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">()</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cramér's V: </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">point</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, 95% credible interval </span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"chi-square point estimate of V: </span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">estimate</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2"> (no interval available)"</span><span class="p">)</span>
+<span class="n">res</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Cramér's V: 0.069, 95% credible interval 0.056 to 0.084
-chi-square point estimate of V: 0.073 (no interval available)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
+
+effect                                        estimate        95% interval
+--------------------------------------------------------------------------
+Cramér's V                                      0.0693    0.0556 to 0.0838
+
+Note: Medians and highest-density intervals of the posterior, from the
+      same model as the headline.
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The chi-square test’s own estimate of <em>V</em> is a single number with nothing
+attached:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">estimate</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>0.07285728363752478
 </code></pre></div>
 </div>
 </div>
@@ -1795,13 +1828,12 @@ simply widens, which is the honest response to thin data.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">sparse</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">18</span><span class="p">]])</span>
-<span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">sparse</span><span class="o">.</span><span class="n">notes</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">note</span><span class="p">)</span>
+<span class="n">sparse</span><span class="o">.</span><span class="n">notes</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>- 2 of 4 cells have expected counts below 5, where the chi-square approximation is unreliable. The posterior is unaffected — it just gets wider, which is the honest response to thin data.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>('2 of 4 cells have expected counts below 5, where the chi-square approximation is unreliable. The posterior is unaffected — it just gets wider, which is the honest response to thin data.',)
 </code></pre></div>
 </div>
 </div>

@@ -1549,12 +1549,12 @@
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="s2">"severity"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"road_surface"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>contingency: strength of association (Cramér's V) between rows and columns
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>contingency: strength of association (Cramér's V) between rows and columns
 ------------------------------------------------------------------------------
 estimate (median)   0.011
 95% credible (HDI)  0.000 to 0.022
@@ -1590,7 +1590,7 @@ none to 1. Its interval is what a chi-square test cannot give you.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'The best estimate of the log odds ratio is −0.35, and the data are consistent with anything from −0.48 to −0.23 (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The best estimate of the log odds ratio is −0.35, and the data are consistent with anything from −0.48 to −0.23 (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1599,12 +1599,12 @@ none to 1. Its interval is what a chi-square test cannot give you.</p>
 effect sizes include the odds ratio itself:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">effect_size</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
 
 effect                                        estimate        95% interval
 --------------------------------------------------------------------------
@@ -1642,15 +1642,17 @@ the Bayes factor changes. Its prior is <code class="docutils literal notranslate
 that defaults to 1 and reaches nothing but the Bayes factor.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">scheme</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"poisson"</span><span class="p">,</span> <span class="s2">"joint_multinomial"</span><span class="p">,</span> <span class="s2">"independent_multinomial"</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">scheme</span><span class="p">,</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="n">scheme</span><span class="p">)</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">bf10</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="p">{</span>
+    <span class="n">scheme</span><span class="p">:</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="n">scheme</span><span class="p">)</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">bf10</span>
+    <span class="k">for</span> <span class="n">scheme</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"poisson"</span><span class="p">,</span> <span class="s2">"joint_multinomial"</span><span class="p">,</span> <span class="s2">"independent_multinomial"</span><span class="p">)</span>
+<span class="p">}</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>poisson 688658.9690831461
-joint_multinomial 516537.25723320065
-independent_multinomial 593087.7096758194
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>{'poisson': 688658.9690831461,
+ 'joint_multinomial': 516537.25723320065,
+ 'independent_multinomial': 593087.7096758194}
 </code></pre></div>
 </div>
 </div>
@@ -1663,12 +1665,12 @@ use <code class="docutils literal notranslate"><span class="pre">categories()</s
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">categories</span><span class="p">(</span><span class="s2">"road_surface"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">,</span> <span class="n">expected</span><span class="o">=</span><span class="p">{</span>
     <span class="s2">"dry"</span><span class="p">:</span> <span class="mf">0.88</span><span class="p">,</span> <span class="s2">"wet"</span><span class="p">:</span> <span class="mf">0.10</span><span class="p">,</span> <span class="s2">"slippery"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"snowy or icy"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">,</span>
 <span class="p">})</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">shares</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">shares</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH CATEGORY AGAINST ITS EXPECTED SHARE
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH CATEGORY AGAINST ITS EXPECTED SHARE
 
 category            count  expected  estimate      95% interval  P(above)
 --------------------------------------------------------------------------

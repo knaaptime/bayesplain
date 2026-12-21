@@ -1592,12 +1592,12 @@ style once in its first cell and students see the full reading every time.</p>
 
 <span class="n">bp</span><span class="o">.</span><span class="n">set_style</span><span class="p">(</span><span class="s2">"teaching"</span><span class="p">)</span>
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">([</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"District A"</span><span class="p">,</span> <span class="s2">"District B"</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
  difference in rate (District B − District A)
 ==========================================================================
 
@@ -1690,13 +1690,33 @@ exposes a step the analysis functions do silently, so a class can watch it
 once before trusting the one-liner.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">natural_frequencies</span><span class="p">(</span><span class="n">base_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">sensitivity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">specificity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">))</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">natural_frequencies</span><span class="p">(</span><span class="n">base_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">sensitivity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">specificity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>&lt;NaturalFrequencies: 45 of 140 flagged cases have the condition (32%); base rate 5%&gt;
-Call .summary() to see the grid.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>IMAGINE 1,000 CASES
+
+Nothing below is a probability. Every number is a count of cases.
+Rows: does it have the condition?
+
+                flagged   not flagged         total
+  yes                45             5            50
+  no                 95           855           950
+  -------------------------------------------------
+  total             140           860         1,000
+
+  Of the 140 cases the tool flagged, 45 actually have the condition. So a
+  flagged case has the condition 45 times out of 140 — about 32%.
+
+  Before the tool looked at anything, 50 of 1,000 cases had the condition:
+  about 5%. Being flagged moves that to 32%.
+
+  Read that again: even after the tool fires, it is still more likely than
+  not that the case is fine. A detector can be accurate and still be wrong
+  most of the time it fires, and the reason is the base rate — there are
+  simply far more cases without the condition for it to make mistakes on.
+  Anyone acting on the flag alone is acting on a coin flip or worse.
 </code></pre></div>
 </div>
 </div>

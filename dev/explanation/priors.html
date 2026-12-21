@@ -1563,12 +1563,12 @@ anyone who wants them.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>uninformed   Beta(1, 1)  every rate between 0% and 100% starts out equally plausible
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>uninformed   Beta(1, 1)  every rate between 0% and 100% starts out equally plausible
 jeffreys     Beta(0.5, 0.5)  the conventional reference choice; slightly favors rates near 0 and 1, and is invariant to how the question is parameterized
 gentle       Beta(2, 2)  mild pull toward the middle, worth about 2 observations either way; rules out nothing but keeps tiny samples from implying certainty
 skeptical    Beta(10, 10)  assumes the rate is probably near 50% and takes real data to move; worth about 20 observations
@@ -1769,12 +1769,12 @@ rather than argument.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">([</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">])</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
 quantity: difference in rate (B − A)
 interval in percentage points
 
@@ -2033,12 +2033,12 @@ and leaves the Bayes factor alone:</p>
 question “how much did the assumption matter” has an answer for averages too:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">flat</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">flat</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
 quantity: difference in average (group 2 − group 1)
 
 prior                         95% interval            P(dir)        BF10

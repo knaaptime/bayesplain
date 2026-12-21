@@ -1559,12 +1559,12 @@ error. <code class="docutils literal notranslate"><span class="pre">compare_esti
     <span class="s2">"median_income"</span><span class="p">,</span> <span class="n">moe</span><span class="o">=</span><span class="s2">"median_income_moe"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="s2">"tract"</span><span class="p">,</span>
     <span class="n">data</span><span class="o">=</span><span class="n">acs</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"dollars"</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">two</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="n">two</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_estimates: difference (Tract 2 − Tract 1)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_estimates: difference (Tract 2 − Tract 1)
 ------------------------------------------------------------------------------
 estimate (median)               13,650 dollars
 95% credible (HDI)              −1,149 to 28,449 dollars
@@ -1593,12 +1593,12 @@ for comparing two ACS estimates.</p>
     <span class="s2">"median_income"</span><span class="p">,</span> <span class="n">moe</span><span class="o">=</span><span class="s2">"median_income_moe"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="s2">"tract"</span><span class="p">,</span>
     <span class="n">data</span><span class="o">=</span><span class="n">acs</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"dollars"</span><span class="p">,</span> <span class="n">pool</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">many</span><span class="o">.</span><span class="n">groups</span><span class="p">())</span>
+<span class="n">many</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH GROUP (partially pooled)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH GROUP (partially pooled)
 
 group                         estimate              95% interval  weight
 ------------------------------------------------------------------------
@@ -1635,12 +1635,12 @@ publishes 95% margins, say so:</p>
 <h2 id="ratios-and-percent-change">Ratios and percent change<a class="headerlink" href="#ratios-and-percent-change" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">two</span><span class="o">.</span><span class="n">effect_size</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">two</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
 
 effect                                        estimate        95% interval
 --------------------------------------------------------------------------

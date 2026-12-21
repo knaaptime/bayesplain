@@ -18,7 +18,7 @@ anyone who wants them.
 ```{code-cell} ipython3
 import bayesplain as bp
 
-print(bp.priors.describe())
+bp.priors.describe()
 ```
 
 The names describe *what the assumption says*, not what family it belongs to.
@@ -105,7 +105,7 @@ rather than argument.
 
 ```{code-cell} ipython3
 res = bp.compare_proportions([34, 51], [220, 240], labels=["A", "B"])
-print(res.sensitivity())
+res.sensitivity()
 ```
 
 The interval barely moves, so this conclusion is driven by the data. The Bayes
@@ -194,5 +194,5 @@ pd.DataFrame({
 question "how much did the assumption matter" has an answer for averages too:
 
 ```{code-cell} ipython3
-print(flat.sensitivity())
+flat.sensitivity()
 ```

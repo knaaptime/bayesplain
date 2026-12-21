@@ -1679,12 +1679,12 @@ counties:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">(</span><span class="s2">"alcohol_involved"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"county"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_proportions: difference in rate (San Diego − Los Angeles)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>compare_proportions: difference in rate (San Diego − Los Angeles)
 ------------------------------------------------------------------------------
 estimate (median)      3.4 percentage points
 95% credible (HDI)     1.9 to 4.9 percentage points
@@ -1708,12 +1708,12 @@ prior and say how precisely the numbers were computed.</p>
 <p>To see each of those numbers read in a sentence, ask for the explanation:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">explain</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">explain</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
  difference in rate (San Diego − Los Angeles)
 ==========================================================================
 
@@ -1778,12 +1778,12 @@ about 97%.</p>
 one point either way, and let the interval decide:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">decide</span><span class="p">(</span><span class="n">rope</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">)))</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">decide</span><span class="p">(</span><span class="n">rope</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">))</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>PRACTICALLY DIFFERENT — the whole 95% credible interval sits outside the
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>PRACTICALLY DIFFERENT — the whole 95% credible interval sits outside the
                         range you called too small to act on (−1.0 to 1.0
                         percentage points), so the difference is both real
                         and big enough to matter
@@ -1796,12 +1796,12 @@ one point either way, and let the interval decide:</p>
 them:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
 quantity: difference in rate (San Diego − Los Angeles)
 interval in percentage points
 
@@ -1836,7 +1836,7 @@ prior.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'San Diego is higher than Los Angeles with 100% probability; the best estimate of the gap is 3.4 percentage points, and the data are consistent with anything from 1.9 to 4.9 percentage points (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>San Diego is higher than Los Angeles with 100% probability; the best estimate of the gap is 3.4 percentage points, and the data are consistent with anything from 1.9 to 4.9 percentage points (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1845,13 +1845,13 @@ prior.</p>
 results together:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">report</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">report</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.5.dev21+gf44504d47 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
+0.3.5.dev23+g7236d6d22 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
 rate. The analysis used 12,000 observations. Summaries are computed from
 100,000 independent posterior draws. The posterior median was 3.4

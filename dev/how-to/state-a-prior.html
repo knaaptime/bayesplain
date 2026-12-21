@@ -1567,12 +1567,12 @@ estimated; <a class="reference internal" href="../explanation/priors.html"><span
 <h2 id="a-named-preset">A named preset<a class="headerlink" href="#a-named-preset" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>uninformed   Beta(1, 1)  every rate between 0% and 100% starts out equally plausible
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>uninformed   Beta(1, 1)  every rate between 0% and 100% starts out equally plausible
 jeffreys     Beta(0.5, 0.5)  the conventional reference choice; slightly favors rates near 0 and 1, and is invariant to how the question is parameterized
 gentle       Beta(2, 2)  mild pull toward the middle, worth about 2 observations either way; rules out nothing but keeps tiny samples from implying certainty
 skeptical    Beta(10, 10)  assumes the rate is probably near 50% and takes real data to move; worth about 20 observations
@@ -1616,7 +1616,7 @@ skeptical    Beta(10, 10)  assumes the rate is probably near 50% and takes real 
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'The best estimate of the rate is 15.5%, and the data are consistent with anything from 11.6 to 19.7% (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The best estimate of the rate is 15.5%, and the data are consistent with anything from 11.6 to 19.7% (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1630,7 +1630,7 @@ skeptical    Beta(10, 10)  assumes the rate is probably near 50% and takes real 
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'The best estimate of the rate is 4.91, and the data are consistent with anything from 3.53 to 6.42 (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The best estimate of the rate is 4.91, and the data are consistent with anything from 3.53 to 6.42 (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1648,7 +1648,7 @@ average commute near 30 minutes, give or take 3:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'The best estimate of the average is 33.02 minutes, and the data are consistent with anything from 29.20 to 36.55 minutes (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The best estimate of the average is 33.02 minutes, and the data are consistent with anything from 29.20 to 36.55 minutes (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1664,7 +1664,7 @@ would have found surprising:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'group 1 is higher than group 2 with 78% probability; the best estimate of the gap is −1.74 minutes, and the data are consistent with anything from −6.26 to 2.77 minutes (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>group 1 is higher than group 2 with 78% probability; the best estimate of the gap is −1.74 minutes, and the data are consistent with anything from −6.26 to 2.77 minutes (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1691,12 +1691,12 @@ Compares 'the two averages differ' against 'they are identical', with a Cauchy p
 <h2 id="check-how-much-it-mattered">Check how much it mattered<a class="headerlink" href="#check-how-much-it-mattered" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">after</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">)</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">after</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"minutes"</span><span class="p">)</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>HOW MUCH DOES THE PRIOR MATTER?
 quantity: difference in average (group 2 − group 1)
 interval in minutes
 

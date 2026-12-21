@@ -28,7 +28,7 @@ owner_2024 = np.where(owner_2020, rng.random(400) < 0.85, rng.random(400) < 0.12
 panel = pd.DataFrame({"owner_2020": owner_2020, "owner_2024": owner_2024})
 
 res = bp.compare_proportions("owner_2020", "owner_2024", paired=True, data=panel)
-print(res.summary())
+res.summary()
 ```
 
 The estimate is the change in the share, second minus first, within the same
@@ -49,8 +49,10 @@ both = pd.DataFrame(
     }
 )
 unpaired = bp.compare_proportions("owner", by="year", data=both)
-print(f"paired:   {res.interval()[1] - res.interval()[0]:.3f}")
-print(f"unpaired: {unpaired.interval()[1] - unpaired.interval()[0]:.3f}")
+{
+    "paired": round(res.interval()[1] - res.interval()[0], 3),
+    "unpaired": round(unpaired.interval()[1] - unpaired.interval()[0], 3),
+}
 ```
 
 ## The Bayes factor
@@ -60,5 +62,5 @@ the cases that changed. Its prior is `bf_prior=`, a Normal on the log of the
 ratio of changes from no to yes to changes from yes to no:
 
 ```{code-cell} ipython3
-print(res.bayes_factor())
+res.bayes_factor()
 ```

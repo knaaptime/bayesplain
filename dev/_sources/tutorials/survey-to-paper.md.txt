@@ -48,7 +48,7 @@ survey.head()
 
 ```{code-cell} ipython3
 city = bp.estimate_proportion("burdened", weights="weight", data=survey)
-print(city.summary())
+city.summary()
 ```
 
 The `n` line shows the 1,200 households and what they are worth once
@@ -58,14 +58,14 @@ weighted. The test beside the posterior uses the same effective size.
 
 ```{code-cell} ipython3
 districts = bp.compare_proportions("burdened", by="district", weights="weight", data=survey)
-print(districts.groups())
+districts.groups()
 ```
 
 ## Two groups compared
 
 ```{code-cell} ipython3
 commute = bp.compare_means("commute", by="renter", weights="weight", data=survey)
-print(commute.summary())
+commute.summary()
 ```
 
 ## A table of results
@@ -81,11 +81,11 @@ table[["quantity", "point_median", "interval_low", "interval_high", "n", "n_effe
 ## The methods paragraph and the bibliography
 
 ```{code-cell} ipython3
-print(city.report())
+city.report()
 ```
 
 ```{code-cell} ipython3
-print(commute.cite())
+commute.cite()
 ```
 
 You have estimated a weighted share, broken it out by district, compared two

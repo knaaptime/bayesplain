@@ -22,7 +22,7 @@ parcels = bp.datasets.load_parcels()
 res = bp.compare_groups(
     "assessed_value", by="construction", data=parcels, unit="dollars", pool=True
 )
-print(res.groups())
+res.groups()
 ```
 
 Use `pool=True` whenever you will rank the groups or pick out pairs from a
@@ -37,13 +37,13 @@ The same, for a yes/no outcome:
 ```{code-cell} ipython3
 crashes = bp.datasets.load_collisions()
 shares = bp.compare_proportions("pedestrian", by="severity", data=crashes, pool=True)
-print(shares.groups())
+shares.groups()
 ```
 
 ## Only the pairs that matter
 
 ```{code-cell} ipython3
-print(res.pairwise(only=[("Siding", "Brick"), ("Frame", "Brick")]))
+res.pairwise(only=[("Siding", "Brick"), ("Frame", "Brick")])
 ```
 
 ## Which differences are big enough to act on

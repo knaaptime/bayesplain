@@ -32,7 +32,7 @@ hundred and forty stucco ones.
 res = bp.compare_groups(
     "assessed_value", by="construction", data=parcels, unit="dollars", pool=True
 )
-print(res.groups())
+res.groups()
 ```
 
 `pool=True` lets the groups inform one another. Small groups are pulled
@@ -51,7 +51,7 @@ The memo needs two comparisons: the top two kinds against each other, and
 siding against brick.
 
 ```{code-cell} ipython3
-print(res.pairwise(only=[("Stucco", "Shingle Wood"), ("Siding", "Brick")]))
+res.pairwise(only=[("Stucco", "Shingle Wood"), ("Siding", "Brick")])
 ```
 
 Stucco and wood shingle cannot be told apart. Siding is clearly higher than

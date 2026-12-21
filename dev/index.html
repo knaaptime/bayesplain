@@ -1435,8 +1435,8 @@ reported.</p>
 
 <span class="n">crashes</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_collisions</span><span class="p">()</span>
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">(</span><span class="s2">"alcohol_involved"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"county"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>     <span class="c1"># the posterior, then the conventional test</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">explain</span><span class="p">())</span>     <span class="c1"># the same numbers, each read in a sentence</span>
+<span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>            <span class="c1"># the posterior, then the conventional test</span>
+<span class="n">res</span><span class="o">.</span><span class="n">explain</span><span class="p">()</span>            <span class="c1"># the same numbers, each read in a sentence</span>
 <span class="n">res</span><span class="o">.</span><span class="n">sentence</span><span class="p">()</span>           <span class="c1"># one sentence for a memo</span>
 <span class="n">res</span><span class="o">.</span><span class="n">report</span><span class="p">()</span>             <span class="c1"># a paragraph for a paper</span>
 <span class="n">res</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>           <span class="c1"># one row for a table</span>

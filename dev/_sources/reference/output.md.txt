@@ -2,7 +2,7 @@
 
 ## The printed summary
 
-`print(res.summary())` prints one line for each number a paper reports.
+`res.summary()` shows one line for each number a paper reports.
 
 | Line | What it reports |
 | --- | --- |
