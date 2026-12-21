@@ -64,7 +64,7 @@ docs = [
 include = ["bayesplain", "bayesplain.*"]
 
 [tool.setuptools.package-data]
-bayesplain = ["data/*.csv.gz", "*.pyi"]
+bayesplain = ["data/*.csv.gz", "*.pyi", "py.typed"]
 
 [tool.pytest.ini_options]
 # Docstring examples are collected too: every number printed in the docs is an
