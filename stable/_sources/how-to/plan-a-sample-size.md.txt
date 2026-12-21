@@ -24,7 +24,7 @@ To know an eviction-filing rate expected near 15% to within ten percentage
 points, end to end:
 
 ```{code-cell} ipython3
-print(bp.precision_planning(target_width=0.10, expected_rate=0.15))
+bp.precision_planning(target_width=0.10, expected_rate=0.15).summary()
 ```
 
 ## An average
@@ -33,13 +33,13 @@ To know an average commute to within four minutes when commutes vary by about
 twelve:
 
 ```{code-cell} ipython3
-print(bp.precision_planning_mean(target_width=4, sd=12, unit="minutes"))
+bp.precision_planning_mean(target_width=4, sd=12, unit="minutes").summary()
 ```
 
 ## A difference between two groups
 
 ```{code-cell} ipython3
-print(bp.precision_planning_mean(target_width=4, sd=12, groups=2, unit="minutes"))
+bp.precision_planning_mean(target_width=4, sd=12, groups=2, unit="minutes").summary()
 ```
 
 The figure is per group.
@@ -47,10 +47,12 @@ The figure is per group.
 ## With a prior
 
 An informative prior can lower the number, but only when it agrees with the
-rate you expect. One centred elsewhere raises it:
+rate you expect. One centered elsewhere raises it:
 
 ```{code-cell} ipython3
-for prior in ("uninformed", bp.priors.from_previous_study(15, 100), "skeptical"):
-    plan = bp.precision_planning(0.10, expected_rate=0.15, prior=prior)
-    print(f"{plan.prior.label:<45}{plan.required_n:>6}")
+plans = [
+    bp.precision_planning(0.10, expected_rate=0.15, prior=prior)
+    for prior in ("uninformed", bp.priors.from_previous_study(15, 100), "skeptical")
+]
+{plan.prior.label: plan.required_n for plan in plans}
 ```

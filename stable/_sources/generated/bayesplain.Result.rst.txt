@@ -16,8 +16,10 @@
    .. autosummary::
    
       ~Result.bayes_factor
+      ~Result.cite
       ~Result.decide
       ~Result.effect_size
+      ~Result.explain
       ~Result.interval
       ~Result.monte_carlo_error
       ~Result.plot
@@ -28,6 +30,7 @@
       ~Result.probability_of_direction
       ~Result.report
       ~Result.sensitivity
+      ~Result.sensitivity_verdict
       ~Result.sentence
       ~Result.summary
       ~Result.to_dict

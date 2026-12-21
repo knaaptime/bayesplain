@@ -36,12 +36,21 @@ counties:
 
 ```{code-cell} ipython3
 res = bp.compare_proportions("alcohol_involved", by="county", data=crashes)
-print(res.summary())
+res.summary()
 ```
 
-Read the top half first. The best estimate is that San Diego's share is 3.4
-percentage points higher, and the data are consistent with anything from 1.9
-to 4.9 points. The bottom half is the conventional test on the same data.
+The first three lines are the posterior. The best estimate is that San
+Diego's share is 3.4 percentage points higher, the data are consistent with
+anything from 1.9 to 4.9 points, and the probability that San Diego's share is
+the higher one is close to 1. The next lines are the conventional test on the
+same data, with its *p*-value and confidence interval. The last two name the
+prior and say how precisely the numbers were computed.
+
+To see each of those numbers read in a sentence, ask for the explanation:
+
+```{code-cell} ipython3
+res.explain()
+```
 
 ## Ask your own question
 
@@ -61,7 +70,7 @@ Name the range of differences you would treat as no difference at all, here
 one point either way, and let the interval decide:
 
 ```{code-cell} ipython3
-print(res.decide(rope=(-0.01, 0.01)))
+res.decide(rope=(-0.01, 0.01))
 ```
 
 ## Check the assumption
@@ -70,11 +79,16 @@ Every Bayesian result rests on a prior. Run the same analysis under four of
 them:
 
 ```{code-cell} ipython3
-print(res.sensitivity())
+res.sensitivity()
 ```
 
-The interval barely moves. The conclusion comes from the data, not from the
-prior.
+The interval barely moves. The verdict says the same in words:
+
+```{code-cell} ipython3
+res.sensitivity_verdict()
+```
+
+The conclusion comes from the data, not from the prior.
 
 ## Write it down
 
@@ -86,7 +100,7 @@ That sentence is the finding. For a paper, `report()` writes the methods and
 results together:
 
 ```{code-cell} ipython3
-print(res.report())
+res.report()
 ```
 
 You have now run an analysis, asked it a question of your own, checked its

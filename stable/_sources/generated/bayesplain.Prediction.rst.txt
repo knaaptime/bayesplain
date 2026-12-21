@@ -15,6 +15,7 @@
 
    .. autosummary::
    
+      ~Prediction.explain
       ~Prediction.interval
       ~Prediction.point
       ~Prediction.probability

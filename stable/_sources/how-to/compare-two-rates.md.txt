@@ -50,7 +50,7 @@ bp.compare_proportions([34, 51], [220, 240], estimand="risk_ratio").sentence()
 To see all three at once, each with an interval:
 
 ```{code-cell} ipython3
-print(res.effect_size())
+res.effect_size()
 ```
 
 ## Events over an exposure
@@ -75,12 +75,12 @@ With counts already in hand, pass two event counts and two exposures:
 ## One rate against a benchmark
 
 ```{code-cell} ipython3
-bp.estimate_proportion("pedestrian", data=crashes, reference=0.05).sentence()
+bp.estimate_proportion("pedestrian", data=crashes, threshold=0.05).sentence()
 ```
 
 ```{code-cell} ipython3
-bp.estimate_rate(14, exposure=4, reference=2.0, unit="per year").sentence()
+bp.estimate_rate(14, exposure=4, threshold=2.0, unit="per year").sentence()
 ```
 
-`estimate_rate()` requires a reference, because a rate has no neutral default the way a
-share has 50%.
+`estimate_rate()` requires `threshold=`, because a rate has no neutral default the
+way a share has 50%.

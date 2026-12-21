@@ -22,7 +22,7 @@ Name the outcome, and with `by=` the groups that become the rows:
 
 ```{code-cell} ipython3
 res = bp.contingency("severity", by="road_surface", data=crashes)
-print(res.summary())
+res.summary()
 ```
 
 The headline is Cramér's *V*, the strength of the association, from 0 for
@@ -43,7 +43,7 @@ A 2×2 table reports the log odds ratio, where zero means no association. Its
 effect sizes include the odds ratio itself:
 
 ```{code-cell} ipython3
-print(bp.contingency(table).effect_size())
+bp.contingency(table).effect_size()
 ```
 
 ## How strong is strong enough
@@ -62,11 +62,14 @@ The Bayes factor depends on what the design fixed in advance. The default,
 `scheme="independent_multinomial"`, fits a sample of a fixed size from each
 row group. Use `"joint_multinomial"` when only the total was fixed, and
 `"poisson"` when nothing was. The estimate is the same under all three; only
-the Bayes factor changes.
+the Bayes factor changes. Its prior is `bf_prior=`, a Dirichlet concentration
+that defaults to 1 and reaches nothing but the Bayes factor.
 
 ```{code-cell} ipython3
-for scheme in ("poisson", "joint_multinomial", "independent_multinomial"):
-    print(scheme, bp.contingency(table, scheme=scheme).bayes_factor().bf10)
+{
+    scheme: bp.contingency(table, scheme=scheme).bayes_factor().bf10
+    for scheme in ("poisson", "joint_multinomial", "independent_multinomial")
+}
 ```
 
 ## One variable against expected shares
@@ -78,5 +81,5 @@ use `categories()`:
 res = bp.categories("road_surface", data=crashes, expected={
     "dry": 0.88, "wet": 0.10, "slippery": 0.01, "snowy or icy": 0.01,
 })
-print(res.shares())
+res.shares()
 ```

@@ -56,7 +56,9 @@ strongest form of check available:
   {cite:p}`kass1992,gronau2021`, computed by Gauss-Hermite quadrature at the
   mode. They agree to 1 × 10⁻⁷ on the log scale with the trapezoid rule on a
   0.02 lattice over a wide box, for tables with an empty cell, a full cell,
-  and hundreds of cases.
+  and hundreds of cases. The paired form, a one-dimensional integral over the
+  log odds of a change among the cases that changed, agrees with adaptive
+  quadrature to 1 × 10⁻⁸.
 - **The correlation sampling density against its own normalization.** The exact
   density of an observed correlation must integrate to 1 over (−1, 1) for every
   ρ and *n*. It does, to 1 × 10⁻⁶, which pins the transcription of the
@@ -94,7 +96,7 @@ run by default.
 
 | Analysis | Coverage checked |
 | --- | --- |
-| `estimate_proportion`, `compare_proportions` | two groups, several, and pooled |
+| `estimate_proportion`, `compare_proportions` | two groups, several, pooled, and paired (95.3% over 2,000 samples of 200 pairs, measured 2026-12-20) |
 | `estimate_rate`, `compare_rates` | one rate, and a rate ratio |
 | `contingency` | the 2×2 log odds ratio, and Cramér's *V* for larger tables |
 | `categories` | each share, and Cohen's *w* |
@@ -107,10 +109,35 @@ Two claims the output makes are checked the same way: that a table of
 independent variables does not report an association, and that partially
 pooled pairwise intervals rarely separate groups that are identical.
 
+## Survey weights
+
+With equal weights every weighted analysis gives the unweighted posterior, to
+rounding, and the weighted *t* and *F* tests give the unweighted statistics.
+With weights that vary, the posterior uses Kish's effective sample size
+{cite:p}`kish1965`, so its intervals are checked against a simulated survey:
+samples of 250 drawn with lognormal weights unrelated to the outcome, 2,000
+replications at each spread (measured 2026-12-20).
+
+| Spread of the log weights | Mean effective size | Coverage of a share | Coverage of a mean |
+| --- | --- | --- | --- |
+| 0.4 | 213 | 0.946 | 0.946 |
+| 0.7 | 155 | 0.945 | 0.953 |
+| 1.0 | 99 | 0.948 | 0.953 |
+
+When the weights follow the outcome, as in a stratified sample that takes the
+same number from a small stratum and a large one, the effective sample size
+ignores what stratification gains, and the interval runs wide: in a sample of
+125 from each of two strata with rates of 20% and 50%, the 95% interval for
+the population share covered the truth 97.0% of the time and was 8% wider than
+the stratified estimator's. A design with clusters goes the other way, and
+nothing here corrects for it. The test suite runs the first check at 400
+replications.
+
 ## Pedagogical regression tests
 
-Unusual, and the reason for them is practical: if a refactor breaks a lecture,
-CI should say so rather than a student. Marked `pedagogy` and run by default.
+Unusual, and practical: the package is taught with, and the numbers its
+teaching materials quote are pinned as assertions, so a change that would
+alter one fails CI first. Marked `pedagogy` and run by default.
 
 - the eviction-style two-proportion example yields P ≈ 0.94 while the
   chi-square p-value exceeds 0.05, and the two intervals agree to within a

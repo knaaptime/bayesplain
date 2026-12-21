@@ -11,10 +11,10 @@
       
       
       
-        <link rel="prev" href="report-a-result.html">
+        <link rel="prev" href="analyze-weighted-survey-data.html">
       
       
-        <link rel="next" href="../explanation/estimates-first.html">
+        <link rel="next" href="teach-a-course.html">
       
       
       <link rel="icon" href="">
@@ -358,6 +358,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -487,6 +511,54 @@
   
   <span class="md-ellipsis">
     <span>How to compare several groups</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
     
   </span>
   
@@ -645,6 +717,78 @@
                 
   
   
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
     
   
     
@@ -739,6 +883,30 @@
   
 </nav>
       
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
+    
+  </span>
+  
+
+      </a>
     </li>
   
 
@@ -879,6 +1047,30 @@
   
   <span class="md-ellipsis">
     <span>Why pooling works</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
     
   </span>
   
@@ -1072,6 +1264,30 @@
   
   <span class="md-ellipsis">
     <span>What a result contains</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
     
   </span>
   
@@ -1299,10 +1515,11 @@
   
 
 <h1 id="how-to-move-to-bambi">How to move to Bambi<a class="headerlink" href="#how-to-move-to-bambi" title="Link to this heading">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> stops where a closed form stops: one predictor, one level of
-grouping. Past that line, use <a class="reference external" href="https://bambinos.github.io/bambi/">Bambi</a>, which
-fits the same kinds of models with a sampler and reads much like a formula in
-<code class="docutils literal notranslate"><span class="pre">statsmodels</span></code>. The code on this page is Bambi’s and is not run here.</p>
+<p><code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> fits a line with one predictor and pools over one level of
+grouping. For a regression with several predictors (planned here, since it
+needs no sampler), a generalized linear model such as a logistic regression,
+or nested groups, use <a class="reference external" href="https://bambinos.github.io/bambi/">Bambi</a>, which fits
+these models with a sampler and reads much like a formula in <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code>. The code on this page is Bambi’s and is not run here.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>bambi
 </code></pre></div>
 </div>

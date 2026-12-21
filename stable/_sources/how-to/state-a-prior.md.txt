@@ -20,7 +20,7 @@ import bayesplain as bp
 ## A named preset
 
 ```{code-cell} ipython3
-print(bp.priors.describe())
+bp.priors.describe()
 ```
 
 ```{code-cell} ipython3
@@ -48,7 +48,7 @@ For a rate of events, use an earlier period:
 
 ```{code-cell} ipython3
 last_year = bp.priors.from_previous_period(events=30, exposure=5)
-bp.estimate_rate(14, exposure=4, reference=6.0, prior=last_year).sentence()
+bp.estimate_rate(14, exposure=4, threshold=6.0, prior=last_year).sentence()
 ```
 
 ## A prior on an average, a difference, or a slope
@@ -63,7 +63,7 @@ commutes = np.array([28, 35, 42, 31, 25, 38, 45, 33, 29, 40.0])
 bp.estimate_mean(commutes, prior=(30, 3), unit="minutes").sentence()
 ```
 
-On a difference, a prior centred on zero says how large a difference you
+On a difference, a prior centered on zero says how large a difference you
 would have found surprising:
 
 ```{code-cell} ipython3
@@ -87,7 +87,7 @@ bp.compare_means(before, after, bf_prior="generous").bayes_factor()
 ## Check how much it mattered
 
 ```{code-cell} ipython3
-print(bp.compare_means(before, after, unit="minutes").sensitivity())
+bp.compare_means(before, after, unit="minutes").sensitivity()
 ```
 
 To try priors of your own, pass them: `.sensitivity(priors=[(0, 2), (0, 5)])`.

@@ -11,7 +11,7 @@
       
       
       
-        <link rel="prev" href="compare-several-groups.html">
+        <link rel="prev" href="estimate-many-units.html">
       
       
         <link rel="next" href="compare-acs-estimates.html">
@@ -358,6 +358,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -487,6 +511,54 @@
   
   <span class="md-ellipsis">
     <span>How to compare several groups</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
     
   </span>
   
@@ -738,12 +810,108 @@
   
   
     <li class="md-nav__item">
+      <a href="cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="move-to-bambi.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     <span>How to move to Bambi</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
     
   </span>
   
@@ -889,6 +1057,30 @@
   
   <span class="md-ellipsis">
     <span>Why pooling works</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
     
   </span>
   
@@ -1082,6 +1274,30 @@
   
   <span class="md-ellipsis">
     <span>What a result contains</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
     
   </span>
   
@@ -1333,62 +1549,12 @@
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="s2">"severity"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"road_surface"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
- strength of association (Cramér's V) between rows and columns
-==========================================================================
-
- BAYESIAN — what the data say about the quantity itself
-
-   best estimate (median)    0.011
-   95% credible interval     0.000 to 0.022  (HDI)
-   P(above 0.100)            0.000
-
-   Read: The best estimate of the association strength is 0.011, and the
-         data are consistent with anything from 0.000 to 0.022 (95%
-         credible interval).
-
- FREQUENTIST — Pearson chi-square test of independence
-
-   chi-square (12 df)        14.84
-   p-value                   0.2504  (not significant at 0.05)
-
-   Read: If rows and columns were unrelated, data at least this extreme
-         would turn up 25.0% of the time.
-
-   --------------------------------------------------------------------
-
-   How they line up
-     Neither one finds much. The test cannot rule out that rows and
-     columns were unrelated (p = 0.25), and the posterior puts the
-     effect somewhere in 0.000 to 0.022, measured against a 0.100 bar
-     for a small effect. Note that these are different questions with a
-     common answer here, not one question asked twice: the interval is
-     the more useful of the two, because it is wide enough to show you
-     which conclusions the data cannot yet separate.
-
---------------------------------------------------------------------------
- assumption   prior: learned — centered on independence
-              Bayes factor's prior: uninformed — Dirichlet(1)
- precision    100,000 independent draws; Monte Carlo error on the mean
-              is ±2e-05. These are exact samples, not a Markov chain.
- note         8 of 20 cells have expected counts below 5, where the chi-
-              square approximation is unreliable. The posterior is
-              unaffected — it just gets wider, which is the honest
-              response to thin data.
- note         Cramér's V cannot be negative, so P(above 0.1) is measured
-              against a conventional 'small association' bar rather than a
-              null. Set threshold= to a value that matters for your
-              decision instead.
- next         .probability('&gt;', x)  .decide(rope=(lo, hi))  .sensitivity()
-==========================================================================
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">contingency</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">strength of association (Cramér&#x27;s V) between rows and columns</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">12,000</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% HDI</td></tr><tr><th scope="row" style="text-align:left">P(above 0.100)</th><td style="text-align:right">0.000</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">100,000</td></tr><tr><th scope="row" style="text-align:left">MC error</th><td style="text-align:right">2e-05</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">learned — centered on independence</td></tr><tr><th scope="row" style="text-align:left">Bayes factor prior</th><td style="text-align:right">uninformed — Dirichlet(1)</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">[0.025</th><th scope="col">0.975]</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">0.0109</td><td style="text-align:right">0.0065</td><td style="text-align:right">0.0001</td><td style="text-align:right">0.0225</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right"></td><td style="text-align:right"></td><td style="text-align:right"></td><td style="text-align:right"></td><td style="text-align:right">14.84</td><td style="text-align:right">0.2504</td></tr></tbody></table><p><small>Test: Pearson chi-square test of independence; the statistic is chi-square (12 df).</small></p><ol><li><small>8 of 20 cells have expected counts below 5, where the chi-square approximation is unreliable. The posterior is unaffected — it just gets wider, which is the honest response to thin data.</small></li><li><small>Cramér&#x27;s V cannot be negative, so P(above 0.1) is measured against a conventional &#x27;small association&#x27; bar rather than a null. Set threshold= to a value that matters for your decision instead.</small></li></ol></div></div></div>
 </div>
 <p>The headline is Cramér’s <em>V</em>, the strength of the association, from 0 for
 none to 1. Its interval is what a chi-square test cannot give you.</p>
@@ -1404,7 +1570,7 @@ none to 1. Its interval is what a chi-square test cannot give you.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'The best estimate of the log odds ratio is −0.35, and the data are consistent with anything from −0.48 to −0.23 (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The best estimate of the log odds ratio is −0.35, and the data are consistent with anything from −0.48 to −0.23 (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1413,23 +1579,60 @@ none to 1. Its interval is what a chi-square test cannot give you.</p>
 effect sizes include the odds ratio itself:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">effect_size</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-effect                                        estimate        95% interval
---------------------------------------------------------------------------
-odds ratio                                      0.7025     0.619 to 0.7901
-log odds ratio                                 −0.3532   −0.4752 to −0.232
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: Medians and highest-density intervals of the posterior, from the
-      same model as the headline.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+    </tr>
+    <tr>
+      <th>effect</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>odds ratio</th>
+      <td>0.702459</td>
+      <td>0.618994</td>
+      <td>0.790057</td>
+      <td>0.95</td>
+    </tr>
+    <tr>
+      <th>log odds ratio</th>
+      <td>-0.353169</td>
+      <td>-0.475229</td>
+      <td>-0.232001</td>
+      <td>0.95</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <h2 id="how-strong-is-strong-enough">How strong is strong enough<a class="headerlink" href="#how-strong-is-strong-enough" title="Link to this heading">¶</a></h2>
 <p>Cramér’s <em>V</em> cannot be negative, so the probability it is above zero is always
@@ -1452,18 +1655,21 @@ default. Set one that matters for your decision:</p>
 <code class="docutils literal notranslate"><span class="pre">scheme=&quot;independent_multinomial&quot;</span></code>, fits a sample of a fixed size from each
 row group. Use <code class="docutils literal notranslate"><span class="pre">&quot;joint_multinomial&quot;</span></code> when only the total was fixed, and
 <code class="docutils literal notranslate"><span class="pre">&quot;poisson&quot;</span></code> when nothing was. The estimate is the same under all three; only
-the Bayes factor changes.</p>
+the Bayes factor changes. Its prior is <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>, a Dirichlet concentration
+that defaults to 1 and reaches nothing but the Bayes factor.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">scheme</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"poisson"</span><span class="p">,</span> <span class="s2">"joint_multinomial"</span><span class="p">,</span> <span class="s2">"independent_multinomial"</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">scheme</span><span class="p">,</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="n">scheme</span><span class="p">)</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">bf10</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="p">{</span>
+    <span class="n">scheme</span><span class="p">:</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">,</span> <span class="n">scheme</span><span class="o">=</span><span class="n">scheme</span><span class="p">)</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">bf10</span>
+    <span class="k">for</span> <span class="n">scheme</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"poisson"</span><span class="p">,</span> <span class="s2">"joint_multinomial"</span><span class="p">,</span> <span class="s2">"independent_multinomial"</span><span class="p">)</span>
+<span class="p">}</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>poisson 688658.9690831461
-joint_multinomial 516537.25723320065
-independent_multinomial 593087.7096758194
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>{'poisson': 688658.9690831461,
+ 'joint_multinomial': 516537.25723320065,
+ 'independent_multinomial': 593087.7096758194}
 </code></pre></div>
 </div>
 </div>
@@ -1476,28 +1682,98 @@ use <code class="docutils literal notranslate"><span class="pre">categories()</s
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">categories</span><span class="p">(</span><span class="s2">"road_surface"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">,</span> <span class="n">expected</span><span class="o">=</span><span class="p">{</span>
     <span class="s2">"dry"</span><span class="p">:</span> <span class="mf">0.88</span><span class="p">,</span> <span class="s2">"wet"</span><span class="p">:</span> <span class="mf">0.10</span><span class="p">,</span> <span class="s2">"slippery"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">,</span> <span class="s2">"snowy or icy"</span><span class="p">:</span> <span class="mf">0.01</span><span class="p">,</span>
 <span class="p">})</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">shares</span><span class="p">())</span>
+<span class="n">res</span><span class="o">.</span><span class="n">shares</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH CATEGORY AGAINST ITS EXPECTED SHARE
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-category            count  expected  estimate      95% interval  P(above)
---------------------------------------------------------------------------
-dry                11,156     88.0%     92.9%    92.5% to 93.4%     1.000  *
-slippery               26      1.0%      0.2%      0.1% to 0.3%     0.000  *
-snowy or icy           12      1.0%      0.1%      0.1% to 0.2%     0.000  *
-wet                   806     10.0%      6.7%      6.3% to 7.2%     0.000  *
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: * the 95% interval excludes the expected share. P(above) is the
-      probability the category's true share is higher than expected. The
-      shares are pulled toward the expected ones by an amount learned from
-      the data, which is what lets every row be read without a correction
-      for looking at several categories.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>observed</th>
+      <th>observed_share</th>
+      <th>expected_share</th>
+      <th>share_median</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>probability_above_expected</th>
+      <th>excludes_expected</th>
+    </tr>
+    <tr>
+      <th>category</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>dry</th>
+      <td>11156</td>
+      <td>0.929667</td>
+      <td>0.88</td>
+      <td>0.929476</td>
+      <td>0.924822</td>
+      <td>0.933984</td>
+      <td>1.0</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>slippery</th>
+      <td>26</td>
+      <td>0.002167</td>
+      <td>0.01</td>
+      <td>0.002172</td>
+      <td>0.001442</td>
+      <td>0.003113</td>
+      <td>0.0</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>snowy or icy</th>
+      <td>12</td>
+      <td>0.001000</td>
+      <td>0.01</td>
+      <td>0.001009</td>
+      <td>0.000543</td>
+      <td>0.001684</td>
+      <td>0.0</td>
+      <td>True</td>
+    </tr>
+    <tr>
+      <th>wet</th>
+      <td>806</td>
+      <td>0.067167</td>
+      <td>0.10</td>
+      <td>0.067281</td>
+      <td>0.062881</td>
+      <td>0.071851</td>
+      <td>0.0</td>
+      <td>True</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 
 

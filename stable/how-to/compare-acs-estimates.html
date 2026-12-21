@@ -358,6 +358,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -487,6 +511,54 @@
   
   <span class="md-ellipsis">
     <span>How to compare several groups</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
     
   </span>
   
@@ -738,12 +810,108 @@
   
   
     <li class="md-nav__item">
+      <a href="cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="move-to-bambi.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     <span>How to move to Bambi</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
     
   </span>
   
@@ -889,6 +1057,30 @@
   
   <span class="md-ellipsis">
     <span>Why pooling works</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
     
   </span>
   
@@ -1082,6 +1274,30 @@
   
   <span class="md-ellipsis">
     <span>What a result contains</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
     
   </span>
   
@@ -1343,62 +1559,12 @@ error. <code class="docutils literal notranslate"><span class="pre">compare_esti
     <span class="s2">"median_income"</span><span class="p">,</span> <span class="n">moe</span><span class="o">=</span><span class="s2">"median_income_moe"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="s2">"tract"</span><span class="p">,</span>
     <span class="n">data</span><span class="o">=</span><span class="n">acs</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:</span><span class="mi">2</span><span class="p">],</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"dollars"</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">two</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<span class="n">two</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
- difference (Tract 2 − Tract 1)
-==========================================================================
-
- BAYESIAN — what the data say about the quantity itself
-
-   best estimate (median)    13,650 dollars
-   95% credible interval     −1,149 to 28,449 dollars  (HDI)
-   P(Tract 2 higher)         0.965
-
-   Read: Tract 2 is higher than Tract 1 with 96% probability; the best
-         estimate of the gap is 13,650 dollars, and the data are
-         consistent with anything from −1,149 to 28,449 dollars (95%
-         credible interval).
-
- FREQUENTIST — z-test for two survey estimates
-
-   z                         1.808
-   p-value                   0.07064  (not significant at 0.05)
-   95% confidence interval   −1,149 to 28,449 dollars  (normal, from the margins of error)
-
-   Read: If the two true values were identical, data at least this extreme
-         would turn up 7.1% of the time.
-
-   --------------------------------------------------------------------
-
-   Why they look like they disagree
-     They are answering different questions. The test asks how
-     surprising this data would be in a world where the two true values
-     were identical, and 7.1% is not surprising enough to clear the
-     conventional bar. The posterior asks how plausible each possible
-     difference is given the data you have, and puts 96% of that
-     plausibility on one side. Neither is wrong. Only the second one is
-     an input to a decision.
-
---------------------------------------------------------------------------
- precision    exact — the posterior is closed form, so these digits are not
-              estimates and there is nothing to converge
- note         the margins of error are read as 90% intervals, the ACS
-              convention; pass level= if they were published at another
-              level
- note         each estimate is treated as independent of the others.
-              Estimates for nested or overlapping areas, or for one area
-              in overlapping five-year periods, are positively correlated,
-              and ignoring that makes the interval on their difference too
-              wide
- next         .probability('&gt;', x)  .decide(rope=(lo, hi))
-==========================================================================
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">compare_estimates</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">difference (Tract 2 − Tract 1)</td></tr><tr><th scope="row" style="text-align:left">Units</th><td style="text-align:right">dollars</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% HDI</td></tr><tr><th scope="row" style="text-align:left">P(Tract 2 higher)</th><td style="text-align:right">0.965</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">exact</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">[0.025</th><th scope="col">0.975]</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">13,650</td><td style="text-align:right">7,551</td><td style="text-align:right">-1,149</td><td style="text-align:right">28,449</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">13,650</td><td style="text-align:right"></td><td style="text-align:right">-1,149</td><td style="text-align:right">28,449</td><td style="text-align:right">1.808</td><td style="text-align:right">0.07064</td></tr></tbody></table><p><small>Test: z-test for two survey estimates; the statistic is z, the interval normal, from the margins of error.</small></p><ol><li><small>the margins of error are read as 90% intervals, the ACS convention; pass level= if they were published at another level.</small></li><li><small>each estimate is treated as independent of the others. Estimates for nested or overlapping areas, or for one area in overlapping five-year periods, are positively correlated, and ignoring that makes the interval on their difference too wide.</small></li></ol></div></div></div>
 </div>
 <p>The frequentist half is the z-test the Census Bureau’s guidance prescribes
 for comparing two ACS estimates.</p>
@@ -1409,26 +1575,88 @@ for comparing two ACS estimates.</p>
     <span class="s2">"median_income"</span><span class="p">,</span> <span class="n">moe</span><span class="o">=</span><span class="s2">"median_income_moe"</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="s2">"tract"</span><span class="p">,</span>
     <span class="n">data</span><span class="o">=</span><span class="n">acs</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"dollars"</span><span class="p">,</span> <span class="n">pool</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="nb">print</span><span class="p">(</span><span class="n">many</span><span class="o">.</span><span class="n">groups</span><span class="p">())</span>
+<span class="n">many</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EACH GROUP (partially pooled)
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-group                         estimate              95% interval  weight
-------------------------------------------------------------------------
-Tract 1                         62,508          53,110 to 71,464    0.75
-Tract 2                         72,465          62,169 to 83,508    0.73
-Tract 3                         58,698          53,889 to 63,546    0.91
-Tract 4                         76,225         59,875 to 101,527    0.46
-Tract 5                         65,931          58,344 to 73,855    0.80
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: weight is the share of its own estimate each group keeps; the rest
-      comes from the overall average.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+      <th>weight</th>
+    </tr>
+    <tr>
+      <th>group</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>Tract 1</th>
+      <td>62507.582247</td>
+      <td>53110.165637</td>
+      <td>71464.023173</td>
+      <td>0.95</td>
+      <td>0.753598</td>
+    </tr>
+    <tr>
+      <th>Tract 2</th>
+      <td>72464.946616</td>
+      <td>62169.042476</td>
+      <td>83508.412263</td>
+      <td>0.95</td>
+      <td>0.730386</td>
+    </tr>
+    <tr>
+      <th>Tract 3</th>
+      <td>58698.071209</td>
+      <td>53889.124067</td>
+      <td>63546.289638</td>
+      <td>0.95</td>
+      <td>0.905075</td>
+    </tr>
+    <tr>
+      <th>Tract 4</th>
+      <td>76224.784715</td>
+      <td>59874.883648</td>
+      <td>101526.975439</td>
+      <td>0.95</td>
+      <td>0.459170</td>
+    </tr>
+    <tr>
+      <th>Tract 5</th>
+      <td>65930.550192</td>
+      <td>58343.644985</td>
+      <td>73854.935192</td>
+      <td>0.95</td>
+      <td>0.801617</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>With <code class="docutils literal notranslate"><span class="pre">pool=True</span></code>, estimates with wide margins, like Tract 4’s, are pulled
 furthest toward the others. Pairs come from <code class="docutils literal notranslate"><span class="pre">.pairwise()</span></code>, with the
@@ -1451,24 +1679,67 @@ publishes 95% margins, say so:</p>
 <h2 id="ratios-and-percent-change">Ratios and percent change<a class="headerlink" href="#ratios-and-percent-change" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">two</span><span class="o">.</span><span class="n">effect_size</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">two</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>EFFECT SIZES
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
 
-effect                                        estimate        95% interval
---------------------------------------------------------------------------
-difference                                      13,593    −916.8 to 28,610
-ratio                                            1.222     0.9669 to 1.509
-percent change                                   22.18     −3.315 to 50.85
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
 
-Note: Medians and highest-density intervals of the posterior, from the
-      same model as the headline.
-</code></pre></div>
-</div>
-</div>
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>estimate</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+      <th>interval_level</th>
+    </tr>
+    <tr>
+      <th>effect</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>difference</th>
+      <td>13593.175401</td>
+      <td>-916.787867</td>
+      <td>28610.152826</td>
+      <td>0.95</td>
+    </tr>
+    <tr>
+      <th>ratio</th>
+      <td>1.221836</td>
+      <td>0.966851</td>
+      <td>1.508502</td>
+      <td>0.95</td>
+    </tr>
+    <tr>
+      <th>percent change</th>
+      <td>22.183567</td>
+      <td>-3.314943</td>
+      <td>50.850239</td>
+      <td>0.95</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <h2 id="what-this-does-not-handle">What this does not handle<a class="headerlink" href="#what-this-does-not-handle" title="Link to this heading">¶</a></h2>
 <p>Each estimate is treated as independent of the others. Estimates for a tract

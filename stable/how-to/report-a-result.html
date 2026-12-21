@@ -14,7 +14,7 @@
         <link rel="prev" href="forecast.html">
       
       
-        <link rel="next" href="move-to-bambi.html">
+        <link rel="next" href="cite.html">
       
       
       <link rel="icon" href="">
@@ -358,6 +358,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -487,6 +511,54 @@
   
   <span class="md-ellipsis">
     <span>How to compare several groups</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
     
   </span>
   
@@ -738,12 +810,108 @@
   
   
     <li class="md-nav__item">
+      <a href="cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="move-to-bambi.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     <span>How to move to Bambi</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
     
   </span>
   
@@ -889,6 +1057,30 @@
   
   <span class="md-ellipsis">
     <span>Why pooling works</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
     
   </span>
   
@@ -1082,6 +1274,30 @@
   
   <span class="md-ellipsis">
     <span>What a result contains</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../reference/promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
     
   </span>
   
@@ -1335,21 +1551,21 @@ computed it. <code class="docutils literal notranslate"><span class="pre">bayesp
 <h2 id="the-paragraph">The paragraph<a class="headerlink" href="#the-paragraph" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">report</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">report</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.4 (Knaap, 2026; doi:10.5281/zenodo.22801019), using independent
-binomial likelihoods and a Beta(1, 1) prior on each group's rate.
-Summaries are computed from 100,000 independent posterior draws. The
-posterior median was 3.4 percentage points, with a 95% highest-density
-credible interval of 1.9 to 4.9 percentage points; the posterior
-probability that San Diego is higher was 1.000. For comparison, a two-
-proportion z-test (equivalently chi-square, 1 df) gave chi-square(1) =
-24.9, p = 6.07e-07, with a 95% confidence interval of 1.9 to 4.8
-percentage points.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
+0.4.0 (Knaap, 2026; doi:10.5281/zenodo.22801019), using independent
+binomial likelihoods and a Beta(1, 1) prior on each group's rate. The
+analysis used 12,000 observations. Summaries are computed from 100,000
+independent posterior draws. The posterior median was 3.4 percentage
+points, with a 95% highest-density credible interval of 1.9 to 4.9
+percentage points; the posterior probability that San Diego is higher was
+1.000. For comparison, a two-proportion z-test (equivalently chi-square, 1
+df) gave chi-square(1) = 24.9, p = 6.07e-07, with a 95% confidence
+interval of 1.9 to 4.8 percentage points.
 </code></pre></div>
 </div>
 </div>
@@ -1359,22 +1575,23 @@ assumption right; it is not written for your paper. Add the Bayes factor if a
 reviewer asks for one:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">bayes_factor</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">bayes_factor</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.4 (Knaap, 2026; doi:10.5281/zenodo.22801019), using independent
-binomial likelihoods and a Beta(1, 1) prior on each group's rate.
-Summaries are computed from 100,000 independent posterior draws. The
-posterior median was 3.4 percentage points, with a 95% highest-density
-credible interval of 1.9 to 4.9 percentage points; the posterior
-probability that San Diego is higher was 1.000. For comparison, a two-
-proportion z-test (equivalently chi-square, 1 df) gave chi-square(1) =
-24.9, p = 6.07e-07, with a 95% confidence interval of 1.9 to 4.8
-percentage points. The Bayes factor for a difference, under a Normal(0, 1)
-prior on the log odds ratio, was BF10 = 1.06e+04.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
+0.4.0 (Knaap, 2026; doi:10.5281/zenodo.22801019), using independent
+binomial likelihoods and a Beta(1, 1) prior on each group's rate. The
+analysis used 12,000 observations. Summaries are computed from 100,000
+independent posterior draws. The posterior median was 3.4 percentage
+points, with a 95% highest-density credible interval of 1.9 to 4.9
+percentage points; the posterior probability that San Diego is higher was
+1.000. For comparison, a two-proportion z-test (equivalently chi-square, 1
+df) gave chi-square(1) = 24.9, p = 6.07e-07, with a 95% confidence
+interval of 1.9 to 4.8 percentage points. The Bayes factor for a
+difference, under a Normal(0, 1) prior on the log odds ratio, was BF10 =
+1.06e+04.
 </code></pre></div>
 </div>
 </div>
@@ -1384,7 +1601,7 @@ prior on the log odds ratio, was BF10 = 1.06e+04.
 sensitivity table is enough:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -1407,59 +1624,67 @@ sensitivity table is enough:</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>prior</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>probability_of_direction</th>
       <th>bf10</th>
+      <th>log_bf10</th>
+    </tr>
+    <tr>
+      <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
-      <td>uninformed — Beta(1, 1)</td>
+      <th>uninformed — Beta(1, 1)</th>
       <td>0.019489</td>
       <td>0.048627</td>
       <td>1.0</td>
       <td>10609.774357</td>
+      <td>9.269531</td>
     </tr>
     <tr>
-      <th>1</th>
-      <td>jeffreys — Beta(0.5, 0.5)</td>
+      <th>jeffreys — Beta(0.5, 0.5)</th>
       <td>0.019355</td>
       <td>0.048482</td>
       <td>1.0</td>
       <td>10609.774357</td>
+      <td>9.269531</td>
     </tr>
     <tr>
-      <th>2</th>
-      <td>gentle — Beta(2, 2)</td>
+      <th>gentle — Beta(2, 2)</th>
       <td>0.019757</td>
       <td>0.048921</td>
       <td>1.0</td>
       <td>10609.774357</td>
+      <td>9.269531</td>
     </tr>
     <tr>
-      <th>3</th>
-      <td>skeptical — Beta(10, 10)</td>
+      <th>skeptical — Beta(10, 10)</th>
       <td>0.021903</td>
       <td>0.051249</td>
       <td>1.0</td>
       <td>10609.774357</td>
+      <td>9.269531</td>
     </tr>
   </tbody>
 </table>
 </div></div></div>
 </div>
 <blockquote>
-<div><p>The estimate was robust to the prior: across four priors from flat to
-Beta(10, 10), the 95% interval for the difference moved by at most 0.3
-percentage points.</p>
+<div><p>The estimate was robust to the prior: across four priors from Beta(0.5, 0.5)
+to Beta(10, 10), the ends of the 95% interval for the difference moved by
+at most 0.3 percentage points.</p>
 </div></blockquote>
 <h2 id="effect-sizes">Effect sizes<a class="headerlink" href="#effect-sizes" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span><span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -1482,33 +1707,36 @@ percentage points.</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
-      <th>effect</th>
       <th>estimate</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>interval_level</th>
     </tr>
+    <tr>
+      <th>effect</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
   </thead>
   <tbody>
     <tr>
-      <th>0</th>
-      <td>difference in rate (percentage points)</td>
+      <th>difference in rate (percentage points)</th>
       <td>3.389829</td>
       <td>1.948916</td>
       <td>4.862721</td>
       <td>0.95</td>
     </tr>
     <tr>
-      <th>1</th>
-      <td>risk ratio</td>
+      <th>risk ratio</th>
       <td>1.417022</td>
       <td>1.233235</td>
       <td>1.615832</td>
       <td>0.95</td>
     </tr>
     <tr>
-      <th>2</th>
-      <td>odds ratio</td>
+      <th>odds ratio</th>
       <td>1.471315</td>
       <td>1.260694</td>
       <td>1.706009</td>
@@ -1598,13 +1826,51 @@ percentage points.</p>
 </div></div></div>
 </div>
 <h2 id="the-software">The software<a class="headerlink" href="#the-software" title="Link to this heading">¶</a></h2>
-<p>Cite the version you used. The concept DOI always resolves to the latest
-release; each release also has its own.</p>
-<blockquote>
-<div><p>Knaap, E. (2026). <em>bayesplain: Bayesian answers to the questions frequentist
-tests are usually asked</em> (Version 0.3.0) [Computer software].
-https://doi.org/10.5281/zenodo.22801019</p>
-</div></blockquote>
+<p>Cite the version you used, and the methods behind the numbers. <code class="docutils literal notranslate"><span class="pre">.cite()</span></code>
+writes both as BibTeX, with the version you have installed:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">cite</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>@software{bayesplain,
+  author  = {Knaap, Elijah},
+  title   = {bayesplain},
+  version = {0.4.0},
+  year    = {2026},
+  doi     = {10.5281/zenodo.22801019},
+  url     = {https://github.com/knaaptime/bayesplain},
+}
+
+@article{kass1992,
+  author  = {Kass, Robert E. and Vaidyanathan, Suresh K.},
+  title   = {Approximate {Bayes} Factors and Orthogonal Parameters, with Application to Testing Equality of Two Binomial Proportions},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  year    = {1992},
+  volume  = {54},
+  number  = {1},
+  pages   = {129--144},
+  doi     = {10.1111/j.2517-6161.1992.tb01868.x},
+}
+
+@article{gronau2021,
+  author  = {Gronau, Quentin F. and Raj K. N., Akash and Wagenmakers, Eric-Jan},
+  title   = {Informed {Bayesian} Inference for the {A/B} Test},
+  journal = {Journal of Statistical Software},
+  year    = {2021},
+  volume  = {100},
+  number  = {17},
+  pages   = {1--39},
+  doi     = {10.18637/jss.v100.i17},
+}
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The concept DOI covers every release; each release also has its own.
+<a class="reference internal" href="cite.html"><span class="doc">How to cite the package and its methods</span></a> saves the entries to a <code class="docutils literal notranslate"><span class="pre">.bib</span></code> file.</p>
 <p>The default random seed is fixed, so anyone who reruns the analysis with the
 same version gets the same digits. Say so, and pin the version in your
 environment.</p>

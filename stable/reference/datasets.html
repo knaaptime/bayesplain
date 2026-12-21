@@ -11,7 +11,7 @@
       
       
       
-        <link rel="prev" href="output.html">
+        <link rel="prev" href="promises.html">
       
       
         <link rel="next" href="references.html">
@@ -358,6 +358,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -485,6 +509,54 @@
   
   <span class="md-ellipsis">
     <span>How to compare several groups</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
     
   </span>
   
@@ -647,12 +719,108 @@
   
   
     <li class="md-nav__item">
+      <a href="../how-to/cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../how-to/move-to-bambi.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     <span>How to move to Bambi</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
     
   </span>
   
@@ -798,6 +966,30 @@
   
   <span class="md-ellipsis">
     <span>Why pooling works</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
     
   </span>
   
@@ -993,6 +1185,30 @@
   
   <span class="md-ellipsis">
     <span>What a result contains</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
     
   </span>
   
@@ -1300,37 +1516,85 @@
 
 <h1 id="the-bundled-datasets">The bundled datasets<a class="headerlink" href="#the-bundled-datasets" title="Link to this heading">¶</a></h1>
 <p>Four small, pre-cleaned planning datasets travel with the package rather than
-being downloaded. That matters more than it looks: a problem set built on a
-live URL stops working the month a city reorganises its open-data portal, and a
-class that spends its first twenty minutes on data wrangling never gets to the
-statistics.</p>
-<p>They are also real — extracts of public data, cleaned but not invented — so the
-numbers a student reports are numbers about an actual place.</p>
+being downloaded, so an example built on them does not break the month a city
+reorganizes its open-data portal. They are real — extracts of public data,
+cleaned but not invented — so the numbers they give are numbers about an
+actual place.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">describe</span><span class="p">())</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>collisions       12,000 rows   Traffic collisions in Los Angeles and San Diego counties, 2019-2023, one row per collision.
-la_blockgroups    5,361 rows   The same ACS variables as la_tracts, for Los Angeles County block groups — a finer geography over identical ground.
-la_tracts         2,412 rows   American Community Survey estimates for Los Angeles County census tracts, 2021.
-parcels           7,869 rows   Residential parcels in Baltimore with assessed values, size, age, and construction type.
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>rows</th>
+      <th>summary</th>
+      <th>source</th>
+    </tr>
+    <tr>
+      <th>dataset</th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>collisions</th>
+      <td>12000</td>
+      <td>Traffic collisions in Los Angeles and San Dieg...</td>
+      <td>California SWITRS, via github.com/oturns/examp...</td>
+    </tr>
+    <tr>
+      <th>la_blockgroups</th>
+      <td>5361</td>
+      <td>The same ACS variables as la_tracts, for Los A...</td>
+      <td>ACS 5-year estimates, via github.com/oturns/ex...</td>
+    </tr>
+    <tr>
+      <th>la_tracts</th>
+      <td>2412</td>
+      <td>American Community Survey estimates for Los An...</td>
+      <td>ACS 5-year estimates, via github.com/oturns/ex...</td>
+    </tr>
+    <tr>
+      <th>parcels</th>
+      <td>7869</td>
+      <td>Residential parcels in Baltimore with assessed...</td>
+      <td>Maryland PropertyView assessor records, via gi...</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="s2">"collisions"</span><span class="p">))</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">describe</span><span class="p">(</span><span class="s2">"collisions"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>collisions  (12,000 rows)
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>collisions  (12,000 rows)
 
 Traffic collisions in Los Angeles and San Diego counties, 2019-2023, one row per collision.
 
@@ -1351,8 +1615,8 @@ Columns
 
 Good for
 --------
-  - proportion — the share of collisions involving alcohol
-  - compare_proportions — alcohol involvement in the two counties, which is the two-group comparison the course pivots on
+  - estimate_proportion — the share of collisions involving alcohol
+  - compare_proportions — alcohol involvement in the two counties
   - contingency — severity against road surface
   - compare_means — people injured per collision, by county
   - compare_rates — people killed per 1,000 collisions, by county
@@ -1424,7 +1688,7 @@ Good for
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>'San Diego is higher than Los Angeles with 100% probability; the best estimate of the gap is 3.4 percentage points, and the data are consistent with anything from 1.9 to 4.9 percentage points (95% credible interval).'
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>San Diego is higher than Los Angeles with 100% probability; the best estimate of the gap is 3.4 percentage points, and the data are consistent with anything from 1.9 to 4.9 percentage points (95% credible interval).
 </code></pre></div>
 </div>
 </div>
@@ -1512,62 +1776,12 @@ Good for
 </div>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">())</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>==========================================================================
- strength of association (Cramér's V) between rows and columns
-==========================================================================
-
- BAYESIAN — what the data say about the quantity itself
-
-   best estimate (median)    0.011
-   95% credible interval     0.000 to 0.022  (HDI)
-   P(above 0.100)            0.000
-
-   Read: The best estimate of the association strength is 0.011, and the
-         data are consistent with anything from 0.000 to 0.022 (95%
-         credible interval).
-
- FREQUENTIST — Pearson chi-square test of independence
-
-   chi-square (12 df)        14.84
-   p-value                   0.2504  (not significant at 0.05)
-
-   Read: If rows and columns were unrelated, data at least this extreme
-         would turn up 25.0% of the time.
-
-   --------------------------------------------------------------------
-
-   How they line up
-     Neither one finds much. The test cannot rule out that rows and
-     columns were unrelated (p = 0.25), and the posterior puts the
-     effect somewhere in 0.000 to 0.022, measured against a 0.100 bar
-     for a small effect. Note that these are different questions with a
-     common answer here, not one question asked twice: the interval is
-     the more useful of the two, because it is wide enough to show you
-     which conclusions the data cannot yet separate.
-
---------------------------------------------------------------------------
- assumption   prior: learned — centered on independence
-              Bayes factor's prior: uninformed — Dirichlet(1)
- precision    100,000 independent draws; Monte Carlo error on the mean
-              is ±2e-05. These are exact samples, not a Markov chain.
- note         8 of 20 cells have expected counts below 5, where the chi-
-              square approximation is unreliable. The posterior is
-              unaffected — it just gets wider, which is the honest
-              response to thin data.
- note         Cramér's V cannot be negative, so P(above 0.1) is measured
-              against a conventional 'small association' bar rather than a
-              null. Set threshold= to a value that matters for your
-              decision instead.
- next         .probability('&gt;', x)  .decide(rope=(lo, hi))  .sensitivity()
-==========================================================================
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">contingency</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">strength of association (Cramér&#x27;s V) between rows and columns</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">12,000</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% HDI</td></tr><tr><th scope="row" style="text-align:left">P(above 0.100)</th><td style="text-align:right">0.000</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">100,000</td></tr><tr><th scope="row" style="text-align:left">MC error</th><td style="text-align:right">2e-05</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">learned — centered on independence</td></tr><tr><th scope="row" style="text-align:left">Bayes factor prior</th><td style="text-align:right">uninformed — Dirichlet(1)</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">[0.025</th><th scope="col">0.975]</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">0.0109</td><td style="text-align:right">0.0065</td><td style="text-align:right">0.0001</td><td style="text-align:right">0.0225</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right"></td><td style="text-align:right"></td><td style="text-align:right"></td><td style="text-align:right"></td><td style="text-align:right">14.84</td><td style="text-align:right">0.2504</td></tr></tbody></table><p><small>Test: Pearson chi-square test of independence; the statistic is chi-square (12 df).</small></p><ol><li><small>8 of 20 cells have expected counts below 5, where the chi-square approximation is unreliable. The posterior is unaffected — it just gets wider, which is the honest response to thin data.</small></li><li><small>Cramér&#x27;s V cannot be negative, so P(above 0.1) is measured against a conventional &#x27;small association&#x27; bar rather than a null. Set threshold= to a value that matters for your decision instead.</small></li></ol></div></div></div>
 </div>
 <h2 id="tracts-and-block-groups-the-same-place-twice">Tracts and block groups: the same place, twice<a class="headerlink" href="#tracts-and-block-groups-the-same-place-twice" title="Link to this heading">¶</a></h2>
 <p>This pair exists for one purpose. Identical variables, identical county, two
@@ -1577,22 +1791,67 @@ aggregations — and a different answer.</p>
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tracts</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_tracts</span><span class="p">()</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"median_income"</span><span class="p">,</span> <span class="s2">"median_rent"</span><span class="p">])</span>
 <span class="n">blocks</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_blockgroups</span><span class="p">()</span><span class="o">.</span><span class="n">dropna</span><span class="p">(</span><span class="n">subset</span><span class="o">=</span><span class="p">[</span><span class="s2">"median_income"</span><span class="p">,</span> <span class="s2">"median_rent"</span><span class="p">])</span>
 
-<span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"tracts"</span><span class="p">,</span> <span class="n">tracts</span><span class="p">),</span> <span class="p">(</span><span class="s2">"block groups"</span><span class="p">,</span> <span class="n">blocks</span><span class="p">)]:</span>
-    <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span>
-        <span class="n">d</span><span class="o">.</span><span class="n">median_income</span><span class="p">,</span> <span class="n">d</span><span class="o">.</span><span class="n">median_rent</span><span class="p">,</span>
-        <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"median income"</span><span class="p">,</span> <span class="s2">"median rent"</span><span class="p">],</span> <span class="n">aggregated</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-    <span class="p">)</span>
-    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">()</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">:</span><span class="s2">13</span><span class="si">}</span><span class="s2"> n=</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">d</span><span class="p">)</span><span class="si">:</span><span class="s2">5</span><span class="si">}</span><span class="s2">  r=</span><span class="si">{</span><span class="n">res</span><span class="o">.</span><span class="n">point</span><span class="p">()</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">  95% CI [</span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+<span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">(</span>
+    <span class="p">[</span>
+        <span class="n">bp</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span><span class="s2">"median_income"</span><span class="p">,</span> <span class="s2">"median_rent"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">d</span><span class="p">,</span> <span class="n">aggregated</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+        <span class="o">.</span><span class="n">to_frame</span><span class="p">()</span>
+        <span class="o">.</span><span class="n">assign</span><span class="p">(</span><span class="n">geography</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">[(</span><span class="s2">"tracts"</span><span class="p">,</span> <span class="n">tracts</span><span class="p">),</span> <span class="p">(</span><span class="s2">"block groups"</span><span class="p">,</span> <span class="n">blocks</span><span class="p">)]</span>
+    <span class="p">]</span>
+<span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"geography"</span><span class="p">)[[</span><span class="s2">"n"</span><span class="p">,</span> <span class="s2">"point_median"</span><span class="p">,</span> <span class="s2">"interval_low"</span><span class="p">,</span> <span class="s2">"interval_high"</span><span class="p">]]</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>tracts        n= 2412  r=0.781  95% CI [0.765, 0.796]
-block groups  n= 5361  r=0.695  95% CI [0.681, 0.709]
-</code></pre></div>
-</div>
-</div>
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>n</th>
+      <th>point_median</th>
+      <th>interval_low</th>
+      <th>interval_high</th>
+    </tr>
+    <tr>
+      <th>geography</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>tracts</th>
+      <td>2412</td>
+      <td>0.781</td>
+      <td>0.765</td>
+      <td>0.796</td>
+    </tr>
+    <tr>
+      <th>block groups</th>
+      <td>5361</td>
+      <td>0.695</td>
+      <td>0.681</td>
+      <td>0.709</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
 </div>
 <p>The intervals do not overlap. This is not sampling noise that more data would
 settle — it is the modifiable areal unit problem, and it means the correlation
@@ -1601,20 +1860,19 @@ moves.</p>
 <p>The related warning is ecological correlation: a relationship between area
 averages can differ from the relationship among individuals, sometimes in sign.
 Passing <code class="docutils literal notranslate"><span class="pre">aggregated=True</span></code> attaches both caveats to the result, so they travel
-with the analysis rather than living only in a lecture.</p>
+with the analysis rather than living only in the analyst’s memory.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">correlation</span><span class="p">(</span>
     <span class="n">tracts</span><span class="o">.</span><span class="n">median_income</span><span class="p">,</span> <span class="n">tracts</span><span class="o">.</span><span class="n">median_rent</span><span class="p">,</span> <span class="n">aggregated</span><span class="o">=</span><span class="kc">True</span>
 <span class="p">)</span>
-<span class="k">for</span> <span class="n">note</span> <span class="ow">in</span> <span class="n">res</span><span class="o">.</span><span class="n">notes</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"-"</span><span class="p">,</span> <span class="n">note</span><span class="p">)</span>
+<span class="n">res</span><span class="o">.</span><span class="n">notes</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>- A correlation is not a cause. Nothing in this analysis rules out a third variable driving both, or the arrow pointing the other way.
-- These rows are areas, not people. A correlation between area averages can differ from the correlation among individuals, sometimes in sign (Robinson 1950), and it will change if the boundaries are redrawn. Report the geography you used.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>('A correlation is not a cause. Nothing in this analysis rules out a third variable driving both, or the arrow pointing the other way.',
+ 'These rows are areas, not people. A correlation between area averages can differ from the correlation among individuals, sometimes in sign (Robinson 1950), and it will change if the boundaries are redrawn. Report the geography you used.')
 </code></pre></div>
 </div>
 </div>
@@ -1814,19 +2072,15 @@ about its true value than a large group’s is.</p>
 <p>Every dataset records where it came from:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">available</span><span class="p">():</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">DATASETS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">source</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">DATASETS</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="o">.</span><span class="n">source</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">available</span><span class="p">()}</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>collisions: California SWITRS, via github.com/oturns/example_datasets; a random sample of collisions falling inside either county.
-
-la_blockgroups: ACS 5-year estimates, via github.com/oturns/example_datasets.
-
-la_tracts: ACS 5-year estimates, via github.com/oturns/example_datasets.
-
-parcels: Maryland PropertyView assessor records, via github.com/oturns/example_datasets; residential parcels only, with implausible sizes and values trimmed.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>{'collisions': 'California SWITRS, via github.com/oturns/example_datasets; a random sample of collisions falling inside either county.',
+ 'la_blockgroups': 'ACS 5-year estimates, via github.com/oturns/example_datasets; pct_owner_occupied is owner-occupied over occupied units, from the unit counts.',
+ 'la_tracts': 'ACS 5-year estimates, via github.com/oturns/example_datasets; pct_owner_occupied is owner-occupied over occupied units, from the unit counts.',
+ 'parcels': 'Maryland PropertyView assessor records, via github.com/oturns/example_datasets; residential parcels only, with implausible sizes and values trimmed.'}
 </code></pre></div>
 </div>
 </div>

@@ -10,10 +10,11 @@ kernelspec:
 
 # How to move to Bambi
 
-`bayesplain` stops where a closed form stops: one predictor, one level of
-grouping. Past that line, use [Bambi](https://bambinos.github.io/bambi/), which
-fits the same kinds of models with a sampler and reads much like a formula in
-`statsmodels`. The code on this page is Bambi's and is not run here.
+`bayesplain` fits a line with one predictor and pools over one level of
+grouping. For a regression with several predictors (planned here, since it
+needs no sampler), a generalized linear model such as a logistic regression,
+or nested groups, use [Bambi](https://bambinos.github.io/bambi/), which fits
+these models with a sampler and reads much like a formula in `statsmodels`. The code on this page is Bambi's and is not run here.
 
 ```bash
 pip install bambi

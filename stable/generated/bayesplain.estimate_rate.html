@@ -358,6 +358,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../tutorials/survey-to-paper.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>From a weighted survey to a results table</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../tutorials/table-to-memo.html" class="md-nav__link">
         
   
@@ -485,6 +509,54 @@
   
   <span class="md-ellipsis">
     <span>How to compare several groups</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/compare-paired-proportions.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to compare a share measured twice on the same cases</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/estimate-many-units.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to estimate a rate for every tract</span>
     
   </span>
   
@@ -647,12 +719,108 @@
   
   
     <li class="md-nav__item">
+      <a href="../how-to/cite.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to cite the package and its methods</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/handle-missing-values.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to handle missing values</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/analyze-weighted-survey-data.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to analyze weighted survey data</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../how-to/move-to-bambi.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
     <span>How to move to Bambi</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../how-to/teach-a-course.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>How to set up bayesplain for a course</span>
     
   </span>
   
@@ -798,6 +966,30 @@
   
   <span class="md-ellipsis">
     <span>Why pooling works</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../explanation/weights.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>Survey weights and the effective sample size</span>
     
   </span>
   
@@ -1133,7 +1325,7 @@
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.estimate_rate (Python function) — Estimate one rate of events per unit of exposure."><span>bayesplain.<wbr>estimate_<wbr>rate</span></span>
+      <span title="bayesplain.estimate_rate (Python function) — Estimate one rate of events per unit of exposure, or one per unit."><span>bayesplain.<wbr>estimate_<wbr>rate</span></span>
     </span>
   </a>
   
@@ -1176,12 +1368,12 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.estimate_rate.reference" class="md-nav__link">
+  <a href="#bayesplain.estimate_rate.threshold" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.estimate_rate.reference (Python parameter) — The rate to compare against, per unit of exposure: a statewide rate, last year&#39;s figure, a target."><span>reference</span></span>
+      <span title="bayesplain.estimate_rate.threshold (Python parameter) — The rate to compare against, per unit of exposure: a statewide rate, last year&#39;s figure, a target."><span>threshold</span></span>
     </span>
   </a>
   
@@ -1218,6 +1410,42 @@
     
     <span class="md-ellipsis">
       <span title="bayesplain.estimate_rate.unit (Python parameter) — How to print the rate, e.g."><span>unit</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_rate.by" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_rate.by (Python parameter) — Each row&#39;s unit, to estimate the rate for every unit at once from its total events over its total exposure."><span>by</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_rate.pool" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_rate.pool (Python parameter) — Not available for rates; pooling across units is offered for proportions and averages."><span>pool</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_rate.nan_policy" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_rate.nan_policy (Python parameter) — For data read from columns, whether to drop rows missing a count, an exposure, or a group, which the result reports, or to raise an error."><span>nan_<wbr>policy</span></span>
     </span>
   </a>
   
@@ -1756,6 +1984,30 @@
   
   
     <li class="md-nav__item">
+      <a href="../reference/promises.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>What the API promises</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../reference/datasets.html" class="md-nav__link">
         
   
@@ -1906,7 +2158,7 @@
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.estimate_rate (Python function) — Estimate one rate of events per unit of exposure."><span>bayesplain.<wbr>estimate_<wbr>rate</span></span>
+      <span title="bayesplain.estimate_rate (Python function) — Estimate one rate of events per unit of exposure, or one per unit."><span>bayesplain.<wbr>estimate_<wbr>rate</span></span>
     </span>
   </a>
   
@@ -1949,12 +2201,12 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.estimate_rate.reference" class="md-nav__link">
+  <a href="#bayesplain.estimate_rate.threshold" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.estimate_rate.reference (Python parameter) — The rate to compare against, per unit of exposure: a statewide rate, last year&#39;s figure, a target."><span>reference</span></span>
+      <span title="bayesplain.estimate_rate.threshold (Python parameter) — The rate to compare against, per unit of exposure: a statewide rate, last year&#39;s figure, a target."><span>threshold</span></span>
     </span>
   </a>
   
@@ -1991,6 +2243,42 @@
     
     <span class="md-ellipsis">
       <span title="bayesplain.estimate_rate.unit (Python parameter) — How to print the rate, e.g."><span>unit</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_rate.by" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_rate.by (Python parameter) — Each row&#39;s unit, to estimate the rate for every unit at once from its total events over its total exposure."><span>by</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_rate.pool" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_rate.pool (Python parameter) — Not available for rates; pooling across units is offered for proportions and averages."><span>pool</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_rate.nan_policy" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_rate.nan_policy (Python parameter) — For data read from columns, whether to drop rows missing a count, an exposure, or a group, which the result reports, or to raise an error."><span>nan_<wbr>policy</span></span>
     </span>
   </a>
   
@@ -2089,8 +2377,8 @@
 <h1 id="bayesplain-estimate-rate">bayesplain.estimate_rate<a class="headerlink" href="#bayesplain-estimate-rate" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight sig-wrap py" id="bayesplain.estimate_rate">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">estimate_rate</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.events" title="bayesplain.estimate_rate.events (Python parameter) — Events counted."><span class="n"><span class="pre">events</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.exposure" title="bayesplain.estimate_rate.exposure (Python parameter) — How much was watched, in whatever units you want the rate reported in."><span class="n"><span class="pre">exposure</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">1.0</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.reference" title="bayesplain.estimate_rate.reference (Python parameter) — The rate to compare against, per unit of exposure: a statewide rate, last year's figure, a target."><span class="n"><span class="pre">reference</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.prior" title="bayesplain.estimate_rate.prior (Python parameter) — A preset name, a (shape, exposure) pair, or the result of bayesplain.priors.from_previous_period()."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'jeffreys'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.label" title="bayesplain.estimate_rate.label (Python parameter) — What is being counted, e.g."><span class="n"><span class="pre">label</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.unit" title="bayesplain.estimate_rate.unit (Python parameter) — How to print the rate, e.g."><span class="n"><span class="pre">unit</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.n_draws" title="bayesplain.estimate_rate.n_draws (Python parameter) — Draws to take."><span class="n"><span class="pre">n_draws</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.seed" title="bayesplain.estimate_rate.seed (Python parameter) — Seed for those draws."><span class="n"><span class="pre">seed</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'unset'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.data" title="bayesplain.estimate_rate.data (Python parameter) — Where to look up events and exposure when they are column names, one row per period."><span class="n"><span class="pre">data</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_rates.py#L137-L303"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.estimate_rate" title="Link to this definition">¶</a></dt>
-<dd><p>Estimate one rate of events per unit of exposure.</p>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">estimate_rate</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.events" title="bayesplain.estimate_rate.events (Python parameter) — Events counted."><span class="n"><span class="pre">events</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.exposure" title="bayesplain.estimate_rate.exposure (Python parameter) — How much was watched, in whatever units you want the rate reported in."><span class="n"><span class="pre">exposure</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">1.0</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.threshold" title="bayesplain.estimate_rate.threshold (Python parameter) — The rate to compare against, per unit of exposure: a statewide rate, last year's figure, a target."><span class="n"><span class="pre">threshold</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.prior" title="bayesplain.estimate_rate.prior (Python parameter) — A preset name, a (shape, exposure) pair, or the result of bayesplain.priors.from_previous_period()."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'jeffreys'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.label" title="bayesplain.estimate_rate.label (Python parameter) — What is being counted, e.g."><span class="n"><span class="pre">label</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.unit" title="bayesplain.estimate_rate.unit (Python parameter) — How to print the rate, e.g."><span class="n"><span class="pre">unit</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.by" title="bayesplain.estimate_rate.by (Python parameter) — Each row's unit, to estimate the rate for every unit at once from its total events over its total exposure."><span class="n"><span class="pre">by</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.pool" title="bayesplain.estimate_rate.pool (Python parameter) — Not available for rates; pooling across units is offered for proportions and averages."><span class="n"><span class="pre">pool</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">False</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.nan_policy" title="bayesplain.estimate_rate.nan_policy (Python parameter) — For data read from columns, whether to drop rows missing a count, an exposure, or a group, which the result reports, or to raise an error."><span class="n"><span class="pre">nan_policy</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'omit'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.n_draws" title="bayesplain.estimate_rate.n_draws (Python parameter) — Draws to take."><span class="n"><span class="pre">n_draws</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.seed" title="bayesplain.estimate_rate.seed (Python parameter) — Seed for those draws."><span class="n"><span class="pre">seed</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'unset'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_rate.data" title="bayesplain.estimate_rate.data (Python parameter) — Where to look up events and exposure when they are column names, one row per period."><span class="n"><span class="pre">data</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_rates.py#L146-L351"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.estimate_rate" title="Link to this definition">¶</a></dt>
+<dd><p>Estimate one rate of events per unit of exposure, or one per unit.</p>
 <p>With a <code class="docutils literal notranslate"><span class="pre">Gamma(a,</span> <span class="pre">b)</span></code> prior and <code class="docutils literal notranslate"><span class="pre">events</span></code> over <code class="docutils literal notranslate"><span class="pre">exposure</span></code>, the posterior
 is <code class="docutils literal notranslate"><span class="pre">Gamma(a</span> <span class="pre">+</span> <span class="pre">events,</span> <span class="pre">b</span> <span class="pre">+</span> <span class="pre">exposure)</span></code> – exact, with nothing to converge.</p>
 <dl class="field-list simple">
@@ -2104,7 +2392,7 @@ checked for whether they vary more than a steady rate allows.</p>
 in. To report crashes per million vehicle-miles, give the exposure in
 millions of vehicle-miles.</p>
 </dd>
-<dt id="bayesplain.estimate_rate.reference"><span class="sig-name descname">reference</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.estimate_rate.reference" title="Permalink to this definition">¶</a></dt><dd><p>The rate to compare against, per unit of exposure: a statewide rate,
+<dt id="bayesplain.estimate_rate.threshold"><span class="sig-name descname">threshold</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.estimate_rate.threshold" title="Permalink to this definition">¶</a></dt><dd><p>The rate to compare against, per unit of exposure: a statewide rate,
 last year’s figure, a target. Required, because unlike a proportion
 there is no neutral default – a rate of 0.5 means nothing until you
 say per what.</p>
@@ -2116,6 +2404,16 @@ say per what.</p>
 </dd>
 <dt id="bayesplain.estimate_rate.unit"><span class="sig-name descname">unit</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, optional</span></span><a class="headerlink" href="#bayesplain.estimate_rate.unit" title="Permalink to this definition">¶</a></dt><dd><p>How to print the rate, e.g. <code class="docutils literal notranslate"><span class="pre">&quot;per</span> <span class="pre">year&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">&quot;per</span> <span class="pre">1,000</span>
 <span class="pre">households&quot;</span></code>.</p>
+</dd>
+<dt id="bayesplain.estimate_rate.by"><span class="sig-name descname">by</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, optional</span></span><a class="headerlink" href="#bayesplain.estimate_rate.by" title="Permalink to this definition">¶</a></dt><dd><p>Each row’s unit, to estimate the rate for every unit at once from its
+total events over its total exposure. The headline is then the rate
+over all units together, and <code class="docutils literal notranslate"><span class="pre">.groups()</span></code> holds one row per unit.</p>
+</dd>
+<dt id="bayesplain.estimate_rate.pool"><span class="sig-name descname">pool</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a>, default False</span></span><a class="headerlink" href="#bayesplain.estimate_rate.pool" title="Permalink to this definition">¶</a></dt><dd><p>Not available for rates; pooling across units is offered for
+proportions and averages.</p>
+</dd>
+<dt id="bayesplain.estimate_rate.nan_policy"><span class="sig-name descname">nan_policy</span><span class="p"> : </span><span class="desctype"><span class="desctype">{'omit', 'raise'}, default 'omit'</span></span><a class="headerlink" href="#bayesplain.estimate_rate.nan_policy" title="Permalink to this definition">¶</a></dt><dd><p>For data read from columns, whether to drop rows missing a count, an
+exposure, or a group, which the result reports, or to raise an error.</p>
 </dd>
 <dt id="bayesplain.estimate_rate.n_draws"><span class="sig-name descname">n_draws</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, optional</span></span><a class="headerlink" href="#bayesplain.estimate_rate.n_draws" title="Permalink to this definition">¶</a></dt><dd><p>Draws to take. Defaults to the package setting.</p>
 </dd>
@@ -2139,7 +2437,7 @@ for a forecast of the next period’s count.</p>
 <p>An intersection saw 14 pedestrian collisions over 4 years; the citywide
 average for comparable intersections is 2 a year.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_rate</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">exposure</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">reference</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"per year"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_rate</span><span class="p">(</span><span class="mi">14</span><span class="p">,</span> <span class="n">exposure</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mf">2.0</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"per year"</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">point</span><span class="p">(),</span> <span class="mi">2</span><span class="p">)</span>
 <span class="go">3.54</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">probability</span><span class="p">(</span><span class="s2">"&gt;"</span><span class="p">,</span> <span class="mf">2.0</span><span class="p">),</span> <span class="mi">3</span><span class="p">)</span>
