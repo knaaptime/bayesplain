@@ -48,6 +48,7 @@ from . import (
     normal_t,
     regression,
     two_rates,
+    weights,
 )
 
 __all__ = [
@@ -61,4 +62,5 @@ __all__ = [
     "normal_t",
     "regression",
     "two_rates",
+    "weights",
 ]

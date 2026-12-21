@@ -22,14 +22,23 @@ the time.
 from __future__ import annotations
 
 from collections.abc import Mapping
+from dataclasses import replace
 
 import numpy as np
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import check_nan_policy, column, enforce_nan_policy, n_missing
+from ._frame import (
+    _present,
+    check_nan_policy,
+    column,
+    enforce_nan_policy,
+    n_missing,
+    read_weights,
+)
 from .core import dirichlet_multinomial as dm
-from .result import Result, Table, _missing_note, _wrap
+from .core import weights as weights_core
+from .result import Result, Table, _missing_note, _weighting_note, _wrap
 
 __all__ = ["categories", "SMALL_EFFECT_W"]
 
@@ -47,6 +56,7 @@ def categories(
     prior="uninformed",
     labels=None,
     threshold: float | None = None,
+    weights=None,
     nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
@@ -78,6 +88,11 @@ def categories(
     threshold : float, optional
         The value of Cohen's w the reported probability is measured against.
         Defaults to Cohen's "small" bar, 0.1.
+    weights : array_like or str, optional
+        Survey weights, one per case, or the name of a column of them in
+        ``data``; needs one label per case. Each category's weighted count is
+        scaled so the counts sum to Kish's effective sample size. See
+        :mod:`bayesplain.core.weights`.
     nan_policy : {'omit', 'raise'}, default 'omit'
         For one label per case, whether to drop missing ones, which the
         result reports, or to raise an error.
@@ -116,9 +131,35 @@ def categories(
     check_nan_policy(nan_policy)
     x, _ = column(x, data, "x")
     raw = np.asarray(x.to_numpy() if hasattr(x, "to_numpy") else x).ravel()
-    dropped = 0 if raw.dtype.kind in "biuf" else n_missing(raw)
-    enforce_nan_policy(nan_policy, dropped)
-    names, counts = _read_counts(x, labels)
+    w = read_weights(weights, data, raw.size)
+    cases = weighted = None
+    if w is None:
+        dropped = 0 if raw.dtype.kind in "biuf" else n_missing(raw)
+        enforce_nan_policy(nan_policy, dropped)
+        names, counts = _read_counts(x, labels)
+    else:
+        if raw.dtype.kind in "biuf":
+            raise ValueError(
+                "weights= needs one label per case, not a count per category."
+            )
+        cases_raw = np.asarray(raw, dtype=object)
+        keep = _present(cases_raw) & np.isfinite(w)
+        dropped = int((~keep).sum())
+        enforce_nan_policy(nan_policy, dropped)
+        tags, ws = cases_raw[keep].astype(str), w[keep]
+        found = sorted(set(tags.tolist()))
+        order = [str(v) for v in labels] if labels is not None else found
+        extra = set(found) - set(order)
+        if extra:
+            raise ValueError(
+                "the data contain categories not in labels: "
+                f"{', '.join(sorted(extra))}."
+            )
+        scale = weights_core.effective_n(ws) / ws.sum()
+        totals = {k: float(ws[tags == k].sum()) * scale for k in order}
+        names, counts = _read_counts(totals, None, whole=False)
+        cases = int(keep.sum())
+        weighted = (cases_raw[keep], ws)
     shares0 = _read_expected(expected, names)
     resolved = priors.resolve_table(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
@@ -133,6 +174,8 @@ def categories(
 
     log_bf10 = dm.log_bayes_factor_goodness_of_fit(counts, shares0, prior_alpha)
     twin = frequentist.goodness_of_fit(counts, shares0)
+    if weighted is not None:
+        twin = replace(twin, test=twin.test + " at Kish's effective sample size")
     total = float(counts.sum())
     if threshold is None:
         threshold = SMALL_EFFECT_W
@@ -148,9 +191,11 @@ def categories(
         "from the data, because the most extreme of several categories runs "
         "high by chance",
     ]
-    missing = _missing_note(dropped, int(counts.sum()))
+    missing = _missing_note(dropped, cases or int(counts.sum()))
     if missing:
         notes.insert(0, missing)
+    if weighted is not None:
+        notes.append(_weighting_note(cases, float(counts.sum())))
     sparse = int((total * shares0 < 5).sum())
     if sparse:
         notes.append(
@@ -160,6 +205,17 @@ def categories(
         )
 
     def _refit(spec):
+        if weighted is not None:
+            return categories(
+                weighted[0],
+                weights=weighted[1],
+                labels=names,
+                expected=dict(zip(names, shares0)),
+                prior=spec,
+                threshold=threshold,
+                n_draws=n_draws,
+                seed=seed,
+            )
         return categories(
             dict(zip(names, counts)),
             expected=dict(zip(names, shares0)),
@@ -211,8 +267,9 @@ def categories(
         ),
         effects=lambda: [("Cohen's w", w_draws)],
         n_draws=n_draws,
-        n=int(counts.sum()),
+        n=int(counts.sum()) if weighted is None else cases,
         n_dropped=dropped,
+        n_effective=None if weighted is None else float(counts.sum()),
         notes=notes,
         next_steps=".shares()  .plot(kind='shares')  .sensitivity()",
         no_predict_reason=(
@@ -230,7 +287,7 @@ def categories(
 # ---------------------------------------------------------------------------
 
 
-def _read_counts(data, labels):
+def _read_counts(data, labels, whole=True):
     """Return category names and counts from any accepted input shape."""
     if isinstance(data, Mapping):
         names = [str(k) for k in data]
@@ -278,7 +335,7 @@ def _read_counts(data, labels):
         )
     if np.any(~np.isfinite(values)) or np.any(values < 0):
         raise ValueError("every count must be a non-negative number.")
-    if np.any(values != np.round(values)):
+    if whole and np.any(values != np.round(values)):
         raise ValueError(
             "counts must be whole numbers. If you have shares, multiply them by "
             "the number of observations first."

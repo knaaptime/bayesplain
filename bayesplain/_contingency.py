@@ -22,13 +22,24 @@ response to thin data.
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 import numpy as np
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import check_nan_policy, column, crosstab, enforce_nan_policy, n_missing
+from ._frame import (
+    _present,
+    check_nan_policy,
+    column,
+    crosstab,
+    enforce_nan_policy,
+    n_missing,
+    read_weights,
+)
 from .core import dirichlet_multinomial as dm
-from .result import Result, _missing_note, _prior_phrase
+from .core import weights as weights_core
+from .result import Result, _missing_note, _prior_phrase, _weighting_note
 
 __all__ = ["contingency"]
 
@@ -50,6 +61,7 @@ def contingency(
     threshold: float | None = None,
     row_labels=None,
     col_labels=None,
+    weights=None,
     nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
@@ -89,6 +101,11 @@ def contingency(
     row_labels, col_labels : sequence of str, optional
         Names for the rows and columns. Read from a pandas object when not
         supplied.
+    weights : array_like or str, optional
+        Survey weights, one per case, or the name of a column of them in
+        ``data``; needs ``by=``, with one label per case. Each cell holds its
+        weighted count, scaled so the table sums to Kish's effective sample
+        size. See :mod:`bayesplain.core.weights`.
     nan_policy : {'omit', 'raise'}, default 'omit'
         For one label per case, whether to drop missing ones, which the
         result reports, or to raise an error.
@@ -132,12 +149,32 @@ def contingency(
     """
     check_nan_policy(nan_policy)
     dropped = 0
+    whole, cases, weighted = weights is None, None, None
+    if weights is not None and by is None:
+        raise ValueError(
+            "weights= needs one label per case: contingency('outcome', "
+            "by='group', weights='weight', data=df)."
+        )
     if by is not None:
         outcome, outcome_name = column(table, data, "table")
         keys, by_name = column(by, data, "by")
         dropped = n_missing(keys, outcome)
+        w = None
+        if weights is not None:
+            w = read_weights(weights, data, int(np.size(outcome)))
+            missing_weight = ~np.isfinite(w)
+            dropped = n_missing(keys, outcome, np.where(missing_weight, np.nan, 0.0))
         enforce_nan_policy(nan_policy, dropped)
-        rows, cols, table = crosstab(keys, outcome, by_name, outcome_name)
+        rows, cols, table = crosstab(keys, outcome, by_name, outcome_name, weights=w)
+        if w is not None:
+            used = (
+                _present(np.asarray(keys, dtype=object).ravel())
+                & _present(np.asarray(outcome, dtype=object).ravel())
+                & np.isfinite(w)
+            )
+            table = table * (weights_core.effective_n(w[used]) / w[used].sum())
+            cases = int(used.sum())
+            weighted = (outcome, keys, w)
         row_labels = rows if row_labels is None else row_labels
         col_labels = cols if col_labels is None else col_labels
     elif isinstance(table, str):
@@ -145,7 +182,9 @@ def contingency(
             f"table={table!r} looks like a column name. Pass by= naming the "
             "column that holds each case's group, and data= the frame."
         )
-    row_labels, col_labels, counts = _read_table(table, row_labels, col_labels)
+    row_labels, col_labels, counts = _read_table(
+        table, row_labels, col_labels, whole=whole
+    )
     resolved = priors.resolve_table(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
@@ -165,12 +204,12 @@ def contingency(
 
     if effect == "log_odds_ratio":
         cells = dm.posterior_cell_draws(
-            counts, concentration=resolved.a, size=n_draws, rng=rng
+            counts, concentration=resolved.a, size=n_draws, rng=rng, whole=whole
         )
     else:
         # A flat prior over the cells inflates V, which adds up the noise in
         # every cell; this one is centered on independence instead.
-        cells = dm.pooled_cell_draws(counts, size=n_draws, rng=rng)
+        cells = dm.pooled_cell_draws(counts, size=n_draws, rng=rng, whole=whole)
     if effect == "log_odds_ratio":
         draws = dm.log_odds_ratio(cells)
         reference = 0.0 if threshold is None else float(threshold)
@@ -192,16 +231,36 @@ def contingency(
         unit, scale, decimals = "", 1.0, 3
 
     log_bf10 = dm.log_bayes_factor_independence(
-        counts, concentration=resolved.a, scheme=scheme, fixed=fixed
+        counts, concentration=resolved.a, scheme=scheme, fixed=fixed, whole=whole
     )
     twin = frequentist.chi_square_independence(counts)
+    if not whole:
+        twin = replace(twin, test=twin.test + " at Kish's effective sample size")
 
     notes = _build_notes(counts, twin, effect, reference)
-    missing = _missing_note(dropped, int(counts.sum()))
+    missing = _missing_note(dropped, cases or int(counts.sum()))
     if missing:
         notes.insert(0, missing)
+    if not whole:
+        notes.append(_weighting_note(cases, float(counts.sum())))
 
     def _refit(spec):
+        if weighted is not None:
+            outcome, keys, w = weighted
+            return contingency(
+                outcome,
+                by=keys,
+                weights=w,
+                prior=spec,
+                scheme=scheme,
+                fixed=fixed,
+                effect=effect,
+                threshold=reference,
+                row_labels=row_labels,
+                col_labels=col_labels,
+                n_draws=n_draws,
+                seed=seed,
+            )
         return contingency(
             counts,
             prior=spec,
@@ -269,8 +328,9 @@ def contingency(
             else (lambda: [("Cramér's V", draws)])
         ),
         n_draws=n_draws,
-        n=int(counts.sum()),
+        n=int(counts.sum()) if whole else cases,
         n_dropped=dropped,
+        n_effective=None if whole else float(counts.sum()),
         notes=notes,
     )
 
@@ -280,7 +340,7 @@ def contingency(
 # ---------------------------------------------------------------------------
 
 
-def _read_table(table, row_labels, col_labels):
+def _read_table(table, row_labels, col_labels, whole=True):
     """Pull counts and labels out of an array or a pandas crosstab."""
     if hasattr(table, "columns") and hasattr(table, "index"):
         if row_labels is None:
@@ -291,7 +351,7 @@ def _read_table(table, row_labels, col_labels):
     else:
         values = table
 
-    counts = dm.validate_table(values)
+    counts = dm.validate_table(values, whole=whole)
     n_rows, n_cols = counts.shape
 
     row_labels = (

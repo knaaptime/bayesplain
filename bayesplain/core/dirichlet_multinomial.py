@@ -123,13 +123,16 @@ SCHEMES = (
 # ---------------------------------------------------------------------------
 
 
-def validate_table(table) -> np.ndarray:
+def validate_table(table, whole: bool = True) -> np.ndarray:
     """Check that an array is a usable table of counts.
 
     Parameters
     ----------
     table : array_like
         Two-dimensional array of non-negative whole numbers.
+    whole : bool, default True
+        Require whole numbers. ``False`` accepts the fractional effective
+        counts of weighted data.
 
     Returns
     -------
@@ -155,7 +158,7 @@ def validate_table(table) -> np.ndarray:
         )
     if np.any(arr < 0):
         raise ValueError("table cannot contain negative counts.")
-    if not np.allclose(arr, np.round(arr)):
+    if whole and not np.allclose(arr, np.round(arr)):
         raise ValueError("table must contain whole-number counts, not rates.")
     if np.any(arr.sum(axis=1) == 0):
         raise ValueError("every row of the table must contain at least one count.")
@@ -349,6 +352,7 @@ def log_bayes_factor_independence(
     concentration=1.0,
     scheme: str = "independent_multinomial",
     fixed: str = "rows",
+    whole: bool = True,
 ) -> float:
     """Log Bayes factor for association against independence.
 
@@ -371,6 +375,10 @@ def log_bayes_factor_independence(
         Which margin was fixed, for the independent-multinomial scheme only.
         Rows are the groups you sampled.
 
+    whole : bool, default True
+        Require whole-number counts; ``False`` accepts the fractional
+        effective counts of weighted data.
+
     Returns
     -------
     float
@@ -383,7 +391,7 @@ def log_bayes_factor_independence(
     published values in Jamil et al. (2017); see
     ``bayesplain/tests/test_dirichlet_multinomial.py``.
     """
-    counts = validate_table(table)
+    counts = validate_table(table, whole=whole)
     if scheme not in SCHEMES:
         raise ValueError(f"scheme must be one of {list(SCHEMES)}, got {scheme!r}.")
 
@@ -395,6 +403,12 @@ def log_bayes_factor_independence(
         return _log_bf10_joint_multinomial(counts, a)
     if scheme == "poisson":
         return _log_bf10_poisson(counts, a)
+    if not whole:
+        raise ValueError(
+            "the hypergeometric scheme sums over tables of whole counts with "
+            "both margins fixed, so it cannot take weighted counts; use the "
+            "independent-multinomial scheme."
+        )
     return _log_bf10_hypergeometric(counts, a)
 
 
@@ -408,6 +422,7 @@ def posterior_cell_draws(
     concentration=1.0,
     size: int = 100_000,
     rng: np.random.Generator | None = None,
+    whole: bool = True,
 ) -> np.ndarray:
     """Draw whole tables of cell probabilities from the Dirichlet posterior.
 
@@ -428,13 +443,17 @@ def posterior_cell_draws(
     rng : numpy.random.Generator, optional
         Random generator.
 
+    whole : bool, default True
+        Require whole-number counts; ``False`` accepts the fractional
+        effective counts of weighted data.
+
     Returns
     -------
     ndarray
         Array of shape ``(size, R, C)``, each slice a table of probabilities
         summing to 1.
     """
-    counts = validate_table(table)
+    counts = validate_table(table, whole=whole)
     a_vec = _concentration_vector(concentration, counts.shape[1])
     rng = np.random.default_rng() if rng is None else rng
 
@@ -482,7 +501,10 @@ def _pooled_draws(counts, shares, strength, log_post, size, rng) -> np.ndarray:
 
 
 def pooled_cell_draws(
-    table, size: int = 100_000, rng: np.random.Generator | None = None
+    table,
+    size: int = 100_000,
+    rng: np.random.Generator | None = None,
+    whole: bool = True,
 ) -> np.ndarray:
     r"""Draw tables of cell probabilities, pulled toward independence.
 
@@ -513,6 +535,10 @@ def pooled_cell_draws(
     rng : numpy.random.Generator, optional
         Random generator.
 
+    whole : bool, default True
+        Require whole-number counts; ``False`` accepts the fractional
+        effective counts of weighted data.
+
     Returns
     -------
     ndarray
@@ -524,7 +550,7 @@ def pooled_cell_draws(
     Good, I. J. (1965). *The Estimation of Probabilities: An Essay on Modern
     Bayesian Methods*. MIT Press.
     """
-    counts = validate_table(table)
+    counts = validate_table(table, whole=whole)
     rng = np.random.default_rng() if rng is None else rng
     n_rows, n_cols = counts.shape
     total = counts.sum()

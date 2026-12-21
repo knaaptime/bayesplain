@@ -81,6 +81,7 @@ how-to/plan-a-sample-size
 how-to/forecast
 how-to/report-a-result
 how-to/handle-missing-values
+how-to/analyze-weighted-survey-data
 how-to/move-to-bambi
 how-to/teach-a-course
 ```
@@ -93,6 +94,7 @@ explanation/estimates-first
 explanation/frequentist-twins
 explanation/priors
 explanation/pooling
+explanation/weights
 explanation/scope
 explanation/teaching
 ```

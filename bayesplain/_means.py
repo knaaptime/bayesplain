@@ -31,9 +31,17 @@ from scipy import stats
 
 from . import frequentist, priors
 from ._config import get_draws, make_rng
-from ._frame import check_nan_policy, column, enforce_nan_policy, n_missing, split_by
+from ._frame import (
+    check_nan_policy,
+    column,
+    enforce_nan_policy,
+    n_missing,
+    read_weights,
+    split_by,
+)
 from .core import normal_t
-from .result import Prediction, Result, _missing_note, _prior_phrase
+from .core import weights as weights_core
+from .result import Prediction, Result, _missing_note, _prior_phrase, _weighting_note
 
 __all__ = ["estimate_mean", "compare_means"]
 
@@ -203,6 +211,7 @@ def estimate_mean(
     unit: str = "",
     log: bool = False,
     bf_prior="conventional",
+    weights=None,
     nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
@@ -242,6 +251,11 @@ def estimate_mean(
     bf_prior : str, float, or EffectSizePrior, default 'conventional'
         Cauchy prior on standardized effect size, used by the Bayes factor
         only.
+    weights : array_like or str, optional
+        Survey weights, one per observation, or the name of a column of them
+        in ``data``. The weighted mean and spread enter the posterior with
+        Kish's effective sample size in place of the number of observations.
+        See :mod:`bayesplain.core.weights`.
     nan_policy : {'omit', 'raise'}, default 'omit'
         Whether to drop missing values, which the result reports, or to raise
         an error.
@@ -281,9 +295,17 @@ def estimate_mean(
     """
     x, name = column(x, data, "x")
     label = label or name or ""
-    values = _finite(x)
-    dropped = np.asarray(x, dtype=float).size - values.size
+    w_full = read_weights(weights, data, int(np.size(x)))
+    if w_full is None:
+        values, w = _finite(x), None
+        dropped = np.asarray(x, dtype=float).size - values.size
+    else:
+        raw = np.asarray(x, dtype=float).ravel()
+        keep = np.isfinite(raw) & np.isfinite(w_full)
+        values, w = raw[keep], w_full[keep]
+        dropped = int((~keep).sum())
     enforce_nan_policy(nan_policy, dropped)
+    cases = int(values.size)
     threshold_given = threshold is not None
     if log:
         if threshold is None:
@@ -299,7 +321,10 @@ def estimate_mean(
         values = _positive(values, "x")
     elif threshold is None:
         threshold = 0.0
-    n, sample_mean, sd = normal_t.summarise(values, "x")
+    if w is None:
+        n, sample_mean, sd = normal_t.summarise(values, "x")
+    else:
+        n, sample_mean, sd = weights_core.weighted_mean_sd(values, w)
     resolved = priors.resolve_location(prior)
     bf_resolved = priors.resolve_effect_size(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
@@ -318,7 +343,9 @@ def estimate_mean(
 
     if log:
         twin = _exp_twin(
-            frequentist.one_mean(values, mu0=np.log(threshold)),
+            frequentist.one_mean(values, mu0=np.log(threshold))
+            if w is None
+            else frequentist.weighted_one_mean(values, w, mu0=np.log(threshold)),
             " on the log scale",
             f"the true typical value were exactly {threshold:g}",
         )
@@ -327,21 +354,30 @@ def estimate_mean(
         # reported.
         draws, post = np.exp(draws), None
     else:
-        twin = frequentist.one_mean(values, mu0=threshold)
+        twin = (
+            frequentist.one_mean(values, mu0=threshold)
+            if w is None
+            else frequentist.weighted_one_mean(values, w, mu0=threshold)
+        )
     log_bf10 = normal_t.log_bayes_factor_ttest(
         twin.statistic, n_effective=n, df=n - 1, scale=bf_resolved.scale
     )
 
     if log:
         subject = f"typical {label}".strip() if label else "typical value"
-        quantity = f"{subject} (geometric mean, from {n} observations)"
+        quantity = f"{subject} (geometric mean, from {cases} observations)"
     else:
         subject = label or "average"
-        quantity = f"average {label}".strip() + f" (from {n} observations)"
-    notes = [note for note in [_missing_note(dropped, n)] if note]
+        quantity = f"average {label}".strip() + f" (from {cases} observations)"
+    if w is not None:
+        quantity = "weighted " + quantity
+    notes = [note for note in [_missing_note(dropped, cases)] if note]
+    if w is not None:
+        notes.append(_weighting_note(cases, n))
     if n < 15:
+        shown = f"{n}" if w is None else f"{n:,.1f} effective"
         notes.append(
-            f"only {n} observations, so this leans on the assumption that the "
+            f"only {shown} observations, so this leans on the assumption that the "
             f"{'logged ' if log else ''}values are roughly normally distributed "
             "— check a histogram before trusting the tails"
         )
@@ -368,6 +404,7 @@ def estimate_mean(
     def _refit(spec):
         return estimate_mean(
             x,
+            weights=w_full,
             prior=spec,
             threshold=threshold,
             label=label,
@@ -427,8 +464,9 @@ def estimate_mean(
         model=_model("mean", resolved, log),
         effects=_effects,
         n_draws=n_draws,
-        n=n,
+        n=cases,
         n_dropped=dropped,
+        n_effective=None if w is None else n,
         notes=notes,
     )
 
@@ -444,6 +482,7 @@ def compare_means(
     log: bool = False,
     unit: str = "",
     bf_prior="conventional",
+    weights=None,
     nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
@@ -504,6 +543,15 @@ def compare_means(
     bf_prior : str, float, or EffectSizePrior, default 'conventional'
         Cauchy prior on standardized effect size, used by the Bayes factor
         only.
+    weights : array_like, str, or pair, optional
+        Survey weights. With ``by=`` or ``paired=True``, one weight per row,
+        or the name of a column of them in ``data``; with ``x`` and ``y`` as
+        two samples, a pair ``(x_weights, y_weights)``. Each group's weighted
+        mean and spread enter its posterior with its effective sample size.
+        See :mod:`bayesplain.core.weights`.
+    nan_policy : {'omit', 'raise'}, default 'omit'
+        Whether to drop missing values and rows missing a group, which the
+        result reports, or to raise an error.
     n_draws : int, optional
         Number of draws. Defaults to the package setting.
     seed : int or None, optional
@@ -545,6 +593,7 @@ def compare_means(
     x, x_name = column(x, data, "x")
     check_nan_policy(nan_policy)
     unlabeled = 0
+    wx = wy = wp = None
     if by is not None:
         if y is not None:
             raise ValueError("pass either y or by=, not both.")
@@ -555,7 +604,14 @@ def compare_means(
             )
         keys, by_name = column(by, data, "by")
         unlabeled = n_missing(keys)
-        names, samples = split_by(x, keys, by_name)
+        if weights is None:
+            names, samples = split_by(x, keys, by_name)
+        else:
+            w_all = read_weights(weights, data, int(np.size(x)))
+            names, index = split_by(np.arange(np.size(x)), keys, by_name)
+            values = np.asarray(x, dtype=float).ravel()
+            samples = [values[i] for i in index]
+            weight_split = [w_all[i] for i in index]
         if len(names) != 2:
             raise ValueError(
                 f"by= must split the data into exactly two groups, but it gives "
@@ -563,6 +619,8 @@ def compare_means(
                 "compare_groups()."
             )
         x, y = samples
+        if weights is not None:
+            wx, wy = weight_split
         if labels is None:
             labels = names
     else:
@@ -574,6 +632,16 @@ def compare_means(
         y, y_name = column(y, data, "y")
         if labels is None and x_name and y_name:
             labels = (x_name, y_name)
+        if weights is not None and paired:
+            wp = read_weights(weights, data, int(np.size(x)))
+        elif weights is not None:
+            if not (isinstance(weights, (tuple, list)) and len(weights) == 2):
+                raise ValueError(
+                    "with x and y as two samples, pass weights=(x_weights, "
+                    "y_weights); with one column split by group, use by=."
+                )
+            wx = read_weights(weights[0], data, int(np.size(x)))
+            wy = read_weights(weights[1], data, int(np.size(y)))
     if paired and equal_var:
         raise ValueError(
             "equal_var has no meaning for paired data: the analysis is of the "
@@ -595,9 +663,12 @@ def compare_means(
                 f"and y has {b.size}."
             )
         keep = np.isfinite(a) & np.isfinite(b)
+        if wp is not None:
+            keep &= np.isfinite(wp)
+            wp = wp[keep]
         dropped = int((~keep).sum())
         a, b = a[keep], b[keep]
-    else:
+    elif wx is None:
         a, b = _finite(x), _finite(y)
         dropped = (
             np.asarray(x, dtype=float).size
@@ -605,6 +676,13 @@ def compare_means(
             - a.size
             - b.size
         )
+    else:
+        raw_a = np.asarray(x, dtype=float).ravel()
+        raw_b = np.asarray(y, dtype=float).ravel()
+        keep_a = np.isfinite(raw_a) & np.isfinite(wx)
+        keep_b = np.isfinite(raw_b) & np.isfinite(wy)
+        a, b, wa, wb = raw_a[keep_a], raw_b[keep_b], wx[keep_a], wy[keep_b]
+        dropped = int((~keep_a).sum() + (~keep_b).sum())
     dropped += unlabeled
     enforce_nan_policy(nan_policy, dropped)
     if log:
@@ -628,10 +706,17 @@ def compare_means(
             seed,
             rng,
             dropped=dropped,
+            weights=wp,
         )
 
-    n1, mean1, sd1 = normal_t.summarise(a, "x")
-    n2, mean2, sd2 = normal_t.summarise(b, "y")
+    weighted = wx is not None
+    cases = int(a.size + b.size)
+    if weighted:
+        n1, mean1, sd1 = weights_core.weighted_mean_sd(a, wa)
+        n2, mean2, sd2 = weights_core.weighted_mean_sd(b, wb)
+    else:
+        n1, mean1, sd1 = normal_t.summarise(a, "x")
+        n2, mean2, sd2 = normal_t.summarise(b, "y")
     post1 = normal_t.mean_posterior(n1, mean1, sd1)
     post2 = normal_t.mean_posterior(n2, mean2, sd2)
 
@@ -662,7 +747,11 @@ def compare_means(
             rng,
         )
 
-    twin = frequentist.two_means(a, b, equal_var=equal_var)
+    twin = (
+        frequentist.weighted_two_means(a, wa, b, wb, equal_var=equal_var)
+        if weighted
+        else frequentist.two_means(a, b, equal_var=equal_var)
+    )
     n_effective = n1 * n2 / (n1 + n2)
     log_bf10 = normal_t.log_bayes_factor_ttest(
         twin.statistic,
@@ -671,7 +760,9 @@ def compare_means(
         scale=bf_resolved.scale,
     )
 
-    notes = [note for note in [_missing_note(dropped, n1 + n2)] if note]
+    notes = [note for note in [_missing_note(dropped, cases)] if note]
+    if weighted:
+        notes.append(_weighting_note(cases, n1 + n2))
     if min(n1, n2) < 15:
         notes.append(
             f"the smaller group has {min(n1, n2)} observations, so this leans "
@@ -690,6 +781,7 @@ def compare_means(
         return compare_means(
             x,
             y,
+            weights=(wx, wy) if weighted else None,
             prior=spec,
             labels=labels,
             equal_var=equal_var,
@@ -763,8 +855,9 @@ def compare_means(
             },
             refit=_refit,
             n_draws=n_draws,
-            n=n1 + n2,
+            n=cases,
             n_dropped=dropped,
+            n_effective=n1 + n2 if weighted else None,
             notes=notes,
             welch=not equal_var,
             model=model,
@@ -799,8 +892,9 @@ def compare_means(
         model=model,
         effects=_effects,
         n_draws=n_draws,
-        n=n1 + n2,
+        n=cases,
         n_dropped=dropped,
+        n_effective=n1 + n2 if weighted else None,
         notes=notes,
     )
 
@@ -817,12 +911,17 @@ def _compare_paired(
     seed,
     rng,
     dropped: int = 0,
+    weights=None,
 ):
     """Paired comparison: one posterior for the average difference."""
     differences = b - a
-    n, mean_d, sd_d = normal_t.summarise(
-        differences, "the within-pair differences (y − x)"
-    )
+    cases = int(differences.size)
+    if weights is None:
+        n, mean_d, sd_d = normal_t.summarise(
+            differences, "the within-pair differences (y − x)"
+        )
+    else:
+        n, mean_d, sd_d = weights_core.weighted_mean_sd(differences, weights)
     posterior = normal_t.mean_posterior(n, mean_d, sd_d)
     draws, posterior = _draw(
         posterior,
@@ -833,18 +932,28 @@ def _compare_paired(
         n_draws,
         rng,
     )
-    twin = frequentist.paired_means(a, b)
+    if weights is None:
+        twin = frequentist.paired_means(a, b)
+    else:
+        twin = replace(
+            frequentist.weighted_one_mean(differences, weights, mu0=0.0),
+            test="paired t-test at Kish's effective sample size",
+            null_statement="the average within-pair difference were exactly zero",
+        )
     log_bf10 = normal_t.log_bayes_factor_ttest(
         twin.statistic, n_effective=n, df=n - 1, scale=bf_resolved.scale
     )
 
     notes = [_pairing_note(a, b, twin, log)]
-    missing = _missing_note(dropped, n, "incomplete pairs")
+    missing = _missing_note(dropped, cases, "incomplete pairs")
     if missing:
         notes.append(missing)
+    if weights is not None:
+        notes.append(_weighting_note(cases, n))
     if n < 15:
+        shown = f"{n}" if weights is None else f"{n:,.1f} effective"
         notes.append(
-            f"only {n} pairs, so this leans on the within-pair differences "
+            f"only {shown} pairs, so this leans on the within-pair differences "
             "being roughly normal — check a histogram of them"
         )
 
@@ -869,6 +978,7 @@ def _compare_paired(
             n_draws,
             seed,
             make_rng(seed),
+            weights=weights,
         )
 
     ladder = priors.location_ladder(0.0, sd_d, "" if log else unit)
@@ -905,8 +1015,9 @@ def _compare_paired(
             },
             refit=_refit,
             n_draws=n_draws,
-            n=n,
+            n=cases,
             n_dropped=dropped,
+            n_effective=None if weights is None else n,
             notes=notes,
             paired=True,
             model=model,
@@ -941,8 +1052,9 @@ def _compare_paired(
         model=model,
         effects=_effects,
         n_draws=n_draws,
-        n=n,
+        n=cases,
         n_dropped=dropped,
+        n_effective=None if weights is None else n,
         notes=notes,
     )
 
@@ -983,6 +1095,7 @@ def _ratio_result(
     notes,
     n=None,
     n_dropped=0,
+    n_effective=None,
     paired=False,
     welch=False,
     model="",
@@ -1023,5 +1136,6 @@ def _ratio_result(
         n_draws=n_draws,
         n=n,
         n_dropped=n_dropped,
+        n_effective=n_effective,
         notes=notes,
     )

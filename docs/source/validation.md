@@ -107,6 +107,30 @@ Two claims the output makes are checked the same way: that a table of
 independent variables does not report an association, and that partially
 pooled pairwise intervals rarely separate groups that are identical.
 
+## Survey weights
+
+With equal weights every weighted analysis gives the unweighted posterior, to
+rounding, and the weighted *t* and *F* tests give the unweighted statistics.
+With weights that vary, the posterior uses Kish's effective sample size
+{cite:p}`kish1965`, so its intervals are checked against a simulated survey:
+samples of 250 drawn with lognormal weights unrelated to the outcome, 2,000
+replications at each spread (measured 2026-12-20).
+
+| Spread of the log weights | Mean effective size | Coverage of a share | Coverage of a mean |
+| --- | --- | --- | --- |
+| 0.4 | 213 | 0.946 | 0.946 |
+| 0.7 | 155 | 0.945 | 0.953 |
+| 1.0 | 99 | 0.948 | 0.953 |
+
+When the weights follow the outcome, as in a stratified sample that takes the
+same number from a small stratum and a large one, the effective sample size
+ignores what stratification gains, and the interval runs wide: in a sample of
+125 from each of two strata with rates of 20% and 50%, the 95% interval for
+the population share covered the truth 97.0% of the time and was 8% wider than
+the stratified estimator's. A design with clusters goes the other way, and
+nothing here corrects for it. The test suite runs the first check at 400
+replications.
+
 ## Pedagogical regression tests
 
 Unusual, and the reason for them is practical: if a refactor breaks a lecture,

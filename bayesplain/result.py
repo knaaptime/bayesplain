@@ -74,6 +74,16 @@ def _missing_note(dropped: int, kept: int, unit: str = "missing values") -> str 
     )
 
 
+def _weighting_note(cases: int, n_effective: float) -> str:
+    """Say what the weights did to the sample size, and what they leave out."""
+    return (
+        f"weighted: the {cases:,} cases count as {n_effective:,.1f}, Kish's "
+        "effective sample size, which carries the precision lost to unequal "
+        "weights. Clustering and stratification are not represented, so for a "
+        "clustered design the interval is too narrow"
+    )
+
+
 def _fmt_p(pvalue: float) -> str:
     """Format a p-value after its sign, saying so when it underflowed to zero."""
     return "< 1e-300" if pvalue == 0 else f"= {pvalue:.4g}"
@@ -791,6 +801,8 @@ class Result:
         a total of events over an exposure.
     n_dropped : int, default 0
         Number of cases dropped because a value was missing.
+    n_effective : float, optional
+        Kish's effective sample size, when the analysis was weighted.
     notes : sequence of str, optional
         Warnings or caveats specific to this data, e.g. small cell counts.
     """
@@ -835,6 +847,7 @@ class Result:
         n_draws: int | None = None,
         n: int | None = None,
         n_dropped: int = 0,
+        n_effective: float | None = None,
         notes: Sequence[str] | None = None,
     ) -> None:
         self.quantity = quantity
@@ -876,6 +889,7 @@ class Result:
         self.n_draws = int(n_draws) if n_draws is not None else int(self.draws.size)
         self.n = int(n) if n is not None else None
         self.n_dropped = int(n_dropped)
+        self.n_effective = float(n_effective) if n_effective is not None else None
         self.notes = tuple(notes) if notes else ()
 
     # -- basic summaries ----------------------------------------------------
@@ -1618,8 +1632,13 @@ class Result:
                 rows.append((label, [self._fmt_range(*f.interval)]))
         if self.n is not None:
             count = f"{self.n:,}"
+            extra = []
+            if self.n_effective is not None:
+                extra.append(f"effective {self.n_effective:,.1f} after weighting")
             if self.n_dropped:
-                count += f" ({self.n_dropped:,} dropped)"
+                extra.append(f"{self.n_dropped:,} dropped")
+            if extra:
+                count += f" ({'; '.join(extra)})"
             rows.append(("n", [count]))
         # When prior= reaches only the Bayes factor, the interval has a prior of
         # its own; name both, so the one the caller chose is never hidden.
@@ -1783,6 +1802,7 @@ class Result:
             "exact": self.exact,
             "n": self.n,
             "n_dropped": self.n_dropped,
+            "n_effective": self.n_effective,
             "n_draws": self.n_draws,
             "monte_carlo_se": self.monte_carlo_error(),
             "prior": getattr(self.prior, "label", None),

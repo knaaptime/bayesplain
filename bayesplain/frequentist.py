@@ -35,7 +35,13 @@ __all__ = [
     "two_means",
     "correlation",
     "one_way_anova",
+    "weighted_one_proportion",
+    "weighted_one_mean",
+    "weighted_two_means",
+    "weighted_one_way_anova",
 ]
+
+_KISH = " at Kish's effective sample size"
 
 
 # ---------------------------------------------------------------------------
@@ -214,7 +220,11 @@ def one_proportion(
 
 
 def two_proportions(
-    successes, n, level: float = 0.95, estimand: str = "difference"
+    successes,
+    n,
+    level: float = 0.95,
+    estimand: str = "difference",
+    effective: bool = False,
 ) -> FrequentistTwin:
     """Two-proportion chi-square test, with an interval on the chosen estimand.
 
@@ -243,13 +253,18 @@ def two_proportions(
         half a case added to every cell when one of them is empty. The test
         itself does not depend on this choice.
 
+    effective : bool, default False
+        The counts are effective counts from weighted data, which need not be
+        whole numbers.
+
     Returns
     -------
     FrequentistTwin
         The conventional result, oriented as group 2 relative to group 1.
     """
-    x1, x2 = (int(v) for v in successes)
-    n1, n2 = (int(v) for v in n)
+    cast = float if effective else int
+    x1, x2 = (cast(v) for v in successes)
+    n1, n2 = (cast(v) for v in n)
     p1, p2 = x1 / n1, x2 / n2
     diff = p2 - p1
 
@@ -294,7 +309,8 @@ def two_proportions(
         )
 
     return FrequentistTwin(
-        test="two-proportion z-test (equivalently chi-square, 1 df)",
+        test="two-proportion z-test (equivalently chi-square, 1 df)"
+        + (_KISH if effective else ""),
         statistic_name="chi-square",
         statistic=float(z**2),
         pvalue=float(pvalue),
@@ -838,4 +854,197 @@ def simple_regression(x, y, level: float = 0.95) -> FrequentistTwin:
         interval_level=level,
         interval_method="Student t",
         null_statement="the true slope were exactly zero",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Weighted data, at Kish's effective sample size
+# ---------------------------------------------------------------------------
+
+
+def weighted_one_proportion(
+    share: float, n_effective: float, p0: float = 0.5, level: float = 0.95
+) -> FrequentistTwin:
+    """Score test and Wilson interval for a weighted proportion.
+
+    With weights the exact binomial test does not apply, so the score test is
+    used, at Kish's effective sample size, with the Wilson interval that
+    inverts it.
+
+    Parameters
+    ----------
+    share : float
+        The weighted share.
+    n_effective : float
+        Kish's effective sample size.
+    p0 : float, default 0.5
+        Null value for the rate.
+    level : float, default 0.95
+        Confidence level.
+
+    Returns
+    -------
+    FrequentistTwin
+        The conventional result for the weighted data.
+    """
+    n = float(n_effective)
+    se_null = np.sqrt(p0 * (1.0 - p0) / n)
+    z = (share - p0) / se_null
+    pvalue = 2.0 * stats.norm.sf(abs(z))
+    crit = stats.norm.ppf(0.5 + level / 2.0)
+    centre = (share + crit**2 / (2 * n)) / (1 + crit**2 / n)
+    half = (
+        crit
+        * np.sqrt(share * (1 - share) / n + crit**2 / (4 * n**2))
+        / (1 + crit**2 / n)
+    )
+    return FrequentistTwin(
+        test="one-proportion score test" + _KISH,
+        statistic_name="z",
+        statistic=float(z),
+        pvalue=float(pvalue),
+        dof=None,
+        estimate=float(share),
+        interval=(float(max(0.0, centre - half)), float(min(1.0, centre + half))),
+        interval_level=level,
+        interval_method="Wilson score",
+        null_statement=f"the true rate were exactly {p0:.1%}",
+    )
+
+
+def weighted_one_mean(x, weights, mu0: float = 0.0, level: float = 0.95):
+    """One-sample t-test on a weighted mean, at Kish's effective sample size.
+
+    Parameters
+    ----------
+    x : array_like
+        One observation per case.
+    weights : array_like
+        One weight per case.
+    mu0 : float, default 0.0
+        Null value for the mean.
+    level : float, default 0.95
+        Confidence level.
+
+    Returns
+    -------
+    FrequentistTwin
+        The conventional result for the weighted data.
+    """
+    from .core.weights import weighted_mean_sd
+
+    n, mean, sd = weighted_mean_sd(x, weights)
+    se = sd / np.sqrt(n)
+    df = n - 1
+    t = (mean - mu0) / se
+    pvalue = 2.0 * stats.t.sf(abs(t), df)
+    crit = stats.t.ppf(0.5 + level / 2.0, df)
+    return FrequentistTwin(
+        test="one-sample t-test" + _KISH,
+        statistic_name="t",
+        statistic=float(t),
+        pvalue=float(pvalue),
+        dof=float(df),
+        estimate=float(mean),
+        interval=(float(mean - crit * se), float(mean + crit * se)),
+        interval_level=level,
+        interval_method="Student t",
+        null_statement=f"the true mean were exactly {mu0:g}",
+    )
+
+
+def weighted_two_means(
+    x, x_weights, y, y_weights, equal_var: bool = False, level: float = 0.95
+):
+    """Two-sample t-test on weighted means, at each group's effective size.
+
+    Parameters
+    ----------
+    x, y : array_like
+        The two groups' observations.
+    x_weights, y_weights : array_like
+        Their weights.
+    equal_var : bool, default False
+        Pool the variances; otherwise Welch's test.
+    level : float, default 0.95
+        Confidence level.
+
+    Returns
+    -------
+    FrequentistTwin
+        The conventional result on ``mean(y) - mean(x)``.
+    """
+    from .core.weights import weighted_mean_sd
+
+    n1, m1, s1 = weighted_mean_sd(x, x_weights)
+    n2, m2, s2 = weighted_mean_sd(y, y_weights)
+    v1, v2 = s1**2, s2**2
+    diff = m2 - m1
+    if equal_var:
+        df = n1 + n2 - 2
+        pooled = ((n1 - 1) * v1 + (n2 - 1) * v2) / df
+        se = np.sqrt(pooled * (1.0 / n1 + 1.0 / n2))
+        name = "two-sample t-test (equal variances pooled)"
+    else:
+        term1, term2 = v1 / n1, v2 / n2
+        se = np.sqrt(term1 + term2)
+        df = (term1 + term2) ** 2 / (term1**2 / (n1 - 1) + term2**2 / (n2 - 1))
+        name = "Welch's two-sample t-test"
+    t = diff / se
+    pvalue = 2.0 * stats.t.sf(abs(t), df)
+    crit = stats.t.ppf(0.5 + level / 2.0, df)
+    return FrequentistTwin(
+        test=name + _KISH,
+        statistic_name="t",
+        statistic=float(t),
+        pvalue=float(pvalue),
+        dof=float(df),
+        estimate=float(diff),
+        interval=(float(diff - crit * se), float(diff + crit * se)),
+        interval_level=level,
+        interval_method="Welch" if not equal_var else "pooled Student t",
+        null_statement="the two group means were identical",
+    )
+
+
+def weighted_one_way_anova(groups, weights) -> FrequentistTwin:
+    """One-way ANOVA on weighted group means, at each group's effective size.
+
+    Parameters
+    ----------
+    groups : sequence of array_like
+        Each group's observations.
+    weights : sequence of array_like
+        Each group's weights, in the same order.
+
+    Returns
+    -------
+    FrequentistTwin
+        The F test that every group has the same mean, with eta-squared.
+    """
+    from .core.weights import weighted_mean_sd
+
+    summaries = [weighted_mean_sd(g, w) for g, w in zip(groups, weights)]
+    sizes = np.array([item[0] for item in summaries])
+    means = np.array([item[1] for item in summaries])
+    sds = np.array([item[2] for item in summaries])
+    k = sizes.size
+    grand = float((sizes * means).sum() / sizes.sum())
+    ss_between = float((sizes * (means - grand) ** 2).sum())
+    ss_within = float(((sizes - 1) * sds**2).sum())
+    df1, df2 = k - 1, float(sizes.sum() - k)
+    f_stat = (ss_between / df1) / (ss_within / df2)
+    pvalue = float(stats.f.sf(f_stat, df1, df2))
+    total = ss_between + ss_within
+    return FrequentistTwin(
+        test="one-way ANOVA" + _KISH,
+        statistic_name="F",
+        statistic=float(f_stat),
+        pvalue=pvalue,
+        dof=float(df1),
+        estimate=float(ss_between / total) if total > 0 else np.nan,
+        interval=None,
+        interval_level=0.95,
+        interval_method="none reported for eta-squared",
+        null_statement="every group had the same mean",
     )

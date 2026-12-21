@@ -20,6 +20,7 @@ __all__ = [
     "enforce_nan_policy",
     "levels",
     "n_missing",
+    "read_weights",
     "split_by",
 ]
 
@@ -245,7 +246,7 @@ def binary(values, role: str = "successes") -> np.ndarray:
     return numbers.astype(bool)
 
 
-def crosstab(rows, columns, row_name=None, column_name=None):
+def crosstab(rows, columns, row_name=None, column_name=None, weights=None):
     """Count how often each pair of labels occurs, skipping missing ones.
 
     Parameters
@@ -254,6 +255,9 @@ def crosstab(rows, columns, row_name=None, column_name=None):
         One label each per observation.
     row_name, column_name : str, optional
         Column names, for bare boolean labels.
+    weights : array_like, optional
+        One weight per observation; each cell then holds the sum of its
+        weights rather than a count.
 
     Returns
     -------
@@ -268,14 +272,19 @@ def crosstab(rows, columns, row_name=None, column_name=None):
             "they must line up one to one."
         )
     keep = _present(rows) & _present(columns)
-    rows, columns = rows[keep], columns[keep]
+    if weights is None:
+        w = np.ones(rows.size)
+    else:
+        w = np.asarray(weights, dtype=float).ravel()
+        keep &= np.isfinite(w)
+    rows, columns, w = rows[keep], columns[keep], w[keep]
     row_levels, row_names = levels(rows, row_name)
     col_levels, col_names = levels(columns, column_name)
     counts = np.zeros((len(row_levels), len(col_levels)))
     row_index = {level: i for i, level in enumerate(row_levels)}
     col_index = {level: j for j, level in enumerate(col_levels)}
-    for row, col in zip(rows.tolist(), columns.tolist()):
-        counts[row_index[row], col_index[col]] += 1
+    for row, col, weight in zip(rows.tolist(), columns.tolist(), w.tolist()):
+        counts[row_index[row], col_index[col]] += weight
     return row_names, col_names, counts
 
 
@@ -310,3 +319,35 @@ def binary_by(values, keys, name: str | None = None):
     successes = [int(outcomes[keys == level].sum()) for level in found]
     n = [int((keys == level).sum()) for level in found]
     return names, successes, n
+
+
+def read_weights(weights, data, size: int):
+    """Resolve ``weights=`` to an array of one weight per case, or ``None``.
+
+    Parameters
+    ----------
+    weights : str, array_like, or None
+        A column name in ``data``, or the weights themselves.
+    data : data frame or None
+        Where to look a column name up.
+    size : int
+        The number of cases the weights must line up with.
+
+    Returns
+    -------
+    ndarray or None
+        The weights as floats, missing ones as NaN, or ``None`` when no
+        weights were given.
+    """
+    if weights is None:
+        return None
+    if isinstance(weights, str):
+        values, _ = column(weights, data, "weights")
+    else:
+        values = weights
+    w = np.asarray(values, dtype=float).ravel()
+    if w.size != size:
+        raise ValueError(
+            f"there are {size} cases but {w.size} weights; pass one weight per case."
+        )
+    return w
