@@ -109,6 +109,7 @@ Usable on their own when you only want the classical answer.
    one_rate
    two_rates
    chi_square_independence
+   fisher_exact
    goodness_of_fit
    one_mean
    two_means

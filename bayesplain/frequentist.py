@@ -33,6 +33,7 @@ __all__ = [
     "goodness_of_fit",
     "simple_regression",
     "chi_square_independence",
+    "fisher_exact",
     "one_mean",
     "two_means",
     "correlation",
@@ -766,6 +767,50 @@ def chi_square_independence(table, correction: bool = False) -> FrequentistTwin:
         estimate=v,
         interval=None,
         interval_method="none available for Cramer's V" + note,
+        null_statement="rows and columns were unrelated",
+    )
+
+
+def fisher_exact(table) -> FrequentistTwin:
+    """Fisher's exact test of independence for a 2x2 table.
+
+    The twin of the hypergeometric sampling scheme: with both margins fixed by
+    design, the count in one cell has a hypergeometric distribution under
+    independence, and the test's two-sided *p*-value is computed from it
+    exactly, with no chi-square approximation to break down in sparse cells.
+
+    Parameters
+    ----------
+    table : array_like
+        A 2x2 table of whole counts.
+
+    Returns
+    -------
+    FrequentistTwin
+        The test, with the sample odds ratio, ``(n00 * n11) / (n01 * n10)``,
+        as its statistic: the orientation of the posterior's log odds ratio.
+
+    Examples
+    --------
+    >>> from bayesplain.frequentist import fisher_exact
+    >>> round(fisher_exact([[0, 10], [3, 3]]).pvalue, 4)
+    0.0357
+    """
+    counts = np.asarray(table, dtype=float)
+    if counts.shape != (2, 2):
+        raise ValueError(
+            f"Fisher's exact test here takes a 2x2 table, got shape {counts.shape}."
+        )
+    odds, pvalue = stats.fisher_exact(np.rint(counts).astype(int))
+    return FrequentistTwin(
+        test="Fisher's exact test",
+        statistic_name="odds ratio",
+        statistic=float(odds),
+        pvalue=float(pvalue),
+        dof=None,
+        estimate=None,
+        interval=None,
+        interval_method="",
         null_statement="rows and columns were unrelated",
     )
 

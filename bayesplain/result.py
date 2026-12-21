@@ -37,6 +37,13 @@ _THIN = "-" * 74
 #: Units that attach directly to the number rather than after a space.
 _TIGHT_UNITS = frozenset({"%", "×", "°"})
 
+#: How the research summary's header names each kind of interval. The default,
+#: highest-density, is the plain credible interval; the other is named.
+_INTERVAL_NAMES = {"hdi": "credible interval", "eti": "credible, equal-tailed"}
+
+#: How the teaching report names the kind after the interval it prints.
+_INTERVAL_KINDS = {"hdi": "highest density", "eti": "equal-tailed"}
+
 
 def _join_unit(text: str, unit: str) -> str:
     """Attach a unit to a formatted number with the right spacing."""
@@ -1678,7 +1685,7 @@ class Result:
         if self.n_dropped:
             info.append(("Dropped", f"{self.n_dropped:,}"))
         info.append(("Estimate", "posterior median"))
-        info.append(("Interval", f"{level:.0%} {kind.upper()}"))
+        info.append(("Interval", f"{level:.0%} {_INTERVAL_NAMES[kind]}"))
         info.append((self._direction_label(), f"{prob:.3f}"))
         if self.exact:
             info.append(("Draws", "exact"))
@@ -1752,7 +1759,7 @@ class Result:
             # for a skewed posterior the two differ, so the label says which.
             f"   {'best estimate (median)':<{pad}}{self._fmt(self.point())}",
             f"   {pct + ' credible interval':<{pad}}"
-            f"{self._fmt_range(lo, hi)}  ({kind.upper()})",
+            f"{self._fmt_range(lo, hi)}  ({_INTERVAL_KINDS[kind]})",
             f"   {_pad_label(self._direction_label(), pad)}{prob:.3f}",
             "",
         ]

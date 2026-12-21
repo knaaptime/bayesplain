@@ -32,7 +32,9 @@ def test_text_is_laid_out_like_statsmodels():
     lines = _summary().as_text().splitlines()
     assert lines[0].strip() == "example"
     assert lines[1] == "=" * 78
-    assert "[0.025" in "".join(lines) and "0.975]" in "".join(lines)
+    header = next(line for line in lines if "estimate" in line)
+    assert header.split()[2:4] == ["lower", "upper"]
+    assert "[0.025" not in "".join(lines)
     assert all(len(line) <= 78 for line in lines)
     assert str(_summary()) == repr(_summary()) == _summary().text
 
@@ -104,7 +106,7 @@ def test_result_summary_is_a_summary():
     lo, hi = res.interval(level=0.9)
     assert frame.loc["posterior", "lower"] == pytest.approx(lo * res.display_scale)
     assert frame.loc["frequentist", "p_value"] == res.frequentist.pvalue
-    assert "[0.050" in summary.text
+    assert "90% credible interval" in summary.text
 
 
 @pytest.mark.parametrize("pad", range(50, 78))
@@ -116,3 +118,13 @@ def test_wrapping_keeps_hyphenated_words_whole(pad):
     assert "two-sample t-test" in " ".join(_wrap(text, width=74))
     note = _summary(test=text, notes=[text]).as_text()
     assert " ".join(note.split()).count("two-sample t-test") == 2
+
+
+def test_interval_header_names_a_credible_interval_not_hdi():
+    import bayesplain as bp
+
+    res = bp.estimate_proportion(7, 20)
+    text = res.summary().as_text()
+    assert "95% credible interval" in text
+    assert "HDI" not in text
+    assert "credible, equal-tailed" in res.summary(kind="eti").as_text()

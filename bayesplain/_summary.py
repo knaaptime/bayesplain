@@ -1,7 +1,7 @@
 """A summary laid out the way statsmodels lays one out, and as data frames.
 
 A centered title, a block of labeled facts in two columns, a table of
-estimates with its interval columns named by their quantiles, and numbered
+estimates with the interval's bounds in columns named lower and upper, and numbered
 notes, between rules 78 characters wide. The same summary displays as HTML in
 a notebook and converts to data frames, so the numbers a reader sees are the
 numbers a script gets.
@@ -115,15 +115,10 @@ class Summary:
     # -- the column headings ------------------------------------------------
 
     def _headings(self) -> list[str]:
-        tail = (1.0 - self.level) / 2.0
-        return [
-            "estimate",
-            "sd",
-            f"[{tail:.3f}",
-            f"{1.0 - tail:.3f}]",
-            "statistic",
-            "p-value",
-        ]
+        # Named for what they hold, not by quantiles: the posterior row's
+        # interval is highest-density by default, which no pair of tail
+        # quantiles describes, and the header block states the level.
+        return ["estimate", "sd", "lower", "upper", "statistic", "p-value"]
 
     def _cells(self, values: dict) -> list[str]:
         d = self.decimals

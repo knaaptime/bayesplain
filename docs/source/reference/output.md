@@ -16,7 +16,7 @@ notebook, and converts to data frames.
 | `Effective n` | Kish's effective sample size, for weighted data |
 | `Dropped` | the cases dropped for a missing value, when there were any |
 | `Estimate` | the point estimate in the `posterior` row, the posterior median |
-| `Interval` | the level and kind of the interval columns; `level=` sets the level and `kind="eti"` gives the equal-tailed interval |
+| `Interval` | the level of the interval columns, a credible interval (highest-density) by default; `level=` sets the level and `kind="eti"` gives the equal-tailed credible interval |
 | `P(... higher)`, `P(above ...)` | for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding `threshold=` |
 | `Draws`, `MC error` | `exact` for a closed-form posterior; otherwise the number of independent draws and the Monte Carlo error of the mean |
 | `Prior` | the prior on the estimate, by name and parameters |
@@ -26,7 +26,7 @@ notebook, and converts to data frames.
 | --- | --- | --- |
 | `estimate` | posterior median | the conventional estimate, where the test has one |
 | `sd` | posterior standard deviation | blank |
-| `[0.025`, `0.975]` | credible interval | confidence interval, where the test has one |
+| `lower`, `upper` | credible interval | confidence interval, where the test has one |
 | `statistic`, `p-value` | blank | the test statistic and its *p*-value |
 
 Under the table, `Test:` names the conventional test, its statistic's degrees

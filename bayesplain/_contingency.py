@@ -156,6 +156,7 @@ def contingency(
     check_nan_policy(nan_policy)
     dropped = 0
     whole, cases, weighted = weights is None, None, None
+    row_name, col_name = _axis_names(table)
     if weights is not None and by is None:
         raise ValueError(
             "weights= needs one label per case: contingency('outcome', "
@@ -183,6 +184,7 @@ def contingency(
             weighted = (outcome, keys, w)
         row_labels = rows if row_labels is None else row_labels
         col_labels = cols if col_labels is None else col_labels
+        row_name, col_name = by_name, outcome_name
     elif isinstance(table, str):
         raise ValueError(
             f"table={table!r} looks like a column name. Pass by= naming the "
@@ -237,8 +239,7 @@ def contingency(
         reference = SMALL_EFFECT_V if threshold is None else float(threshold)
         quantity = (
             f"strength of association (Cramér's V) between "
-            f"{'rows' if n_rows > 2 else ' and '.join(row_labels)} and "
-            f"{'columns' if n_cols > 2 else ' and '.join(col_labels)}"
+            f"{_axis_phrase(row_name, 'rows')} and {_axis_phrase(col_name, 'columns')}"
         )
         subject = "association strength"
         unit, scale, decimals = "", 1.0, 3
@@ -246,7 +247,11 @@ def contingency(
     log_bf10 = dm.log_bayes_factor_independence(
         counts, concentration=bf_resolved.a, scheme=scheme, fixed=fixed, whole=whole
     )
-    twin = frequentist.chi_square_independence(counts)
+    if scheme == "hypergeometric" and whole:
+        # Both margins fixed is Fisher's design, and his test is the twin.
+        twin = frequentist.fisher_exact(counts)
+    else:
+        twin = frequentist.chi_square_independence(counts)
     if not whole:
         twin = replace(twin, test=twin.test + " at Kish's effective sample size")
 
@@ -362,10 +367,11 @@ def contingency(
 def _read_table(table, row_labels, col_labels, whole=True):
     """Pull counts and labels out of an array or a pandas crosstab."""
     if hasattr(table, "columns") and hasattr(table, "index"):
+        row_name, col_name = _axis_names(table)
         if row_labels is None:
-            row_labels = [str(v) for v in table.index]
+            row_labels = [_level_name(v, row_name) for v in table.index]
         if col_labels is None:
-            col_labels = [str(v) for v in table.columns]
+            col_labels = [_level_name(v, col_name) for v in table.columns]
         values = table.to_numpy()
     else:
         values = table
@@ -395,6 +401,29 @@ def _read_table(table, row_labels, col_labels, whole=True):
     return row_labels, col_labels, counts
 
 
+def _axis_names(table):
+    """Return the names of a pandas table's row and column variables, if any."""
+    if not (hasattr(table, "columns") and hasattr(table, "index")):
+        return None, None
+    names = []
+    for axis in (table.index, table.columns):
+        name = getattr(axis, "name", None)
+        names.append(None if name is None or str(name) == "" else str(name))
+    return tuple(names)
+
+
+def _axis_phrase(name, word):
+    """Name a table's variable, or say "the rows" or "the columns" for none."""
+    return name if name else f"the {word}"
+
+
+def _level_name(level, name):
+    """Print a category, naming its variable when the category is a bare boolean."""
+    if isinstance(level, (bool, np.bool_)) and name:
+        return f"{name}={level}"
+    return str(level)
+
+
 def _row_profiles(cells, row_labels):
     """Posterior draws of each row's share in the first column.
 
@@ -414,11 +443,16 @@ def _build_notes(counts, twin, effect, reference):
     expected = _expected_counts(counts)
     sparse = int((expected < 5).sum())
     if sparse:
+        exact = twin.test == "Fisher's exact test"
         notes.append(
             f"{sparse} of {counts.size} cells have expected counts below 5, "
-            "where the chi-square approximation is unreliable. The posterior "
-            "is unaffected — it just gets wider, which is the honest response "
-            "to thin data."
+            + (
+                "the case Fisher's exact test is built for. "
+                if exact
+                else "where the chi-square approximation is unreliable. "
+            )
+            + "The posterior is unaffected — it just gets wider, which is the "
+            "honest response to thin data."
         )
     if effect == "cramers_v":
         notes.append(
