@@ -1,11 +1,12 @@
 """Survey weights: Kish's effective sample size in every weighted analysis."""
 
 import numpy as np
-import pandas as pd
 import pytest
 
 import bayesplain as bp
 from bayesplain.core import weights as W
+
+pd = pytest.importorskip("pandas")
 
 RNG = np.random.default_rng(11)
 N = 300

@@ -2,10 +2,11 @@
 nan_policy='raise' for anyone who would rather be told."""
 
 import numpy as np
-import pandas as pd
 import pytest
 
 import bayesplain as bp
+
+pd = pytest.importorskip("pandas")
 
 NAN = np.nan
 
