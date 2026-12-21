@@ -1790,8 +1790,9 @@ the stratified estimator’s. A design with clusters goes the other way, and
 nothing here corrects for it. The test suite runs the first check at 400
 replications.</p>
 <h2 id="pedagogical-regression-tests">Pedagogical regression tests<a class="headerlink" href="#pedagogical-regression-tests" title="Link to this heading">¶</a></h2>
-<p>Unusual, and the reason for them is practical: if a refactor breaks a lecture,
-CI should say so rather than a student. Marked <code class="docutils literal notranslate"><span class="pre">pedagogy</span></code> and run by default.</p>
+<p>Unusual, and practical: the package is taught with, and the numbers its
+teaching materials quote are pinned as assertions, so a change that would
+alter one fails CI first. Marked <code class="docutils literal notranslate"><span class="pre">pedagogy</span></code> and run by default.</p>
 <ul class="simple">
 <li><p>the eviction-style two-proportion example yields P ≈ 0.94 while the
 chi-square p-value exceeds 0.05, and the two intervals agree to within a

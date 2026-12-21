@@ -1515,10 +1515,11 @@
   
 
 <h1 id="how-to-move-to-bambi">How to move to Bambi<a class="headerlink" href="#how-to-move-to-bambi" title="Link to this heading">¶</a></h1>
-<p><code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> stops where a closed form stops: one predictor, one level of
-grouping. Past that line, use <a class="reference external" href="https://bambinos.github.io/bambi/">Bambi</a>, which
-fits the same kinds of models with a sampler and reads much like a formula in
-<code class="docutils literal notranslate"><span class="pre">statsmodels</span></code>. The code on this page is Bambi’s and is not run here.</p>
+<p><code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> fits a line with one predictor and pools over one level of
+grouping. For a regression with several predictors (planned here, since it
+needs no sampler), a generalized linear model such as a logistic regression,
+or nested groups, use <a class="reference external" href="https://bambinos.github.io/bambi/">Bambi</a>, which fits
+these models with a sampler and reads much like a formula in <code class="docutils literal notranslate"><span class="pre">statsmodels</span></code>. The code on this page is Bambi’s and is not run here.</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span>bambi
 </code></pre></div>
 </div>

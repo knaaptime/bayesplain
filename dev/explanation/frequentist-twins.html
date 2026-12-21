@@ -1537,8 +1537,8 @@
 <h1 id="the-frequentist-twin">The frequentist twin<a class="headerlink" href="#the-frequentist-twin" title="Link to this heading">¶</a></h1>
 <p>No result in this package appears without the conventional test that would
 ordinarily have been run on the same data. The point is not even-handedness for
-its own sake: it is that nobody should finish a course able to produce a
-posterior but unable to read a p-value in someone else’s report.</p>
+its own sake: a reader, and a referee, can see what the conventional test says
+about the same data, and where the posterior says more.</p>
 <table class="docutils data align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Analysis</p></th>
@@ -1757,13 +1757,13 @@ it correctly.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>FrequentistTwin(test='one-way ANOVA', statistic_name='F', statistic=3.752590207089863, pvalue=0.02632744587262931, dof=2.0, estimate=0.06028006536927165, interval=None, interval_level=0.95, interval_method='none reported for eta-squared', null_statement='every group had the same mean')
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>FrequentistTwin(test='one-way ANOVA', statistic_name='F', statistic=3.7525902070898627, pvalue=0.02632744587262931, dof=2.0, estimate=0.06028006536927165, interval=None, interval_level=0.95, interval_method='none reported for eta-squared', null_statement='every group had the same mean')
 </code></pre></div>
 </div>
 </div>
 </div>
 <h2 id="where-the-bayesian-version-genuinely-does-more">Where the Bayesian version genuinely does more<a class="headerlink" href="#where-the-bayesian-version-genuinely-does-more" title="Link to this heading">¶</a></h2>
-<p>Two places, both worth a class session.</p>
+<p>Two places.</p>
 <p><strong>Effect size with uncertainty.</strong> A chi-square test gives you a statistic and a
 p-value; ask how <em>strong</em> the association is and it offers a point estimate with
 nothing attached. Drawing from the Dirichlet posterior gives that quantity a

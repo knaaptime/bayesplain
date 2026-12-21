@@ -1493,7 +1493,7 @@
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.grid.normalize_log_density (Python function) — Turn an unnormalised log density on a grid into a proper density."><span>bayesplain.<wbr>core.<wbr>grid.<wbr>normalize_<wbr>log_<wbr>density</span></span>
+      <span title="bayesplain.core.grid.normalize_log_density (Python function) — Turn an unnormalized log density on a grid into a proper density."><span>bayesplain.<wbr>core.<wbr>grid.<wbr>normalize_<wbr>log_<wbr>density</span></span>
     </span>
   </a>
   
@@ -1517,7 +1517,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.grid.normalize_log_density.log_density (Python parameter) — Unnormalised log density evaluated at each grid point."><span>log_<wbr>density</span></span>
+      <span title="bayesplain.core.grid.normalize_log_density.log_density (Python parameter) — Unnormalized log density evaluated at each grid point."><span>log_<wbr>density</span></span>
     </span>
   </a>
   
@@ -1870,7 +1870,7 @@
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.grid.normalize_log_density (Python function) — Turn an unnormalised log density on a grid into a proper density."><span>bayesplain.<wbr>core.<wbr>grid.<wbr>normalize_<wbr>log_<wbr>density</span></span>
+      <span title="bayesplain.core.grid.normalize_log_density (Python function) — Turn an unnormalized log density on a grid into a proper density."><span>bayesplain.<wbr>core.<wbr>grid.<wbr>normalize_<wbr>log_<wbr>density</span></span>
     </span>
   </a>
   
@@ -1894,7 +1894,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.core.grid.normalize_log_density.log_density (Python parameter) — Unnormalised log density evaluated at each grid point."><span>log_<wbr>density</span></span>
+      <span title="bayesplain.core.grid.normalize_log_density.log_density (Python parameter) — Unnormalized log density evaluated at each grid point."><span>log_<wbr>density</span></span>
     </span>
   </a>
   
@@ -1969,15 +1969,15 @@
 <h1 id="bayesplain-core-grid-normalize-log-density">bayesplain.core.grid.normalize_log_density<a class="headerlink" href="#bayesplain-core-grid-normalize-log-density" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight py" id="bayesplain.core.grid.normalize_log_density">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.core.grid.</span></span><span class="sig-name descname"><span class="pre">normalize_log_density</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.grid.normalize_log_density.log_density" title="bayesplain.core.grid.normalize_log_density.log_density (Python parameter) — Unnormalised log density evaluated at each grid point."><span class="n"><span class="pre">log_density</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.grid.normalize_log_density.grid" title="bayesplain.core.grid.normalize_log_density.grid (Python parameter) — Strictly increasing grid points."><span class="n"><span class="pre">grid</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/grid.py#L29-L72"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.grid.normalize_log_density" title="Link to this definition">¶</a></dt>
-<dd><p>Turn an unnormalised log density on a grid into a proper density.</p>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.core.grid.</span></span><span class="sig-name descname"><span class="pre">normalize_log_density</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.grid.normalize_log_density.log_density" title="bayesplain.core.grid.normalize_log_density.log_density (Python parameter) — Unnormalized log density evaluated at each grid point."><span class="n"><span class="pre">log_density</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.core.grid.normalize_log_density.grid" title="bayesplain.core.grid.normalize_log_density.grid (Python parameter) — Strictly increasing grid points."><span class="n"><span class="pre">grid</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/core/grid.py#L29-L72"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.core.grid.normalize_log_density" title="Link to this definition">¶</a></dt>
+<dd><p>Turn an unnormalized log density on a grid into a proper density.</p>
 <p>Subtracts the maximum before exponentiating, so densities that would
 otherwise underflow to zero are handled without loss of precision, then
 divides by the trapezoidal integral.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="bayesplain.core.grid.normalize_log_density-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.core.grid.normalize_log_density-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="bayesplain.core.grid.normalize_log_density.log_density"><span class="sig-name descname">log_density</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.core.grid.normalize_log_density.log_density" title="Permalink to this definition">¶</a></dt><dd><p>Unnormalised log density evaluated at each grid point.</p>
+<dt id="bayesplain.core.grid.normalize_log_density.log_density"><span class="sig-name descname">log_density</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.core.grid.normalize_log_density.log_density" title="Permalink to this definition">¶</a></dt><dd><p>Unnormalized log density evaluated at each grid point.</p>
 </dd>
 <dt id="bayesplain.core.grid.normalize_log_density.grid"><span class="sig-name descname">grid</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.core.grid.normalize_log_density.grid" title="Permalink to this definition">¶</a></dt><dd><p>Strictly increasing grid points.</p>
 </dd>

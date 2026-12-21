@@ -1555,8 +1555,8 @@
   
 
 <h1 id="priors-and-how-much-they-matter">Priors, and how much they matter<a class="headerlink" href="#priors-and-how-much-they-matter" title="Link to this heading">¶</a></h1>
-<p>A student who has never seen a Beta distribution should still be able to state
-an assumption and be held to it. So priors are addressed by name, with the
+<p>Anyone should be able to state an assumption and be held to it without first
+learning the shape parameters of a Beta distribution. So priors are addressed by name, with the
 numbers they resolve to printed in every summary and one keystroke away for
 anyone who wants them.</p>
 <div class="cell docutils container">
@@ -1764,8 +1764,8 @@ you should be saying so out loud.</p>
 <h2 id="reporting-it-honestly">Reporting it honestly<a class="headerlink" href="#reporting-it-honestly" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">.sensitivity()</span></code> is a first-class method rather than an advanced footnote,
 because prior sensitivity is the strongest legitimate objection to canned
-Bayesian analysis, and reporting it by default converts that objection into a
-scheduled lecture.</p>
+Bayesian analysis, and a table that varies the prior answers it with evidence
+rather than argument.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">([</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"A"</span><span class="p">,</span> <span class="s2">"B"</span><span class="p">])</span>

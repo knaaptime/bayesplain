@@ -44,9 +44,9 @@ sensitivity table is enough:
 res.sensitivity().to_frame()
 ```
 
-> The estimate was robust to the prior: across four priors from flat to
-> Beta(10, 10), the 95% interval for the difference moved by at most 0.3
-> percentage points.
+> The estimate was robust to the prior: across four priors from Beta(0.5, 0.5)
+> to Beta(10, 10), the ends of the 95% interval for the difference moved by
+> at most 0.3 percentage points.
 
 ## Effect sizes
 
@@ -72,12 +72,15 @@ table[["outcome", "point_median", "interval_low", "interval_high", "p_value"]]
 
 ## The software
 
-Cite the version you used. The concept DOI always resolves to the latest
-release; each release also has its own.
+Cite the version you used, and the methods behind the numbers. `.cite()`
+writes both as BibTeX, with the version you have installed:
 
-> Knaap, E. (2026). *bayesplain: Bayesian answers to the questions frequentist
-> tests are usually asked* (Version 0.3.0) [Computer software].
-> https://doi.org/10.5281/zenodo.22801019
+```{code-cell} ipython3
+print(res.cite())
+```
+
+The concept DOI covers every release; each release also has its own.
+{doc}`cite` saves the entries to a `.bib` file.
 
 The default random seed is fixed, so anyone who reruns the analysis with the
 same version gets the same digits. Say so, and pin the version in your

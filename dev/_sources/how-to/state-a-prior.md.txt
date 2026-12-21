@@ -63,7 +63,7 @@ commutes = np.array([28, 35, 42, 31, 25, 38, 45, 33, 29, 40.0])
 bp.estimate_mean(commutes, prior=(30, 3), unit="minutes").sentence()
 ```
 
-On a difference, a prior centred on zero says how large a difference you
+On a difference, a prior centered on zero says how large a difference you
 would have found surprising:
 
 ```{code-cell} ipython3

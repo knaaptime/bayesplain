@@ -1557,7 +1557,7 @@ computed it. <code class="docutils literal notranslate"><span class="pre">bayesp
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.5.dev19+gf211bf417 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
+0.3.5.dev21+gf44504d47 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
 rate. The analysis used 12,000 observations. Summaries are computed from
 100,000 independent posterior draws. The posterior median was 3.4
@@ -1581,7 +1581,7 @@ reviewer asks for one:</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.3.5.dev19+gf211bf417 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
+0.3.5.dev21+gf44504d47 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
 rate. The analysis used 12,000 observations. Summaries are computed from
 100,000 independent posterior draws. The posterior median was 3.4
@@ -1669,9 +1669,9 @@ sensitivity table is enough:</p>
 </div></div></div>
 </div>
 <blockquote>
-<div><p>The estimate was robust to the prior: across four priors from flat to
-Beta(10, 10), the 95% interval for the difference moved by at most 0.3
-percentage points.</p>
+<div><p>The estimate was robust to the prior: across four priors from Beta(0.5, 0.5)
+to Beta(10, 10), the ends of the 95% interval for the difference moved by
+at most 0.3 percentage points.</p>
 </div></blockquote>
 <h2 id="effect-sizes">Effect sizes<a class="headerlink" href="#effect-sizes" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
@@ -1815,13 +1815,51 @@ percentage points.</p>
 </div></div></div>
 </div>
 <h2 id="the-software">The software<a class="headerlink" href="#the-software" title="Link to this heading">¶</a></h2>
-<p>Cite the version you used. The concept DOI always resolves to the latest
-release; each release also has its own.</p>
-<blockquote>
-<div><p>Knaap, E. (2026). <em>bayesplain: Bayesian answers to the questions frequentist
-tests are usually asked</em> (Version 0.3.0) [Computer software].
-https://doi.org/10.5281/zenodo.22801019</p>
-</div></blockquote>
+<p>Cite the version you used, and the methods behind the numbers. <code class="docutils literal notranslate"><span class="pre">.cite()</span></code>
+writes both as BibTeX, with the version you have installed:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="nb">print</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">cite</span><span class="p">())</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>@software{bayesplain,
+  author  = {Knaap, Elijah},
+  title   = {bayesplain},
+  version = {0.3.5.dev21+gf44504d47},
+  year    = {2026},
+  doi     = {10.5281/zenodo.22801019},
+  url     = {https://github.com/knaaptime/bayesplain},
+}
+
+@article{kass1992,
+  author  = {Kass, Robert E. and Vaidyanathan, Suresh K.},
+  title   = {Approximate {Bayes} Factors and Orthogonal Parameters, with Application to Testing Equality of Two Binomial Proportions},
+  journal = {Journal of the Royal Statistical Society: Series B (Methodological)},
+  year    = {1992},
+  volume  = {54},
+  number  = {1},
+  pages   = {129--144},
+  doi     = {10.1111/j.2517-6161.1992.tb01868.x},
+}
+
+@article{gronau2021,
+  author  = {Gronau, Quentin F. and Raj K. N., Akash and Wagenmakers, Eric-Jan},
+  title   = {Informed {Bayesian} Inference for the {A/B} Test},
+  journal = {Journal of Statistical Software},
+  year    = {2021},
+  volume  = {100},
+  number  = {17},
+  pages   = {1--39},
+  doi     = {10.18637/jss.v100.i17},
+}
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The concept DOI covers every release; each release also has its own.
+<a class="reference internal" href="cite.html"><span class="doc">How to cite the package and its methods</span></a> saves the entries to a <code class="docutils literal notranslate"><span class="pre">.bib</span></code> file.</p>
 <p>The default random seed is fixed, so anyone who reruns the analysis with the
 same version gets the same digits. Say so, and pin the version in your
 environment.</p>
