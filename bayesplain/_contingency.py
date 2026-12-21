@@ -54,13 +54,14 @@ SMALL_EFFECT_V = 0.1
 def contingency(
     table,
     *,
-    prior="uninformed",
+    prior=None,
     scheme: str = "independent_multinomial",
     fixed: str = "rows",
     effect: str = "auto",
     threshold: float | None = None,
     row_labels=None,
     col_labels=None,
+    bf_prior="uninformed",
     weights=None,
     nan_policy: str = "omit",
     n_draws: int | None = None,
@@ -78,11 +79,12 @@ def contingency(
         directly, and its labels are picked up automatically. Or, with
         ``by=``, the category of each case, or the name of a column of them
         in ``data``, which is tallied for you.
-    prior : str, float, or ConcentrationPrior, default 'uninformed'
-        Dirichlet concentration over the cells, used by the Bayes factor and
-        by the log odds ratio of a 2x2 table. The interval for Cramér's V does
-        not use it: its prior is centered on independence, with a strength
-        learned from the table. See :func:`bayesplain.priors.describe`.
+    prior : str, float, or ConcentrationPrior, optional
+        Dirichlet concentration over the cells, for the log odds ratio of a
+        2x2 table; ``'uninformed'``, Dirichlet(1), when left out. Cramér's V
+        takes none: its prior is centered on independence, with a strength
+        learned from the table, and passing one raises an error. See
+        :func:`bayesplain.priors.describe`.
     scheme : str, default 'independent_multinomial'
         Which Gunel-Dickey sampling scheme the study design justifies; one of
         :data:`bayesplain.core.dirichlet_multinomial.SCHEMES`. The default
@@ -101,6 +103,10 @@ def contingency(
     row_labels, col_labels : sequence of str, optional
         Names for the rows and columns. Read from a pandas object when not
         supplied.
+    bf_prior : str, float, or ConcentrationPrior, default 'uninformed'
+        Dirichlet concentration of the Gunel-Dickey Bayes factor, used by the
+        Bayes factor and nothing else, so varying it leaves the interval where
+        it is.
     weights : array_like or str, optional
         Survey weights, one per case, or the name of a column of them in
         ``data``; needs ``by=``, with one label per case. Each cell holds its
@@ -185,13 +191,20 @@ def contingency(
     row_labels, col_labels, counts = _read_table(
         table, row_labels, col_labels, whole=whole
     )
-    resolved = priors.resolve_table(prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
     n_rows, n_cols = counts.shape
     if effect == "auto":
         effect = "log_odds_ratio" if counts.shape == (2, 2) else "cramers_v"
+    if effect == "cramers_v" and prior is not None:
+        raise ValueError(
+            "prior= does not reach Cramér's V, whose prior is centered on "
+            "independence with a strength learned from the table. For the "
+            "Bayes factor's prior, pass bf_prior=."
+        )
+    resolved = priors.resolve_table("uninformed" if prior is None else prior)
+    bf_resolved = priors.resolve_table(bf_prior)
     if effect not in {"cramers_v", "log_odds_ratio"}:
         raise ValueError(
             f"effect must be 'auto', 'cramers_v', or 'log_odds_ratio', got {effect!r}."
@@ -231,7 +244,7 @@ def contingency(
         unit, scale, decimals = "", 1.0, 3
 
     log_bf10 = dm.log_bayes_factor_independence(
-        counts, concentration=resolved.a, scheme=scheme, fixed=fixed, whole=whole
+        counts, concentration=bf_resolved.a, scheme=scheme, fixed=fixed, whole=whole
     )
     twin = frequentist.chi_square_independence(counts)
     if not whole:
@@ -244,14 +257,19 @@ def contingency(
     if not whole:
         notes.append(_weighting_note(cases, float(counts.sum())))
 
+    odds = effect == "log_odds_ratio"
+
     def _refit(spec):
+        varied = (
+            {"prior": spec, "bf_prior": bf_resolved} if odds else {"bf_prior": spec}
+        )
         if weighted is not None:
             outcome, keys, w = weighted
             return contingency(
                 outcome,
                 by=keys,
                 weights=w,
-                prior=spec,
+                **varied,
                 scheme=scheme,
                 fixed=fixed,
                 effect=effect,
@@ -263,7 +281,7 @@ def contingency(
             )
         return contingency(
             counts,
-            prior=spec,
+            **varied,
             scheme=scheme,
             fixed=fixed,
             effect=effect,
@@ -278,7 +296,8 @@ def contingency(
         quantity=quantity,
         draws=draws,
         posterior=None,  # no closed form for an effect size built from a table
-        prior=resolved,
+        prior=resolved if odds else bf_resolved,
+        bf_prior=bf_resolved if odds else None,
         subject=subject,
         analysis="contingency",
         frequentist=twin,

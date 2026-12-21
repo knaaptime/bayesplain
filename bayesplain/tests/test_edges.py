@@ -126,7 +126,7 @@ class TestSensitivityVerdicts:
     @pytest.mark.parametrize(
         ("res", "center"),
         [
-            (bp.contingency([[20, 15, 10], [12, 18, 25]], prior="gentle"), "indep"),
+            (bp.contingency([[20, 15, 10], [12, 18, 25]], bf_prior="gentle"), "indep"),
             (bp.categories([10, 20, 30], prior="gentle"), "the expected shares"),
         ],
     )

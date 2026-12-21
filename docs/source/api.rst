@@ -116,6 +116,7 @@ Usable on their own when you only want the classical answer.
    correlation
    simple_regression
    one_way_anova
+   paired_proportions
    weighted_one_proportion
    weighted_one_mean
    weighted_two_means
@@ -197,6 +198,14 @@ Proportions
    log_bayes_factor_point_null
    prior_predictive_mean
    validate_counts
+
+.. currentmodule:: bayesplain.core.two_rates
+
+.. autosummary::
+   :toctree: generated/
+
+   log_bayes_factor
+   log_bayes_factor_paired
 
 
 Rates

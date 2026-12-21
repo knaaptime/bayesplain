@@ -5,11 +5,10 @@ degrades. Here is what `bayesplain` does not do, and why.
 
 ## Not implemented, on purpose
 
-**Multi-factor ANOVA, interactions, and regression with more than one
-predictor.** `regression()` handles a line with one predictor, which is closed
-form. Anything more requires integrating over several hyperparameters at once,
-which means importance sampling, which means a sampler in the dependency chain.
-That would break the constraint the whole package is organized around. Use
+**Generalized linear models.** Logistic and Poisson regression have no
+closed-form posterior and no small grid to integrate over, so they need a
+sampler, and a sampler in the dependency chain would break the constraint the
+whole package is organized around. Use
 [Bambi](https://bambinos.github.io/bambi/), which reads much like `statsmodels`
 and is built for exactly this:
 
@@ -19,6 +18,14 @@ import bambi as bmb
 model = bmb.Model("assessed_value ~ sqft + construction", data)
 fitted = model.fit()
 ```
+
+**Linear regression with several predictors, for now.** `regression()` fits a
+line with one predictor. More predictors sit inside the no-sampler line:
+under the reference prior the coefficients have an exact multivariate
+Student-*t* posterior, and the Zellner–Siow Bayes factor for any number of
+predictors is a one-dimensional integral {cite:p}`liang2008,rouder2012`. That
+regression, with adjustment for covariates, categorical predictors, and
+interactions, is planned; until it ships, Bambi fits it with a sampler.
 
 **Mixed models and anything with random effects beyond one level of pooling.**
 `compare_groups(..., pool=True)` gives you partial pooling across a single
