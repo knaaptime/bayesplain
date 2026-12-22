@@ -99,7 +99,7 @@ class TestDecide:
 
     def test_straddling_rope_is_undecided(self, evictions):
         decision = evictions.decide(rope=(-0.02, 0.02))
-        assert decision.verdict == "too uncertain to call"
+        assert decision.verdict == "undecided"
 
     def test_rope_bounds_may_be_given_in_either_order(self, evictions):
         a = evictions.decide(rope=(-0.02, 0.02))
@@ -108,13 +108,12 @@ class TestDecide:
         assert a.rope == b.rope
 
     @pytest.mark.parametrize("rope", [(-0.5, 0.5), (-0.02, 0.02), (-0.0001, 0.0001)])
-    def test_every_explanation_is_a_finished_sentence(self, evictions, rope):
-        # The undecided branch once ended "...how much more data would",
-        # which reads as output that got cut off rather than as a sentence.
-        text = evictions.decide(rope=rope).explanation
-        assert not text.rstrip().endswith(
-            ("would", "is", "the", "a", "of", "and", "to")
-        ), f"explanation ends mid-clause: {text!r}"
+    def test_every_decision_prints_as_one_sentence(self, evictions, rope):
+        decision = evictions.decide(rope=rope)
+        text = repr(decision)
+        assert "\n" not in text and text.endswith(".")
+        assert text.lower().startswith(decision.verdict)
+        assert "ROPE" in text and "P(inside the ROPE)" in text
 
 
 class TestBayesFactor:
@@ -125,7 +124,7 @@ class TestBayesFactor:
 
     def test_carries_a_caveat(self, evictions):
         caveat = evictions.bayes_factor().attrs["notes"][-1]
-        assert "sensitivity" in flat(caveat).lower()
+        assert caveat.startswith("H0:") and "bf_prior=" in caveat
 
     def test_research_style_returns_a_series(self, evictions):
         pd = pytest.importorskip("pandas")
@@ -134,8 +133,7 @@ class TestBayesFactor:
         assert list(series.index) == ["bf10", "bf01", "log_bf10"]
         assert series.name == "Bayes factor"
         assert series.dtype == float
-        grade, caveat = series.attrs["notes"]
-        assert grade.endswith(".") and grade[0].isupper()
+        (caveat,) = series.attrs["notes"]
         assert caveat == evictions._bayes_factor().caveat
 
     def test_teaching_style_returns_the_text(self, evictions):
@@ -179,23 +177,25 @@ class TestSensitivity:
 
     def test_reports_that_the_estimate_is_robust_here(self, evictions):
         # 460 observations: any reasonable prior gives the same answer.
-        assert "estimate barely moves" in flat(evictions.sensitivity_verdict())
+        notes = " ".join(evictions.sensitivity().attrs["notes"])
+        assert "P(direction) varies by less than 0.05" in notes
 
     def test_says_the_bayes_factor_has_its_own_prior(self, evictions):
         # The rows vary the prior on each rate, which the Bayes factor does not
         # use, so the table says so and names the prior that it does use.
-        text = flat(evictions.sensitivity_verdict())
-        assert "own prior, bf_prior=" in text
+        text = " ".join(evictions.sensitivity().attrs["notes"])
+        assert "Bayes factor uses bf_prior=" in text
         assert "Normal(0, 1) on the log odds ratio" in text
 
     def test_small_samples_are_flagged_as_prior_dependent(self):
         res = bp.estimate_proportion(3, 6, threshold=0.5)
-        text = flat(res.sensitivity_verdict())
+        text = " ".join(res.sensitivity().attrs["notes"])
         # With a symmetric posterior centered exactly on the reference, the
         # direction probability is 0.5 under every prior -- that is maximum
         # uncertainty, not robustness -- and the interval width moves ~44%.
-        assert "estimate barely moves" not in text
-        assert "nothing here is driven by the data alone" in text
+        assert "varies by less than" not in text
+        assert "P(direction) is 0.5 under every prior" in text
+        assert "interval width varies by" in text
 
     def test_empty_prior_list_rejected(self, evictions):
         with pytest.raises(ValueError, match="no priors"):
@@ -204,17 +204,17 @@ class TestSensitivity:
 
 class TestLanguage:
     def test_sentence_names_both_groups(self, evictions):
-        sentence = evictions.sentence()
+        sentence = bp.teach.sentence(evictions)
         assert "District A" in sentence and "District B" in sentence
 
     def test_sentence_names_the_higher_group_first(self, evictions):
-        assert evictions.sentence().startswith("District B is higher")
+        assert bp.teach.sentence(evictions).startswith("District B is higher")
 
     def test_sentence_flips_when_the_data_flip(self):
         res = bp.compare_proportions(
             [51, 34], [240, 220], labels=["District A", "District B"]
         )
-        assert res.sentence().startswith("District A is higher")
+        assert bp.teach.sentence(res).startswith("District A is higher")
 
     def test_translate_states_both_claims(self, evictions):
         text = flat(evictions.translate())
@@ -238,10 +238,6 @@ class TestSummary:
         for line in str(evictions.summary()).splitlines():
             assert len(line) <= 78, f"line too wide ({len(line)}): {line!r}"
 
-    def test_sensitivity_lines_also_fit(self, evictions):
-        for line in str(evictions.sensitivity_verdict()).splitlines():
-            assert len(line) <= 78, f"line too wide ({len(line)}): {line!r}"
-
     def test_reports_monte_carlo_error_when_sampled(self, evictions):
         assert "MC error" in flat(evictions.summary())
 
@@ -263,10 +259,8 @@ class TestSummary:
         # The research summary names the unit once, in its header.
         assert str(evictions.summary()).count("percentage points") == 1
 
-    def test_repr_is_short_and_points_at_summary(self, evictions):
-        text = repr(evictions)
-        assert len(text.splitlines()) == 2
-        assert ".summary()" in text
+    def test_repr_is_one_line(self, evictions):
+        assert len(repr(evictions).splitlines()) == 1
 
 
 class TestToDict:
@@ -359,11 +353,11 @@ class TestHugeBayesFactors:
         # A mantissa of 9.9999 rounds to 10 at three figures; carry it.
         assert _format_bf(np.log(10) * (400 + np.log10(9.9999))) == "1e+401"
 
-    def test_verdict_reports_a_ratio_too_large_for_digits(self):
+    def test_sensitivity_reports_a_ratio_too_large_for_digits(self):
         # Two priors whose Bayes factors differ by e^40: the ratio itself is
         # written from its log rather than as forty-odd digits.
         res = bp.estimate_proportion(34, 220)
-        text = flat("\n".join(res._bayes_factor_verdict([0.0, 40.0])))
+        text = " ".join(res._bayes_factor_sensitivity_note([0.0, 40.0]))
         assert "a factor of 2.35e+17" in text
 
     def test_tract_correlation_prints_no_infinity(self):
@@ -387,11 +381,11 @@ class TestHugeBayesFactors:
         assert series.bf10 == float("inf") and series.log_bf10 > 1000
         sens = res.sensitivity()
         assert sens["log_bf10"].min() > 1000
-        table = flat(res.sensitivity_verdict())
+        table = " ".join(sens.attrs["notes"])
         assert not re.search(r"\binf\b", table)
         # The ratio across priors is computed on the log scale, so it is
         # reported even though no single Bayes factor fits in a float.
-        assert "moves by a factor of" in table
+        assert "varies by a factor of" in table
         assert "BF10 = 1.43e+491" in flat(res.report(bayes_factor=True))
 
     def test_underflow_is_extreme_evidence_against(self):

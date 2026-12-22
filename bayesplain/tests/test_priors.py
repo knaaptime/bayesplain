@@ -32,13 +32,13 @@ class TestResolvers:
     ):
         prior = resolve(custom)
         assert prior.name == "custom"
-        assert "—" in prior.label
+        assert prior.label.startswith("custom, ")
         assert repr(prior).startswith(type(prior).__name__)
 
     def test_unknown_names_list_the_options(
         self, resolve, default, preset, custom, bad
     ):
-        with pytest.raises(ValueError, match="Available presets"):
+        with pytest.raises(ValueError, match="expected one of"):
             resolve(bad)
 
     def test_unreadable_specs_are_refused(self, resolve, default, preset, custom, bad):

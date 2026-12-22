@@ -50,14 +50,14 @@ class TestEffectChoice:
 
     def test_cramers_v_explains_that_zero_is_not_a_null(self):
         res = bp.contingency(MODE_BY_DISTRICT)
-        assert any("cannot be negative" in note for note in res.notes)
+        assert any("non-negative" in note for note in res.notes)
 
     def test_threshold_can_be_overridden(self):
         res = bp.contingency(MODE_BY_DISTRICT, threshold=0.25)
         assert res.direction_reference == 0.25
 
     def test_log_odds_ratio_rejected_for_larger_tables(self):
-        with pytest.raises(ValueError, match="only defined for a 2x2"):
+        with pytest.raises(ValueError, match="requires a 2x2 table"):
             bp.contingency(MODE_BY_DISTRICT, effect="log_odds_ratio")
 
     def test_unknown_effect_rejected(self):
@@ -95,7 +95,7 @@ class TestSparseTables:
 
     def test_tiny_table_flags_prior_dependence(self):
         res = bp.contingency([[2, 3], [4, 1]])
-        assert any("prior is doing visible work" in note for note in res.notes)
+        assert any("prior carries visible weight" in note for note in res.notes)
 
 
 class TestLabels:
@@ -144,7 +144,7 @@ class TestPriorAndSensitivity:
             bp.priors.resolve_table(bp.priors.BetaPrior(2.0, 5.0))
 
     def test_unknown_name_lists_options(self):
-        with pytest.raises(ValueError, match="Available presets"):
+        with pytest.raises(ValueError, match="expected one of"):
             bp.priors.resolve_table("vague")
 
     def test_sensitivity_runs_the_ladder(self):

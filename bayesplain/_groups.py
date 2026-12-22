@@ -250,20 +250,12 @@ def compare_groups(
         n_effective=None if weights is None else float(sizes.sum()),
         notes=notes,
         no_sensitivity_reason=(
-            "compare_groups has no prior to vary: the group posteriors use the "
-            "standard reference prior and are fixed by the data alone. The "
-            "choice that does change the answer here is pool=True versus "
-            "pool=False, so run it both ways and compare the rankings — that "
-            "is the sensitivity analysis this method calls for."
+            "compare_groups uses the reference prior on each group, so there "
+            "is no prior to vary."
         ),
         no_bayes_factor_reason=(
-            "compare_groups deliberately computes no omnibus Bayes factor. "
-            "The omnibus question — 'is there a difference somewhere among "
-            "these groups?' — is one a planner almost never needs answered, "
-            "and grading the evidence for it would mean choosing a prior over "
-            "every pattern of group differences at once. Use .pairwise(), "
-            "which reports a validated Bayes factor for each pair you actually "
-            "care about."
+            "compare_groups computes no omnibus Bayes factor; .pairwise() "
+            "reports one for each pair."
         ),
         next_steps=(
             ".pairwise()  .groups()  .plot(kind='forest')  "
@@ -271,8 +263,7 @@ def compare_groups(
         ),
         no_effect_reason=(
             "with three or more groups the effect sizes are the pairwise "
-            "differences: .pairwise() reports each one with its interval, and "
-            ".groups() each group's average."
+            "differences in .pairwise()."
         ),
         model=(
             "independent normal likelihoods for the groups, the reference "
@@ -359,44 +350,36 @@ def _group_draws(names, sizes, means, sds, pooling, n_draws, rng):
 def _build_notes(names, sizes, pooling, threshold):
     """Caveats specific to this comparison."""
     notes = [
-        f"The spread reported above cannot be negative, so P(above "
-        f"{threshold:g}) is not a test of anything. The comparison table from "
-        ".pairwise() is what this analysis is for."
+        f"The spread is non-negative, so P(above {threshold:g}) is not a "
+        "test; .pairwise() compares the groups."
     ]
     smallest = int(sizes.min())
     # The advice to pool is moot once pooling is on.
     if smallest < 15 and pooling is None:
         notes.append(
-            f"the smallest group has {smallest} observations; it will look "
-            "more extreme than it is, which is exactly what pool=True corrects"
+            f"The smallest group has {smallest} observations, so its average "
+            "is the most extreme by chance; pool=True shrinks it."
         )
     if pooling is not None:
         pulled = float(1.0 - pooling["weights"].min())
         notes.append(
-            f"partial pooling is on: the least precise group was pulled "
-            f"{pulled:.0%} of the way toward the overall average of "
-            f"{pooling['grand_mean']:.2f}. How far to pull is learned from "
-            "the groups themselves, and the uncertainty in it is part of "
-            "every interval"
+            f"Partially pooled: the least precise group moves {pulled:.0%} of "
+            f"the way to the overall average, {pooling['grand_mean']:.2f}; the "
+            "pooling strength is estimated and its uncertainty included."
         )
     return notes
 
 
 #: What the pairwise tables say about multiple comparisons, pooled or not.
 POOLED_PAIRS_NOTE = (
-    "These estimates are partially pooled, which is what lets every row be "
-    "read at face value. Among groups that are really alike, pooling pulls "
-    "their differences toward zero, so picking out the largest gap does not "
-    "overstate it. No multiple-comparisons correction is applied or needed "
-    "(Gelman, Hill, and Yajima, 2012)."
+    "Partially pooled estimates, which shrink differences among similar "
+    "groups toward zero; no multiple-comparisons correction is applied "
+    "(Gelman, Hill, and Yajima 2012)."
 )
 UNPOOLED_PAIRS_NOTE = (
-    "These estimates are not pooled. Each row is right on its own, but a "
-    "table of rows invites picking out the largest gap, and among groups that "
-    "are really alike the largest unpooled gap overstates the real one: with "
-    "six identical groups, one or more intervals exclude zero about a third "
-    "of the time. Before ranking groups or picking out pairs, rerun with "
-    "pool=True."
+    "Unpooled estimates: among similar groups the largest difference is "
+    "overstated, and with six identical groups an interval excludes zero "
+    "about a third of the time."
 )
 
 
@@ -486,15 +469,6 @@ def _make_pairwise(result):
                 "probability_first_higher": float((diff > 0).mean()),
                 "bf10": bf,
                 "log_bf10": float(log_bf),
-                "bf_verdict": (
-                    "favors a difference"
-                    if log_bf > np.log(3)
-                    else (
-                        "favors no difference"
-                        if log_bf < -np.log(3)
-                        else "inconclusive"
-                    )
-                ),
             }
             if rope is not None:
                 low, high = sorted(float(v) for v in rope)
@@ -503,7 +477,7 @@ def _make_pairwise(result):
                 elif hi < low or lo > high:
                     row["rope_verdict"] = "practically different"
                 else:
-                    row["rope_verdict"] = "too uncertain to call"
+                    row["rope_verdict"] = "undecided"
             rows.append(row)
         return _table(
             rows,
@@ -512,10 +486,9 @@ def _make_pairwise(result):
                 POOLED_PAIRS_NOTE
                 if result.pooling is not None
                 else UNPOOLED_PAIRS_NOTE,
-                "The Bayes factors use each pair's own data, not the pooled "
-                "estimates. They are an approximation when two groups' spreads "
-                "differ: the formula assumes one shared spread and is given "
-                "Welch's t.",
+                "Bayes factors use each pair's own data with one shared "
+                "spread, not the pooled estimates; approximate when the "
+                "spreads differ.",
             ],
         )
 
@@ -562,10 +535,7 @@ def _make_groups_table(result, scale: float = 1.0, counts=None):
         if scale == 100.0:
             notes.append("Estimates are proportions; multiply by 100 for percentages.")
         if pooled:
-            notes.append(
-                "weight is the share of its own estimate each group keeps; the "
-                "rest comes from the overall average."
-            )
+            notes.append("weight is the share of its own estimate each group keeps.")
         return _table(rows, index="group", notes=notes)
 
     return groups

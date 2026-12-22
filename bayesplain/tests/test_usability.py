@@ -269,7 +269,7 @@ class TestStyle:
 def test_text_displays_as_itself_and_is_still_a_string():
     res = bp.compare_proportions([34, 51], [220, 240])
     for text in (
-        res.sentence(),
+        bp.teach.sentence(res),
         res.frequentist.claims(),
         res.frequentist.disclaims(),
         res.frequentist.interval_claims(),
@@ -296,10 +296,7 @@ def test_tables_are_data_frames_with_notes(name, result):
         assert len(table) > 0
 
 
-def test_sensitivity_verdict_matches_the_frame():
-    res = bp.compare_proportions([34, 51], [220, 240])
-    frame = res.sensitivity()
-    assert frame.attrs["verdict"] == " ".join(
-        " ".join(p.split()) for p in frame.attrs["notes"]
-    )
-    assert "barely moves" in str(res.sensitivity_verdict())
+def test_sensitivity_states_what_changed_in_its_notes():
+    frame = bp.compare_proportions([34, 51], [220, 240]).sensitivity()
+    assert "verdict" not in frame.attrs
+    assert "P(direction) varies by less than 0.05" in frame.attrs["notes"][0]

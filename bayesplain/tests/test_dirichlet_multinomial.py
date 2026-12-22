@@ -279,7 +279,7 @@ class TestValidation:
             dm.log_bayes_factor_independence([[3, 7], [6, 4]], fixed="diagonal")
 
     def test_asymmetric_concentration_rejected_where_undefined(self):
-        with pytest.raises(ValueError, match="symmetric concentration only"):
+        with pytest.raises(ValueError, match="requires a single concentration"):
             dm.log_bayes_factor_independence(
                 [[3, 7], [6, 4]], [1.0, 5.0], scheme="joint_multinomial"
             )
@@ -294,7 +294,7 @@ class TestValidation:
         assert scalar == pytest.approx(vector)
 
     def test_hypergeometric_rejects_larger_tables(self):
-        with pytest.raises(ValueError, match="2x2 tables only"):
+        with pytest.raises(ValueError, match="requires a 2x2 table"):
             dm.log_bayes_factor_independence(
                 [[3, 7, 2], [6, 4, 1]], scheme="hypergeometric"
             )

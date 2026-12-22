@@ -124,7 +124,7 @@ class TestRate:
         assert crossing.frequentist.pvalue == pytest.approx(want)
 
     def test_reference_is_required(self):
-        with pytest.raises(ValueError, match="needs threshold="):
+        with pytest.raises(ValueError, match="requires threshold="):
             bp.estimate_rate(14, exposure=4)
 
     def test_per_period_counts_are_summed(self):
@@ -141,7 +141,7 @@ class TestRate:
 
     def test_rare_events_get_a_note(self):
         res = bp.estimate_rate(3, exposure=10, threshold=0.5)
-        assert any("only 3 events" in note for note in res.notes)
+        assert any("Only 3 events" in note for note in res.notes)
 
     def test_prior_from_a_previous_period(self):
         prior = bp.priors.from_previous_period(events=30, exposure=5.0)
@@ -185,7 +185,7 @@ class TestCompareRates:
         assert hi == pytest.approx(fhi, rel=0.15)
 
     def test_sentence_calls_a_ratio_a_ratio(self, road_diet):
-        assert "best estimate of the ratio is" in road_diet.sentence()
+        assert "best estimate of the ratio is" in bp.teach.sentence(road_diet)
 
     def test_difference_estimand_is_sampled(self):
         res = bp.compare_rates([31, 9], [4, 2], estimand="difference")
@@ -202,5 +202,5 @@ class TestCompareRates:
         assert 0 < lo < hi
 
     def test_predict_points_elsewhere(self, road_diet):
-        with pytest.raises(NotImplementedError, match="rate\\(\\) on each group"):
+        with pytest.raises(NotImplementedError, match="forecasts one group"):
             road_diet.predict()

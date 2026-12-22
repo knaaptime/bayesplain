@@ -220,15 +220,11 @@ def estimate_proportion(
     if not whole:
         notes.append(_weighting_note(cases, n))
     if n < 30:
-        notes.append(
-            f"only {shown} observations, so the prior is doing visible work "
-            "here — run .sensitivity()"
-        )
+        notes.append(f"Only {shown} observations, so the prior carries visible weight.")
     if successes in (0, n):
         notes.append(
-            f"all {shown} observations fell on one side; the posterior still "
-            "gives a usable interval where a Wald confidence interval would "
-            "collapse to zero width"
+            f"All {shown} observations fall in one category; a Wald interval "
+            "would have zero width."
         )
 
     def _predictor(n: int = 100) -> Prediction:
@@ -281,9 +277,8 @@ def estimate_proportion(
         frequentist=twin,
         log_bf10=log_bf10,
         bf_caveat=(
-            f"Compares 'the rate is unknown' against 'the rate is exactly "
-            f"{threshold:.4g}'. A point null like that is rarely what anyone "
-            f"believes, and the number moves with the prior. Run .sensitivity()."
+            f"H0: rate = {threshold:.4g}; H1: rate \u2260 {threshold:.4g}, "
+            f"under {_prior_phrase(resolved)} (prior={resolved.name!r})."
         ),
         unit="%",
         display_scale=100.0,
@@ -433,10 +428,9 @@ def compare_proportions(
     if paired:
         if by is not None or pool or weights is not None or estimand != "difference":
             raise ValueError(
-                "paired=True takes the two measurements side by side, "
-                "compare_proportions('before', 'after', paired=True, data=df), "
-                "and reports the difference in rates; by=, pool=, weights=, "
-                "and other estimands do not apply."
+                "paired=True takes the two measurements as x and y and does not "
+                "accept by=, pool=, weights=, or an estimand other than "
+                "'difference'."
             )
         return _compare_paired(
             successes,
@@ -584,8 +578,8 @@ def compare_proportions(
         notes.append(_weighting_note(cases, n1 + n2))
     if min(x1, x2, n1 - x1, n2 - x2) < 5:
         notes.append(
-            "at least one cell holds fewer than 5 cases, where the chi-square "
-            "approximation is unreliable but the exact posterior is not"
+            "A cell holds fewer than 5 cases; the chi-square approximation is "
+            "unreliable there, the exact posterior is not."
         )
 
     def _refit(spec):
@@ -624,11 +618,9 @@ def compare_proportions(
         log_bf10=log_bf10,
         bf_prior=bf_resolved,
         bf_caveat=(
-            "Compares 'the two groups have different rates' against 'they have "
-            f"the same rate', under {_prior_phrase(bf_resolved)} (bf_prior=) "
-            "and a Normal(0, 1) prior on the log odds between the groups. It "
-            "depends on bf_prior=, which the interval does not; rerun across "
-            "bp.priors.ODDS_RATIO_SENSITIVITY_LADDER before quoting it."
+            "H0: equal rates; H1: different rates, under "
+            f"{_prior_phrase(bf_resolved)} (bf_prior={bf_resolved.name!r}) and "
+            "Normal(0, 1) on the log odds between the groups."
         ),
         unit=unit,
         display_scale=scale,
@@ -753,9 +745,8 @@ def _compare_several(
         twin = replace(twin, test=twin.test + " at Kish's effective sample size")
 
     notes = [
-        f"The spread reported above cannot be negative, so P(above "
-        f"{threshold * 100:g} points) is not a test of anything. The "
-        "comparison table from .pairwise() is what this analysis is for."
+        f"The spread is non-negative, so P(above {threshold * 100:g} points) "
+        "is not a test; .pairwise() compares the groups."
     ]
     missing = _missing_note(n_dropped, cases or int(t.sum()))
     if missing:
@@ -765,23 +756,20 @@ def _compare_several(
     smallest = int(t.min())
     if smallest < 30 and not pool:
         notes.append(
-            f"the smallest group has {smallest} cases; its rate will look more "
-            "extreme than it is, which is exactly what pool=True corrects"
+            f"The smallest group has {smallest} cases, so its rate is the most "
+            "extreme by chance; pool=True shrinks it."
         )
     if pooling is not None:
         pulled = float(1.0 - pooling["weights"].min())
         notes.append(
-            f"partial pooling is on: the group resting on the least data was "
-            f"pulled {pulled:.0%} of the way toward the typical rate of "
-            f"{pooling['grand_mean']:.1%}. How far to pull is learned from the "
-            "groups themselves, and the uncertainty in it is part of every "
-            "interval"
+            f"Partially pooled: the group with the least data moves {pulled:.0%} "
+            f"of the way to the typical rate, {pooling['grand_mean']:.1%}; the "
+            "pooling strength is estimated and its uncertainty included."
         )
         if pooling["weights"].max() < 0.25:
             notes.append(
-                "the data barely tell these groups apart: every group keeps "
-                "less than a quarter of its own rate, and the rest comes from "
-                "the typical rate"
+                "Every group keeps less than a quarter of its own rate; the "
+                "data barely distinguish the groups."
             )
 
     def _refit(spec):
@@ -828,25 +816,19 @@ def _compare_several(
         notes=notes,
         no_sensitivity_reason=(
             "with pool=True the prior on each rate is estimated from the "
-            "groups themselves, so there is no fixed prior to vary. The choice "
-            "that changes the answer is pool=True versus pool=False; run both "
-            "and compare the rankings."
+            "groups, so there is no fixed prior to vary."
         ),
         no_bayes_factor_reason=(
-            "no omnibus Bayes factor is computed for three or more rates, for "
-            "the same reason compare_groups() computes none: 'is there a "
-            "difference somewhere?' is rarely the question, and grading it "
-            "needs a prior over every pattern of differences at once. "
-            ".pairwise() reports a Bayes factor for each pair."
+            "three or more rates have no omnibus Bayes factor; .pairwise() "
+            "reports one for each pair."
         ),
         no_predict_reason=(
-            "compare_proportions has no single next observation to forecast. "
-            "Run estimate_proportion() on the group you care about and call .predict()."
+            "a comparison of rates has no single next observation; "
+            "estimate_proportion() forecasts one group."
         ),
         no_effect_reason=(
             "with three or more groups the effect sizes are the pairwise "
-            "differences: .pairwise() reports each one with its interval, and "
-            ".groups() each group's rate."
+            "differences in .pairwise()."
         ),
         model=(
             "independent binomial likelihoods, with the groups' rates partially "
@@ -948,7 +930,7 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
                 elif hi < low or lo > high:
                     row["rope_verdict"] = "practically different"
                 else:
-                    row["rope_verdict"] = "too uncertain to call"
+                    row["rope_verdict"] = "undecided"
             rows.append(row)
         notes = [
             "Differences are in proportions; multiply by 100 for percentage points.",
@@ -956,8 +938,7 @@ def _make_rate_pairwise(result, x, t, bf_resolved):
         ]
         if result.pooling is not None:
             notes.append(
-                "The Bayes factors use each pair's own counts under bf_prior=, "
-                "not the pooled estimates."
+                "Bayes factors use each pair's own counts, not the pooled estimates."
             )
         return _table(rows, index="comparison", notes=notes)
 
@@ -1017,8 +998,8 @@ def _compare_paired(
     changed = n10 + n01
     if changed < 10:
         notes.append(
-            f"only {changed} of the {n:,} cases changed between the two "
-            "measurements, and the comparison rests on them alone"
+            f"Only {changed} of the {n:,} cases changed between measurements; "
+            "the comparison rests on them."
         )
 
     def _refit(spec):
@@ -1045,11 +1026,9 @@ def _compare_paired(
         frequentist=twin,
         log_bf10=log_bf10,
         bf_caveat=(
-            "Compares 'the rate changed' against 'it did not', using only the "
-            f"{changed} cases whose answer changed, with "
-            f"{_prior_phrase(bf_resolved)}: for paired data, the ratio of "
-            "changes from no to yes to changes from yes to no. Set bf_prior= "
-            "to see how much that matters."
+            f"H0: no change; H1: a change, from the {changed} cases that "
+            f"changed, under Normal(0, {bf_resolved.scale:g}) on the log ratio "
+            f"of the two directions of change (bf_prior={bf_resolved.name!r})."
         ),
         bf_alternative="a change in the rate",
         bf_prior=bf_resolved,
@@ -1073,8 +1052,8 @@ def _compare_paired(
             ("ratio of rates", rate2 / rate1),
         ],
         no_predict_reason=(
-            "a paired comparison has no single next observation to forecast. "
-            "Run estimate_proportion() on either measurement and call .predict()."
+            "a paired comparison has no single next observation; "
+            "estimate_proportion() forecasts either measurement."
         ),
         n_draws=n_draws,
         n=n,
@@ -1153,15 +1132,12 @@ def _estimate_proportion_by(
     result.quantity = f"rate over all {k:,} units ({total_x:,} of {total_n:,})"
     result.n_dropped = dropped
     notes = [note for note in [_missing_note(dropped, total_n)] if note]
-    notes.append(
-        f"one estimate for each of {k:,} units: .groups() is the table, and "
-        ".groups().to_frame() a data frame"
-    )
+    notes.append(f"One estimate for each of {k:,} units, in .groups().")
     if pooling is not None:
         notes.append(
-            "partially pooled: each unit's rate is pulled toward the typical "
-            f"rate, {pooling['grand_mean']:.1%}, the smaller units further; the "
-            f"median unit keeps {np.median(pooling['weights']):.0%} of its own"
+            f"Partially pooled toward the typical rate, "
+            f"{pooling['grand_mean']:.1%}, smaller units further; the median "
+            f"unit keeps {np.median(pooling['weights']):.0%} of its own rate."
         )
     result.notes = tuple(notes) + tuple(result.notes)
     result.pooling = pooling

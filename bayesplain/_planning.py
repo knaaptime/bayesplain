@@ -181,8 +181,7 @@ def precision_planning(
     """
     if not 0.0 < target_width < 1.0:
         raise ValueError(
-            f"target_width must be between 0 and 1, got {target_width}. Pass "
-            "0.05 for five percentage points."
+            f"target_width must be a proportion between 0 and 1, got {target_width}."
         )
     if not 0.0 <= expected_rate <= 1.0:
         raise ValueError(f"expected_rate must be between 0 and 1, got {expected_rate}.")
@@ -205,8 +204,7 @@ def precision_planning(
             raise ValueError(
                 f"a {level:.0%} interval of width {target_width} near a rate "
                 f"of {expected_rate:.0%} needs more than {max_n:,} "
-                "observations. Either the target is too demanding or the rate "
-                "is too close to 0 or 1 to pin down that tightly."
+                "observations."
             )
     while low + 1 < high:
         middle = (low + high) // 2

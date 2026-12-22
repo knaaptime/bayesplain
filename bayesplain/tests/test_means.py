@@ -91,7 +91,7 @@ class TestCompareMeans:
         rng = np.random.default_rng(5)
         a, b = rng.normal(0, 1, 40), rng.normal(0, 9, 40)
         res = bp.compare_means(a, b, equal_var=True)
-        assert any("spreads differ" in note for note in res.notes)
+        assert any("standard deviations differ" in note for note in res.notes)
 
     def test_small_groups_get_a_normality_note(self):
         rng = np.random.default_rng(6)
@@ -151,10 +151,9 @@ class TestBayesFactor:
         rng = np.random.default_rng(8)
         x, y = rng.normal(0, 1, 15), rng.normal(0.6, 1, 15)
         res = bp.compare_means(x, y)
-        assert any("skeptical — Normal(0," in p for p in res.sensitivity().index)
-        assert "these rows do not vary" in " ".join(
-            str(res.sensitivity_verdict()).split()
-        )
+        sens = res.sensitivity()
+        assert any("skeptical, Normal(0," in p for p in sens.index)
+        assert "Bayes factor uses bf_prior=" in " ".join(sens.attrs["notes"])
 
     def test_informed_prior_matches_brute_force_integration(self):
         # The posterior under a normal prior, against direct quadrature of
@@ -317,7 +316,7 @@ class TestPaired:
 
     def test_pairing_note_reports_the_gain(self, retiming):
         res = bp.compare_means(*retiming, paired=True)
-        assert any("pairing matters here" in note for note in res.notes)
+        assert any("Pairing narrows" in note for note in res.notes)
         assert bp.compare_means(*retiming).interval()[1] > res.interval()[1]
 
     def test_incomplete_pairs_are_dropped_together(self, retiming):
@@ -332,7 +331,7 @@ class TestPaired:
             bp.compare_means([1, 2, 3], [1, 2], paired=True)
 
     def test_equal_var_with_paired_is_rejected(self, retiming):
-        with pytest.raises(ValueError, match="no meaning for paired"):
+        with pytest.raises(ValueError, match="does not apply to paired"):
             bp.compare_means(*retiming, paired=True, equal_var=True)
 
     def test_sensitivity_refits_the_paired_model(self, retiming):
@@ -362,11 +361,11 @@ class TestLogScale:
         assert res.point() == pytest.approx(np.exp(np.log(a).mean()), rel=0.01)
 
     def test_nonpositive_values_are_rejected(self):
-        with pytest.raises(ValueError, match="to be positive"):
+        with pytest.raises(ValueError, match="requires positive values"):
             bp.compare_means([1, 2, 0], [3, 4, 5], log=True)
         with pytest.raises(ValueError, match="threshold must be positive"):
             bp.estimate_mean([1, 2, 3], threshold=0, log=True)
-        with pytest.raises(ValueError, match="pass threshold="):
+        with pytest.raises(ValueError, match="requires threshold="):
             bp.estimate_mean([1, 2, 3], log=True)
 
 
@@ -396,5 +395,5 @@ class TestBayesFactorNote:
             [1.0, 2.0, 3.0, 4.0, 5.5], threshold=2, bf_prior="modest"
         )
         note = res.bayes_factor().attrs["notes"][-1]
-        assert "scale 0.5" in note
+        assert "Cauchy(0.5)" in note
         assert "bf_prior=." not in note

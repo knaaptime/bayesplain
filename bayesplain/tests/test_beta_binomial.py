@@ -55,7 +55,7 @@ class TestValidation:
             bb.validate_counts(successes, n)
 
     def test_rate_instead_of_count_gets_a_pointed_message(self):
-        with pytest.raises(ValueError, match="multiply it by"):
+        with pytest.raises(ValueError, match="whole number of observations"):
             bb.validate_counts(0.15, 220)
 
     @pytest.mark.parametrize(("a", "b"), [(0, 1), (1, 0), (-1, 2)])

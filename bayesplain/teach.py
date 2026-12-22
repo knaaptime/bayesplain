@@ -25,6 +25,7 @@ import numpy as np
 from scipy import stats
 
 from . import priors
+from ._text import Text
 from .core import beta_binomial
 from .core import grid as grid_utils
 from .result import _Report, _wrap
@@ -34,6 +35,7 @@ __all__ = [
     "binomial_likelihood",
     "grid_posterior",
     "sequential",
+    "sentence",
     "NaturalFrequencies",
     "GridPosterior",
     "SequentialUpdate",
@@ -295,10 +297,7 @@ def natural_frequencies(
         ("specificity", specificity),
     ):
         if not 0.0 < value <= 1.0:
-            raise ValueError(
-                f"{name} must be a share between 0 and 1, got {value}. Pass "
-                "0.9 rather than 90."
-            )
+            raise ValueError(f"{name} must be a share between 0 and 1, got {value}.")
     if base_rate >= 1.0:
         raise ValueError(
             f"base_rate must be below 1, got {base_rate}: if every case has "
@@ -641,8 +640,8 @@ def grid_posterior(
         raise ValueError(f"kind must be 'discrete' or 'continuous', got {kind!r}.")
     if likelihood is None:
         raise ValueError(
-            "likelihood is required: it is what the data contributes. See "
-            "bayesplain.teach.binomial_likelihood for the usual case."
+            "likelihood is required; bayesplain.teach.binomial_likelihood "
+            "builds the usual one."
         )
 
     likelihood = np.asarray(likelihood, dtype=float).ravel()
@@ -878,9 +877,8 @@ def sequential(
         raise ValueError(f"need at least 2 outcomes to show an update, got {arr.size}.")
     if not np.isin(arr, (0, 1)).all():
         raise ValueError(
-            "outcomes must be 0/1 or boolean — one entry per observation, in "
-            "the order observed. For summary counts instead of a sequence, use "
-            "bayesplain.estimate_proportion()."
+            "outcomes must be 0/1 or boolean, one entry per observation in the "
+            "order observed."
         )
     step = int(step)
     if step < 1:
@@ -906,3 +904,35 @@ def sequential(
         level=float(level),
         label=label,
     )
+
+
+# ---------------------------------------------------------------------------
+# A result in one sentence
+# ---------------------------------------------------------------------------
+
+
+def sentence(result, level: float = 0.95) -> Text:
+    """Say a result in one plain-English line, for a memo.
+
+    Have students write the sentence themselves before showing them this
+    function; otherwise the convenience becomes the learning objective.
+
+    Parameters
+    ----------
+    result : Result
+        Any analysis's result.
+    level : float, default 0.95
+        Credible level to quote.
+
+    Returns
+    -------
+    Text
+        One sentence stating direction, magnitude, and uncertainty.
+
+    Examples
+    --------
+    >>> import bayesplain as bp
+    >>> bp.teach.sentence(bp.estimate_proportion(62, 100))[:29]
+    'The best estimate of the rate'
+    """
+    return Text(result._sentence(level=level))

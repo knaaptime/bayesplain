@@ -37,9 +37,8 @@ from .result import Prediction, Result, _missing_note, _prior_phrase
 __all__ = ["estimate_rate", "compare_rates"]
 
 _POISSON_NOTE = (
-    "this assumes events arrive independently at a steady rate. Events that "
-    "cluster — several injuries in one crash, a run of filings at one "
-    "building — vary more than that, and the interval will be too narrow"
+    "Assumes independent events at a constant rate; clustered events make "
+    "the interval too narrow."
 )
 
 
@@ -129,11 +128,9 @@ def _dispersion_note(y, t):
     pvalue = float(stats.chi2.sf(statistic, df))
     if ratio > 1.5 and pvalue < 0.05:
         return (
-            f"the counts vary between periods about {ratio:.1f} times as much "
-            "as a steady rate would produce (dispersion test p = "
-            f"{pvalue:.2g}). The rate is probably not steady, and this "
-            "interval understates the uncertainty — report it as a lower "
-            "bound on how uncertain you are"
+            f"Counts vary between periods {ratio:.1f} times as much as a "
+            f"constant rate allows (dispersion test p = {pvalue:.2g}); the "
+            "interval understates the uncertainty."
         )
     return None
 
@@ -227,9 +224,8 @@ def estimate_rate(
     """
     if threshold is None:
         raise ValueError(
-            "estimate_rate() needs threshold=, a rate to compare against — a citywide "
-            "average, last year's figure, a target. It is not optional because "
-            "a rate has no neutral default the way a proportion has 50%."
+            "estimate_rate() requires threshold=; a rate has no neutral "
+            "reference value."
         )
     if pool:
         raise ValueError(
@@ -276,11 +272,7 @@ def estimate_rate(
 
     notes = []
     if events_total < 10:
-        notes.append(
-            f"only {events_total} events, so this rate rests on very few "
-            "occurrences and chance alone moves it a lot — the wide interval "
-            "is the honest summary"
-        )
+        notes.append(f"Only {events_total} events, so the interval is wide.")
     dispersion = _dispersion_note(y_periods, t_periods)
     if dispersion:
         notes.append(dispersion)
@@ -327,10 +319,13 @@ def estimate_rate(
         log_bf10=log_bf10,
         bf_alternative=f"a rate different from {threshold:g}",
         bf_caveat=(
-            f"Compares 'the rate is unknown' against 'it is exactly "
-            f"{threshold:g}'. With a preset prior the alternative spreads the "
-            f"ratio of the rate to {threshold:g} evenly on a log scale around "
-            "one; the number moves with that choice. Run .sensitivity()."
+            f"H0: rate = {threshold:g}; H1: rate \u2260 {threshold:g}, under "
+            + (
+                f"BetaPrime({a:g}, {a:g}) on the ratio of the rate to {threshold:g}"
+                if b == 0
+                else _prior_phrase(resolved)
+            )
+            + f" (prior={resolved.name!r})."
         ),
         unit=unit,
         display_scale=1.0,
@@ -489,8 +484,7 @@ def compare_rates(
     notes = []
     if min(y1, y2) < 5:
         notes.append(
-            f"one group has only {min(y1, y2)} events; the exact posterior "
-            "handles that, but expect a wide interval"
+            f"One group has only {min(y1, y2)} events, so the interval is wide."
         )
     notes.append(_POISSON_NOTE)
 
@@ -515,10 +509,13 @@ def compare_rates(
         frequentist=twin,
         log_bf10=log_bf10,
         bf_caveat=(
-            "Compares 'the two rates differ' against 'they are the same', "
-            "conditioning on the total number of events. The alternative "
-            "spreads the rate ratio evenly on a log scale around one; the "
-            "number moves with that choice. Run .sensitivity()."
+            "H0: equal rates; H1: different rates, under "
+            + (
+                f"BetaPrime({a:g}, {a:g}) on the rate ratio"
+                if b == 0
+                else f"Gamma({a:g}, {b:g}) on each rate"
+            )
+            + f" (prior={resolved.name!r})."
         ),
         unit=shown_unit,
         display_scale=1.0,
@@ -544,8 +541,8 @@ def compare_rates(
         n_dropped=dropped,
         notes=notes,
         no_predict_reason=(
-            "compare_rates has no single next observation to forecast. Run "
-            "estimate_rate() on each group and call .predict() on each."
+            "a comparison of rates has no single next observation; "
+            "estimate_rate() forecasts one group."
         ),
     )
 
@@ -620,10 +617,7 @@ def _estimate_rate_by(
         for note in [_missing_note(dropped, int(keep.sum()), "incomplete rows")]
         if note
     ]
-    notes.append(
-        f"one estimate for each of {k:,} units: .groups() is the table, and "
-        ".groups().to_frame() a data frame"
-    )
+    notes.append(f"One estimate for each of {k:,} units, in .groups().")
     result.notes = tuple(notes) + tuple(result.notes)
     result.pooling = None
     result.group_names = names

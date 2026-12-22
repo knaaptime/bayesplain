@@ -140,6 +140,7 @@ course.
    grid_posterior
    binomial_likelihood
    sequential
+   sentence
    NaturalFrequencies
    GridPosterior
    SequentialUpdate

@@ -215,15 +215,19 @@ class TestReport:
         assert "For comparison, Welch's two-sample t-test" in text
 
     def test_exact_and_drawn_posteriors_are_described(self):
-        assert "closed form" in str(bp.estimate_mean([1.0, 2, 3, 4]).report())
+        assert "The posterior is exact" in str(
+            bp.estimate_mean([1.0, 2, 3, 4]).report()
+        )
         drawn = " ".join(
             str(bp.compare_means([1.0, 2, 3], [2.0, 4, 5]).report()).split()
         )
         assert "100,000 independent posterior draws" in drawn
 
-    def test_spreads_point_to_pairwise(self):
+    def test_spreads_are_reported_without_a_direction(self):
         res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
-        assert ".pairwise()" in str(res.report())
+        text = " ".join(str(res.report()).split())
+        assert "spread between the highest and lowest group average" in text
+        assert "posterior probability that" not in text
 
 
 class TestCompareEstimates:

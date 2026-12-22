@@ -95,7 +95,7 @@ class TestNaturalFrequencies:
             ({"base_rate": 1.0, "sensitivity": 0.9, "specificity": 0.9}, "below 1"),
             (
                 {"base_rate": 90, "sensitivity": 0.9, "specificity": 0.9},
-                "0.9 rather than 90",
+                "between 0 and 1",
             ),
             (
                 {"base_rate": 0.1, "sensitivity": 1.5, "specificity": 0.9},

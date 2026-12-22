@@ -214,7 +214,7 @@ def one_proportion(
 
     return FrequentistTwin(
         test="exact binomial test",
-        statistic_name="z (for reference)",
+        statistic_name="score z",
         statistic=float(z),
         pvalue=float(test.pvalue),
         dof=None,
@@ -419,7 +419,7 @@ def one_rate(
 
     return FrequentistTwin(
         test="exact Poisson test",
-        statistic_name="z (for reference)",
+        statistic_name="score z",
         statistic=float(z),
         pvalue=float(pvalue),
         dof=None,
@@ -488,7 +488,7 @@ def two_rates(
 
     return FrequentistTwin(
         test="exact conditional test for two Poisson rates",
-        statistic_name="z (for reference)",
+        statistic_name="score z",
         statistic=float(z),
         pvalue=float(test.pvalue),
         dof=None,

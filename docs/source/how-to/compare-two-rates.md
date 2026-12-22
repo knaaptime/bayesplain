@@ -26,7 +26,7 @@ Pass the yes/no column, the column naming the groups, and the data frame:
 
 ```{code-cell} ipython3
 res = bp.compare_proportions("pedestrian", by="county", data=crashes)
-res.sentence()
+res.summary()
 ```
 
 Groups are taken in sorted order of their labels, and the difference is the
@@ -38,13 +38,13 @@ When all you have is counts, pass the successes and the totals:
 
 ```{code-cell} ipython3
 res = bp.compare_proportions([34, 51], [220, 240], labels=["District A", "District B"])
-res.sentence()
+res.summary()
 ```
 
 ## A risk ratio or an odds ratio instead of a difference
 
 ```{code-cell} ipython3
-bp.compare_proportions([34, 51], [220, 240], estimand="risk_ratio").sentence()
+bp.compare_proportions([34, 51], [220, 240], estimand="risk_ratio").summary()
 ```
 
 To see all three at once, each with an interval:
@@ -66,7 +66,7 @@ res = bp.compare_rates(
     "killed", exposure="thousands", by="county", data=crashes,
     unit="per 1,000 collisions",
 )
-res.sentence()
+res.summary()
 ```
 
 With counts already in hand, pass two event counts and two exposures:
@@ -75,11 +75,11 @@ With counts already in hand, pass two event counts and two exposures:
 ## One rate against a benchmark
 
 ```{code-cell} ipython3
-bp.estimate_proportion("pedestrian", data=crashes, threshold=0.05).sentence()
+bp.estimate_proportion("pedestrian", data=crashes, threshold=0.05).summary()
 ```
 
 ```{code-cell} ipython3
-bp.estimate_rate(14, exposure=4, threshold=2.0, unit="per year").sentence()
+bp.estimate_rate(14, exposure=4, threshold=2.0, unit="per year").summary()
 ```
 
 `estimate_rate()` requires `threshold=`, because a rate has no neutral default the

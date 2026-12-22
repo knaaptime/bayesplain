@@ -187,8 +187,8 @@ def contingency(
         row_name, col_name = by_name, outcome_name
     elif isinstance(table, str):
         raise ValueError(
-            f"table={table!r} looks like a column name. Pass by= naming the "
-            "column that holds each case's group, and data= the frame."
+            f"table={table!r} looks like a column name; a table built from "
+            "columns takes by= and data=."
         )
     row_labels, col_labels, counts = _read_table(
         table, row_labels, col_labels, whole=whole
@@ -213,8 +213,8 @@ def contingency(
         )
     if effect == "log_odds_ratio" and counts.shape != (2, 2):
         raise ValueError(
-            f"the log odds ratio is only defined for a 2x2 table, but this one "
-            f"is {n_rows}x{n_cols}. Use effect='cramers_v'."
+            f"effect='log_odds_ratio' requires a 2x2 table, got {n_rows}x"
+            f"{n_cols}; effect='cramers_v' takes any size."
         )
 
     if effect == "log_odds_ratio":
@@ -229,7 +229,7 @@ def contingency(
         draws = dm.log_odds_ratio(cells)
         reference = 0.0 if threshold is None else float(threshold)
         quantity = (
-            f"log odds ratio — {col_labels[0]} vs {col_labels[1]}, "
+            f"log odds ratio, {col_labels[0]} vs {col_labels[1]}, "
             f"across {row_labels[0]} and {row_labels[1]}"
         )
         subject = "log odds ratio"
@@ -309,11 +309,9 @@ def contingency(
         log_bf10=log_bf10,
         bf_alternative="an association",
         bf_caveat=(
-            f"Compares 'rows and columns are related' against 'they are "
-            f"independent', under the {scheme.replace('_', ' ')} sampling "
-            f"scheme. Which scheme is right depends on what your design fixed "
-            f"in advance, and the four differ by roughly a full evidence "
-            f"category. Prior-sensitive; run .sensitivity()."
+            "H0: independence; H1: association, under "
+            f"{scheme.replace('_', ' ')} sampling and "
+            f"{_prior_phrase(bf_resolved)} (bf_prior={bf_resolved.name!r})."
         ),
         unit=unit,
         display_scale=scale,
@@ -329,13 +327,13 @@ def contingency(
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
         interval_prior_label=(
-            "" if effect == "log_odds_ratio" else "learned — centered on independence"
+            "" if effect == "log_odds_ratio" else "learned, centered on independence"
         ),
         interval_prior_note=(
             ""
             if effect == "log_odds_ratio"
-            else "the interval for Cramér's V uses a prior centered on "
-            "independence, whose strength is learned from the table."
+            else "the interval's prior is centered on independence, with its "
+            "strength estimated from the table."
         ),
         model=(
             "a multinomial likelihood over the cells of the table and "
@@ -447,24 +445,20 @@ def _build_notes(counts, twin, effect, reference):
         notes.append(
             f"{sparse} of {counts.size} cells have expected counts below 5, "
             + (
-                "the case Fisher's exact test is built for. "
+                "the case Fisher's exact test is built for."
                 if exact
-                else "where the chi-square approximation is unreliable. "
+                else "where the chi-square approximation is unreliable."
             )
-            + "The posterior is unaffected — it just gets wider, which is the "
-            "honest response to thin data."
         )
     if effect == "cramers_v":
         notes.append(
-            f"Cramér's V cannot be negative, so P(above {reference:g}) is "
-            "measured against a conventional 'small association' bar rather "
-            "than a null. Set threshold= to a value that matters for your "
-            "decision instead."
+            f"Cramér's V is non-negative, so P(above {reference:g}) is "
+            "measured against a small association, not a null."
         )
     if counts.sum() < 40 and effect == "log_odds_ratio":
         notes.append(
-            f"only {int(counts.sum())} observations in total, so the prior is "
-            "doing visible work here — run .sensitivity()"
+            f"Only {int(counts.sum())} observations, so the prior carries "
+            "visible weight."
         )
     return notes
 

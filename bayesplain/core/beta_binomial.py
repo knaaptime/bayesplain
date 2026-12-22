@@ -56,9 +56,7 @@ def validate_counts(successes: float, n: float, whole: bool = True) -> tuple:
         for name, value in (("successes", successes), ("n", n)):
             if value != int(value):
                 raise ValueError(
-                    f"{name} must be a whole number of observations, got "
-                    f"{value!r}. If you have a rate rather than counts, multiply "
-                    "it by the number of observations first."
+                    f"{name} must be a whole number of observations, got {value!r}."
                 )
         successes, n = int(successes), int(n)
     else:

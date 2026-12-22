@@ -17,19 +17,16 @@ def flat(text):
 
 def test_a_moving_interval_is_reported_as_moving():
     tracts = bp.datasets.load_tracts().sample(30, random_state=7)
-    text = flat(
-        bp.correlation(
-            "median_income", "median_rent", data=tracts
-        ).sensitivity_verdict()
-    )
-    assert "its lower end runs from 0.540 to 0.627" in text
+    sens = bp.correlation("median_income", "median_rent", data=tracts).sensitivity()
+    text = flat(" ".join(sens.attrs["notes"]))
+    assert "the lower bound ranges from 0.540 to 0.627" in text
     assert "moves by 0.00" not in text
     assert "hardly budged" not in text
 
 
 def test_a_steady_interval_still_reads_as_steady():
-    text = flat(bp.compare_proportions([34, 51], [220, 240]).sensitivity_verdict())
-    assert "the estimate barely moves" in text
+    sens = bp.compare_proportions([34, 51], [220, 240]).sensitivity()
+    assert "P(direction) varies by less than 0.05" in " ".join(sens.attrs["notes"])
 
 
 @pytest.mark.parametrize(
@@ -43,7 +40,7 @@ def test_a_strong_sentence_does_not_claim_certainty():
     res = bp.compare_proportions([20, 45], [100, 100])
     prob = res.probability_of_direction()
     assert 0.995 < prob < 1.0
-    assert "100% probability" not in res.sentence()
+    assert "100% probability" not in bp.teach.sentence(res)
 
 
 def test_pairwise_keeps_long_labels_whole():
@@ -103,9 +100,9 @@ class TestContingencyBayesFactorPrior:
         rows = bp.contingency(big).sensitivity().reset_index().to_dict("records")
         assert len({round(r["bf10"], 6) for r in rows}) == len(rows)
 
-    def test_note_names_the_table_presets(self):
-        text = flat(bp.contingency(self.TABLE).sensitivity_verdict())
-        assert "'jeffreys', 'gentle', and 'skeptical'" in text
+    def test_note_names_the_bayes_factor_prior(self):
+        text = " ".join(bp.contingency(self.TABLE).sensitivity().attrs["notes"])
+        assert "Bayes factor uses bf_prior=" in text and "Dirichlet(1)" in text
 
 
 class TestCite:
@@ -161,8 +158,8 @@ def test_package_ships_its_type_marker():
 
 def test_a_direction_whose_probability_moves_says_so():
     res = bp.compare_proportions([34, 51], [220, 240])
-    text = flat("\n".join(res._sensitivity_verdict([0.70, 0.90], [(0.0, 1.0)] * 2)))
-    assert "probability ranges from 0.700 to 0.900" in text
+    text = " ".join(res._sensitivity_notes([0.70, 0.90], [(0.0, 1.0)] * 2))
+    assert "P(direction) ranges from 0.700 to 0.900" in text
 
 
 def test_weighted_tables_need_one_label_per_case():
