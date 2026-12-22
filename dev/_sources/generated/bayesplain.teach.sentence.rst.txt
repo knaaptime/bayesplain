@@ -1,0 +1,6 @@
+﻿bayesplain.teach.sentence
+=========================
+
+.. currentmodule:: bayesplain.teach
+
+.. autofunction:: sentence

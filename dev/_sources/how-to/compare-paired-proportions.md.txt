@@ -65,7 +65,7 @@ ratio of changes from no to yes to changes from yes to no:
 res.bayes_factor()
 ```
 
-Its notes give the verbal grade and say what the number depends on:
+Its notes state the two hypotheses and the prior the number depends on:
 
 ```{code-cell} ipython3
 res.bayes_factor().attrs["notes"]

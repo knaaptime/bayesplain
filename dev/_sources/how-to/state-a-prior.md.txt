@@ -41,14 +41,14 @@ An earlier study counts for exactly as many cases as it had:
 
 ```{code-cell} ipython3
 earlier = bp.priors.from_previous_study(successes=12, n=80)
-bp.estimate_proportion(34, 220, prior=earlier).sentence()
+bp.estimate_proportion(34, 220, prior=earlier).summary()
 ```
 
 For a rate of events, use an earlier period:
 
 ```{code-cell} ipython3
 last_year = bp.priors.from_previous_period(events=30, exposure=5)
-bp.estimate_rate(14, exposure=4, threshold=6.0, prior=last_year).sentence()
+bp.estimate_rate(14, exposure=4, threshold=6.0, prior=last_year).summary()
 ```
 
 ## A prior on an average, a difference, or a slope
@@ -60,7 +60,7 @@ average commute near 30 minutes, give or take 3:
 import numpy as np
 
 commutes = np.array([28, 35, 42, 31, 25, 38, 45, 33, 29, 40.0])
-bp.estimate_mean(commutes, prior=(30, 3), unit="minutes").sentence()
+bp.estimate_mean(commutes, prior=(30, 3), unit="minutes").summary()
 ```
 
 On a difference, a prior centered on zero says how large a difference you
@@ -69,7 +69,7 @@ would have found surprising:
 ```{code-cell} ipython3
 rng = np.random.default_rng(0)
 before, after = rng.normal(40, 8, 15), rng.normal(36, 8, 15)
-bp.compare_means(before, after, prior=(0, 5), unit="minutes").sentence()
+bp.compare_means(before, after, prior=(0, 5), unit="minutes").summary()
 ```
 
 With `log=True` the pair is on the log scale: `(0, 0.2)` says ratios beyond

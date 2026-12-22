@@ -39,7 +39,7 @@ res = bp.compare_proportions(
     counts["sum"].to_numpy(), counts["size"].to_numpy(),
     labels=list(counts.index),
 )
-res.sentence()
+res.summary()
 ```
 
 And a contingency table from the same file:

@@ -1349,7 +1349,7 @@
       <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision (Python class) — The outcome of comparing a credible interval against a ROPE."><span>bayesplain.<wbr>Decision</span></span>
+      <span title="bayesplain.Decision (Python class) — The outcome of comparing a credible interval with a ROPE."><span>bayesplain.<wbr>Decision</span></span>
     </span>
   </a>
   
@@ -1373,7 +1373,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.verdict (Python parameter) — One of &#39;practically different&#39;, &#39;practically equivalent&#39;, or &#39;too uncertain to call&#39;."><span>verdict</span></span>
+      <span title="bayesplain.Decision.__init__.verdict (Python parameter) — &#39;practically different&#39;, &#39;practically equivalent&#39;, or &#39;undecided&#39;."><span>verdict</span></span>
     </span>
   </a>
   
@@ -1385,7 +1385,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.rope (Python parameter) — The region of practical equivalence that was supplied."><span>rope</span></span>
+      <span title="bayesplain.Decision.__init__.rope (Python parameter) — The region of practical equivalence supplied."><span>rope</span></span>
     </span>
   </a>
   
@@ -1397,7 +1397,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.interval (Python parameter) — The credible interval it was compared against."><span>interval</span></span>
+      <span title="bayesplain.Decision.__init__.interval (Python parameter) — The credible interval compared with it."><span>interval</span></span>
     </span>
   </a>
   
@@ -1409,19 +1409,43 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.probability_inside (Python parameter) — Posterior probability that the quantity falls inside the ROPE."><span>probability_<wbr>inside</span></span>
+      <span title="bayesplain.Decision.__init__.probability_inside (Python parameter) — Posterior probability that the quantity lies inside the ROPE."><span>probability_<wbr>inside</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.Decision.__init__.explanation" class="md-nav__link">
+  <a href="#bayesplain.Decision.__init__.level" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.explanation (Python parameter) — Plain-English account of the verdict."><span>explanation</span></span>
+      <span title="bayesplain.Decision.__init__.level (Python parameter) — Credible level of the interval."><span>level</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.__init__.kind" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.__init__.kind (Python parameter) — &#39;hdi&#39; or &#39;eti&#39;."><span>kind</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.__init__.label" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.__init__.label (Python parameter) — The interval and ROPE as printed, in display units."><span>label</span></span>
     </span>
   </a>
   
@@ -1433,24 +1457,48 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.Decision.explanation" class="md-nav__link">
-    
-      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.Decision.explanation (Python attribute)"><span>explanation</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#bayesplain.Decision.interval" class="md-nav__link">
     
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
       <span title="bayesplain.Decision.interval (Python attribute)"><span>interval</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.kind" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.kind (Python attribute)"><span>kind</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.label" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.label (Python attribute)"><span>label</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.level" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.level (Python attribute)"><span>level</span></span>
     </span>
   </a>
   
@@ -1946,7 +1994,7 @@
       <span aria-label="Python class" class="objinfo-icon objinfo-icon__data" title="Python class">C</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision (Python class) — The outcome of comparing a credible interval against a ROPE."><span>bayesplain.<wbr>Decision</span></span>
+      <span title="bayesplain.Decision (Python class) — The outcome of comparing a credible interval with a ROPE."><span>bayesplain.<wbr>Decision</span></span>
     </span>
   </a>
   
@@ -1970,7 +2018,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.verdict (Python parameter) — One of &#39;practically different&#39;, &#39;practically equivalent&#39;, or &#39;too uncertain to call&#39;."><span>verdict</span></span>
+      <span title="bayesplain.Decision.__init__.verdict (Python parameter) — &#39;practically different&#39;, &#39;practically equivalent&#39;, or &#39;undecided&#39;."><span>verdict</span></span>
     </span>
   </a>
   
@@ -1982,7 +2030,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.rope (Python parameter) — The region of practical equivalence that was supplied."><span>rope</span></span>
+      <span title="bayesplain.Decision.__init__.rope (Python parameter) — The region of practical equivalence supplied."><span>rope</span></span>
     </span>
   </a>
   
@@ -1994,7 +2042,7 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.interval (Python parameter) — The credible interval it was compared against."><span>interval</span></span>
+      <span title="bayesplain.Decision.__init__.interval (Python parameter) — The credible interval compared with it."><span>interval</span></span>
     </span>
   </a>
   
@@ -2006,19 +2054,43 @@
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.probability_inside (Python parameter) — Posterior probability that the quantity falls inside the ROPE."><span>probability_<wbr>inside</span></span>
+      <span title="bayesplain.Decision.__init__.probability_inside (Python parameter) — Posterior probability that the quantity lies inside the ROPE."><span>probability_<wbr>inside</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.Decision.__init__.explanation" class="md-nav__link">
+  <a href="#bayesplain.Decision.__init__.level" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.Decision.__init__.explanation (Python parameter) — Plain-English account of the verdict."><span>explanation</span></span>
+      <span title="bayesplain.Decision.__init__.level (Python parameter) — Credible level of the interval."><span>level</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.__init__.kind" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.__init__.kind (Python parameter) — &#39;hdi&#39; or &#39;eti&#39;."><span>kind</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.__init__.label" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.__init__.label (Python parameter) — The interval and ROPE as printed, in display units."><span>label</span></span>
     </span>
   </a>
   
@@ -2030,24 +2102,48 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.Decision.explanation" class="md-nav__link">
-    
-      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.Decision.explanation (Python attribute)"><span>explanation</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
   <a href="#bayesplain.Decision.interval" class="md-nav__link">
     
       <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
     
     <span class="md-ellipsis">
       <span title="bayesplain.Decision.interval (Python attribute)"><span>interval</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.kind" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.kind (Python attribute)"><span>kind</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.label" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.label (Python attribute)"><span>label</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.Decision.level" class="md-nav__link">
+    
+      <span aria-label="Python attribute" class="objinfo-icon objinfo-icon__alias" title="Python attribute">A</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.Decision.level (Python attribute)"><span>level</span></span>
     </span>
   </a>
   
@@ -2121,37 +2217,49 @@
 <h1 id="bayesplain-decision">bayesplain.Decision<a class="headerlink" href="#bayesplain-decision" title="Link to this heading">¶</a></h1>
 <dl class="py class objdesc">
 <dt class="sig sig-object highlight sig-wrap py" id="bayesplain.Decision">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">Decision</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.verdict" title="bayesplain.Decision.__init__.verdict (Python parameter) — One of 'practically different', 'practically equivalent', or 'too uncertain to call'."><span class="n"><span class="pre">verdict</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.rope" title="bayesplain.Decision.__init__.rope (Python parameter) — The region of practical equivalence that was supplied."><span class="n"><span class="pre">rope</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.interval" title="bayesplain.Decision.__init__.interval (Python parameter) — The credible interval it was compared against."><span class="n"><span class="pre">interval</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.probability_inside" title="bayesplain.Decision.__init__.probability_inside (Python parameter) — Posterior probability that the quantity falls inside the ROPE."><span class="n"><span class="pre">probability_inside</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.explanation" title="bayesplain.Decision.__init__.explanation (Python parameter) — Plain-English account of the verdict."><span class="n"><span class="pre">explanation</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/result.py#L231-L262"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.Decision" title="Link to this definition">¶</a></dt>
-<dd><p>The outcome of comparing a credible interval against a ROPE.</p>
-<p>“ROPE” is a region of practical equivalence: a range of values you have
-decided in advance are too small to act on. Comparing the credible
-interval against it replaces “reject the null” with a decision rule that
-refers to consequences rather than to sampling distributions.</p>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">Decision</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.verdict" title="bayesplain.Decision.__init__.verdict (Python parameter) — 'practically different', 'practically equivalent', or 'undecided'."><span class="n"><span class="pre">verdict</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.rope" title="bayesplain.Decision.__init__.rope (Python parameter) — The region of practical equivalence supplied."><span class="n"><span class="pre">rope</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.interval" title="bayesplain.Decision.__init__.interval (Python parameter) — The credible interval compared with it."><span class="n"><span class="pre">interval</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.probability_inside" title="bayesplain.Decision.__init__.probability_inside (Python parameter) — Posterior probability that the quantity lies inside the ROPE."><span class="n"><span class="pre">probability_inside</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.level" title="bayesplain.Decision.__init__.level (Python parameter) — Credible level of the interval."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.kind" title="bayesplain.Decision.__init__.kind (Python parameter) — 'hdi' or 'eti'."><span class="n"><span class="pre">kind</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'hdi'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.Decision.__init__.label" title="bayesplain.Decision.__init__.label (Python parameter) — The interval and ROPE as printed, in display units."><span class="n"><span class="pre">label</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/result.py#L218-L253"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.Decision" title="Link to this definition">¶</a></dt>
+<dd><p>The outcome of comparing a credible interval with a ROPE.</p>
+<p>A ROPE, a region of practical equivalence, is a range of values too small
+to act on, fixed before the data are seen.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="bayesplain.Decision-variables">Variables<span class="colon">:</span><a class="headerlink" href="#bayesplain.Decision-variables" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="bayesplain.Decision.__init__.verdict"><span class="sig-name descname">verdict</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.verdict" title="Permalink to this definition">¶</a></dt><dd><p>One of <code class="docutils literal notranslate"><span class="pre">'practically</span> <span class="pre">different'</span></code>, <code class="docutils literal notranslate"><span class="pre">'practically</span> <span class="pre">equivalent'</span></code>, or
-<code class="docutils literal notranslate"><span class="pre">'too</span> <span class="pre">uncertain</span> <span class="pre">to</span> <span class="pre">call'</span></code>.</p>
+<dt id="bayesplain.Decision.__init__.verdict"><span class="sig-name descname">verdict</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.verdict" title="Permalink to this definition">¶</a></dt><dd><p><code class="docutils literal notranslate"><span class="pre">'practically</span> <span class="pre">different'</span></code>, <code class="docutils literal notranslate"><span class="pre">'practically</span> <span class="pre">equivalent'</span></code>, or
+<code class="docutils literal notranslate"><span class="pre">'undecided'</span></code>.</p>
 </dd>
-<dt id="bayesplain.Decision.__init__.rope"><span class="sig-name descname">rope</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.rope" title="Permalink to this definition">¶</a></dt><dd><p>The region of practical equivalence that was supplied.</p>
+<dt id="bayesplain.Decision.__init__.rope"><span class="sig-name descname">rope</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.rope" title="Permalink to this definition">¶</a></dt><dd><p>The region of practical equivalence supplied.</p>
 </dd>
-<dt id="bayesplain.Decision.__init__.interval"><span class="sig-name descname">interval</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.interval" title="Permalink to this definition">¶</a></dt><dd><p>The credible interval it was compared against.</p>
+<dt id="bayesplain.Decision.__init__.interval"><span class="sig-name descname">interval</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a> of <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.interval" title="Permalink to this definition">¶</a></dt><dd><p>The credible interval compared with it.</p>
 </dd>
-<dt id="bayesplain.Decision.__init__.probability_inside"><span class="sig-name descname">probability_inside</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.probability_inside" title="Permalink to this definition">¶</a></dt><dd><p>Posterior probability that the quantity falls inside the ROPE.</p>
+<dt id="bayesplain.Decision.__init__.probability_inside"><span class="sig-name descname">probability_inside</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.probability_inside" title="Permalink to this definition">¶</a></dt><dd><p>Posterior probability that the quantity lies inside the ROPE.</p>
 </dd>
-<dt id="bayesplain.Decision.__init__.explanation"><span class="sig-name descname">explanation</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.explanation" title="Permalink to this definition">¶</a></dt><dd><p>Plain-English account of the verdict.</p>
+<dt id="bayesplain.Decision.__init__.level"><span class="sig-name descname">level</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.level" title="Permalink to this definition">¶</a></dt><dd><p>Credible level of the interval.</p>
+</dd>
+<dt id="bayesplain.Decision.__init__.kind"><span class="sig-name descname">kind</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.kind" title="Permalink to this definition">¶</a></dt><dd><p><code class="docutils literal notranslate"><span class="pre">'hdi'</span></code> or <code class="docutils literal notranslate"><span class="pre">'eti'</span></code>.</p>
+</dd>
+<dt id="bayesplain.Decision.__init__.label"><span class="sig-name descname">label</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></span></span><a class="headerlink" href="#bayesplain.Decision.__init__.label" title="Permalink to this definition">¶</a></dt><dd><p>The interval and ROPE as printed, in display units.</p>
 </dd>
 </dl>
 </dd>
 </dl>
-<dl class="py attribute objdesc">
-<dt class="sig sig-object highlight py" id="bayesplain.Decision.explanation">
-<span class="sig-name descname"><span class="pre">explanation</span></span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.Decision.explanation" title="Link to this definition">¶</a></dt>
-<dd></dd></dl>
-
 <dl class="py attribute objdesc">
 <dt class="sig sig-object highlight py" id="bayesplain.Decision.interval">
 <span class="sig-name descname"><span class="pre">interval</span></span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.Decision.interval" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="bayesplain.Decision.kind">
+<span class="sig-name descname"><span class="pre">kind</span></span><span class="p"> <span class="pre">=</span> </span><code class="code python docutils literal highlight highlight-python"><span class="s1">'hdi'</span></code><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.Decision.kind" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="bayesplain.Decision.label">
+<span class="sig-name descname"><span class="pre">label</span></span><span class="p"> <span class="pre">=</span> </span><code class="code python docutils literal highlight highlight-python"><span class="s1">''</span></code><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.Decision.label" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute objdesc">
+<dt class="sig sig-object highlight py" id="bayesplain.Decision.level">
+<span class="sig-name descname"><span class="pre">level</span></span><span class="p"> <span class="pre">=</span> </span><code class="code python docutils literal highlight highlight-python"><span class="mf">0.95</span></code><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain.py"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.Decision.level" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute objdesc">
