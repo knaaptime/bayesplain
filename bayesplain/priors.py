@@ -275,25 +275,25 @@ EFFECT_SIZE_PRIORS: dict[str, EffectSizePrior] = {
     "modest": EffectSizePrior(
         0.5,
         "modest",
-        "expects small to medium effects; appropriate when big swings would "
-        "be surprising in this setting",
+        "half the effects it expects are smaller than 0.5 standard deviations; "
+        "appropriate when big swings would be surprising in this setting",
     ),
     "conventional": EffectSizePrior(
         0.707,
         "conventional",
-        "the standard default, matching R's BayesFactor package; a medium "
-        "effect is the single most likely size",
+        "the standard default, matching R's BayesFactor package; half the "
+        "effects it expects are smaller than 0.707 standard deviations",
     ),
     "uninformed": EffectSizePrior(
         1.0,
         "uninformed",
-        "large effects are as plausible as small ones going in",
+        "half the effects it expects are larger than one standard deviation",
     ),
     "generous": EffectSizePrior(
         1.414,
         "generous",
-        "expects a large effect if there is one at all; makes the Bayes "
-        "factor harder to move for a small observed difference",
+        "half the effects it expects are larger than 1.414 standard deviations; "
+        "makes the Bayes factor harder to move for a small observed difference",
     ),
 }
 
@@ -370,13 +370,13 @@ ODDS_RATIO_PRIORS: dict[str, OddsRatioPrior] = {
     "uninformed": OddsRatioPrior(
         1.5,
         "uninformed",
-        "large differences are nearly as plausible as small ones going in",
+        "odds ratios between about 0.05 and 19",
     ),
     "generous": OddsRatioPrior(
         2.0,
         "generous",
-        "expects a large difference if there is one at all; makes the Bayes "
-        "factor harder to move for a small observed difference",
+        "odds ratios between about 0.02 and 50; makes the Bayes factor harder "
+        "to move for a small observed difference",
     ),
 }
 
