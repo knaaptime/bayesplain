@@ -1,0 +1,6 @@
+﻿bayesplain.compare\_estimates
+=============================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: compare_estimates

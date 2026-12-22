@@ -1,0 +1,6 @@
+﻿bayesplain.estimate\_mean
+=========================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: estimate_mean

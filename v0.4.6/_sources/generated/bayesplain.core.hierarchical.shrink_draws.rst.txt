@@ -1,0 +1,6 @@
+﻿bayesplain.core.hierarchical.shrink\_draws
+==========================================
+
+.. currentmodule:: bayesplain.core.hierarchical
+
+.. autofunction:: shrink_draws
