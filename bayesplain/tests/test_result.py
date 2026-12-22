@@ -124,7 +124,36 @@ class TestBayesFactor:
         assert result.log_bf10 == pytest.approx(np.log(result.bf10))
 
     def test_carries_a_caveat(self, evictions):
-        assert "sensitivity" in flat(evictions.bayes_factor().caveat).lower()
+        caveat = evictions.bayes_factor().attrs["notes"][-1]
+        assert "sensitivity" in flat(caveat).lower()
+
+    def test_research_style_returns_a_series(self, evictions):
+        pd = pytest.importorskip("pandas")
+        series = evictions.bayes_factor()
+        assert isinstance(series, pd.Series)
+        assert list(series.index) == ["bf10", "bf01", "log_bf10"]
+        assert series.name == "Bayes factor"
+        assert series.dtype == float
+        grade, caveat = series.attrs["notes"]
+        assert grade.endswith(".") and grade[0].isupper()
+        assert caveat == evictions._bayes_factor().caveat
+
+    def test_teaching_style_returns_the_text(self, evictions):
+        bp.set_style("teaching")
+        try:
+            factor = evictions.bayes_factor()
+        finally:
+            bp.set_style("research")
+        assert isinstance(factor, bp.BayesFactor)
+        assert str(factor).startswith("BF10 = ")
+        assert factor.caveat in str(factor)
+
+    def test_to_series_matches_the_research_output(self, evictions):
+        factor = evictions._bayes_factor()
+        series = factor.to_series()
+        assert series.equals(evictions.bayes_factor())
+        assert series.bf10 == factor.bf10
+        assert series.attrs["notes"] == evictions.bayes_factor().attrs["notes"]
 
     def test_not_printed_in_the_summary(self, evictions):
         # The design commitment: available, documented, never the headline.
@@ -345,8 +374,17 @@ class TestHugeBayesFactors:
         res = bp.correlation(tracts.median_income, tracts.median_rent)
         import re
 
+        # The teaching text writes a Bayes factor this large from its log.
         # Whole word: "uninformed" contains the letters.
-        assert not re.search(r"\binf\b", str(res.bayes_factor()))
+        bp.set_style("teaching")
+        try:
+            text = str(res.bayes_factor())
+        finally:
+            bp.set_style("research")
+        assert not re.search(r"\binf\b", text)
+        # The research Series holds the float, which overflows, beside its log.
+        series = res.bayes_factor()
+        assert series.bf10 == float("inf") and series.log_bf10 > 1000
         sens = res.sensitivity()
         assert sens["log_bf10"].min() > 1000
         table = flat(res.sensitivity_verdict())

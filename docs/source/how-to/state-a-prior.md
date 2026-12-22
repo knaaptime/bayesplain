@@ -84,6 +84,12 @@ For averages, differences, and slopes the Bayes factor has its own prior,
 bp.compare_means(before, after, bf_prior="generous").bayes_factor()
 ```
 
+The last of its notes names the prior that produced it:
+
+```{code-cell} ipython3
+bp.compare_means(before, after, bf_prior="generous").bayes_factor().attrs["notes"][-1]
+```
+
 ## Check how much it mattered
 
 ```{code-cell} ipython3

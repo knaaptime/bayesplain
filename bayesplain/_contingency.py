@@ -143,7 +143,7 @@ def contingency(
     ...     row_labels=["Black children", "white children"],
     ...     col_labels=["black doll", "white doll"],
     ... )
-    >>> round(res.bayes_factor().log_bf10, 2)
+    >>> round(float(res.bayes_factor().log_bf10), 2)
     23.03
     >>> res.frequentist.pvalue < 0.001
     True
