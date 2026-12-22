@@ -122,9 +122,7 @@ def column(value, data, role: str = "x"):
         return value, None
     if data is None:
         raise ValueError(
-            f"{role}={value!r} looks like a column name, but no data= was given "
-            "to look it up in. Pass data=your_frame, or pass the values "
-            "themselves."
+            f"{role}={value!r} looks like a column name, but no data= was given."
         )
     try:
         series = data[value]
@@ -233,15 +231,13 @@ def binary(values, role: str = "successes") -> np.ndarray:
         numbers = arr.astype(float)
     except (TypeError, ValueError) as err:
         raise ValueError(
-            f"{role} should be yes/no outcomes — True/False or 1/0 — but it "
-            f"holds labels such as {arr[0]!r}. Turn them into a yes/no column "
-            "first, e.g. df.severity == 'severe injury'."
+            f"{role} must hold yes/no outcomes (True/False or 1/0), got labels "
+            f"such as {arr[0]!r}."
         ) from err
     if not np.isin(numbers, (0.0, 1.0)).all():
         raise ValueError(
-            f"{role} should be yes/no outcomes — True/False or 1/0 — but it "
-            "holds other numbers. For counts out of a total, pass the counts "
-            "and the totals instead."
+            f"{role} must hold yes/no outcomes (True/False or 1/0), got other "
+            "numbers; counts take the totals as n=."
         )
     return numbers.astype(bool)
 

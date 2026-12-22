@@ -55,7 +55,7 @@ class TestPrecisionPlanning:
             assert len(line) <= 78, f"too wide ({len(line)}): {line!r}"
 
     def test_impossible_target_is_rejected_with_a_reason(self):
-        with pytest.raises(ValueError, match="too demanding"):
+        with pytest.raises(ValueError, match="needs more than"):
             bp.precision_planning(0.0005, 0.5, max_n=5000)
 
     @pytest.mark.parametrize(

@@ -150,10 +150,8 @@ def correlation(
         log_bf10=log_bf10,
         bf_alternative="a relationship",
         bf_caveat=(
-            "Compares 'the two variables are related' against 'they are "
-            "completely unrelated'. A correlation of exactly zero is rarely "
-            "what anyone believes, and this number moves with the prior width "
-            "— run .sensitivity()."
+            "H0: correlation = 0; H1: correlation \u2260 0, under "
+            f"{_prior_phrase(resolved)} (prior={resolved.name!r})."
         ),
         unit="",
         display_scale=1.0,
@@ -186,21 +184,16 @@ def correlation(
 
 def _build_notes(n: int, aggregated: bool) -> list[str]:
     """Caveats that belong with every correlation, and some with only a few."""
-    notes = [
-        "A correlation is not a cause. Nothing in this analysis rules out a "
-        "third variable driving both, or the arrow pointing the other way."
-    ]
+    notes = []
     if aggregated:
         notes.append(
-            "These rows are areas, not people. A correlation between area "
-            "averages can differ from the correlation among individuals, "
-            "sometimes in sign (Robinson 1950), and it will change if the "
-            "boundaries are redrawn. Report the geography you used."
+            "Rows are areas; an area-level correlation can differ from the "
+            "individual-level one, even in sign (Robinson 1950), and depends "
+            "on the boundaries."
         )
     if n < 25:
         notes.append(
-            f"only {n} pairs, so the interval is wide and the posterior is "
-            "noticeably asymmetric — read the interval, not the point estimate"
+            f"Only {n} pairs, so the interval is wide and the posterior asymmetric."
         )
     return notes
 

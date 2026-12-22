@@ -25,7 +25,6 @@ import numpy as np
 
 from ._config import get_style, make_rng
 from ._summary import Summary
-from ._text import as_text
 from .core import intervals
 from .frequentist import FrequentistTwin
 
@@ -151,7 +150,7 @@ def _prior_phrase(prior) -> str:
     if getattr(prior, "flat", False):
         return "a flat prior"
     label = getattr(prior, "label", str(prior))
-    form = label.split(" — ", 1)[-1]
+    form = label.split(", ", 1)[-1]
     if form.startswith("width "):
         return f"a stretched-beta prior of {form}"
     # "Normal(0, 1) on the log odds ratio" reads as "a Normal(0, 1) prior on
@@ -189,18 +188,6 @@ def _table(rows, index: str | None = None, notes=()):
     return frame
 
 
-def _paragraphs(lines) -> list[str]:
-    """Join wrapped lines back into paragraphs, dropping the labels' padding."""
-    out, current = [], []
-    for line in list(lines) + [""]:
-        if line.strip():
-            current.append(line.strip())
-        elif current:
-            out.append(" ".join(current))
-            current = []
-    return out
-
-
 def _wrap(text: str, prefix: str = "", width: int = 74) -> list[str]:
     """Wrap prose to a fixed width, indenting continuations under ``prefix``.
 
@@ -230,36 +217,40 @@ def _wrap(text: str, prefix: str = "", width: int = 74) -> list[str]:
 
 @dataclass(frozen=True)
 class Decision:
-    """The outcome of comparing a credible interval against a ROPE.
+    """The outcome of comparing a credible interval with a ROPE.
 
-    "ROPE" is a region of practical equivalence: a range of values you have
-    decided in advance are too small to act on. Comparing the credible
-    interval against it replaces "reject the null" with a decision rule that
-    refers to consequences rather than to sampling distributions.
+    A ROPE, a region of practical equivalence, is a range of values too small
+    to act on, fixed before the data are seen.
 
     Attributes
     ----------
     verdict : str
-        One of ``'practically different'``, ``'practically equivalent'``, or
-        ``'too uncertain to call'``.
+        ``'practically different'``, ``'practically equivalent'``, or
+        ``'undecided'``.
     rope : tuple of float
-        The region of practical equivalence that was supplied.
+        The region of practical equivalence supplied.
     interval : tuple of float
-        The credible interval it was compared against.
+        The credible interval compared with it.
     probability_inside : float
-        Posterior probability that the quantity falls inside the ROPE.
-    explanation : str
-        Plain-English account of the verdict.
+        Posterior probability that the quantity lies inside the ROPE.
+    level : float
+        Credible level of the interval.
+    kind : str
+        ``'hdi'`` or ``'eti'``.
+    label : str
+        The interval and ROPE as printed, in display units.
     """
 
     verdict: str
     rope: tuple[float, float]
     interval: tuple[float, float]
     probability_inside: float
-    explanation: str
+    level: float = 0.95
+    kind: str = "hdi"
+    label: str = ""
 
     def __repr__(self) -> str:
-        return "\n".join(_wrap(self.explanation, prefix=f"{self.verdict.upper()} — "))
+        return f"{self.verdict[0].upper()}{self.verdict[1:]}: {self.label}."
 
 
 def _format_bf(log_bf: float) -> str:
@@ -324,7 +315,8 @@ class BayesFactor:
     def __repr__(self) -> str:
         return (
             f"BF10 = {_format_bf(self.log_bf10)}  ({self.interpretation})\n"
-            f"BF01 = {_format_bf(-self.log_bf10)}\n{self.caveat}"
+            f"BF01 = {_format_bf(-self.log_bf10)}\n{self.caveat} The number "
+            "moves with that prior; check it with .sensitivity()."
         )
 
     def to_series(self):
@@ -335,7 +327,7 @@ class BayesFactor:
         pandas.Series
             ``bf10``, ``bf01``, and ``log_bf10`` as floats, named
             ``'Bayes factor'``, so ``.bf10`` reads as it does on this object.
-            ``attrs["notes"]`` holds the verbal grade and then the caveat.
+            ``attrs["notes"]`` states the hypotheses and the prior compared.
             Past about 1e308 ``bf10`` overflows to infinity, and ``log_bf10``
             carries the value.
         """
@@ -346,10 +338,7 @@ class BayesFactor:
             name="Bayes factor",
             dtype=float,
         )
-        series.attrs["notes"] = [
-            self.interpretation[0].upper() + self.interpretation[1:] + ".",
-            self.caveat,
-        ]
+        series.attrs["notes"] = [self.caveat]
         return series
 
 
@@ -1052,43 +1041,26 @@ class Result:
         Returns
         -------
         Decision
-            The verdict and its explanation.
+            The verdict, with the interval and ROPE it compared.
         """
         low, high = sorted(float(v) for v in rope)
         lo, hi = self.interval(level=level, kind=kind)
         inside = self.probability("between", (low, high))
-        pct = f"{level:.0%}"
-        span = self._fmt_range(low, high)
-
+        interval = f"{level:.0%} {kind.upper()} ({self._fmt_range(lo, hi)})"
+        region = f"the ROPE ({self._fmt_range(low, high)})"
         if lo >= low and hi <= high:
-            verdict = "practically equivalent"
-            explanation = (
-                f"the whole {pct} credible interval sits inside the range you "
-                f"called too small to act on ({span}), so the data support "
-                f"treating this as no practical difference"
-            )
+            verdict, relation = "practically equivalent", "lies inside"
         elif hi < low or lo > high:
-            verdict = "practically different"
-            explanation = (
-                f"the whole {pct} credible interval sits outside the range you "
-                f"called too small to act on ({span}), so the difference is "
-                f"both real and big enough to matter"
-            )
+            verdict, relation = "practically different", "lies outside"
         else:
-            verdict = "too uncertain to call"
-            explanation = (
-                f"the {pct} credible interval straddles the edge of the range "
-                f"you called too small to act on ({span}); the honest answer is "
-                f"that this data cannot settle the decision, and the useful "
-                f"next question is how much more data would settle it"
-            )
-        return Decision(verdict, (low, high), (lo, hi), inside, explanation)
+            verdict, relation = "undecided", "overlaps the edge of"
+        label = f"the {interval} {relation} {region}; P(inside the ROPE) = {inside:.3f}"
+        return Decision(verdict, (low, high), (lo, hi), inside, level, kind, label)
 
     # -- language ----------------------------------------------------------
 
-    @as_text
-    def sentence(self, level: float = 0.95) -> str:
-        """One plain-English line, ready to paste into a memo.
+    def _sentence(self, level: float = 0.95) -> str:
+        """One plain-English line for the teaching text; see ``bp.teach.sentence``.
 
         Parameters
         ----------
@@ -1354,9 +1326,8 @@ class Result:
             raise NotImplementedError(
                 self.no_predict_reason
                 or f"{self.analysis or 'this analysis'} has no single next "
-                "observation to forecast. Call .predict() on "
-                "estimate_proportion(), estimate_rate(), estimate_mean(), or "
-                "regression() for one group at a time."
+                "observation; .predict() is on the estimate_ analyses and "
+                "regression()."
             )
         return self._predictor(*args, **kwargs)
 
@@ -1364,13 +1335,6 @@ class Result:
 
     def sensitivity(self, priors: Sequence[Any] | None = None):
         """Rerun the analysis under a range of priors and show what moves.
-
-        A first-class method rather than an advanced footnote, because prior
-        sensitivity is the strongest legitimate objection to canned Bayesian
-        analysis, and a table that varies the prior answers it with evidence
-        rather than argument. No frequentist package has an equivalent --
-        which is not because frequentist methods have no assumptions, only
-        because theirs are not parameters you can vary.
 
         Parameters
         ----------
@@ -1381,12 +1345,11 @@ class Result:
         Returns
         -------
         pandas.DataFrame
-            One row per prior, indexed by the prior's name: the interval, the
+            One row per prior, indexed by the prior's label: the interval, the
             probability of the likelier side of the threshold and the
             probability of exceeding it, as :meth:`to_dict` names them, and
-            the Bayes factor. ``attrs["verdict"]``
-            says whether the conclusion survived, as
-            :meth:`sensitivity_verdict` does.
+            the Bayes factor. ``attrs["notes"]`` states what changed across
+            the priors.
 
         Raises
         ------
@@ -1394,29 +1357,11 @@ class Result:
             If this analysis cannot be refit under a different prior.
         """
         rows, probs, bounds, bfs = self._sensitivity_runs(priors)
-        verdict = self._sensitivity_verdict(probs, bounds, bfs)
-        frame = _table(rows, index="prior", notes=_paragraphs(verdict))
-        frame.attrs["verdict"] = " ".join(frame.attrs["notes"])
+        notes = self._sensitivity_notes(probs, bounds, bfs)
+        frame = _table(rows, index="prior", notes=notes)
         frame.attrs["quantity"] = self.quantity
         frame.attrs["unit"] = self.unit
         return frame
-
-    @as_text
-    def sensitivity_verdict(self, priors: Sequence[Any] | None = None) -> str:
-        """Say whether the conclusion survived the priors in :meth:`sensitivity`.
-
-        Parameters
-        ----------
-        priors : sequence, optional
-            Prior specifications to try, as for :meth:`sensitivity`.
-
-        Returns
-        -------
-        Text
-            The verdict on the estimate, then what the Bayes factor did.
-        """
-        rows, probs, bounds, bfs = self._sensitivity_runs(priors)
-        return "\n".join(self._sensitivity_verdict(probs, bounds, bfs))
 
     def _sensitivity_runs(self, priors):
         """Refit under each prior; return the rows and what the verdict needs."""
@@ -1457,91 +1402,36 @@ class Result:
             )
         return rows, probs, bounds, bfs
 
-    def _bayes_factor_verdict(self, log_bfs, interval_moved: bool = False) -> list[str]:
-        """Say how the Bayes factor moved over the priors tried, if it could.
-
-        Works on the log scale, so a Bayes factor too large for a float still
-        has a ratio to report.
-        """
+    def _bayes_factor_sensitivity_note(self, log_bfs) -> list[str]:
+        """State how the Bayes factor moved over the priors, on the log scale."""
         if self.bf_prior is not None:
-            label = getattr(self.bf_prior, "label", str(self.bf_prior))
-            # A table's Bayes factor takes the table presets; the rest take
-            # the effect-size ladder.
-            table = type(self.bf_prior).__name__ == "ConcentrationPrior"
-            ladder = (
-                ("uninformed", "jeffreys", "gentle", "skeptical")
-                if table
-                else ("modest", "conventional", "uninformed", "generous")
-            )
-            names = ", ".join(f"'{n}'" for n in ladder[:-1]) + f", and '{ladder[-1]}'"
-            return [""] + _wrap(
-                "the Bayes factor has its own prior, bf_prior= (here "
-                f"{label}), which these rows do not vary, so it is the same "
-                "in every row. To see how much it depends on that prior, "
-                f"rerun with bf_prior= set to {names}.",
-                prefix="Note: ",
-            )
+            name = getattr(self.bf_prior, "name", str(self.bf_prior))
+            form = getattr(self.bf_prior, "label", "").split(", ", 1)[-1]
+            return [f"Every row's Bayes factor uses bf_prior={name!r}, {form}."]
         usable = [b for b in log_bfs if np.isfinite(b)]
         if len(usable) < 2:
             return []
         spread = max(usable) - min(usable)
-        ratio = float(np.exp(min(spread, 700.0)))
-        if spread >= np.log(3.0):
-            moved = f"{ratio:.0f}" if spread < 30 else _format_bf(spread)
-            if interval_moved:
-                return [""] + _wrap(
-                    f"the Bayes factor moves too, by a factor of {moved} over "
-                    "the same priors. Grading the evidence for one model "
-                    "against another cannot be separated from what you "
-                    "assumed the alternative looked like.",
-                    prefix="Also: ",
-                )
-            return [""] + _wrap(
-                f"the Bayes factor is a different story: it moves by a "
-                f"factor of {moved} over the same priors, while the "
-                "interval hardly budged. That gap is not a bug in either "
-                "number — it is why this package leads with the estimate. "
-                "Locating a value is a question the data can mostly answer "
-                "on its own; grading the evidence for one model against "
-                "another cannot be separated from what you assumed the "
-                "alternative looked like.",
-                prefix="But note: ",
+        if spread < 30:
+            moved = (
+                f"{np.exp(spread):.1f}"
+                if spread < np.log(10.0)
+                else f"{np.exp(spread):.0f}"
             )
-        return [""] + _wrap(
-            f"the Bayes factor moves by a factor of {ratio:.1f} over the "
-            "same priors, which is mild by the standards of Bayes "
-            "factors. Quote it with the prior stated anyway.",
-            prefix="Also: ",
-        )
+        else:
+            moved = _format_bf(spread)
+        return [f"The Bayes factor varies by a factor of {moved} across these priors."]
 
-    def _sensitivity_verdict(self, probs, bounds, bfs=()) -> list[str]:
-        """Say whether the conclusion survived the range of priors tried.
+    def _sensitivity_notes(self, probs, bounds, bfs=()) -> list[str]:
+        """State what changed across the priors tried.
 
         Reports the estimate and the Bayes factor separately, because they do
-        not have the same prior sensitivity and pretending otherwise is the
-        mistake this method exists to prevent. A credible interval built on a
-        few hundred observations is usually robust to any reasonable prior; a
-        Bayes factor can move by an order of magnitude over the same range,
-        because it is comparing models rather than locating a value.
-
-        The verdict weighs two things: how much the direction probability
-        moves, and how much the interval width itself moves. A probability
-        pinned at 0.5 -- a posterior sitting exactly on the reference, which
-        happens whenever the data are symmetric about it -- is maximum
-        uncertainty about the direction, not robustness, so it never counts
-        toward "the estimate barely moves" on its own.
-
-        Returns
-        -------
-        list of str
-            Wrapped verdict lines.
+        not have the same prior sensitivity. A direction probability pinned at
+        0.5, a posterior centered on the threshold under every prior, is
+        maximum uncertainty about the direction, never robustness.
         """
         spread = max(probs) - min(probs)
-        # A direction probability pinned at 0.5 carries no information: a
-        # posterior sitting exactly on the reference stays there under every
-        # prior, so it must not be read as robustness. Compare against a
-        # small tolerance so that float noise at the boundary (0.5 vs
-        # 0.4999999999999999) cannot decide the verdict.
+        # Compare with a tolerance so that float noise at 0.5 cannot decide.
         pinned = all(abs(p - 0.5) < 0.01 for p in probs)
         same_side = all(p >= 0.5 for p in probs) or all(p <= 0.5 for p in probs)
         widths = [hi - lo for lo, hi in bounds]
@@ -1554,71 +1444,40 @@ class Result:
         shown = [max(p, 1.0 - p) for p in probs] if self.is_comparison else list(probs)
 
         if self.interval_prior_note:
-            body = (
-                "these priors do not enter the interval, so it cannot move "
-                f"with them: {self.interval_prior_note} Only the Bayes factor "
-                "responds to the priors in this table."
+            note = f"These priors do not enter the interval: {self.interval_prior_note}"
+        elif pinned:
+            note = (
+                "P(direction) is 0.5 under every prior: the posterior is centered "
+                "on the threshold."
             )
-            return _wrap(body, prefix="Note: ") + self._bayes_factor_verdict(
-                bfs, interval_moved=False
-            )
-        if pinned:
-            if width_change < 0.15:
-                body = (
-                    "the interval is stable across the priors tried, but the "
-                    "direction probability is 0.5 under every one of them: the "
-                    "posterior sits right on the reference, so the data cannot "
-                    "say which side the quantity falls on. Report the interval, "
-                    "and say the direction is undetermined rather than reading "
-                    "a sign from this data."
-                )
-            else:
-                body = (
-                    "nothing here is driven by the data alone. The direction "
-                    "probability is 0.5 under every prior, and the interval "
-                    f"width moves by {width_change:.0%} across them, so the "
-                    "answer reflects the assumption as much as the evidence."
-                )
+            if width_change >= 0.15:
+                note += f" The interval width varies by {width_change:.0%}."
         elif spread < 0.05 and same_side and not moved:
             width_text = (
-                "by less than 1%" if width_change < 0.01 else f"by {width_change:.0%}"
+                "less than 1%" if width_change < 0.01 else f"{width_change:.0%}"
             )
-            body = (
-                "the estimate barely moves. The direction probability shifts by "
-                f"less than 0.05 across every assumption tried and the interval "
-                f"width {width_text}, so this conclusion is driven by the data. "
-                "Report it, and note that you checked."
+            note = (
+                "Across priors, P(direction) varies by less than 0.05 and the "
+                f"interval width by {width_text}."
             )
         elif same_side and spread < 0.05:
-            floor = "near 1" if min(shown) > 0.999 else f"of at least {min(shown):.3f}"
-            low_range = self._fmt_range(min(lows), max(lows))
-            high_range = self._fmt_range(min(highs), max(highs))
-            body = (
-                "the direction holds under every prior tried, with probability "
-                f"{floor}, but the interval moves with the "
-                f"prior: its lower end runs from {low_range} "
-                f"and its upper end from {high_range}. "
-                "Report that range rather than a single interval, and say which "
-                "prior you used and why."
+            floor = "> 0.999" if min(shown) > 0.999 else f">= {min(shown):.3f}"
+            note = (
+                f"The direction holds under every prior (P(direction) {floor}); "
+                f"the lower bound ranges from {self._fmt_range(min(lows), max(lows))} "
+                f"and the upper from {self._fmt_range(min(highs), max(highs))}."
             )
         elif same_side:
-            body = (
-                "the direction holds under every prior tried, but its "
-                f"probability ranges from {min(shown):.3f} to {max(shown):.3f}. "
-                "Report the range rather than a single number, and say which "
-                "prior you used and why."
+            note = (
+                "The direction holds under every prior; P(direction) ranges from "
+                f"{min(shown):.3f} to {max(shown):.3f}."
             )
         else:
-            body = (
-                "the conclusion flips depending on the prior. That is a real "
-                "finding, not a failure — it means this data alone cannot settle "
-                "the question, and the answer currently rests on the assumption "
-                "rather than on the evidence."
+            note = (
+                "The posterior favors different sides of the threshold under "
+                "different priors."
             )
-        out = _wrap(body, prefix="Verdict: ")
-
-        out += self._bayes_factor_verdict(bfs, interval_moved=moved)
-        return out
+        return [note, *self._bayes_factor_sensitivity_note(bfs)]
 
     # -- output ------------------------------------------------------------
 
@@ -1722,9 +1581,9 @@ class Result:
                     twin["estimate"] = f.estimate * scale
             rows.append(("frequentist", twin))
             dof = f" ({_fmt_dof(f.dof)} df)" if f.dof is not None else ""
-            test = f"{f.test}; the statistic is {f.statistic_name}{dof}"
+            test = f"{f.test}; statistic: {f.statistic_name}{dof}"
             if f.interval is not None and f.interval_method:
-                test += f", the interval {f.interval_method}"
+                test += f"; interval: {f.interval_method}"
             test += "."
         info = [("Quantity", self.quantity)]
         if self.unit:
@@ -1814,7 +1673,7 @@ class Result:
             f"   {_pad_label(self._direction_label(), pad)}{prob:.3f}",
             "",
         ]
-        lines += _wrap(self.sentence(level=level), prefix="   Read: ")
+        lines += _wrap(self._sentence(level=level), prefix="   Read: ")
         lines += [""]
 
         # -- frequentist half
@@ -2025,23 +1884,27 @@ class Result:
         lo, hi = self.interval(level=level, kind=kind)
         name = "highest-density" if kind == "hdi" else "equal-tailed"
         pct = f"{level:.0%}"
-        subject = self.quantity[0].upper() + self.quantity[1:]
-        model = self.model or "the model described in the package documentation"
+        subject = "The " + self.quantity
+        model = self.model or "the model in the package documentation"
+        # A quantity such as "rate (62 of 100)" already states its count.
+        used = ""
+        if self.n is not None and f"{self.n:,}" not in self.quantity:
+            used = f" from {self.n:,} observations"
         sentences = [
-            f"{subject} was estimated with bayesplain {__version__} "
-            f"(Knaap, 2026; doi:10.5281/zenodo.22801019), using {model}."
+            f"{subject} was estimated with bayesplain {__version__}{used}, "
+            f"using {model}."
         ]
-        if self.n is not None:
-            used = f"The analysis used {self.n:,} observations"
-            if self.n_dropped:
-                used += f", after {self.n_dropped:,} with a missing value were dropped"
-            sentences.append(used + ".")
+        if self.n_dropped:
+            cases = "case" if self.n_dropped == 1 else "cases"
+            verb = "was" if self.n_dropped == 1 else "were"
+            sentences.append(
+                f"{self.n_dropped:,} {cases} with a missing value {verb} dropped."
+            )
         if self.exact:
-            sentences.append("The posterior is available in closed form.")
+            sentences.append("The posterior is exact.")
         else:
             sentences.append(
-                f"Summaries are computed from {self.n_draws:,} independent "
-                "posterior draws."
+                f"Summaries use {self.n_draws:,} independent posterior draws."
             )
         estimate = (
             f"The posterior median was {self._fmt(self.point())}, with a {pct} "
@@ -2049,7 +1912,7 @@ class Result:
         )
         prob = self.probability(">", self.direction_reference)
         if self.quantity.startswith("spread"):
-            estimate += "; each pair of groups is compared in .pairwise()."
+            estimate += "."
         elif self.is_comparison:
             side = self.higher_label if prob >= 0.5 else self.lower_label
             estimate += (
@@ -2065,12 +1928,8 @@ class Result:
         f = self.frequentist
         if f is not None:
             dof = f"({_fmt_dof(f.dof)})" if f.dof is not None else ""
-            first = f.test.split(" ", 1)[0]
-            article = (
-                ""
-                if first.endswith("'s")
-                else ("an " if first[0].lower() in "aeiou" else "a ")
-            )
+            # "the Fisher's exact test" does not parse; a possessive needs no article.
+            article = "" if f.test.split(" ", 1)[0].endswith("'s") else "the "
             text = (
                 f"For comparison, {article}{f.test} gave {f.statistic_name}{dof} "
                 f"= {f.statistic:.3g}, "
@@ -2214,10 +2073,9 @@ class Result:
             # None and the prior layer is simply skipped.
             if not self._has_prior_curve():
                 raise ValueError(
-                    f"the prior for this {self.analysis or 'analysis'} has no "
-                    "single density curve to draw against the posterior — it "
-                    "is a distribution over a whole table, not over one "
-                    "number. Use kind='posterior' or kind='components'."
+                    f"the prior for this {self.analysis or 'analysis'} is a "
+                    "distribution over a table and has no single density "
+                    "curve to draw."
                 )
             # The prior gets its own grid, over its central 99%: on the
             # posterior's grid a prior centered elsewhere is cut off or
@@ -2391,5 +2249,4 @@ class Result:
             f"{self._fmt(self.point())} "
             f"[{self._fmt_range(lo, hi)}]  "
             f"P(direction) = {self.probability_of_direction():.2f}>"
-            "\nCall .summary() for the full report."
         )

@@ -51,10 +51,7 @@ def _positive(arr: np.ndarray, name: str) -> np.ndarray:
     if (arr <= 0).any():
         bad = int((arr <= 0).sum())
         raise ValueError(
-            f"log=True needs every value of {name} to be positive, but {bad} "
-            "are zero or negative. A log scale suits quantities like prices, "
-            "incomes, and travel times; for data that can be zero, analyze the "
-            "original scale instead."
+            f"log=True requires positive values; {name} has {bad} zero or negative."
         )
     return np.log(arr)
 
@@ -105,9 +102,9 @@ class _LogScalePrior(priors.NormalPrior):
     @property
     def label(self) -> str:
         if self.flat:
-            return f"{self.name} — flat"
+            return f"{self.name}, flat"
         centre, sd = priors._short(self.mean), priors._short(self.sd)
-        return f"{self.name} — Normal({centre}, {sd}) on the log scale"
+        return f"{self.name}, Normal({centre}, {sd}) on the log scale"
 
     def dist(self):
         if self.flat:
@@ -119,10 +116,7 @@ def _log_view(prior):
     return _LogScalePrior(prior.mean, prior.sd, prior.name, prior.rationale)
 
 
-_NO_INFORMED_FORECAST = (
-    "forecasts use the flat reference prior; rerun without prior= to forecast "
-    "the next observation."
-)
+_NO_INFORMED_FORECAST = "forecasts require the flat reference prior, prior='reference'."
 
 
 def _mean_and_spread(n, centre, sd, size, rng):
@@ -145,9 +139,8 @@ def _under_prior(values, prior, rng, size):
     weight /= weight.sum()
     if 1.0 / (weight**2).sum() < 500:
         raise ValueError(
-            "the prior sits so far from these data that the standardized "
-            "effect cannot be computed reliably under it. Report the "
-            "difference on its own scale instead."
+            "the prior is too far from the data to compute the standardized "
+            "effect reliably under it."
         )
     return rng.choice(values.size, size=size, p=weight)
 
@@ -171,21 +164,15 @@ def _model(subject: str, prior, log: bool) -> str:
     )
 
 
-def _bf_caveat(prior, statement: str, welch: bool = False) -> str:
+def _bf_caveat(prior, hypotheses: str, welch: bool = False) -> str:
     """Write the note under a JZS Bayes factor, naming its own prior."""
     text = (
-        f"{statement}, with a Cauchy prior of scale {prior.scale:g} on the "
-        f"standardized effect size, set by bf_prior= ({prior.label}). That "
-        "prior is separate from the prior on the estimate and does not move "
-        "the interval above, while this number moves with it — run the "
-        "analysis again with another bf_prior= to see by how much."
+        f"{hypotheses}, with a Cauchy({prior.scale:g}) prior on the "
+        f"standardized effect size (bf_prior={prior.name!r})"
     )
     if welch:
-        text += (
-            " With unequal spreads this is an approximation: the formula "
-            "assumes the two groups share one, and is given Welch's t."
-        )
-    return text
+        text += "; approximate when the spreads differ, since it assumes one"
+    return text + "."
 
 
 def _exp_twin(twin, test_suffix: str, null_statement: str):
@@ -340,9 +327,8 @@ def estimate_mean(
     if log:
         if threshold is None:
             raise ValueError(
-                "with log=True, pass threshold= a typical value to compare "
-                "against, on the original scale — last year's median price, "
-                "a target commute. The raw-scale default of 0 has no logarithm."
+                "log=True requires threshold=, a positive value on the original "
+                "scale; the default of 0 has no logarithm."
             )
         if not threshold > 0:
             raise ValueError(
@@ -407,9 +393,8 @@ def estimate_mean(
     if n < 15:
         shown = f"{n}" if w is None else f"{n:,.1f} effective"
         notes.append(
-            f"only {shown} observations, so this leans on the assumption that the "
-            f"{'logged ' if log else ''}values are roughly normally distributed "
-            "— check a histogram before trusting the tails"
+            f"Only {shown} observations; the interval assumes roughly normal "
+            f"{'logged ' if log else ''}values."
         )
 
     def _predictor() -> Prediction:
@@ -473,8 +458,8 @@ def estimate_mean(
         bf_alternative=f"a real difference from {threshold:g}",
         bf_caveat=_bf_caveat(
             bf_resolved,
-            f"Compares 'the {'typical value' if log else 'average'} differs "
-            f"from {threshold:g}' against 'it is exactly {threshold:g}'",
+            f"H0: {'typical value' if log else 'average'} = {threshold:g}; "
+            f"H1: {'typical value' if log else 'average'} ≠ {threshold:g}",
         ),
         unit=unit,
         display_scale=1.0,
@@ -488,9 +473,8 @@ def estimate_mean(
         prior_ladder=ladder,
         bf_prior=bf_resolved,
         no_sensitivity_reason=(
-            "estimate_mean() has no natural value to centre a skeptical prior on. Pass "
-            "threshold= and the ladder of priors is centered there, or pass "
-            "your own: .sensitivity(priors=[(30, 10), (30, 3)])."
+            "estimate_mean() without threshold= has no center for its prior "
+            "ladder; .sensitivity(priors=...) takes explicit priors."
         ),
         model=_model("mean", resolved, log),
         effects=_effects,
@@ -646,8 +630,8 @@ def compare_means(
         if len(names) != 2:
             raise ValueError(
                 f"by= must split the data into exactly two groups, but it gives "
-                f"{len(names)}: {', '.join(names[:8])}. For three or more, use "
-                "compare_groups()."
+                f"{len(names)}: {', '.join(names[:8])}; compare_groups() takes "
+                "three or more."
             )
         x, y = samples
         if weights is not None:
@@ -668,16 +652,14 @@ def compare_means(
         elif weights is not None:
             if not (isinstance(weights, (tuple, list)) and len(weights) == 2):
                 raise ValueError(
-                    "with x and y as two samples, pass weights=(x_weights, "
-                    "y_weights); with one column split by group, use by=."
+                    "weights= for two samples must be a pair, (x_weights, y_weights)."
                 )
             wx = read_weights(weights[0], data, int(np.size(x)))
             wy = read_weights(weights[1], data, int(np.size(y)))
     if paired and equal_var:
         raise ValueError(
-            "equal_var has no meaning for paired data: the analysis is of the "
-            "within-pair differences, which form a single sample. Drop one of "
-            "the two options."
+            "equal_var does not apply to paired=True, which analyzes the "
+            "within-pair differences as one sample."
         )
     if labels is None:
         labels = ("group 1", "group 2")
@@ -796,16 +778,14 @@ def compare_means(
         notes.append(_weighting_note(cases, n1 + n2))
     if min(n1, n2) < 15:
         notes.append(
-            f"the smaller group has {min(n1, n2)} observations, so this leans "
-            f"on an assumption of roughly normal {'logged ' if log else ''}data "
-            "— check a histogram"
+            f"The smaller group has {min(n1, n2)} observations; the interval "
+            f"assumes roughly normal {'logged ' if log else ''}data."
         )
     spread_ratio = max(sd1, sd2) / min(sd1, sd2)
     if equal_var and spread_ratio > 2:
         notes.append(
-            f"the two groups' spreads differ by a factor of {spread_ratio:.1f}, "
-            "which makes equal_var=True hard to justify here — rerun with the "
-            "default equal_var=False"
+            f"The groups' standard deviations differ by a factor of "
+            f"{spread_ratio:.1f}, which equal_var=True ignores."
         )
 
     def _refit(spec):
@@ -907,7 +887,7 @@ def compare_means(
         bf_alternative="a difference",
         bf_caveat=_bf_caveat(
             bf_resolved,
-            "Compares 'the two averages differ' against 'they are identical'",
+            "H0: equal averages; H1: different averages",
             welch=not equal_var,
         ),
         unit=unit,
@@ -985,8 +965,8 @@ def _compare_paired(
     if n < 15:
         shown = f"{n}" if weights is None else f"{n:,.1f} effective"
         notes.append(
-            f"only {shown} pairs, so this leans on the within-pair differences "
-            "being roughly normal — check a histogram of them"
+            f"Only {shown} pairs; the interval assumes roughly normal "
+            "within-pair differences."
         )
 
     # Each group's own average, for the components plot. These are wide and
@@ -1068,8 +1048,7 @@ def _compare_paired(
         bf_alternative="a difference",
         bf_caveat=_bf_caveat(
             bf_resolved,
-            "Compares 'the average within-pair difference is not zero' against "
-            "'it is exactly zero'",
+            "H0: average within-pair difference = 0; H1: difference ≠ 0",
         ),
         unit=unit,
         display_scale=1.0,
@@ -1100,15 +1079,12 @@ def _pairing_note(a, b, paired_twin, log) -> str:
     scale = "log-scale " if log else ""
     if width_paired < width_unpaired:
         return (
-            f"pairing matters here: analyzed as two independent groups, the "
-            f"{scale}interval would be {width_unpaired / width_paired:.1f} times "
-            "as wide, because each unit's own level — shared by both of its "
-            "measurements — would count as noise"
+            f"Pairing narrows the {scale}interval by a factor of "
+            f"{width_unpaired / width_paired:.1f} relative to an unpaired analysis."
         )
     return (
-        "pairing did not narrow the interval here: the two measurements on each "
-        "unit are not positively related, so there was no shared variation "
-        "for the pairing to remove"
+        "Pairing does not narrow the interval; the paired measurements are not "
+        "positively correlated."
     )
 
 
@@ -1148,8 +1124,7 @@ def _ratio_result(
         bf_alternative="a difference",
         bf_caveat=_bf_caveat(
             bf_resolved,
-            "Computed on the log scale: compares 'the typical values differ' "
-            "against 'they are identical'",
+            "On the log scale, H0: equal typical values; H1: different typical values",
             welch=welch,
         ),
         unit="times",
@@ -1211,10 +1186,10 @@ def _estimate_mean_by(
     small = [nm for nm, s in zip(names, samples) if s.size < 2 or np.ptp(s) == 0]
     if small:
         raise ValueError(
-            f"{len(small)} unit(s) have fewer than two distinct values, so no "
-            f"spread can be estimated for them: {', '.join(small[:5])}"
+            f"{len(small)} unit(s) have fewer than two distinct values, so "
+            f"their spread cannot be estimated: {', '.join(small[:5])}"
             + (", ..." if len(small) > 5 else "")
-            + ". Drop or merge them."
+            + "."
         )
     k = len(names)
     if k < 2:
@@ -1245,15 +1220,12 @@ def _estimate_mean_by(
     )
     result.n_dropped = dropped
     notes = [note for note in [_missing_note(dropped, every.size)] if note]
-    notes.append(
-        f"one estimate for each of {k:,} units: .groups() is the table, and "
-        ".groups().to_frame() a data frame"
-    )
+    notes.append(f"One estimate for each of {k:,} units, in .groups().")
     if pooling is not None:
         notes.append(
-            "partially pooled: each unit's average is pulled toward the typical "
-            "unit, the noisier units further; the median unit keeps "
-            f"{np.median(pooling['weights']):.0%} of its own"
+            "Partially pooled toward the typical unit, noisier units further; "
+            f"the median unit keeps {np.median(pooling['weights']):.0%} of its "
+            "own average."
         )
     result.notes = tuple(notes) + tuple(result.notes)
     result.pooling = pooling

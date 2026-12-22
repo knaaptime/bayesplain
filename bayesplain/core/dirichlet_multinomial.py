@@ -147,11 +147,7 @@ def validate_table(table, whole: bool = True) -> np.ndarray:
     """
     arr = np.asarray(table, dtype=float)
     if arr.ndim != 2:
-        raise ValueError(
-            f"table must be two-dimensional, got an array with {arr.ndim} "
-            "dimension(s). Rows are the groups you sampled; columns are the "
-            "categories you counted."
-        )
+        raise ValueError(f"table must be two-dimensional, got {arr.ndim} dimension(s).")
     if arr.shape[0] < 2 or arr.shape[1] < 2:
         raise ValueError(
             f"table must be at least 2x2, got {arr.shape[0]}x{arr.shape[1]}."
@@ -199,10 +195,8 @@ def _scalar_concentration(concentration, scheme: str) -> float:
             arr = np.asarray(float(arr.flat[0]))
         else:
             raise ValueError(
-                f"the {scheme!r} scheme is defined for a single symmetric "
-                "concentration only, but an unequal per-column vector was "
-                "given. Use scheme='independent_multinomial', which accepts "
-                "one, or pass a scalar."
+                f"scheme={scheme!r} requires a single concentration, got a "
+                "per-column vector; only 'independent_multinomial' accepts one."
             )
     value = float(arr)
     if value <= 0:
@@ -309,13 +303,7 @@ def _log_bf10_poisson(counts, a: float) -> float:
 def _log_bf10_hypergeometric(counts, a: float) -> float:
     """Equation 15: both margins fixed, summing over all tables with them."""
     if counts.shape != (2, 2):
-        raise ValueError(
-            "the hypergeometric scheme is implemented for 2x2 tables only, "
-            "where fixing both margins leaves a single free cell. For a larger "
-            "table the sum runs over every table sharing the margins, which is "
-            "rarely what a study design actually justifies — use "
-            "scheme='independent_multinomial' instead."
-        )
+        raise ValueError("scheme='hypergeometric' requires a 2x2 table.")
     row_totals, col_totals = counts.sum(axis=1), counts.sum(axis=0)
     total = counts.sum()
     a_mat = np.full((2, 2), a)
@@ -690,8 +678,7 @@ def log_odds_ratio(prob_tables) -> np.ndarray:
         arr = arr[None, ...]
     if arr.shape[1:] != (2, 2):
         raise ValueError(
-            f"the odds ratio is only defined for a 2x2 table, got shape "
-            f"{arr.shape[1:]}. Use cramers_v for larger tables."
+            f"the odds ratio requires a 2x2 table, got shape {arr.shape[1:]}."
         )
     with np.errstate(divide="ignore"):
         out = (

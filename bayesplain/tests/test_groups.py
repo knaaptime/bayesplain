@@ -156,7 +156,7 @@ class TestPooling:
 
     def test_pooling_is_reported_in_the_notes(self, districts):
         pooled = bp.compare_groups(districts, pool=True)
-        assert any("partial pooling is on" in note for note in pooled.notes)
+        assert any("Partially pooled" in note for note in pooled.notes)
 
     def test_small_group_warning_without_pooling(self, districts):
         res = bp.compare_groups(districts)
@@ -179,22 +179,23 @@ class TestPairwise:
 
     def test_reports_bayes_factors_per_pair(self, districts):
         pairs = bp.compare_groups(districts).pairwise()
-        assert {"bf10", "log_bf10", "bf_verdict"} <= set(pairs)
+        assert {"bf10", "log_bf10"} <= set(pairs)
+        assert "bf_verdict" not in pairs
 
     def test_rope_adds_practical_verdicts(self, districts):
         pairs = bp.compare_groups(districts).pairwise(rope=(-1.0, 1.0))
-        assert pairs["rope_verdict"].str.contains("practically|uncertain").all()
+        assert pairs["rope_verdict"].str.contains("practically|undecided").all()
 
     def test_unpooled_pairs_warn_about_picking_the_largest(self, districts):
         text = " ".join(bp.compare_groups(districts).pairwise().attrs["notes"])
-        assert "not pooled" in text
-        assert "rerun with pool=True" in text
+        assert "Unpooled estimates" in text
+        assert "largest difference is overstated" in text
         assert "needed" not in text
 
     def test_pooled_pairs_need_no_correction(self, districts):
         res = bp.compare_groups(districts, pool=True)
         text = " ".join(res.pairwise().attrs["notes"])
-        assert "No multiple-comparisons correction is applied or needed" in text
+        assert "no multiple-comparisons correction is applied" in text
 
 
 class TestDeliberateOmissions:
@@ -272,9 +273,9 @@ class TestPoolingNote:
 
     def test_unpooled_small_groups_suggest_pooling(self):
         res = bp.compare_groups(self.SMALL)
-        assert any("pool=True corrects" in note for note in res.notes)
+        assert any("pool=True shrinks" in note for note in res.notes)
 
     def test_pooled_result_does_not_suggest_pooling_again(self):
         res = bp.compare_groups(self.SMALL, pool=True)
-        assert not any("pool=True corrects" in note for note in res.notes)
-        assert any("partial pooling is on" in note for note in res.notes)
+        assert not any("pool=True shrinks" in note for note in res.notes)
+        assert any("Partially pooled" in note for note in res.notes)

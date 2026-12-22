@@ -19,13 +19,13 @@ class TestPriorOnTheEstimate:
     def test_a_normal_prior_object_passes_through(self):
         prior = priors.NormalPrior(30, 5, "survey")
         assert priors.resolve_location(prior) is prior
-        assert prior.label == "survey — Normal(30, 5)"
+        assert prior.label == "survey, Normal(30, 5)"
         assert prior.dist().mean() == 30
 
     @pytest.mark.parametrize(
         ("spec", "match"),
         [
-            (priors.EFFECT_SIZE_PRIORS["modest"], "bf_prior= instead"),
+            (priors.EFFECT_SIZE_PRIORS["modest"], "Bayes factor prior"),
             ("skeptical", "unknown prior"),
             ((1, 2, 3), "could not read"),
             (object(), "could not read"),
@@ -47,8 +47,8 @@ class TestPriorOnTheEstimate:
     def test_mean_sensitivity_is_centred_on_the_reference(self):
         res = bp.estimate_mean(COMMUTES, threshold=30, unit="minutes")
         text = " ".join(str(res.sensitivity()).split())
-        assert "skeptical — Normal(30," in text
-        assert "reference — flat" in text
+        assert "skeptical, Normal(30," in text
+        assert "reference, flat" in text
 
     def test_log_scale_prior_is_shown_on_the_original_scale(self):
         res = bp.estimate_mean(
@@ -58,7 +58,7 @@ class TestPriorOnTheEstimate:
         assert res.prior.dist().median() == pytest.approx(30)
         assert 30 < res.point() < np.exp(np.log(COMMUTES).mean())
         flat = bp.estimate_mean(COMMUTES, threshold=30, log=True)
-        assert flat.prior.label == "reference — flat"
+        assert flat.prior.label == "reference, flat"
         assert flat.prior.dist() is None
 
     def test_paired_log_comparison_takes_a_prior(self):
@@ -115,12 +115,12 @@ class TestSensitivityVerdicts:
     def test_several_rates_have_no_bayes_factor_to_show(self):
         res = bp.compare_proportions([10, 20, 15], [100, 120, 90])
         assert res.sensitivity()["bf10"].isna().all()
-        assert "Bayes factor" not in str(res.sensitivity_verdict())
+        assert "Bayes factor" not in " ".join(res.sensitivity().attrs["notes"])
 
     def test_cramers_v_sensitivity_says_the_prior_does_not_reach_it(self):
         table = [[20, 15, 10], [12, 18, 25], [8, 14, 30]]
-        text = " ".join(str(bp.contingency(table).sensitivity_verdict()).split())
-        assert "these priors do not enter the interval" in text
+        text = " ".join(bp.contingency(table).sensitivity().attrs["notes"])
+        assert "These priors do not enter the interval" in text
 
     @pytest.mark.parametrize(
         ("res", "center"),
@@ -131,11 +131,11 @@ class TestSensitivityVerdicts:
     )
     def test_each_number_is_credited_to_its_own_prior(self, res, center):
         out = res.to_dict()
-        assert out["prior"].startswith(f"learned — centered on {center}")
-        assert out["bf_prior"] == "gentle — Dirichlet(2)"
-        assert "Bayes factor's prior: gentle — Dirichlet(2)" in str(res.explain())
+        assert out["prior"].startswith(f"learned, centered on {center}")
+        assert out["bf_prior"] == "gentle, Dirichlet(2)"
+        assert "Bayes factor's prior: gentle, Dirichlet(2)" in str(res.explain())
         research = " ".join(str(res.summary()).split())
-        assert "Bayes factor prior: gentle — Dirichlet(2)" in research
+        assert "Bayes factor prior: gentle, Dirichlet(2)" in research
 
     def test_several_groups_need_distinct_labels(self):
         with pytest.raises(ValueError, match="distinct"):

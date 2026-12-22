@@ -49,11 +49,11 @@ class TestProportion:
 
     def test_small_sample_gets_a_note(self):
         res = bp.estimate_proportion(4, 12)
-        assert any("prior is doing visible work" in note for note in res.notes)
+        assert any("prior carries visible weight" in note for note in res.notes)
 
     def test_degenerate_data_gets_a_note_and_still_works(self):
         res = bp.estimate_proportion(0, 25, threshold=0.1)
-        assert any("all 25 observations" in note for note in res.notes)
+        assert any("All 25 observations" in note for note in res.notes)
         lo, hi = res.interval()
         assert hi > lo >= 0.0
 
@@ -178,7 +178,7 @@ class TestPriors:
         assert prior.name == "custom"
 
     def test_unknown_name_lists_the_options(self):
-        with pytest.raises(ValueError, match="Available presets"):
+        with pytest.raises(ValueError, match="expected one of"):
             bp.priors.resolve_proportion("vague")
 
     def test_previous_study_prior_carries_the_right_weight(self):

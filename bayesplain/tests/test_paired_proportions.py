@@ -79,7 +79,7 @@ def test_few_changes_get_a_note():
     b = a.copy()
     b[:3] = False
     out = bp.compare_proportions(a, b, paired=True)
-    assert any("changed between the two measurements" in n for n in out.notes)
+    assert any("changed between measurements" in n for n in out.notes)
 
 
 @pytest.mark.parametrize(

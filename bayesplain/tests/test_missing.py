@@ -122,7 +122,8 @@ def test_one_missing_value_reads_in_the_singular():
 
 def test_report_states_the_sample():
     text = " ".join(bp.estimate_mean("y", data=FRAME).report().text.split())
-    assert "used 9 observations, after 1 with a missing value were dropped" in text
+    assert "9 observations" in text
+    assert "1 case with a missing value was dropped" in text
 
 
 def test_options_are_keyword_only():

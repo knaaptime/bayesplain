@@ -38,10 +38,7 @@ __all__ = [
 
 def _validate_level(level: float) -> float:
     if not 0.0 < level < 1.0:
-        raise ValueError(
-            f"level must be strictly between 0 and 1, got {level}. Pass 0.95 "
-            "rather than 95."
-        )
+        raise ValueError(f"level must be strictly between 0 and 1, got {level}.")
     return float(level)
 
 

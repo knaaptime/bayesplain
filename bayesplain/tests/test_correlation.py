@@ -144,13 +144,12 @@ class TestPublicAnalysis:
         res = bp.correlation(*related)
         assert res.point() == pytest.approx(res.frequentist.statistic, abs=0.02)
 
-    def test_causation_note_is_always_present(self, related):
-        res = bp.correlation(*related)
-        assert any("not a cause" in note for note in res.notes)
+    def test_disaggregated_data_carry_no_notes(self, related):
+        assert bp.correlation(*related).notes == ()
 
     def test_aggregated_adds_the_ecological_warning(self, related):
         res = bp.correlation(*related, aggregated=True)
-        assert any("areas, not people" in note for note in res.notes)
+        assert any("Rows are areas" in note for note in res.notes)
         assert any("Robinson" in note for note in res.notes)
 
     def test_not_aggregated_omits_it(self, related):

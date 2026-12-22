@@ -102,15 +102,9 @@ def validate_events(events: float, exposure: float) -> tuple[int, float]:
     if not np.isfinite(events_f) or events_f < 0:
         raise ValueError(f"events must be a non-negative count, got {events}.")
     if events_f != int(events_f):
-        raise ValueError(
-            f"events must be a whole number of events, got {events}. If you have "
-            "a rate rather than a count, multiply it by the exposure first."
-        )
+        raise ValueError(f"events must be a whole number, got {events}.")
     if not np.isfinite(exposure_f) or exposure_f <= 0:
-        raise ValueError(
-            f"exposure must be positive, got {exposure}. It is how much you "
-            "watched: years, households, vehicle-miles."
-        )
+        raise ValueError(f"exposure must be positive, got {exposure}.")
     return int(events_f), exposure_f
 
 

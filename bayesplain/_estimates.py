@@ -39,10 +39,9 @@ from .result import Result, _missing_note, _table
 __all__ = ["compare_estimates"]
 
 _COVARIANCE_NOTE = (
-    "each estimate is treated as independent of the others. Estimates for "
-    "nested or overlapping areas, or for one area in overlapping five-year "
-    "periods, are positively correlated, and ignoring that makes the interval "
-    "on their difference too wide"
+    "Assumes independent estimates; for nested areas or overlapping periods "
+    "they are positively correlated, and the interval on a difference is too "
+    "wide."
 )
 
 
@@ -135,9 +134,9 @@ def compare_estimates(
         for name, e, s, m in zip(labels, est, se, margin)
     }
     notes = [
-        f"the margins of error are read as {level:.0%} intervals"
+        f"Margins of error are read as {level:.0%} intervals"
         + (", the ACS convention" if level == 0.90 else "")
-        + "; pass level= if they were published at another level",
+        + "; level= sets another.",
         _COVARIANCE_NOTE,
     ]
     missing = _missing_note(
@@ -161,15 +160,12 @@ def compare_estimates(
         n_draws=n_draws,
         n_dropped=dropped,
         no_sensitivity_reason=(
-            "compare_estimates puts a flat prior on each true value, which "
-            "leaves the published estimate and its margin to speak for "
-            "themselves; there is no prior to vary. With three or more, the "
-            "choice that changes the answer is pool=True versus pool=False."
+            "compare_estimates puts a flat prior on each true value, so there "
+            "is no prior to vary."
         ),
         no_bayes_factor_reason=(
-            "compare_estimates computes no Bayes factor: it would need a prior "
-            "on how large a difference to expect, which published estimates "
-            "give no basis for. The interval answers the question directly."
+            "compare_estimates computes no Bayes factor; published estimates "
+            "give no basis for a prior on the size of a difference."
         ),
         no_predict_reason="compare_estimates does not forecast.",
     )
@@ -222,9 +218,9 @@ def compare_estimates(
             "integrated on a grid"
         )
         notes.append(
-            f"partial pooling is on: the least precise estimate was pulled "
-            f"{1.0 - pooling['weights'].min():.0%} of the way toward the "
-            f"overall average of {_short(pooling['grand_mean'])}"
+            f"Partially pooled: the least precise estimate moves "
+            f"{1.0 - pooling['weights'].min():.0%} of the way to the overall "
+            f"average, {_short(pooling['grand_mean'])}."
         )
     else:
         pooling = None
@@ -240,15 +236,14 @@ def compare_estimates(
         analysis="compare_estimates",
         frequentist=_homogeneity_test(est, se),
         notes=[
-            "The spread reported above cannot be negative, so the probability "
-            "of exceeding the threshold is not a test of anything. The table "
-            "from .pairwise() is what this analysis is for.",
+            "The spread is non-negative, so P(above the threshold) is not a "
+            "test; .pairwise() compares the estimates.",
             *notes,
         ],
         model=model,
         no_effect_reason=(
             "with three or more estimates the effect sizes are the pairwise "
-            "differences: .pairwise() reports each one with its interval."
+            "differences in .pairwise()."
         ),
         next_steps=".pairwise()  .groups()  .plot(kind='forest')",
         **shared,
@@ -310,9 +305,8 @@ def _read(estimates, moe, labels, data):
         )
     if (margin == 0).any():
         raise ValueError(
-            "a margin of error is zero, which means that value has no sampling "
-            "error: it is controlled to an exact total. Compare the others "
-            "against it as a fixed number rather than as an estimate."
+            "a margin of error is zero, so that value has no sampling error; "
+            "compare against it as a fixed threshold."
         )
     if est.size < 2:
         raise ValueError(f"need at least two estimates to compare, got {est.size}.")

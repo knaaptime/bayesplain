@@ -101,7 +101,7 @@ class BetaPrior:
     @property
     def label(self) -> str:
         """Name and parameters together, for printing in a summary table."""
-        return f"{self.name} — Beta({self.a:g}, {self.b:g})"
+        return f"{self.name}, Beta({self.a:g}, {self.b:g})"
 
     @property
     def prior_mean(self) -> float:
@@ -200,7 +200,7 @@ class ConcentrationPrior:
     @property
     def label(self) -> str:
         """Name and parameter together, for printing in a summary table."""
-        return f"{self.name} — Dirichlet({self.a:g})"
+        return f"{self.name}, Dirichlet({self.a:g})"
 
     def dist(self):
         """Return ``None``: a table prior has no one-dimensional density.
@@ -254,7 +254,7 @@ class EffectSizePrior:
     @property
     def label(self) -> str:
         """Name and parameter together, for printing in a summary table."""
-        return f"{self.name} — Cauchy({self.scale:g})"
+        return f"{self.name}, Cauchy({self.scale:g})"
 
     def dist(self):
         """Return the prior on standardized effect size as a frozen scipy dist.
@@ -342,7 +342,7 @@ class OddsRatioPrior:
     @property
     def label(self) -> str:
         """Name and parameter together, for printing in a summary table."""
-        return f"{self.name} — Normal(0, {self.scale:g}) on the log odds ratio"
+        return f"{self.name}, Normal(0, {self.scale:g}) on the log odds ratio"
 
     def dist(self):
         """No overlay: this prior is on the log odds ratio, not the reported scale."""
@@ -435,8 +435,8 @@ class NormalPrior:
     def label(self) -> str:
         """Name and parameters together, for printing in a summary table."""
         if self.flat:
-            return f"{self.name} — flat"
-        return f"{self.name} — Normal({_short(self.mean)}, {_short(self.sd)})"
+            return f"{self.name}, flat"
+        return f"{self.name}, Normal({_short(self.mean)}, {_short(self.sd)})"
 
     def dist(self):
         """Return the prior as a frozen scipy distribution, or ``None`` if flat."""
@@ -491,7 +491,7 @@ def resolve_location(prior) -> NormalPrior:
     --------
     >>> import bayesplain as bp
     >>> bp.priors.resolve_location((0, 5)).label
-    'custom — Normal(0, 5)'
+    'custom, Normal(0, 5)'
     >>> bp.priors.resolve_location(None).flat
     True
     """
@@ -500,21 +500,19 @@ def resolve_location(prior) -> NormalPrior:
     if isinstance(prior, NormalPrior):
         return prior
     moved = (
-        "Since bayesplain 0.3.0, prior= is the prior on the estimate itself, "
-        "given as (mean, sd) in the units of the data, and the Bayes factor's "
-        "Cauchy prior is bf_prior=."
+        "prior= is the prior on the estimate, a (mean, sd) pair in the data's "
+        "units; the Bayes factor's Cauchy prior is bf_prior=."
     )
     if isinstance(prior, EffectSizePrior):
-        raise ValueError(f"{moved} Pass this prior as bf_prior= instead.")
+        raise ValueError(f"an EffectSizePrior is a Bayes factor prior; {moved}")
     if isinstance(prior, str):
         key = prior.strip().lower()
         if key in {"reference", "flat"}:
             return REFERENCE
         if key in EFFECT_SIZE_PRIORS:
-            raise ValueError(f"{moved} Pass bf_prior={prior!r} instead.")
+            raise ValueError(f"{prior!r} is a bf_prior preset; {moved}")
         raise ValueError(
-            f"unknown prior {prior!r}. Pass 'reference' for the flat default, "
-            "or a (mean, sd) pair in the units of the data."
+            f"unknown prior {prior!r}; expected 'reference' or a (mean, sd) pair."
         )
     if isinstance(prior, (int, float)):
         raise ValueError(
@@ -525,8 +523,8 @@ def resolve_location(prior) -> NormalPrior:
         centre, sd = prior
     except (TypeError, ValueError) as err:
         raise ValueError(
-            f"could not read {prior!r} as a prior on the estimate. Pass "
-            "'reference', a (mean, sd) pair, or a NormalPrior."
+            f"could not read {prior!r} as a prior; expected 'reference', a "
+            "(mean, sd) pair, or a NormalPrior."
         ) from err
     return NormalPrior(
         float(centre), float(sd), "custom", f"custom Normal({centre:g}, {sd:g}) prior"
@@ -638,16 +636,15 @@ def resolve_proportion(prior) -> BetaPrior:
         if key not in PROPORTION_PRIORS:
             options = ", ".join(repr(k) for k in PROPORTION_PRIORS)
             raise ValueError(
-                f"unknown prior {prior!r}. Available presets: {options}. You "
-                "can also pass an (a, b) pair, or "
-                "bayesplain.priors.from_previous_study(...)."
+                f"unknown prior {prior!r}; expected one of {options}, an "
+                "(a, b) pair, or a BetaPrior."
             )
         return PROPORTION_PRIORS[key]
     try:
         a, b = prior
     except (TypeError, ValueError) as err:
         raise ValueError(
-            f"could not read {prior!r} as a prior. Pass a preset name, an "
+            f"could not read {prior!r} as a prior; expected a preset name, an "
             "(a, b) pair, or a BetaPrior."
         ) from err
     return BetaPrior(float(a), float(b), "custom", f"custom Beta({a:g}, {b:g}) prior")
@@ -685,10 +682,9 @@ def resolve_table(prior) -> ConcentrationPrior:
     if isinstance(prior, BetaPrior):
         if prior.a != prior.b:
             raise ValueError(
-                f"a table prior must be symmetric across cells, but "
-                f"Beta({prior.a:g}, {prior.b:g}) is not. Pass a single "
-                "concentration, or one of: "
-                f"{', '.join(repr(k) for k in TABLE_PRIORS)}."
+                "a table prior must be symmetric across cells, got "
+                f"Beta({prior.a:g}, {prior.b:g}); expected a single "
+                f"concentration or one of {', '.join(repr(k) for k in TABLE_PRIORS)}."
             )
         return ConcentrationPrior(prior.a, prior.name, prior.rationale)
     if isinstance(prior, str):
@@ -696,16 +692,16 @@ def resolve_table(prior) -> ConcentrationPrior:
         if key not in TABLE_PRIORS:
             options = ", ".join(repr(k) for k in TABLE_PRIORS)
             raise ValueError(
-                f"unknown prior {prior!r}. Available presets: {options}. You "
-                "can also pass a single positive number."
+                f"unknown prior {prior!r}; expected one of {options} or a "
+                "positive concentration."
             )
         return TABLE_PRIORS[key]
     try:
         a = float(prior)
     except (TypeError, ValueError) as err:
         raise ValueError(
-            f"could not read {prior!r} as a table prior. Pass a preset name or "
-            "a single positive number."
+            f"could not read {prior!r} as a table prior; expected a preset "
+            "name or a positive number."
         ) from err
     return ConcentrationPrior(a, "custom", f"custom Dirichlet({a:g}) prior")
 
@@ -824,17 +820,16 @@ def resolve_effect_size(prior) -> EffectSizePrior:
         if key not in EFFECT_SIZE_PRIORS:
             options = ", ".join(repr(k) for k in EFFECT_SIZE_PRIORS)
             raise ValueError(
-                f"unknown prior {prior!r}. Available presets: {options}. You "
-                "can also pass a positive number, read as the Cauchy scale on "
-                "standardized effect size."
+                f"unknown prior {prior!r}; expected one of {options} or a "
+                "positive Cauchy scale."
             )
         return EFFECT_SIZE_PRIORS[key]
     try:
         scale = float(prior)
     except (TypeError, ValueError) as err:
         raise ValueError(
-            f"could not read {prior!r} as an effect-size prior. Pass a preset "
-            "name or a positive number."
+            f"could not read {prior!r} as an effect-size prior; expected a "
+            "preset name or a positive number."
         ) from err
     return EffectSizePrior(scale, "custom", f"custom Cauchy({scale:g}) prior")
 
@@ -870,7 +865,7 @@ class CorrelationPrior:
     @property
     def label(self) -> str:
         """Name and parameter together, for printing in a summary table."""
-        return f"{self.name} — width {self.kappa:g}"
+        return f"{self.name}, width {self.kappa:g}"
 
     def dist(self):
         """Return the prior as a frozen scipy distribution on (-1, 1)."""
@@ -944,7 +939,7 @@ def resolve_odds_ratio(prior) -> OddsRatioPrior:
     >>> bp.priors.resolve_odds_ratio("modest").scale
     0.5
     >>> bp.priors.resolve_odds_ratio(0.8).label
-    'custom — Normal(0, 0.8) on the log odds ratio'
+    'custom, Normal(0, 0.8) on the log odds ratio'
     """
     if prior is None:
         return ODDS_RATIO_PRIORS["conventional"]
@@ -955,16 +950,15 @@ def resolve_odds_ratio(prior) -> OddsRatioPrior:
         if key not in ODDS_RATIO_PRIORS:
             options = ", ".join(repr(k) for k in ODDS_RATIO_PRIORS)
             raise ValueError(
-                f"unknown bf_prior {prior!r}. Available presets: {options}. "
-                "You can also pass a positive number, read as the standard "
-                "deviation of the log odds ratio."
+                f"unknown bf_prior {prior!r}; expected one of {options} or a "
+                "positive standard deviation of the log odds ratio."
             )
         return ODDS_RATIO_PRIORS[key]
     try:
         scale = float(prior)
     except (TypeError, ValueError) as err:
         raise ValueError(
-            f"could not read {prior!r} as a log odds ratio prior. Pass a "
+            f"could not read {prior!r} as a log odds ratio prior; expected a "
             "preset name or a positive number."
         ) from err
     return OddsRatioPrior(scale, "custom", f"custom Normal(0, {scale:g}) prior")
@@ -1001,16 +995,16 @@ def resolve_correlation(prior) -> CorrelationPrior:
         if key not in CORRELATION_PRIORS:
             options = ", ".join(repr(k) for k in CORRELATION_PRIORS)
             raise ValueError(
-                f"unknown prior {prior!r}. Available presets: {options}. You "
-                "can also pass a positive number, read as the prior width."
+                f"unknown prior {prior!r}; expected one of {options} or a "
+                "positive width."
             )
         return CORRELATION_PRIORS[key]
     try:
         kappa = float(prior)
     except (TypeError, ValueError) as err:
         raise ValueError(
-            f"could not read {prior!r} as a correlation prior. Pass a preset "
-            "name or a positive number."
+            f"could not read {prior!r} as a correlation prior; expected a "
+            "preset name or a positive number."
         ) from err
     return CorrelationPrior(kappa, "custom", f"custom width {kappa:g} prior")
 
@@ -1059,7 +1053,7 @@ class RatePrior:
     @property
     def label(self) -> str:
         """Name and parameters together, for printing in a summary table."""
-        return f"{self.name} — Gamma({self.shape:g}, {self.exposure:g})"
+        return f"{self.name}, Gamma({self.shape:g}, {self.exposure:g})"
 
     @property
     def prior_mean(self) -> float:
@@ -1138,17 +1132,16 @@ def resolve_rate(prior) -> RatePrior:
         if key not in RATE_PRIORS:
             options = ", ".join(repr(k) for k in RATE_PRIORS)
             raise ValueError(
-                f"unknown prior {prior!r}. Available presets: {options}. You "
-                "can also pass a (shape, exposure) pair, or "
-                "bayesplain.priors.from_previous_period(...)."
+                f"unknown prior {prior!r}; expected one of {options}, a "
+                "(shape, exposure) pair, or a RatePrior."
             )
         return RATE_PRIORS[key]
     try:
         shape, exposure = prior
     except (TypeError, ValueError) as err:
         raise ValueError(
-            f"could not read {prior!r} as a rate prior. Pass a preset name, a "
-            "(shape, exposure) pair, or a RatePrior."
+            f"could not read {prior!r} as a rate prior; expected a preset "
+            "name, a (shape, exposure) pair, or a RatePrior."
         ) from err
     return RatePrior(
         float(shape),

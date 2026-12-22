@@ -150,19 +150,12 @@ def regression(
     a, b = a[keep], b[keep]
     missing = _missing_note(int((~keep).sum()), fit.n, "incomplete rows")
 
-    notes = [
-        f"one predictor only. The slope describes how {labels[1]} moves with "
-        f"{labels[0]} in this data, not what would happen if you changed "
-        f"{labels[0]}: anything else that moves with {labels[0]} is folded "
-        "into this number. For more predictors, see the scope page (Bambi).",
-    ]
+    notes = []
     if missing:
         notes.append(missing)
     if fit.n < 15:
         notes.append(
-            f"only {fit.n} points, so this leans on the scatter around the line "
-            "being roughly normal — look at the residuals before trusting the "
-            "tails"
+            f"Only {fit.n} points; the interval assumes roughly normal residuals."
         )
 
     def _predictor(x: float) -> Prediction:
@@ -220,13 +213,10 @@ def regression(
         log_bf10=log_bf10,
         bf_alternative=f"a slope different from {threshold:g}",
         bf_caveat=(
-            f"Compares 'the slope differs from {threshold:g}' against 'it is "
-            f"exactly {threshold:g}', with a Cauchy prior of scale "
-            f"{bf_resolved.scale:g} on the standardized slope (Zellner-Siow), set "
-            f"by bf_prior= ({bf_resolved.label}). R's regressionBF uses a narrower "
-            "default, 0.354; pass bf_prior=0.354 to match it. That prior is "
-            "separate from the prior on the slope and does not move the "
-            "interval above, while this number moves with it."
+            f"H0: slope = {threshold:g}; H1: slope \u2260 {threshold:g}, with "
+            f"a Cauchy({bf_resolved.scale:g}) prior on the standardized slope "
+            f"(bf_prior={bf_resolved.name!r}; Zellner-Siow); R's regressionBF "
+            "defaults to 0.354."
         ),
         unit=unit,
         display_scale=1.0,
@@ -237,8 +227,7 @@ def regression(
         custom_plots={"line": _line_plot(a, b, fit, labels)} if post else None,
         predictor=_predictor if post else None,
         no_predict_reason=(
-            "forecasts use the flat reference prior; rerun without prior= to "
-            "forecast at a new value of the predictor."
+            "forecasts require the flat reference prior, prior='reference'."
         ),
         refit=_refit,
         prior_ladder=ladder,

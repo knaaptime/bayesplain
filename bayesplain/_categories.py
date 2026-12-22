@@ -38,7 +38,13 @@ from ._frame import (
 )
 from .core import dirichlet_multinomial as dm
 from .core import weights as weights_core
-from .result import Result, _missing_note, _table, _weighting_note
+from .result import (
+    Result,
+    _missing_note,
+    _prior_phrase,
+    _table,
+    _weighting_note,
+)
 
 __all__ = ["categories", "SMALL_EFFECT_W"]
 
@@ -184,12 +190,10 @@ def categories(
     table = _shares_table(names, counts, shares0, marginals)
 
     notes = [
-        f"Cohen's w cannot be negative, so P(above {threshold:.3g}) is "
-        "measured against a bar rather than a null. Call .shares() to see "
-        "which categories are off, and by how much.",
-        "the shares are pulled toward the expected ones, by an amount learned "
-        "from the data, because the most extreme of several categories runs "
-        "high by chance",
+        f"Cohen's w is non-negative, so P(above {threshold:.3g}) is measured "
+        "against a minimum size, not a null.",
+        "Shares are partially pooled toward the expected shares, with the "
+        "pooling strength estimated from the data.",
     ]
     missing = _missing_note(dropped, cases or int(counts.sum()))
     if missing:
@@ -200,8 +204,7 @@ def categories(
     if sparse:
         notes.append(
             f"{sparse} of {len(names)} categories have expected counts below 5, "
-            "where the chi-square approximation is unreliable. The posterior is "
-            "unaffected — it just gets wider."
+            "where the chi-square approximation is unreliable."
         )
 
     def _refit(spec):
@@ -240,9 +243,8 @@ def categories(
         log_bf10=log_bf10,
         bf_alternative="shares different from the expected ones",
         bf_caveat=(
-            "Compares 'the shares are unknown' against 'they are exactly the "
-            "expected ones'. Exact shares are rarely what anyone believes, and "
-            "this number moves with the prior. Run .sensitivity()."
+            "H0: the expected shares; H1: other shares, under "
+            f"{_prior_phrase(resolved)} (prior={resolved.name!r})."
         ),
         unit="",
         display_scale=1.0,
@@ -255,10 +257,10 @@ def categories(
         custom_plots={"shares": _shares_plot(names, shares0, marginals)},
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
-        interval_prior_label="learned — centered on the expected shares",
+        interval_prior_label="learned, centered on the expected shares",
         interval_prior_note=(
-            "the intervals use a prior centered on the expected shares, whose "
-            "strength is learned from the data."
+            "the interval's prior is centered on the expected shares, with its "
+            "strength estimated from the data."
         ),
         model=(
             "a multinomial likelihood and a Dirichlet prior centered on the "
@@ -273,8 +275,7 @@ def categories(
         notes=notes,
         next_steps=".shares()  .plot(kind='shares')  .sensitivity()",
         no_predict_reason=(
-            "categories() does not forecast; use .shares() for each "
-            "category's estimated share."
+            "categories() does not forecast; .shares() estimates each share."
         ),
     )
     result.shares_table = table
@@ -336,10 +337,7 @@ def _read_counts(data, labels, whole=True):
     if np.any(~np.isfinite(values)) or np.any(values < 0):
         raise ValueError("every count must be a non-negative number.")
     if whole and np.any(values != np.round(values)):
-        raise ValueError(
-            "counts must be whole numbers. If you have shares, multiply them by "
-            "the number of observations first."
-        )
+        raise ValueError("counts must be whole numbers, not shares.")
     if values.sum() == 0:
         raise ValueError("every count is zero, so there is nothing to analyze.")
     return names, values
@@ -433,11 +431,9 @@ def _make_shares_report(table):
             rows,
             index="category",
             notes=[
-                "probability_above_expected is the probability the category's "
-                "true share is higher than expected. The shares are pulled toward "
-                "the expected ones by an amount learned from the data, which is "
-                "what lets every row be read without a correction for looking at "
-                "several categories."
+                "probability_above_expected is P(share > expected share); "
+                "shares are partially pooled, so no multiple-comparisons "
+                "correction is applied."
             ],
         )
 
