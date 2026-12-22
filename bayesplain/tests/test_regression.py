@@ -122,3 +122,13 @@ class TestRegression:
 
         matplotlib.use("Agg")
         assert bp.regression(*line).plot(kind="line") is not None
+
+
+class TestBayesFactorNote:
+    def test_note_names_the_prior_scale(self):
+        res = bp.regression(
+            [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2.1, 3.9, 6.2, 7.8, 10.1, 12.2]
+        )
+        note = str(res.bayes_factor())
+        assert "scale 0.707" in note
+        assert "bf_prior=." not in note
