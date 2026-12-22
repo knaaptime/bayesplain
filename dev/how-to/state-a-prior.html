@@ -1733,7 +1733,7 @@ about 0.67 or 1.5 were unlikely.</p>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>BF10 = 0.282  (moderate evidence against a difference)
 BF01 = 3.54
-Compares 'the two averages differ' against 'they are identical', with a Cauchy prior on standardized effect size, bf_prior=. That prior is separate from the prior on the estimate and does not move the interval above, while this number moves with it — run the analysis again with another bf_prior= to see by how much. With unequal spreads this is an approximation: the formula assumes the two groups share one, and is given Welch's t.
+Compares 'the two averages differ' against 'they are identical', with a Cauchy prior of scale 1.414 on the standardized effect size, set by bf_prior= (generous — Cauchy(1.414)). That prior is separate from the prior on the estimate and does not move the interval above, while this number moves with it — run the analysis again with another bf_prior= to see by how much. With unequal spreads this is an approximation: the formula assumes the two groups share one, and is given Welch's t.
 </code></pre></div>
 </div>
 </div>
