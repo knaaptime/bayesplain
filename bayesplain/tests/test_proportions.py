@@ -436,3 +436,55 @@ class TestTwoRateBayesFactor:
             row["bf10"] for row in generous.pairwise().reset_index().to_dict("records")
         ]
         assert all(x != y for x, y in zip(a, b))
+
+
+class TestPriorPosteriorPlot:
+    """The prior is drawn over its own range, on the quantity plotted."""
+
+    @pytest.fixture(autouse=True)
+    def _agg(self):
+        pytest.importorskip("matplotlib")
+        import matplotlib
+
+        matplotlib.use("Agg")
+
+    @staticmethod
+    def _prior_line(ax):
+        (line,) = [
+            item for item in ax.get_lines() if item.get_label().startswith("prior")
+        ]
+        return np.asarray(line.get_xdata()), np.asarray(line.get_ydata())
+
+    def test_a_prior_far_from_the_data_stays_in_view(self):
+        from scipy import stats
+
+        # The posterior lies between 7% and 11%; Beta(10, 10)'s peak is at 50%.
+        res = bp.estimate_proportion(173, 2000, prior="skeptical")
+        x, y = self._prior_line(res.plot("prior_posterior"))
+        assert x.min() < 30 and x.max() > 70
+        assert y.max() == pytest.approx(stats.beta(10, 10).pdf(0.5), rel=0.01)
+
+    def test_a_difference_gets_the_prior_its_rates_imply(self):
+        # Two flat priors on the rates imply a triangular prior on their
+        # difference, from -1 to 1 with height 1 - |d|.
+        res = bp.compare_proportions([30, 50], [100, 100])
+        x, y = self._prior_line(res.plot("prior_posterior"))
+        assert x.min() < -80 and x.max() > 80
+        assert np.interp(-50.0, x, y) == pytest.approx(0.5, abs=0.05)
+        assert np.interp(50.0, x, y) == pytest.approx(0.5, abs=0.05)
+
+    def test_a_ratio_gets_the_prior_its_rates_imply(self):
+        res = bp.compare_proportions([30, 50], [100, 100], estimand="risk_ratio")
+        x, _ = self._prior_line(res.plot("prior_posterior"))
+        assert x.min() > 0 and x.max() > 10
+
+    def test_the_spread_of_several_rates_gets_its_implied_prior(self):
+        res = bp.compare_proportions([10, 20, 30], [100, 100, 100])
+        x, _ = self._prior_line(res.plot("prior_posterior"))
+        assert x.min() > 0 and x.max() > 90
+
+    def test_jeffreys_does_not_set_the_vertical_scale(self):
+        res = bp.estimate_proportion(5, 20, prior="jeffreys")
+        ax = res.plot("prior_posterior")
+        _, density = res._density_curve()
+        assert ax.get_ylim()[1] <= 3.0 * 1.08 * density.max() + 1e-9

@@ -23,7 +23,7 @@ from typing import Any
 
 import numpy as np
 
-from ._config import get_style
+from ._config import get_style, make_rng
 from ._summary import Summary
 from ._text import as_text
 from .core import intervals
@@ -693,6 +693,12 @@ class Result:
         and carry no Monte Carlo error.
     prior : object, optional
         The resolved prior, expected to expose ``.label`` and ``.dist()``.
+    prior_draws : callable, optional
+        ``prior_draws(size, rng) -> ndarray``, draws from the prior of the
+        quantity itself, for an analysis whose ``prior`` is set on something
+        else, such as each group's rate when the quantity is their
+        difference. ``plot('prior_posterior')`` draws their density in place
+        of ``prior.dist()``.
     subject : str, optional
         How to refer to the quantity inside a running sentence, when the
         header form does not read well there. ``quantity`` might be
@@ -811,6 +817,7 @@ class Result:
         draws: np.ndarray,
         posterior: Any = None,
         prior: Any = None,
+        prior_draws: Callable[[int, np.random.Generator], np.ndarray] | None = None,
         subject: str = "",
         analysis: str = "",
         frequentist: FrequentistTwin | None = None,
@@ -851,6 +858,7 @@ class Result:
         self.draws = np.asarray(draws, dtype=float).ravel()
         self.posterior = posterior
         self.prior = prior
+        self._prior_draws = prior_draws
         self.subject = subject or quantity
         self.analysis = analysis
         self.frequentist = frequentist
@@ -2131,7 +2139,7 @@ class Result:
             Names accepted by :meth:`plot`.
         """
         kinds = ["posterior"]
-        if self.prior is not None and self.prior.dist() is not None:
+        if self._has_prior_curve():
             kinds.append("prior_posterior")
         if self.components:
             kinds.append("components")
@@ -2204,17 +2212,20 @@ class Result:
             # Not every prior has a one-dimensional density to overlay: a
             # Dirichlet over a table lives on a simplex, so its .dist() is
             # None and the prior layer is simply skipped.
-            prior_dist = self.prior.dist() if self.prior is not None else None
-            if prior_dist is None:
+            if not self._has_prior_curve():
                 raise ValueError(
                     f"the prior for this {self.analysis or 'analysis'} has no "
                     "single density curve to draw against the posterior — it "
                     "is a distribution over a whole table, not over one "
                     "number. Use kind='posterior' or kind='components'."
                 )
+            # The prior gets its own grid, over its central 99%: on the
+            # posterior's grid a prior centered elsewhere is cut off or
+            # vanishes, which hides the very pull the plot exists to show.
+            prior_grid, prior_density = self._prior_curve()
             ax.plot(
-                grid * scale,
-                prior_dist.pdf(grid),
+                prior_grid * scale,
+                prior_density,
                 color="#9a8c98",
                 lw=1.6,
                 ls="--",
@@ -2222,6 +2233,12 @@ class Result:
                 label=f"prior ({getattr(self.prior, 'name', 'prior')})",
             )
             ax.legend(frameon=False)
+            # A prior with an infinite peak, such as jeffreys at 0 and 1,
+            # would otherwise flatten the posterior against the axis.
+            finite = prior_density[np.isfinite(prior_density)]
+            peak = float(density.max())
+            prior_peak = float(finite.max()) if finite.size else 0.0
+            ax.set_ylim(top=1.08 * max(peak, min(prior_peak, 3.0 * peak)))
 
         if threshold is None and self.is_comparison:
             threshold = self.direction_reference
@@ -2323,6 +2340,30 @@ class Result:
         ax.set_ylim(bottom=0)
         ax.spines[["top", "right", "left"]].set_visible(False)
         return ax
+
+    def _has_prior_curve(self) -> bool:
+        """Whether the prior of the plotted quantity has a density to draw."""
+        if self._prior_draws is not None:
+            return True
+        return self.prior is not None and self.prior.dist() is not None
+
+    def _prior_curve(self, points: int = 512, size: int = 20_000):
+        """Grid and density for the prior of the quantity, over its central 99%."""
+        if self._prior_draws is not None:
+            draws = np.asarray(self._prior_draws(size, make_rng()), dtype=float)
+            draws = draws[np.isfinite(draws)]
+            lo, hi = np.quantile(draws, [0.005, 0.995])
+            inside = draws[(draws >= lo) & (draws <= hi)]
+            grid = np.linspace(lo, hi, points)
+            from scipy.stats import gaussian_kde
+
+            # Smoothing only the central draws keeps a heavy-tailed prior,
+            # such as a ratio of two rates, from widening the bandwidth;
+            # rescaling keeps the curve a density of the whole prior.
+            return grid, gaussian_kde(inside)(grid) * inside.size / draws.size
+        dist = self.prior.dist()
+        grid = np.linspace(dist.ppf(0.005), dist.ppf(0.995), points)
+        return grid, dist.pdf(grid)
 
     def _density_curve(self, points: int = 512):
         """Grid and density for the posterior, analytic where possible."""
