@@ -20,7 +20,8 @@ notebook, and converts to data frames.
 | `P(... higher)`, `P(above ...)` | for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding `threshold=` |
 | `Draws`, `MC error` | `exact` for a closed-form posterior; otherwise the number of independent draws and the Monte Carlo error of the mean |
 | `Prior` | the prior on the estimate, by name and parameters |
-| `Bayes factor prior` | the prior `prior=` set, when it reaches only the Bayes factor and the estimate has a prior of its own |
+| `BF10` | the Bayes factor for the alternative, where the analysis computes one, printed from its log so that none overflows |
+| `BF prior` | the Bayes factor's prior, when it differs from the estimate's: a separate `bf_prior=`, or a `prior=` that reaches only the Bayes factor because the estimate's prior is learned from the data |
 
 | Column | `posterior` row | `frequentist` row |
 | --- | --- | --- |
@@ -31,9 +32,10 @@ notebook, and converts to data frames.
 
 Under the table, `Test:` names the conventional test, its statistic's degrees
 of freedom, and the confidence interval's method; `Notes:` carries caveats
-about this data, such as a small sample or sparse cells. The Bayes factor is
-not in the summary; {meth}`~bayesplain.Result.bayes_factor` reports it. A
-*p*-value too small to represent prints as `< 1e-300`.
+about this data, such as a small sample or sparse cells.
+{meth}`~bayesplain.Result.bayes_factor` returns the Bayes factor as a Series,
+with its hypotheses in the notes. A *p*-value too small to represent prints as
+`< 1e-300`.
 
 `res.summary().to_frame()` is the table as a data frame, unrounded, indexed by
 `posterior` and `frequentist`, with columns `estimate`, `sd`, `lower`,
