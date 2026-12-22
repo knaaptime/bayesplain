@@ -265,3 +265,16 @@ class TestDatasets:
         res = bp.compare_groups(groups, unit="dollars", pool=True)
         assert len(res.components) == 6
         assert res.pooling["tau2"] > 0
+
+
+class TestPoolingNote:
+    SMALL = {"a": [1.0, 2.0, 3.0], "b": [2.0, 3.0, 4.5], "c": [5.0, 6.0, 7.0]}
+
+    def test_unpooled_small_groups_suggest_pooling(self):
+        res = bp.compare_groups(self.SMALL)
+        assert any("pool=True corrects" in note for note in res.notes)
+
+    def test_pooled_result_does_not_suggest_pooling_again(self):
+        res = bp.compare_groups(self.SMALL, pool=True)
+        assert not any("pool=True corrects" in note for note in res.notes)
+        assert any("partial pooling is on" in note for note in res.notes)
