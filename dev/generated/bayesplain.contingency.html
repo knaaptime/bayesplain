@@ -2528,7 +2528,7 @@ while 60 of 71 white children preferred a white doll.</p>
 <span class="gp">... </span>    <span class="n">row_labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"Black children"</span><span class="p">,</span> <span class="s2">"white children"</span><span class="p">],</span>
 <span class="gp">... </span>    <span class="n">col_labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"black doll"</span><span class="p">,</span> <span class="s2">"white doll"</span><span class="p">],</span>
 <span class="gp">... </span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">log_bf10</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="nb">float</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">log_bf10</span><span class="p">),</span> <span class="mi">2</span><span class="p">)</span>
 <span class="go">23.03</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">pvalue</span> <span class="o">&lt;</span> <span class="mf">0.001</span>
 <span class="go">True</span>

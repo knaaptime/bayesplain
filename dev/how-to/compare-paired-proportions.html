@@ -1559,9 +1559,24 @@ ratio of changes from no to yes to changes from yes to no:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>BF10 = 5.24e+03  (extreme evidence for a change in the rate)
-BF01 = 0.000191
-Compares 'the rate changed' against 'it did not', using only the 55 cases whose answer changed, with a Normal(0, 1) prior on the log odds ratio: for paired data, the ratio of changes from no to yes to changes from yes to no. Set bf_prior= to see how much that matters.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>bf10        5241.706705
+bf01           0.000191
+log_bf10       8.564402
+Name: Bayes factor, dtype: float64
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>Its notes give the verbal grade and say what the number depends on:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>['Extreme evidence for a change in the rate.',
+ "Compares 'the rate changed' against 'it did not', using only the 55 cases whose answer changed, with a Normal(0, 1) prior on the log odds ratio: for paired data, the ratio of changes from no to yes to changes from yes to no. Set bf_prior= to see how much that matters."]
 </code></pre></div>
 </div>
 </div>

@@ -1731,9 +1731,23 @@ about 0.67 or 1.5 were unlikely.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>BF10 = 0.282  (moderate evidence against a difference)
-BF01 = 3.54
-Compares 'the two averages differ' against 'they are identical', with a Cauchy prior of scale 1.414 on the standardized effect size, set by bf_prior= (generous — Cauchy(1.414)). That prior is separate from the prior on the estimate and does not move the interval above, while this number moves with it — run the analysis again with another bf_prior= to see by how much. With unequal spreads this is an approximation: the formula assumes the two groups share one, and is given Welch's t.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>bf10        0.282128
+bf01        3.544492
+log_bf10   -1.265395
+Name: Bayes factor, dtype: float64
+</code></pre></div>
+</div>
+</div>
+</div>
+<p>The last of its notes names the prior that produced it:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span><span class="n">before</span><span class="p">,</span> <span class="n">after</span><span class="p">,</span> <span class="n">bf_prior</span><span class="o">=</span><span class="s2">"generous"</span><span class="p">)</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">][</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>"Compares 'the two averages differ' against 'they are identical', with a Cauchy prior of scale 1.414 on the standardized effect size, set by bf_prior= (generous — Cauchy(1.414)). That prior is separate from the prior on the estimate and does not move the interval above, while this number moves with it — run the analysis again with another bf_prior= to see by how much. With unequal spreads this is an approximation: the formula assumes the two groups share one, and is given Welch's t."
 </code></pre></div>
 </div>
 </div>
