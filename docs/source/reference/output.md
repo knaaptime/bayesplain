@@ -97,7 +97,7 @@ and `interval_high` (equal-tailed), `interval_level`, and, when pooled,
 | --- | --- | --- |
 | `.pairwise()` | `comparison` | `first`, `second`, `difference`, `interval_low`, `interval_high`, `interval_level`, `probability_first_higher`, and `bf10`, `log_bf10`, `bf_verdict`, `rope_verdict`, or `z_test_p_value` where they apply |
 | `.groups()` | `group` or `unit` | `n`, `estimate`, `interval_low`, `interval_high`, `interval_level`, and `weight` when pooled |
-| `.sensitivity()` | `prior` | `interval_low`, `interval_high`, `probability_of_direction`, `bf10`, `log_bf10` |
+| `.sensitivity()` | `prior` | `interval_low`, `interval_high`, `probability_of_direction`, `probability_above_reference`, `bf10`, `log_bf10`, the probabilities as in `to_dict()` |
 | `.effect_size()` | `effect` | `estimate`, `interval_low`, `interval_high`, `interval_level` |
 | `.shares()` | `category` | `observed`, `observed_share`, `expected_share`, `share_median`, `interval_low`, `interval_high`, `probability_above_expected`, `excludes_expected` |
 

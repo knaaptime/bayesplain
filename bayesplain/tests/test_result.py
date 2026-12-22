@@ -360,3 +360,22 @@ class TestHugeBayesFactors:
         from bayesplain.result import _grade_bayes_factor
 
         assert _grade_bayes_factor(0.0) == "extreme evidence against a difference"
+
+
+class TestSensitivityProbabilities:
+    def test_columns_mean_what_to_dict_means(self):
+        # A rate well below its threshold: the likelier side is "below".
+        res = bp.estimate_proportion(3, 20, threshold=0.5)
+        table = res.sensitivity()
+        assert (table["probability_of_direction"] >= 0.5).all()
+        assert (table["probability_above_reference"] < 0.5).all()
+        assert np.allclose(
+            table["probability_of_direction"],
+            np.maximum(
+                table["probability_above_reference"],
+                1.0 - table["probability_above_reference"],
+            ),
+        )
+        out = res.to_dict()
+        assert out["probability_of_direction"] >= 0.5
+        assert out["probability_above_reference"] < 0.5
