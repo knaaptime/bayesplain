@@ -1517,8 +1517,9 @@
 <h1 id="why-estimates-come-before-bayes-factors">Why estimates come before Bayes factors<a class="headerlink" href="#why-estimates-come-before-bayes-factors" title="Link to this heading">¶</a></h1>
 <p>Every result leads with an estimate: a best value, a credible interval, and
 the probability that the quantity clears a threshold you name. The Bayes
-factor, which grades the evidence for one hypothesis against another, is a
-method call. The order reflects what each number can tell you.</p>
+factor, which grades the evidence for one hypothesis against another, follows
+in the summary’s header with the prior it depends on. The order reflects what
+each number can tell you.</p>
 <h2 id="they-answer-different-questions">They answer different questions<a class="headerlink" href="#they-answer-different-questions" title="Link to this heading">¶</a></h2>
 <p>An estimate locates a value: given the data, where is the difference likely
 to be? A Bayes factor compares two models: how much better did “there is a
@@ -1681,9 +1682,10 @@ slightly favoring none. Both are correct, and they are correct about different
 things.</p>
 <h2 id="a-planner-s-question-is-an-estimation-question">A planner’s question is an estimation question<a class="headerlink" href="#a-planner-s-question-is-an-estimation-question" title="Link to this heading">¶</a></h2>
 <p>“How large is the gap, and how sure are we?” is the question a recommendation
-turns on. A Bayes factor of 4.2 is not a sentence anyone puts in a memo; a gap
-of five points, with a 94% probability that it is real, is. So the summary
-reports the estimate, and the Bayes factor waits until a reviewer asks for it.</p>
+turns on, so the estimate is the summary’s table. The Bayes factor answers a
+different question, whether a point hypothesis predicts the data worse than
+its alternative, and the summary reports it in the header, as statsmodels
+reports R² beside its coefficients.</p>
 <h2 id="the-two-priors-are-separate-arguments">The two priors are separate arguments<a class="headerlink" href="#the-two-priors-are-separate-arguments" title="Link to this heading">¶</a></h2>
 <p>For <code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code>, and <code class="docutils literal notranslate"><span class="pre">regression</span></code>, <code class="docutils literal notranslate"><span class="pre">prior=</span></code> is the prior
 on the estimate itself, flat by default, and <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> is the Cauchy prior the
