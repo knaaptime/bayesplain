@@ -1,0 +1,6 @@
+﻿bayesplain.core.normal\_t.informed\_draws
+=========================================
+
+.. currentmodule:: bayesplain.core.normal_t
+
+.. autofunction:: informed_draws

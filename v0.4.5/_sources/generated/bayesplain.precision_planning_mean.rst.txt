@@ -1,0 +1,6 @@
+﻿bayesplain.precision\_planning\_mean
+====================================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: precision_planning_mean
