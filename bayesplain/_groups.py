@@ -364,7 +364,8 @@ def _build_notes(names, sizes, pooling, threshold):
         ".pairwise() is what this analysis is for."
     ]
     smallest = int(sizes.min())
-    if smallest < 15:
+    # The advice to pool is moot once pooling is on.
+    if smallest < 15 and pooling is None:
         notes.append(
             f"the smallest group has {smallest} observations; it will look "
             "more extreme than it is, which is exactly what pool=True corrects"
