@@ -1809,11 +1809,13 @@ them:</p>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>probability_of_direction</th>
+      <th>probability_above_reference</th>
       <th>bf10</th>
       <th>log_bf10</th>
     </tr>
     <tr>
       <th>prior</th>
+      <th></th>
       <th></th>
       <th></th>
       <th></th>
@@ -1827,6 +1829,7 @@ them:</p>
       <td>0.019489</td>
       <td>0.048627</td>
       <td>1.0</td>
+      <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
     </tr>
@@ -1834,6 +1837,7 @@ them:</p>
       <th>jeffreys — Beta(0.5, 0.5)</th>
       <td>0.019355</td>
       <td>0.048482</td>
+      <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
@@ -1843,6 +1847,7 @@ them:</p>
       <td>0.019757</td>
       <td>0.048921</td>
       <td>1.0</td>
+      <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
     </tr>
@@ -1850,6 +1855,7 @@ them:</p>
       <th>skeptical — Beta(10, 10)</th>
       <td>0.021903</td>
       <td>0.051249</td>
+      <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
@@ -1904,7 +1910,7 @@ results together:</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.4.2.dev3+gd54dbe71a (Knaap, 2026; doi:10.5281/zenodo.22801019), using
+0.4.3.dev2+gc7c77ef51 (Knaap, 2026; doi:10.5281/zenodo.22801019), using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
 rate. The analysis used 12,000 observations. Summaries are computed from
 100,000 independent posterior draws. The posterior median was 3.4
