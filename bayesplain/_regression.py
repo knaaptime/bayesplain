@@ -221,8 +221,9 @@ def regression(
         bf_alternative=f"a slope different from {threshold:g}",
         bf_caveat=(
             f"Compares 'the slope differs from {threshold:g}' against 'it is "
-            f"exactly {threshold:g}', with a Cauchy prior on the standardized "
-            "slope (Zellner-Siow), bf_prior=. R's regressionBF uses a narrower "
+            f"exactly {threshold:g}', with a Cauchy prior of scale "
+            f"{bf_resolved.scale:g} on the standardized slope (Zellner-Siow), set "
+            f"by bf_prior= ({bf_resolved.label}). R's regressionBF uses a narrower "
             "default, 0.354; pass bf_prior=0.354 to match it. That prior is "
             "separate from the prior on the slope and does not move the "
             "interval above, while this number moves with it."
