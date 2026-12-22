@@ -1334,7 +1334,9 @@ class Result:
         -------
         pandas.DataFrame
             One row per prior, indexed by the prior's name: the interval, the
-            direction probability, and the Bayes factor. ``attrs["verdict"]``
+            probability of the likelier side of the threshold and the
+            probability of exceeding it, as :meth:`to_dict` names them, and
+            the Bayes factor. ``attrs["verdict"]``
             says whether the conclusion survived, as
             :meth:`sensitivity_verdict` does.
 
@@ -1397,9 +1399,10 @@ class Result:
                     "prior": getattr(res.prior, "label", str(spec)),
                     "interval_low": lo,
                     "interval_high": hi,
-                    "probability_of_direction": (
-                        max(signed, 1.0 - signed) if self.is_comparison else signed
-                    ),
+                    # The two meanings to_dict() keeps apart: the likelier
+                    # side of the threshold, and the probability of exceeding it.
+                    "probability_of_direction": max(signed, 1.0 - signed),
+                    "probability_above_reference": signed,
                     "bf10": bf10,
                     "log_bf10": log_bf10,
                 }
