@@ -171,13 +171,14 @@ def _model(subject: str, prior, log: bool) -> str:
     )
 
 
-def _bf_caveat(statement: str, welch: bool = False) -> str:
+def _bf_caveat(prior, statement: str, welch: bool = False) -> str:
     """Write the note under a JZS Bayes factor, naming its own prior."""
     text = (
-        f"{statement}, with a Cauchy prior on standardized effect size, "
-        "bf_prior=. That prior is separate from the prior on the estimate and "
-        "does not move the interval above, while this number moves with it — "
-        "run the analysis again with another bf_prior= to see by how much."
+        f"{statement}, with a Cauchy prior of scale {prior.scale:g} on the "
+        f"standardized effect size, set by bf_prior= ({prior.label}). That "
+        "prior is separate from the prior on the estimate and does not move "
+        "the interval above, while this number moves with it — run the "
+        "analysis again with another bf_prior= to see by how much."
     )
     if welch:
         text += (
@@ -471,8 +472,9 @@ def estimate_mean(
         log_bf10=log_bf10,
         bf_alternative=f"a real difference from {threshold:g}",
         bf_caveat=_bf_caveat(
+            bf_resolved,
             f"Compares 'the {'typical value' if log else 'average'} differs "
-            f"from {threshold:g}' against 'it is exactly {threshold:g}'"
+            f"from {threshold:g}' against 'it is exactly {threshold:g}'",
         ),
         unit=unit,
         display_scale=1.0,
@@ -904,6 +906,7 @@ def compare_means(
         log_bf10=log_bf10,
         bf_alternative="a difference",
         bf_caveat=_bf_caveat(
+            bf_resolved,
             "Compares 'the two averages differ' against 'they are identical'",
             welch=not equal_var,
         ),
@@ -1064,8 +1067,9 @@ def _compare_paired(
         log_bf10=log_bf10,
         bf_alternative="a difference",
         bf_caveat=_bf_caveat(
+            bf_resolved,
             "Compares 'the average within-pair difference is not zero' against "
-            "'it is exactly zero'"
+            "'it is exactly zero'",
         ),
         unit=unit,
         display_scale=1.0,
@@ -1143,6 +1147,7 @@ def _ratio_result(
         log_bf10=log_bf10,
         bf_alternative="a difference",
         bf_caveat=_bf_caveat(
+            bf_resolved,
             "Computed on the log scale: compares 'the typical values differ' "
             "against 'they are identical'",
             welch=welch,

@@ -388,3 +388,13 @@ class TestForecast:
         logged = bp.estimate_mean(np.log(x)).predict().interval()
         assert (lo, hi) == pytest.approx(tuple(np.exp(logged)))
         assert forecast.probability(">", hi) == pytest.approx(0.025)
+
+
+class TestBayesFactorNote:
+    def test_note_names_the_prior_scale(self):
+        res = bp.estimate_mean(
+            [1.0, 2.0, 3.0, 4.0, 5.5], threshold=2, bf_prior="modest"
+        )
+        note = str(res.bayes_factor())
+        assert "scale 0.5" in note
+        assert "bf_prior=." not in note
