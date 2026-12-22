@@ -11,4 +11,10 @@
    
    
    
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~BayesFactor.to_series
+   
    

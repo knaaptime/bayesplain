@@ -1633,7 +1633,7 @@ style once in its first cell and students see the full reading every time.</p>
      an input to a decision.
 
 --------------------------------------------------------------------------
- assumption   prior: uninformed — Beta(1, 1)
+ assumption   prior: uninformed, Beta(1, 1)
  precision    100,000 independent draws; Monte Carlo error on the mean
               is ±0.00011. These are exact samples, not a Markov chain.
  next         .probability('&gt;', x)  .decide(rope=(lo, hi))  .sensitivity()
@@ -1679,8 +1679,9 @@ keys do not change between releases, so a test is a dictionary comparison with
 a tolerance rather than a scrape of printed text. Values can change between
 releases when a method is corrected; pin a version for the length of a term.</p>
 <h2 id="have-students-write-the-sentence-first">Have students write the sentence first<a class="headerlink" href="#have-students-write-the-sentence-first" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">.sentence()</span></code> writes the memo-ready sentence. Ask students to write it
-themselves before they call it, or the convenience becomes the lesson.
+<p><code class="docutils literal notranslate"><span class="pre">bp.teach.sentence(res)</span></code> writes the memo-ready sentence. Ask students to
+write it themselves before they call it, or the convenience becomes the
+lesson.
 <code class="docutils literal notranslate"><span class="pre">.translate()</span></code> sets what the p-value claims beside what the posterior claims,
 for the same data, and works as a prompt for the same exercise in the other
 direction.</p>

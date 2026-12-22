@@ -64,3 +64,9 @@ ratio of changes from no to yes to changes from yes to no:
 ```{code-cell} ipython3
 res.bayes_factor()
 ```
+
+Its notes state the two hypotheses and the prior the number depends on:
+
+```{code-cell} ipython3
+res.bayes_factor().attrs["notes"]
+```

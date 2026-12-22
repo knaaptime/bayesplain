@@ -82,22 +82,18 @@ them:
 res.sensitivity()
 ```
 
-The interval barely moves. The verdict says the same in words:
+The interval barely moves, and the table's notes say what changed across
+the priors:
 
 ```{code-cell} ipython3
-res.sensitivity_verdict()
+res.sensitivity().attrs["notes"]
 ```
 
 The conclusion comes from the data, not from the prior.
 
 ## Write it down
 
-```{code-cell} ipython3
-res.sentence()
-```
-
-That sentence is the finding. For a paper, `report()` writes the methods and
-results together:
+For a paper, `report()` writes the methods and results together:
 
 ```{code-cell} ipython3
 res.report()

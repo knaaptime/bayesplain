@@ -36,7 +36,7 @@ A pandas crosstab works directly, labels included:
 import pandas as pd
 
 table = pd.crosstab(crashes.county, crashes.hit_and_run)
-bp.contingency(table).sentence()
+bp.contingency(table).summary()
 ```
 
 A 2×2 table reports the log odds ratio, where zero means no association. Its

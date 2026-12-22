@@ -1556,16 +1556,15 @@ computed it. <code class="docutils literal notranslate"><span class="pre">bayesp
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.4.6 (Knaap, 2026; doi:10.5281/zenodo.22801019), using independent
-binomial likelihoods and a Beta(1, 1) prior on each group's rate. The
-analysis used 12,000 observations. Summaries are computed from 100,000
-independent posterior draws. The posterior median was 3.4 percentage
-points, with a 95% highest-density credible interval of 1.9 to 4.9
-percentage points; the posterior probability that San Diego is higher was
-1.000. For comparison, a two-proportion z-test (equivalently chi-square, 1
-df) gave chi-square(1) = 24.9, p = 6.07e-07, with a 95% confidence
-interval of 1.9 to 4.8 percentage points.
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The difference in rate (San Diego − Los Angeles) was estimated with
+bayesplain 0.5.0 from 12,000 observations, using independent binomial
+likelihoods and a Beta(1, 1) prior on each group's rate. Summaries use
+100,000 independent posterior draws. The posterior median was 3.4
+percentage points, with a 95% highest-density credible interval of 1.9 to
+4.9 percentage points; the posterior probability that San Diego is higher
+was 1.000. For comparison, the two-proportion z-test (equivalently
+chi-square, 1 df) gave chi-square(1) = 24.9, p = 6.07e-07, with a 95%
+confidence interval of 1.9 to 4.8 percentage points.
 </code></pre></div>
 </div>
 </div>
@@ -1580,17 +1579,16 @@ reviewer asks for one:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>Difference in rate (San Diego − Los Angeles) was estimated with bayesplain
-0.4.6 (Knaap, 2026; doi:10.5281/zenodo.22801019), using independent
-binomial likelihoods and a Beta(1, 1) prior on each group's rate. The
-analysis used 12,000 observations. Summaries are computed from 100,000
-independent posterior draws. The posterior median was 3.4 percentage
-points, with a 95% highest-density credible interval of 1.9 to 4.9
-percentage points; the posterior probability that San Diego is higher was
-1.000. For comparison, a two-proportion z-test (equivalently chi-square, 1
-df) gave chi-square(1) = 24.9, p = 6.07e-07, with a 95% confidence
-interval of 1.9 to 4.8 percentage points. The Bayes factor for a
-difference, under a Normal(0, 1) prior on the log odds ratio, was BF10 =
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The difference in rate (San Diego − Los Angeles) was estimated with
+bayesplain 0.5.0 from 12,000 observations, using independent binomial
+likelihoods and a Beta(1, 1) prior on each group's rate. Summaries use
+100,000 independent posterior draws. The posterior median was 3.4
+percentage points, with a 95% highest-density credible interval of 1.9 to
+4.9 percentage points; the posterior probability that San Diego is higher
+was 1.000. For comparison, the two-proportion z-test (equivalently
+chi-square, 1 df) gave chi-square(1) = 24.9, p = 6.07e-07, with a 95%
+confidence interval of 1.9 to 4.8 percentage points. The Bayes factor for
+a difference, under a Normal(0, 1) prior on the log odds ratio, was BF10 =
 1.06e+04.
 </code></pre></div>
 </div>
@@ -1643,7 +1641,7 @@ sensitivity table is enough:</p>
   </thead>
   <tbody>
     <tr>
-      <th>uninformed — Beta(1, 1)</th>
+      <th>uninformed, Beta(1, 1)</th>
       <td>0.019489</td>
       <td>0.048627</td>
       <td>1.0</td>
@@ -1652,7 +1650,7 @@ sensitivity table is enough:</p>
       <td>9.269531</td>
     </tr>
     <tr>
-      <th>jeffreys — Beta(0.5, 0.5)</th>
+      <th>jeffreys, Beta(0.5, 0.5)</th>
       <td>0.019355</td>
       <td>0.048482</td>
       <td>1.0</td>
@@ -1661,7 +1659,7 @@ sensitivity table is enough:</p>
       <td>9.269531</td>
     </tr>
     <tr>
-      <th>gentle — Beta(2, 2)</th>
+      <th>gentle, Beta(2, 2)</th>
       <td>0.019757</td>
       <td>0.048921</td>
       <td>1.0</td>
@@ -1670,7 +1668,7 @@ sensitivity table is enough:</p>
       <td>9.269531</td>
     </tr>
     <tr>
-      <th>skeptical — Beta(10, 10)</th>
+      <th>skeptical, Beta(10, 10)</th>
       <td>0.021903</td>
       <td>0.051249</td>
       <td>1.0</td>
@@ -1844,7 +1842,7 @@ writes both as BibTeX, with the version you have installed:</p>
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>@software{bayesplain,
   author  = {Knaap, Elijah},
   title   = {bayesplain},
-  version = {0.4.6},
+  version = {0.5.0},
   year    = {2026},
   doi     = {10.5281/zenodo.22801019},
   url     = {https://github.com/knaaptime/bayesplain},

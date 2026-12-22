@@ -65,8 +65,9 @@ releases when a method is corrected; pin a version for the length of a term.
 
 ## Have students write the sentence first
 
-`.sentence()` writes the memo-ready sentence. Ask students to write it
-themselves before they call it, or the convenience becomes the lesson.
+`bp.teach.sentence(res)` writes the memo-ready sentence. Ask students to
+write it themselves before they call it, or the convenience becomes the
+lesson.
 `.translate()` sets what the p-value claims beside what the posterior claims,
 for the same data, and works as a prompt for the same exercise in the other
 direction.
