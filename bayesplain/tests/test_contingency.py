@@ -34,7 +34,7 @@ class TestDollsExample:
         assert "log odds ratio" in dolls.quantity
 
     def test_bayes_factor_reads_as_association_not_difference(self, dolls):
-        assert "association" in dolls.bayes_factor().interpretation
+        assert "association" in dolls.bayes_factor().attrs["notes"][0]
 
 
 class TestEffectChoice:
@@ -80,7 +80,7 @@ class TestSchemes:
 
     def test_summary_names_the_scheme_in_the_caveat(self):
         res = bp.contingency(DOLLS, scheme="joint_multinomial")
-        assert "joint multinomial" in res.bayes_factor().caveat
+        assert "joint multinomial" in res.bayes_factor().attrs["notes"][-1]
 
 
 class TestSparseTables:

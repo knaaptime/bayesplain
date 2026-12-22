@@ -395,6 +395,6 @@ class TestBayesFactorNote:
         res = bp.estimate_mean(
             [1.0, 2.0, 3.0, 4.0, 5.5], threshold=2, bf_prior="modest"
         )
-        note = str(res.bayes_factor())
+        note = res.bayes_factor().attrs["notes"][-1]
         assert "scale 0.5" in note
         assert "bf_prior=." not in note

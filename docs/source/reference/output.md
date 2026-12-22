@@ -87,6 +87,14 @@ as why pooled pairs need no correction for multiple comparisons, is in
 `res.sensitivity_verdict()` prints on its own, and `.attrs["quantity"]` and
 `.attrs["unit"]`.
 
+`.bayes_factor()` returns a pandas Series named `Bayes factor`, holding
+`bf10`, `bf01`, and `log_bf10`; its `.attrs["notes"]` give the verbal grade
+and then the caveat, which says what the number depends on besides the data.
+Past about 1e308 `bf10` overflows to infinity, and `log_bf10` carries the
+value. Under `bp.set_style("teaching")` it returns a
+{class}`~bayesplain.BayesFactor` instead, which prints both numbers with the
+grade and the caveat, and whose `.to_series()` gives the Series.
+
 With `by=`, `estimate_proportion`, `estimate_mean`, and `estimate_rate`
 return the quantity over all units as the headline, and `.groups()` gives one
 row per unit: `unit`, `n`, `estimate` (the posterior median), `interval_low`

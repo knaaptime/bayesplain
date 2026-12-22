@@ -297,6 +297,10 @@ def _format_bf(log_bf: float) -> str:
 class BayesFactor:
     """A Bayes factor, with the caveat it should never be quoted without.
 
+    :meth:`Result.bayes_factor` returns this object under the ``'teaching'``
+    style, where it prints as text with its caveat, and the pandas Series of
+    :meth:`to_series` under the default ``'research'`` style.
+
     Attributes
     ----------
     bf10 : float
@@ -322,6 +326,31 @@ class BayesFactor:
             f"BF10 = {_format_bf(self.log_bf10)}  ({self.interpretation})\n"
             f"BF01 = {_format_bf(-self.log_bf10)}\n{self.caveat}"
         )
+
+    def to_series(self):
+        """Return the Bayes factor as a pandas Series, with its reading in ``attrs``.
+
+        Returns
+        -------
+        pandas.Series
+            ``bf10``, ``bf01``, and ``log_bf10`` as floats, named
+            ``'Bayes factor'``, so ``.bf10`` reads as it does on this object.
+            ``attrs["notes"]`` holds the verbal grade and then the caveat.
+            Past about 1e308 ``bf10`` overflows to infinity, and ``log_bf10``
+            carries the value.
+        """
+        import pandas as pd
+
+        series = pd.Series(
+            {"bf10": self.bf10, "bf01": self.bf01, "log_bf10": self.log_bf10},
+            name="Bayes factor",
+            dtype=float,
+        )
+        series.attrs["notes"] = [
+            self.interpretation[0].upper() + self.interpretation[1:] + ".",
+            self.caveat,
+        ]
+        return series
 
 
 def _grade_bayes_factor(bf10: float, alternative: str = "a difference") -> str:
@@ -1236,7 +1265,7 @@ class Result:
 
     # -- Bayes factor ------------------------------------------------------
 
-    def bayes_factor(self) -> BayesFactor:
+    def bayes_factor(self):
         """Evidence for a difference relative to no difference.
 
         Deliberately a method call rather than part of the printed summary.
@@ -1247,14 +1276,25 @@ class Result:
 
         Returns
         -------
-        BayesFactor
-            The Bayes factor with its interpretation and caveat.
+        pandas.Series or BayesFactor
+            Under the default ``'research'`` style, a Series of ``bf10``,
+            ``bf01``, and ``log_bf10``, with the verbal grade and the caveat in
+            ``attrs["notes"]`` (see :meth:`BayesFactor.to_series`). Under the
+            ``'teaching'`` style, a :class:`BayesFactor`, which prints as text
+            with its caveat.
 
         Raises
         ------
         NotImplementedError
             If this analysis does not define one.
         """
+        factor = self._bayes_factor()
+        if get_style() == "teaching":
+            return factor
+        return factor.to_series()
+
+    def _bayes_factor(self) -> BayesFactor:
+        """Return the Bayes factor as a :class:`BayesFactor`, whatever the style."""
         if self.log_bf10 is None:
             raise NotImplementedError(
                 self.no_bayes_factor_reason
@@ -1389,7 +1429,7 @@ class Result:
             probs.append(signed)
             bounds.append((lo, hi))
             try:
-                factor = res.bayes_factor()
+                factor = res._bayes_factor()
                 bf10, log_bf10 = factor.bf10, float(factor.log_bf10)
                 bfs.append(factor.log_bf10)
             except NotImplementedError:
@@ -2035,7 +2075,7 @@ class Result:
                 )
             sentences.append(text + ".")
         if bayes_factor:
-            bf = self.bayes_factor()
+            bf = self._bayes_factor()
             prior = self.bf_prior if self.bf_prior is not None else self.prior
             sentences.append(
                 f"The Bayes factor for {self.bf_alternative}, under "
