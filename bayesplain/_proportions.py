@@ -554,17 +554,20 @@ def compare_proportions(
     draws1 = post1.rvs(size=n_draws, random_state=rng)
     draws2 = post2.rvs(size=n_draws, random_state=rng)
 
+    draws = _estimand_draws(draws1, draws2, estimand)
     if estimand == "difference":
-        draws = draws2 - draws1
         quantity = f"difference in rate ({labels[1]} − {labels[0]})"
     elif estimand == "risk_ratio":
-        draws = draws2 / draws1
         quantity = f"risk ratio ({labels[1]} ÷ {labels[0]})"
     else:
-        odds1 = draws1 / (1.0 - draws1)
-        odds2 = draws2 / (1.0 - draws2)
-        draws = odds2 / odds1
         quantity = f"odds ratio ({labels[1]} ÷ {labels[0]})"
+
+    def _prior_draws(size, rng):
+        # The prior is on each group's rate; the plotted quantity's prior is
+        # what those two priors imply for the estimand.
+        prior1 = resolved.dist().rvs(size=size, random_state=rng)
+        prior2 = resolved.dist().rvs(size=size, random_state=rng)
+        return _estimand_draws(prior1, prior2, estimand)
 
     # The Bayes factor has its own prior, on the log odds ratio. A Beta prior
     # on each rate would also move it, but mostly through where it put the
@@ -615,6 +618,7 @@ def compare_proportions(
         draws=draws,
         posterior=None,  # difference of two Betas has no tidy closed form
         prior=resolved,
+        prior_draws=_prior_draws,
         analysis="compare_proportions",
         frequentist=twin,
         log_bf10=log_bf10,
@@ -653,6 +657,17 @@ def compare_proportions(
         n_effective=None if whole else n1 + n2,
         notes=notes,
     )
+
+
+def _estimand_draws(rate1, rate2, estimand):
+    """Combine draws of two rates, draw by draw, into the estimand."""
+    if estimand == "difference":
+        return rate2 - rate1
+    if estimand == "risk_ratio":
+        return rate2 / rate1
+    odds1 = rate1 / (1.0 - rate1)
+    odds2 = rate2 / (1.0 - rate2)
+    return odds2 / odds1
 
 
 def _two_rate_effects(post1, post2, n_draws, seed):
@@ -727,6 +742,12 @@ def _compare_several(
         }
     stacked = np.column_stack([group_draws[name] for name in names])
     spread = stacked.max(axis=1) - stacked.min(axis=1)
+
+    def _prior_spread(size, rng):
+        # The spread the prior on each group's rate implies before the data.
+        rates = resolved.dist().rvs(size=(size, len(names)), random_state=rng)
+        return rates.max(axis=1) - rates.min(axis=1)
+
     twin = frequentist.several_proportions(x, t)
     if not whole:
         twin = replace(twin, test=twin.test + " at Kish's effective sample size")
@@ -783,6 +804,7 @@ def _compare_several(
         draws=spread,
         posterior=None,
         prior=None if pool else resolved,
+        prior_draws=None if pool else _prior_spread,
         subject="spread between the highest and lowest rate",
         analysis="compare_proportions",
         frequentist=twin,
