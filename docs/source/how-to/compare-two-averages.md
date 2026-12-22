@@ -21,7 +21,7 @@ parcels = bp.datasets.load_parcels()
 
 ```{code-cell} ipython3
 res = bp.compare_means("assessed_value", by="rowhouse", data=parcels, unit="dollars")
-res.sentence()
+res.summary()
 ```
 
 The two groups may have different spreads; that is the default, and Welch's
@@ -34,7 +34,7 @@ Prices and incomes are dragged around by a few large values. Work on the log
 scale and the answer comes back as a ratio of typical (geometric-mean) values:
 
 ```{code-cell} ipython3
-bp.compare_means("assessed_value", by="rowhouse", data=parcels, log=True).sentence()
+bp.compare_means("assessed_value", by="rowhouse", data=parcels, log=True).summary()
 ```
 
 ## Two measurements on the same units
@@ -53,7 +53,7 @@ res.notes[0]
 
 ```{code-cell} ipython3
 commutes = np.array([28, 35, 42, 31, 25, 38, 45, 33, 29, 40.0])
-bp.estimate_mean(commutes, threshold=30, unit="minutes").sentence()
+bp.estimate_mean(commutes, threshold=30, unit="minutes").summary()
 ```
 
 ## A standardized effect size

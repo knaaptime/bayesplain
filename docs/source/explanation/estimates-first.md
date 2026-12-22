@@ -78,5 +78,5 @@ factor does. {doc}`priors` works through it.
 When the question is whether to act, name the range of values too small to
 matter, a region of practical equivalence, and compare the interval with it.
 `.decide(rope=(lo, hi))` reports whether the difference is practically
-different, practically equivalent, or too uncertain to call. It refers to
+different, practically equivalent, or undecided. It refers to
 consequences, which "reject the null" does not.

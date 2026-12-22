@@ -81,17 +81,17 @@ res.summary()
 ==============================================================================
 Quantity: difference in rate (District B − District A)
 Units:              percentage points    Observations:                     460
-Estimate:            posterior median    Interval:                     95% HDI
+Estimate:            posterior median    Interval:       95% credible interval
 P(District B higher):           0.945    Draws:                        100,000
-MC error:                     0.00011    Prior:        uninformed — Beta(1, 1)
+MC error:                     0.00011    Prior:         uninformed, Beta(1, 1)
 ==============================================================================
-               estimate         sd     [0.025     0.975]  statistic    p-value
+               estimate         sd      lower      upper  statistic    p-value
 ------------------------------------------------------------------------------
 posterior          5.72       3.58      -1.23      12.86
 frequentist        5.80                 -1.25      12.84      2.559     0.1096
 ==============================================================================
-Test: two-proportion z-test (equivalently chi-square, 1 df); the statistic is
-      chi-square (1 df), the interval Wald.
+Test: two-proportion z-test (equivalently chi-square, 1 df); statistic:
+      chi-square (1 df); interval: Wald.
 ```
 
 The two intervals nearly coincide: the numbers agree, and only what may be said
@@ -122,10 +122,8 @@ res.interval(0.95, kind="hdi") # or kind="eti" to line up with a CI
 res.decide(rope=(-0.02, 0.02)) # HDI + ROPE, in place of "reject the null"
 res.summary().to_frame()       # the summary's table, as a data frame
 res.explain()                  # each number read in a sentence
-res.sentence()                 # one memo-ready line
 res.translate()                # what the p-value claims vs the posterior
-res.sensitivity()              # the result under each prior, as a data frame
-res.sensitivity_verdict()      # whether the conclusion survived
+res.sensitivity()              # the result under each prior; .attrs["notes"] says what moved
 res.predict(n=100)             # forecast the next 100 cases, uncertainty included
 res.plot(kind="components")    # where the difference came from
 res.plot_kinds()               # what this particular result can draw

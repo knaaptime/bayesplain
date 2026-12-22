@@ -30,7 +30,6 @@ crashes = bp.datasets.load_collisions()
 res = bp.compare_proportions("alcohol_involved", by="county", data=crashes)
 res.summary()            # the posterior, then the conventional test
 res.explain()            # the same numbers, each read in a sentence
-res.sentence()           # one sentence for a memo
 res.report()             # a paragraph for a paper
 res.to_frame()           # one row for a table
 ```
