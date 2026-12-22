@@ -1602,15 +1602,21 @@ class Result:
         else:
             info.append(("Draws", f"{self.n_draws:,}"))
             info.append(("MC error", f"{self.monte_carlo_error():.2g}"))
-        # When prior= reaches only the Bayes factor, the interval has a prior of
-        # its own; name both, so the one the caller chose is never hidden.
+        # The interval's prior, then the Bayes factor with its own prior when
+        # that differs: a separate bf_prior=, or a prior= that reaches only the
+        # Bayes factor because the interval's prior is learned from the data.
         prior_label = getattr(self.prior, "label", None)
         if self.interval_prior_label:
             info.append(("Prior", self.interval_prior_label))
+            bf_label = prior_label
+        else:
             if prior_label:
-                info.append(("Bayes factor prior", prior_label))
-        elif prior_label:
-            info.append(("Prior", prior_label))
+                info.append(("Prior", prior_label))
+            bf_label = getattr(self.bf_prior, "label", None)
+        if self.log_bf10 is not None and not np.isnan(self.log_bf10):
+            info.append(("BF10", _format_bf(self.log_bf10)))
+            if bf_label:
+                info.append(("BF prior", bf_label))
         return Summary(
             self.analysis or "result",
             info,

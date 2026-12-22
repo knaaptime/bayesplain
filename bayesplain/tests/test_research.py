@@ -215,9 +215,9 @@ class TestReport:
         assert "For comparison, Welch's two-sample t-test" in text
 
     def test_exact_and_drawn_posteriors_are_described(self):
-        assert "The posterior is exact" in str(
-            bp.estimate_mean([1.0, 2, 3, 4]).report()
-        )
+        # Flattened: a longer version string re-wraps the paragraph.
+        exact = " ".join(str(bp.estimate_mean([1.0, 2, 3, 4]).report()).split())
+        assert "The posterior is exact" in exact
         drawn = " ".join(
             str(bp.compare_means([1.0, 2, 3], [2.0, 4, 5]).report()).split()
         )

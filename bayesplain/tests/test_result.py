@@ -153,12 +153,6 @@ class TestBayesFactor:
         assert series.bf10 == factor.bf10
         assert series.attrs["notes"] == evictions.bayes_factor().attrs["notes"]
 
-    def test_not_printed_in_the_summary(self, evictions):
-        # The design commitment: available, documented, never the headline.
-        text = flat(evictions.summary())
-        assert "BF10" not in text
-        assert "Bayes factor" not in text
-
     def test_absent_bayes_factor_explains_itself(self, evictions):
         evictions.log_bf10 = None
         with pytest.raises(NotImplementedError, match="estimation question"):
@@ -248,6 +242,24 @@ class TestSummary:
 
     def test_states_the_prior_it_used(self, evictions):
         assert "Beta(1, 1)" in flat(evictions.summary())
+
+    def test_reports_the_bayes_factor_with_its_own_prior(self, evictions):
+        # A separate bf_prior= is named beside the Bayes factor it sets.
+        text = flat(evictions.summary())
+        bf10 = evictions.bayes_factor().bf10
+        assert f"BF10: {bf10:.3g}" in text
+        assert "BF prior: conventional, Normal(0, 1) on the log odds ratio" in text
+        assert evictions.summary().to_frame().attrs["info"]["BF10"] == f"{bf10:.3g}"
+
+    def test_one_prior_line_when_the_prior_serves_both(self):
+        # A single proportion's Bayes factor uses the prior on the rate.
+        text = flat(bp.estimate_proportion(62, 100, threshold=0.5).summary())
+        assert "BF10: 2.21" in text
+        assert "BF prior" not in text
+
+    def test_no_bayes_factor_line_where_none_is_computed(self):
+        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        assert "BF10" not in flat(res.summary())
 
     def test_unit_appears_once_per_interval(self, evictions):
         line = next(
@@ -387,6 +399,7 @@ class TestHugeBayesFactors:
         # reported even though no single Bayes factor fits in a float.
         assert "varies by a factor of" in table
         assert "BF10 = 1.43e+491" in flat(res.report(bayes_factor=True))
+        assert "BF10: 1.43e+491" in flat(res.summary())
 
     def test_underflow_is_extreme_evidence_against(self):
         from bayesplain.result import _grade_bayes_factor
