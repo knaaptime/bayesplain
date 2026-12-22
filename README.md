@@ -37,8 +37,8 @@ tests.
 
 **1. Estimation first, Bayes factors second.** The headline output is a
 posterior, a credible interval, and the probability of clearing a threshold you
-name. `BF = 4.2` is not a sentence anyone puts in a memo, so the Bayes factor is
-a method call (`.bayes_factor()`) rather than a printed default.
+name. The summary reports the Bayes factor beside them, with the prior it
+depends on, as statsmodels reports R² beside its coefficients.
 
 **2. Every result carries its frequentist twin.** The chi-square statistic, the
 t, the p-value, the confidence interval — computed and printed next to the
@@ -84,6 +84,8 @@ Units:              percentage points    Observations:                     460
 Estimate:            posterior median    Interval:       95% credible interval
 P(District B higher):           0.945    Draws:                        100,000
 MC error:                     0.00011    Prior:         uninformed, Beta(1, 1)
+BF10:                           0.778
+BF prior: conventional, Normal(0, 1) on the log odds ratio
 ==============================================================================
                estimate         sd      lower      upper  statistic    p-value
 ------------------------------------------------------------------------------
@@ -132,7 +134,7 @@ res.report()                   # a methods-and-results paragraph to edit
 res.to_frame()                 # one tidy row, for pandas.concat and export
 res.to_dict()                  # autograding hook
 res.draws                      # ndarray, so you can compute anything
-res.bayes_factor()             # available, documented, never the headline
+res.bayes_factor()             # bf10, bf01, log_bf10, with the hypotheses in notes
 ```
 
 `.sensitivity()` is a first-class method, not an advanced footnote. Prior

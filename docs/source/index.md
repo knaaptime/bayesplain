@@ -37,8 +37,9 @@ res.to_frame()           # one row for a table
 ## Three commitments
 
 **Estimates first, Bayes factors second.** The headline is a posterior, a
-credible interval, and the probability of clearing a threshold you name. The
-Bayes factor is a method call; {doc}`explanation/estimates-first` says why.
+credible interval, and the probability of clearing a threshold you name; the
+Bayes factor is reported beside it, with its prior.
+{doc}`explanation/estimates-first` says why the estimate comes first.
 
 **Every result carries its frequentist twin.** The chi-square, the *t*, the
 p-value, and the confidence interval are computed and printed beside the
