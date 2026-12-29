@@ -1397,6 +1397,8 @@ version, and the papers behind the methods it used.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
+<span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
+
 <span class="n">crashes</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_collisions</span><span class="p">()</span>
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="s2">"alcohol_involved"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"county"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">)</span>
 <span class="n">res</span><span class="o">.</span><span class="n">cite</span><span class="p">()</span>
@@ -1407,7 +1409,7 @@ version, and the papers behind the methods it used.</p>
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>@software{bayesplain,
   author  = {Knaap, Elijah},
   title   = {bayesplain},
-  version = {0.5.1.dev2+gf0152f04c},
+  version = {0.5.2.dev4+g8f42ca66c},
   year    = {2026},
   doi     = {10.5281/zenodo.22801019},
   url     = {https://github.com/knaaptime/bayesplain},

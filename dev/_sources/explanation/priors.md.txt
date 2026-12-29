@@ -18,6 +18,8 @@ anyone who wants them.
 ```{code-cell} ipython3
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 bp.priors.describe()
 ```
 
@@ -108,28 +110,13 @@ res = bp.compare_proportions([34, 51], [220, 240], labels=["A", "B"])
 res.sensitivity()
 ```
 
-The interval barely moves, so this conclusion is driven by the data. The Bayes
-factor is the same in every row, because it does not use the prior on the
-rates. It has its own, `bf_prior=`: how large a difference to expect if there
-is one. Vary that instead:
-
-```{code-cell} ipython3
-rows = []
-for name in bp.priors.ODDS_RATIO_SENSITIVITY_LADDER:
-    r = bp.compare_proportions([34, 51], [220, 240], bf_prior=name)
-    lo, hi = r.interval()
-    rows.append({
-        "bf_prior": r.bf_prior.label,
-        "interval": f"{lo:.4f} to {hi:.4f}",
-        "BF10": round(r.bayes_factor().bf10, 3),
-    })
-
-pd.DataFrame(rows)
-```
-
-The interval does not move at all, and the Bayes factor falls by about a
-factor of three, crossing 1 on the way: the wider the alternative, the more of
-its belief it spends on differences far larger than the one observed. Both
+The interval barely moves under the priors on each rate, so this conclusion is
+driven by the data. In those rows the Bayes factor stays put, because it does
+not use the prior on the rates. It has its own, `bf_prior=`: how large a
+difference to expect if there is one. The last four rows vary that one. The
+interval does not move at all, and the Bayes factor falls by about a factor of
+three, crossing 1 on the way: the wider the alternative, the more of its
+belief it spends on differences far larger than the one observed. Both
 facts are true, and reporting only the second would be misleading in one
 direction while reporting only the first would be misleading in the other.
 

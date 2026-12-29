@@ -1433,6 +1433,8 @@ interface, from a data frame, in output written to be explained and to be
 reported.</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
+<span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
+
 <span class="n">crashes</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_collisions</span><span class="p">()</span>
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">(</span><span class="s2">"alcohol_involved"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"county"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">)</span>
 <span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>            <span class="c1"># the posterior, then the conventional test</span>

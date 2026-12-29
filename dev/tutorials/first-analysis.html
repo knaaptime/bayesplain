@@ -1566,6 +1566,8 @@ counties.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
+<span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
+
 <span class="n">crashes</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_collisions</span><span class="p">()</span>
 <span class="n">crashes</span><span class="o">.</span><span class="n">head</span><span class="p">()</span>
 </code></pre></div>
@@ -1684,7 +1686,7 @@ counties:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">compare_proportions</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">difference in rate (San Diego − Los Angeles)</td></tr><tr><th scope="row" style="text-align:left">Units</th><td style="text-align:right">percentage points</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">12,000</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% credible interval</td></tr><tr><th scope="row" style="text-align:left">P(San Diego higher)</th><td style="text-align:right">1.000</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">100,000</td></tr><tr><th scope="row" style="text-align:left">MC error</th><td style="text-align:right">2.4e-05</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">uninformed, Beta(1, 1)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">1.06e+04</td></tr><tr><th scope="row" style="text-align:left">BF prior</th><td style="text-align:right">conventional, Normal(0, 1) on the log odds ratio</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">3.390</td><td style="text-align:right">0.743</td><td style="text-align:right">1.949</td><td style="text-align:right">4.863</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">3.372</td><td style="text-align:right"></td><td style="text-align:right">1.910</td><td style="text-align:right">4.835</td><td style="text-align:right">24.89</td><td style="text-align:right">6.069e-07</td></tr></tbody></table><p><small>Test: two-proportion z-test (equivalently chi-square, 1 df); statistic: chi-square (1 df); interval: Wald.</small></p></div></div></div>
+<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">compare_proportions</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">difference in rate (San Diego − Los Angeles)</td></tr><tr><th scope="row" style="text-align:left">Units</th><td style="text-align:right">percentage points</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">12,000</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% highest-density</td></tr><tr><th scope="row" style="text-align:left">P(San Diego higher)</th><td style="text-align:right">1.000</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">100,000</td></tr><tr><th scope="row" style="text-align:left">Seed</th><td style="text-align:right">12345</td></tr><tr><th scope="row" style="text-align:left">MC error, median</th><td style="text-align:right">0.0028</td></tr><tr><th scope="row" style="text-align:left">MC error, limits</th><td style="text-align:right">0.019</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">uninformed, Beta(1, 1)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">1.06e+04</td></tr><tr><th scope="row" style="text-align:left">BF prior</th><td style="text-align:right">conventional, Normal(0, 1) on the log odds ratio</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">3.390</td><td style="text-align:right">0.743</td><td style="text-align:right">1.949</td><td style="text-align:right">4.863</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">3.372</td><td style="text-align:right"></td><td style="text-align:right">1.910</td><td style="text-align:right">4.835</td><td style="text-align:right">24.89</td><td style="text-align:right">6.069e-07</td></tr></tbody></table><p><small>Test: two-proportion z-test (equivalently chi-square, 1 df); statistic: chi-square (1 df); interval: Wald.</small></p></div></div></div>
 </div>
 <p>The first three lines are the posterior. The best estimate is that San
 Diego’s share is 3.4 percentage points higher, the data are consistent with
@@ -1803,15 +1805,21 @@ them:</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
+      <th>varied</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>probability_of_direction</th>
       <th>probability_above_reference</th>
       <th>bf10</th>
       <th>log_bf10</th>
+      <th>least_prior_h1</th>
+      <th>least_prior_h0</th>
     </tr>
     <tr>
       <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
       <th></th>
       <th></th>
       <th></th>
@@ -1823,39 +1831,99 @@ them:</p>
   <tbody>
     <tr>
       <th>uninformed, Beta(1, 1)</th>
+      <td>prior</td>
       <td>0.019489</td>
       <td>0.048627</td>
       <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
     </tr>
     <tr>
       <th>jeffreys, Beta(0.5, 0.5)</th>
+      <td>prior</td>
       <td>0.019355</td>
       <td>0.048482</td>
       <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
     </tr>
     <tr>
       <th>gentle, Beta(2, 2)</th>
+      <td>prior</td>
       <td>0.019757</td>
       <td>0.048921</td>
       <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
     </tr>
     <tr>
       <th>skeptical, Beta(10, 10)</th>
+      <td>prior</td>
       <td>0.021903</td>
       <td>0.051249</td>
       <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
+    </tr>
+    <tr>
+      <th>modest, Normal(0, 0.5) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>0.019489</td>
+      <td>0.048627</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>16908.966976</td>
+      <td>9.735599</td>
+      <td>0.001122</td>
+      <td>0.999997</td>
+    </tr>
+    <tr>
+      <th>conventional, Normal(0, 1) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>0.019489</td>
+      <td>0.048627</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>10609.774357</td>
+      <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
+    </tr>
+    <tr>
+      <th>uninformed, Normal(0, 1.5) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>0.019489</td>
+      <td>0.048627</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>7383.399009</td>
+      <td>8.906989</td>
+      <td>0.002567</td>
+      <td>0.999993</td>
+    </tr>
+    <tr>
+      <th>generous, Normal(0, 2) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>0.019489</td>
+      <td>0.048627</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>5621.738674</td>
+      <td>8.634396</td>
+      <td>0.003368</td>
+      <td>0.999991</td>
     </tr>
   </tbody>
 </table>
@@ -1871,7 +1939,8 @@ the priors:</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>['Across priors, P(direction) varies by less than 0.05 and the interval width by less than 1%.',
- "Every row's Bayes factor uses bf_prior='conventional', Normal(0, 1) on the log odds ratio."]
+ 'Across the bf_prior presets BF10 ranges from 5.62e+03 to 1.69e+04; bf_prior leaves the interval unchanged.',
+ 'least_prior_h1 and least_prior_h0 are the least prior probabilities that give H1 and H0 a posterior probability of 0.95.']
 </code></pre></div>
 </div>
 </div>
@@ -1887,14 +1956,16 @@ the priors:</p>
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The difference in rate (San Diego − Los Angeles) was estimated with
-bayesplain 0.5.1.dev2+gf0152f04c from 12,000 observations, using
+bayesplain 0.5.2.dev4+g8f42ca66c from 12,000 observations, using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
-rate. Summaries use 100,000 independent posterior draws. The posterior
-median was 3.4 percentage points, with a 95% highest-density credible
-interval of 1.9 to 4.9 percentage points; the posterior probability that
-San Diego is higher was 1.000. For comparison, the two-proportion z-test
-(equivalently chi-square, 1 df) gave chi-square(1) = 24.9, p = 6.07e-07,
-with a 95% confidence interval of 1.9 to 4.8 percentage points.
+rate. Summaries use 100,000 independent posterior draws (seed 12345). The
+posterior median was 3.4 percentage points, with a 95% highest-density
+credible interval of 1.9 to 4.9 percentage points; the posterior
+probability that San Diego is higher was 1.000. For comparison, the
+two-proportion z-test (equivalently chi-square, 1 df) gave chi-square(1) =
+24.9, p = 6.07e-07, with a 95% confidence interval of 1.9 to 4.8
+percentage points. The Bayes factor for a difference, under a Normal(0, 1)
+prior on the log odds ratio, was BF10 = 1.06e+04.
 </code></pre></div>
 </div>
 </div>

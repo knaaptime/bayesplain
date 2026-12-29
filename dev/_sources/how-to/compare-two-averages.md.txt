@@ -14,6 +14,8 @@ kernelspec:
 import numpy as np
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 parcels = bp.datasets.load_parcels()
 ```
 

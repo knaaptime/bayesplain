@@ -23,6 +23,8 @@ counties.
 ```{code-cell} ipython3
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 crashes = bp.datasets.load_collisions()
 crashes.head()
 ```

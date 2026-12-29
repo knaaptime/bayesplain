@@ -1560,6 +1560,8 @@ estimated; <a class="reference internal" href="../explanation/priors.html"><span
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
+
+<span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
@@ -1666,7 +1668,7 @@ estimated; <a class="reference internal" href="../explanation/priors.html"><span
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">estimate_proportion</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">rate (34 of 220)</td></tr><tr><th scope="row" style="text-align:left">Units</th><td style="text-align:right">%</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">220</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% credible interval</td></tr><tr><th scope="row" style="text-align:left">P(above 50.0%)</th><td style="text-align:right">0.000</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">exact</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">prior study, Beta(13, 69)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">6.45e+24</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">15.49</td><td style="text-align:right">2.08</td><td style="text-align:right">11.56</td><td style="text-align:right">19.69</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">15.45</td><td style="text-align:right"></td><td style="text-align:right">11.28</td><td style="text-align:right">20.82</td><td style="text-align:right">-10.25</td><td style="text-align:right">1.461e-26</td></tr></tbody></table><p><small>Test: exact binomial test; statistic: score z; interval: Wilson score.</small></p></div></div></div>
+<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">estimate_proportion</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">rate (34 of 220)</td></tr><tr><th scope="row" style="text-align:left">Units</th><td style="text-align:right">%</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">220</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% highest-density</td></tr><tr><th scope="row" style="text-align:left">P(above 50.0%)</th><td style="text-align:right">0.000</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">exact</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">prior study, Beta(13, 69)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">6.45e+24</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">15.49</td><td style="text-align:right">2.08</td><td style="text-align:right">11.56</td><td style="text-align:right">19.69</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">15.45</td><td style="text-align:right"></td><td style="text-align:right">11.28</td><td style="text-align:right">20.82</td><td style="text-align:right">-10.25</td><td style="text-align:right">1.461e-26</td></tr></tbody></table><p><small>Test: exact binomial test; statistic: score z; interval: Wilson score.</small></p></div></div></div>
 </div>
 <p>For a rate of events, use an earlier period:</p>
 <div class="cell docutils container">
@@ -1677,7 +1679,7 @@ estimated; <a class="reference internal" href="../explanation/priors.html"><span
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">estimate_rate</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">rate (14 events over an exposure of 4)</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% credible interval</td></tr><tr><th scope="row" style="text-align:left">P(above 6.00)</th><td style="text-align:right">0.083</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">exact</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">prior period, Gamma(30.5, 5)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">2</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">4.907</td><td style="text-align:right">0.741</td><td style="text-align:right">3.533</td><td style="text-align:right">6.419</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">3.500</td><td style="text-align:right"></td><td style="text-align:right">1.913</td><td style="text-align:right">5.872</td><td style="text-align:right">-2.041</td><td style="text-align:right">0.03965</td></tr></tbody></table><p><small>Test: exact Poisson test; statistic: score z; interval: exact Garwood.</small></p><ol><li><small>Assumes independent events at a constant rate; clustered events make the interval too narrow.</small></li></ol></div></div></div>
+<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">estimate_rate</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">rate (14 events over an exposure of 4)</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% highest-density</td></tr><tr><th scope="row" style="text-align:left">P(above 6.00)</th><td style="text-align:right">0.083</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">exact</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">prior period, Gamma(30.5, 5)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">2</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">4.907</td><td style="text-align:right">0.741</td><td style="text-align:right">3.533</td><td style="text-align:right">6.419</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">3.500</td><td style="text-align:right"></td><td style="text-align:right">1.913</td><td style="text-align:right">5.872</td><td style="text-align:right">-2.041</td><td style="text-align:right">0.03965</td></tr></tbody></table><p><small>Test: exact Poisson test; statistic: score z; interval: exact Garwood.</small></p><ol><li><small>Assumes independent events at a constant rate; clustered events make the interval too narrow.</small></li></ol></div></div></div>
 </div>
 <h2 id="a-prior-on-an-average-a-difference-or-a-slope">A prior on an average, a difference, or a slope<a class="headerlink" href="#a-prior-on-an-average-a-difference-or-a-slope" title="Link to this heading">¶</a></h2>
 <p>Give a <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">sd)</span></code> pair in the units of the data. A regional survey put the
@@ -1692,7 +1694,7 @@ average commute near 30 minutes, give or take 3:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">estimate_mean</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">average (from 10 observations)</td></tr><tr><th scope="row" style="text-align:left">Units</th><td style="text-align:right">minutes</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">10</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% credible interval</td></tr><tr><th scope="row" style="text-align:left">P(above 0.00 minutes)</th><td style="text-align:right">1.000</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">100,000</td></tr><tr><th scope="row" style="text-align:left">MC error</th><td style="text-align:right">0.0059</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">custom, Normal(30, 3)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">2.38e+05</td></tr><tr><th scope="row" style="text-align:left">BF prior</th><td style="text-align:right">conventional, Cauchy(0.707)</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">33.02</td><td style="text-align:right">1.87</td><td style="text-align:right">29.20</td><td style="text-align:right">36.55</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">34.60</td><td style="text-align:right"></td><td style="text-align:right">29.91</td><td style="text-align:right">39.29</td><td style="text-align:right">16.7</td><td style="text-align:right">4.429e-08</td></tr></tbody></table><p><small>Test: one-sample t-test; statistic: t (9 df); interval: Student t.</small></p><ol><li><small>Only 10 observations; the interval assumes roughly normal values.</small></li></ol></div></div></div>
+<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">estimate_mean</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">average (from 10 observations)</td></tr><tr><th scope="row" style="text-align:left">Units</th><td style="text-align:right">minutes</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">10</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% highest-density</td></tr><tr><th scope="row" style="text-align:left">P(above 0.00 minutes)</th><td style="text-align:right">1.000</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">100,000</td></tr><tr><th scope="row" style="text-align:left">Seed</th><td style="text-align:right">12345</td></tr><tr><th scope="row" style="text-align:left">MC error, median</th><td style="text-align:right">0.0058</td></tr><tr><th scope="row" style="text-align:left">MC error, limits</th><td style="text-align:right">0.047</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">custom, Normal(30, 3)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">2.38e+05</td></tr><tr><th scope="row" style="text-align:left">BF prior</th><td style="text-align:right">conventional, Cauchy(0.707)</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">33.02</td><td style="text-align:right">1.87</td><td style="text-align:right">29.20</td><td style="text-align:right">36.55</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">34.60</td><td style="text-align:right"></td><td style="text-align:right">29.91</td><td style="text-align:right">39.29</td><td style="text-align:right">16.7</td><td style="text-align:right">4.429e-08</td></tr></tbody></table><p><small>Test: one-sample t-test; statistic: t (9 df); interval: Student t.</small></p><ol><li><small>Only 10 observations; the interval assumes roughly normal values.</small></li></ol></div></div></div>
 </div>
 <p>On a difference, a prior centered on zero says how large a difference you
 would have found surprising:</p>
@@ -1705,7 +1707,7 @@ would have found surprising:</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">compare_means</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">difference in average (group 2 − group 1)</td></tr><tr><th scope="row" style="text-align:left">Units</th><td style="text-align:right">minutes</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">30</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% credible interval</td></tr><tr><th scope="row" style="text-align:left">P(group 1 higher)</th><td style="text-align:right">0.777</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">100,000</td></tr><tr><th scope="row" style="text-align:left">MC error</th><td style="text-align:right">0.0073</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">custom, Normal(0, 5)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">0.468</td></tr><tr><th scope="row" style="text-align:left">BF prior</th><td style="text-align:right">conventional, Cauchy(0.707)</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">-1.736</td><td style="text-align:right">2.300</td><td style="text-align:right">-6.259</td><td style="text-align:right">2.769</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">-2.184</td><td style="text-align:right"></td><td style="text-align:right">-7.161</td><td style="text-align:right">2.794</td><td style="text-align:right">-0.9015</td><td style="text-align:right">0.3755</td></tr></tbody></table><p><small>Test: Welch&#x27;s two-sample t-test; statistic: t (26.2 df); interval: Welch.</small></p></div></div></div>
+<div class="output text_html"><div class="bayesplain-summary"><table><caption style="text-align:left;font-weight:bold">compare_means</caption><tbody><tr><th scope="row" style="text-align:left">Quantity</th><td style="text-align:right">difference in average (group 2 − group 1)</td></tr><tr><th scope="row" style="text-align:left">Units</th><td style="text-align:right">minutes</td></tr><tr><th scope="row" style="text-align:left">Observations</th><td style="text-align:right">30</td></tr><tr><th scope="row" style="text-align:left">Estimate</th><td style="text-align:right">posterior median</td></tr><tr><th scope="row" style="text-align:left">Interval</th><td style="text-align:right">95% highest-density</td></tr><tr><th scope="row" style="text-align:left">P(group 1 higher)</th><td style="text-align:right">0.777</td></tr><tr><th scope="row" style="text-align:left">Draws</th><td style="text-align:right">100,000</td></tr><tr><th scope="row" style="text-align:left">Seed</th><td style="text-align:right">12345</td></tr><tr><th scope="row" style="text-align:left">MC error, median</th><td style="text-align:right">0.0072</td></tr><tr><th scope="row" style="text-align:left">MC error, limits</th><td style="text-align:right">0.071</td></tr><tr><th scope="row" style="text-align:left">Prior</th><td style="text-align:right">custom, Normal(0, 5)</td></tr><tr><th scope="row" style="text-align:left">BF10</th><td style="text-align:right">0.468</td></tr><tr><th scope="row" style="text-align:left">BF prior</th><td style="text-align:right">conventional, Cauchy(0.707)</td></tr></tbody></table><table><thead><tr><th></th><th scope="col">estimate</th><th scope="col">sd</th><th scope="col">lower</th><th scope="col">upper</th><th scope="col">statistic</th><th scope="col">p-value</th></tr></thead><tbody><tr><th scope="row" style="text-align:left">posterior</th><td style="text-align:right">-1.736</td><td style="text-align:right">2.300</td><td style="text-align:right">-6.259</td><td style="text-align:right">2.769</td><td style="text-align:right"></td><td style="text-align:right"></td></tr><tr><th scope="row" style="text-align:left">frequentist</th><td style="text-align:right">-2.184</td><td style="text-align:right"></td><td style="text-align:right">-7.161</td><td style="text-align:right">2.794</td><td style="text-align:right">-0.9015</td><td style="text-align:right">0.3755</td></tr></tbody></table><p><small>Test: Welch&#x27;s two-sample t-test; statistic: t (26.2 df); interval: Welch.</small></p></div></div></div>
 </div>
 <p>With <code class="docutils literal notranslate"><span class="pre">log=True</span></code> the pair is on the log scale: <code class="docutils literal notranslate"><span class="pre">(0,</span> <span class="pre">0.2)</span></code> says ratios beyond
 about 0.67 or 1.5 were unlikely.</p>
@@ -1766,15 +1768,21 @@ Name: Bayes factor, dtype: float64
   <thead>
     <tr style="text-align: right;">
       <th></th>
+      <th>varied</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>probability_of_direction</th>
       <th>probability_above_reference</th>
       <th>bf10</th>
       <th>log_bf10</th>
+      <th>least_prior_h1</th>
+      <th>least_prior_h0</th>
     </tr>
     <tr>
       <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
       <th></th>
       <th></th>
       <th></th>
@@ -1786,39 +1794,99 @@ Name: Bayes factor, dtype: float64
   <tbody>
     <tr>
       <th>reference, flat</th>
+      <td>prior</td>
       <td>-7.324944</td>
       <td>3.003265</td>
       <td>0.80396</td>
       <td>0.19604</td>
       <td>0.468353</td>
       <td>-0.758533</td>
+      <td>0.975943</td>
+      <td>0.898977</td>
     </tr>
     <tr>
       <th>wide, Normal(0, 6.63)</th>
+      <td>prior</td>
       <td>-6.682249</td>
       <td>2.829807</td>
       <td>0.78704</td>
       <td>0.21296</td>
       <td>0.468353</td>
       <td>-0.758533</td>
+      <td>0.975943</td>
+      <td>0.898977</td>
     </tr>
     <tr>
       <th>modest, Normal(0, 3.32)</th>
+      <td>prior</td>
       <td>-5.365835</td>
       <td>2.605199</td>
       <td>0.75191</td>
       <td>0.24809</td>
       <td>0.468353</td>
       <td>-0.758533</td>
+      <td>0.975943</td>
+      <td>0.898977</td>
     </tr>
     <tr>
       <th>skeptical, Normal(0, 1.33)</th>
+      <td>prior</td>
       <td>-2.801090</td>
       <td>1.811826</td>
       <td>0.65760</td>
       <td>0.34240</td>
       <td>0.468353</td>
       <td>-0.758533</td>
+      <td>0.975943</td>
+      <td>0.898977</td>
+    </tr>
+    <tr>
+      <th>modest, Cauchy(0.5)</th>
+      <td>bf_prior</td>
+      <td>-7.324944</td>
+      <td>3.003265</td>
+      <td>0.80396</td>
+      <td>0.19604</td>
+      <td>0.568069</td>
+      <td>-0.565513</td>
+      <td>0.970970</td>
+      <td>0.915206</td>
+    </tr>
+    <tr>
+      <th>conventional, Cauchy(0.707)</th>
+      <td>bf_prior</td>
+      <td>-7.324944</td>
+      <td>3.003265</td>
+      <td>0.80396</td>
+      <td>0.19604</td>
+      <td>0.468353</td>
+      <td>-0.758533</td>
+      <td>0.975943</td>
+      <td>0.898977</td>
+    </tr>
+    <tr>
+      <th>uninformed, Cauchy(1)</th>
+      <td>bf_prior</td>
+      <td>-7.324944</td>
+      <td>3.003265</td>
+      <td>0.80396</td>
+      <td>0.19604</td>
+      <td>0.370288</td>
+      <td>-0.993475</td>
+      <td>0.980884</td>
+      <td>0.875552</td>
+    </tr>
+    <tr>
+      <th>generous, Cauchy(1.414)</th>
+      <td>bf_prior</td>
+      <td>-7.324944</td>
+      <td>3.003265</td>
+      <td>0.80396</td>
+      <td>0.19604</td>
+      <td>0.282128</td>
+      <td>-1.265395</td>
+      <td>0.985368</td>
+      <td>0.842778</td>
     </tr>
   </tbody>
 </table>

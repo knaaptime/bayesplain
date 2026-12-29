@@ -35,6 +35,8 @@ about the same data, and where the posterior says more.
 import numpy as np
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 rng = np.random.default_rng(0)
 x = rng.normal(50, 12, 40)
 

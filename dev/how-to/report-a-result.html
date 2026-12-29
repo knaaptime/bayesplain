@@ -754,10 +754,40 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-bayes-factor-and-the-hypotheses" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>The Bayes factor and the hypotheses</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-prior-s-influence" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>The prior’s influence</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whether-the-model-fits" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Whether the model fits</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#every-posterior-at-once" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Every posterior at once</span>
     </span>
   </a>
   
@@ -784,10 +814,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-software" class="md-nav__link">
+  <a href="#the-software-and-the-seed" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>The software</span>
+      <span>The software and the seed</span>
     </span>
   </a>
   
@@ -1471,10 +1501,40 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-bayes-factor-and-the-hypotheses" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>The Bayes factor and the hypotheses</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#the-prior-s-influence" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>The prior’s influence</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#whether-the-model-fits" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Whether the model fits</span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#every-posterior-at-once" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Every posterior at once</span>
     </span>
   </a>
   
@@ -1501,10 +1561,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#the-software" class="md-nav__link">
+  <a href="#the-software-and-the-seed" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>The software</span>
+      <span>The software and the seed</span>
     </span>
   </a>
   
@@ -1535,12 +1595,16 @@
   
 
 <h1 id="how-to-report-a-result-in-a-paper">How to report a result in a paper<a class="headerlink" href="#how-to-report-a-result-in-a-paper" title="Link to this heading">¶</a></h1>
-<p>A reader needs five things: the quantity, the model and its prior, the
-estimate with its interval, whether the prior mattered, and the software that
-computed it. <code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> produces each of them.</p>
+<p>A reader needs the quantity, the model and its prior, the estimate with its
+interval, the Bayes factor and what it implies for the hypotheses, whether the
+prior mattered, whether the model fits the data, and the software and seed
+that computed it. <code class="docutils literal notranslate"><span class="pre">bayesplain</span></code> produces each of them, the items the Bayesian
+analysis reporting guidelines of <span class="bibtex-citation" id="id1">Kruschke [<a class="reference internal" href="../reference/references.html#id19" title="John K. Kruschke. Bayesian analysis reporting guidelines. Nature Human Behaviour, 5:1282–1291, 2021. doi:10.1038/s41562-021-01177-7.">2021</a>]</span> ask of a report.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
+
+<span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
 
 <span class="n">crashes</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_collisions</span><span class="p">()</span>
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">(</span><span class="s2">"alcohol_involved"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"county"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">crashes</span><span class="p">)</span>
@@ -1557,46 +1621,126 @@ computed it. <code class="docutils literal notranslate"><span class="pre">bayesp
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The difference in rate (San Diego − Los Angeles) was estimated with
-bayesplain 0.5.1.dev2+gf0152f04c from 12,000 observations, using
+bayesplain 0.5.2.dev4+g8f42ca66c from 12,000 observations, using
 independent binomial likelihoods and a Beta(1, 1) prior on each group's
-rate. Summaries use 100,000 independent posterior draws. The posterior
-median was 3.4 percentage points, with a 95% highest-density credible
-interval of 1.9 to 4.9 percentage points; the posterior probability that
-San Diego is higher was 1.000. For comparison, the two-proportion z-test
-(equivalently chi-square, 1 df) gave chi-square(1) = 24.9, p = 6.07e-07,
-with a 95% confidence interval of 1.9 to 4.8 percentage points.
+rate. Summaries use 100,000 independent posterior draws (seed 12345). The
+posterior median was 3.4 percentage points, with a 95% highest-density
+credible interval of 1.9 to 4.9 percentage points; the posterior
+probability that San Diego is higher was 1.000. For comparison, the
+two-proportion z-test (equivalently chi-square, 1 df) gave chi-square(1) =
+24.9, p = 6.07e-07, with a 95% confidence interval of 1.9 to 4.8
+percentage points. The Bayes factor for a difference, under a Normal(0, 1)
+prior on the log odds ratio, was BF10 = 1.06e+04.
 </code></pre></div>
 </div>
 </div>
 </div>
 <p>Edit it rather than pasting it unread. It gets every number and every
-assumption right; it is not written for your paper. Add the Bayes factor if a
-reviewer asks for one:</p>
+assumption right; it is not written for your paper. It reports the Bayes
+factor with its prior, as a paper reports R² or a <em>p</em>-value;
+<code class="docutils literal notranslate"><span class="pre">res.report(bayes_factor=False)</span></code> leaves it out.</p>
+<h2 id="the-bayes-factor-and-the-hypotheses">The Bayes factor and the hypotheses<a class="headerlink" href="#the-bayes-factor-and-the-hypotheses" title="Link to this heading">¶</a></h2>
+<p>A Bayes factor converts the prior odds of the two hypotheses into their
+posterior odds, so on its own it assumes they were equally likely beforehand.
+<code class="docutils literal notranslate"><span class="pre">.model_probabilities()</span></code> gives the posterior probability of each over a range
+of prior probabilities, and, in its notes, the least prior probability of each
+that a decision at 0.95 requires:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">bayes_factor</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">probabilities</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">model_probabilities</span><span class="p">()</span>
+<span class="n">probabilities</span>
 </code></pre></div>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The difference in rate (San Diego − Los Angeles) was estimated with
-bayesplain 0.5.1.dev2+gf0152f04c from 12,000 observations, using
-independent binomial likelihoods and a Beta(1, 1) prior on each group's
-rate. Summaries use 100,000 independent posterior draws. The posterior
-median was 3.4 percentage points, with a 95% highest-density credible
-interval of 1.9 to 4.9 percentage points; the posterior probability that
-San Diego is higher was 1.000. For comparison, the two-proportion z-test
-(equivalently chi-square, 1 df) gave chi-square(1) = 24.9, p = 6.07e-07,
-with a 95% confidence interval of 1.9 to 4.8 percentage points. The Bayes
-factor for a difference, under a Normal(0, 1) prior on the log odds ratio,
-was BF10 = 1.06e+04.
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>posterior_h1</th>
+      <th>posterior_h0</th>
+    </tr>
+    <tr>
+      <th>prior_h1</th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0.05</th>
+      <td>0.998212</td>
+      <td>0.001788</td>
+    </tr>
+    <tr>
+      <th>0.10</th>
+      <td>0.999152</td>
+      <td>0.000848</td>
+    </tr>
+    <tr>
+      <th>0.25</th>
+      <td>0.999717</td>
+      <td>0.000283</td>
+    </tr>
+    <tr>
+      <th>0.50</th>
+      <td>0.999906</td>
+      <td>0.000094</td>
+    </tr>
+    <tr>
+      <th>0.75</th>
+      <td>0.999969</td>
+      <td>0.000031</td>
+    </tr>
+    <tr>
+      <th>0.90</th>
+      <td>0.999990</td>
+      <td>0.000010</td>
+    </tr>
+    <tr>
+      <th>0.95</th>
+      <td>0.999995</td>
+      <td>0.000005</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">probabilities</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>["H0: equal rates; H1: different rates, under a Normal(0, 1) prior on the log odds ratio (bf_prior='conventional') and Normal(0, 1) on the log odds between the groups.",
+ 'P(H1 | data) reaches 0.95 only if P(H1) &gt;= 0.00179; P(H0 | data) reaches 0.95 only if P(H0) &gt;= 0.999995.']
 </code></pre></div>
 </div>
 </div>
 </div>
+<p>Here a reader would need to have been almost certain of no difference
+beforehand to remain unconvinced: H1 reaches 0.95 from any prior probability
+above 0.002.</p>
 <h2 id="the-prior-s-influence">The prior’s influence<a class="headerlink" href="#the-prior-s-influence" title="Link to this heading">¶</a></h2>
-<p>State the prior you used and how much it mattered. One sentence from the
-sensitivity table is enough:</p>
+<p>State the prior you used and how much it mattered. The sensitivity table
+varies the prior on each rate, and then the Bayes factor’s own prior,
+<code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>, which moves the Bayes factor and leaves the interval where it
+was. One sentence for each is enough:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()</span>
@@ -1622,15 +1766,21 @@ sensitivity table is enough:</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
+      <th>varied</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>probability_of_direction</th>
       <th>probability_above_reference</th>
       <th>bf10</th>
       <th>log_bf10</th>
+      <th>least_prior_h1</th>
+      <th>least_prior_h0</th>
     </tr>
     <tr>
       <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
       <th></th>
       <th></th>
       <th></th>
@@ -1642,39 +1792,99 @@ sensitivity table is enough:</p>
   <tbody>
     <tr>
       <th>uninformed, Beta(1, 1)</th>
+      <td>prior</td>
       <td>0.019489</td>
       <td>0.048627</td>
       <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
     </tr>
     <tr>
       <th>jeffreys, Beta(0.5, 0.5)</th>
+      <td>prior</td>
       <td>0.019355</td>
       <td>0.048482</td>
       <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
     </tr>
     <tr>
       <th>gentle, Beta(2, 2)</th>
+      <td>prior</td>
       <td>0.019757</td>
       <td>0.048921</td>
       <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
     </tr>
     <tr>
       <th>skeptical, Beta(10, 10)</th>
+      <td>prior</td>
       <td>0.021903</td>
       <td>0.051249</td>
       <td>1.0</td>
       <td>1.0</td>
       <td>10609.774357</td>
       <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
+    </tr>
+    <tr>
+      <th>modest, Normal(0, 0.5) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>0.019489</td>
+      <td>0.048627</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>16908.966976</td>
+      <td>9.735599</td>
+      <td>0.001122</td>
+      <td>0.999997</td>
+    </tr>
+    <tr>
+      <th>conventional, Normal(0, 1) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>0.019489</td>
+      <td>0.048627</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>10609.774357</td>
+      <td>9.269531</td>
+      <td>0.001788</td>
+      <td>0.999995</td>
+    </tr>
+    <tr>
+      <th>uninformed, Normal(0, 1.5) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>0.019489</td>
+      <td>0.048627</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>7383.399009</td>
+      <td>8.906989</td>
+      <td>0.002567</td>
+      <td>0.999993</td>
+    </tr>
+    <tr>
+      <th>generous, Normal(0, 2) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>0.019489</td>
+      <td>0.048627</td>
+      <td>1.0</td>
+      <td>1.0</td>
+      <td>5621.738674</td>
+      <td>8.634396</td>
+      <td>0.003368</td>
+      <td>0.999991</td>
     </tr>
   </tbody>
 </table>
@@ -1683,8 +1893,158 @@ sensitivity table is enough:</p>
 <blockquote>
 <div><p>The estimate was robust to the prior: across four priors from Beta(0.5, 0.5)
 to Beta(10, 10), the ends of the 95% interval for the difference moved by
-at most 0.3 percentage points.</p>
+at most 0.3 percentage points. Across its own four priors, from Normal(0,
+0.5) to Normal(0, 2) on the log odds ratio, the Bayes factor ran from 5,600
+to 16,900.</p>
 </div></blockquote>
+<p><code class="docutils literal notranslate"><span class="pre">rope=</span></code> adds each row’s verdict, so a decision can be reported with whether
+it survives the priors:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">(</span><span class="n">rope</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">))[</span><span class="s2">"verdict"</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>prior
+uninformed, Beta(1, 1)                              practically different
+jeffreys, Beta(0.5, 0.5)                            practically different
+gentle, Beta(2, 2)                                  practically different
+skeptical, Beta(10, 10)                             practically different
+modest, Normal(0, 0.5) on the log odds ratio        practically different
+conventional, Normal(0, 1) on the log odds ratio    practically different
+uninformed, Normal(0, 1.5) on the log odds ratio    practically different
+generous, Normal(0, 2) on the log odds ratio        practically different
+Name: verdict, dtype: str
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="whether-the-model-fits">Whether the model fits<a class="headerlink" href="#whether-the-model-fits" title="Link to this heading">¶</a></h2>
+<p>A model can give a precise answer to the wrong question. <code class="docutils literal notranslate"><span class="pre">.predictive_check()</span></code>
+draws data sets from the posterior and compares them with the data: if the
+model is right, the data should look like one more of them
+<span class="bibtex-citation" id="id2">[<a class="reference internal" href="../reference/references.html#id20" title="Andrew Gelman, Xiao-Li Meng, and Hal Stern. Posterior predictive assessment of model fitness via realized discrepancies. Statistica Sinica, 6(4):733–760, 1996.">Gelman <em>et al.</em>, 1996</a>]</span>. A proportion’s
+model reproduces its counts by construction, so the check is for analyses that
+see individual observations: averages, a line, and counts per period.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">tracts</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_tracts</span><span class="p">()</span>
+<span class="n">income</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_mean</span><span class="p">(</span><span class="s2">"median_income"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">tracts</span><span class="p">)</span>
+<span class="n">income</span><span class="o">.</span><span class="n">predictive_check</span><span class="p">()</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_html"><div>
+<style scoped>
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>observed</th>
+      <th>replicated_median</th>
+      <th>replicated_low</th>
+      <th>replicated_high</th>
+      <th>posterior_predictive_p</th>
+    </tr>
+    <tr>
+      <th>statistic</th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>minimum</th>
+      <td>9201.000000</td>
+      <td>-41899.568356</td>
+      <td>-71483.320333</td>
+      <td>-24118.753438</td>
+      <td>0.000</td>
+    </tr>
+    <tr>
+      <th>maximum</th>
+      <td>250001.000000</td>
+      <td>204738.857398</td>
+      <td>187036.642318</td>
+      <td>232259.815998</td>
+      <td>0.003</td>
+    </tr>
+    <tr>
+      <th>skewness</th>
+      <td>1.319549</td>
+      <td>0.001085</td>
+      <td>-0.108605</td>
+      <td>0.101994</td>
+      <td>0.000</td>
+    </tr>
+  </tbody>
+</table>
+</div></div></div>
+</div>
+<p>A normal model for tract incomes replicates data with negative incomes and no
+skew; the observed minimum, maximum, and skewness lie outside what it
+produces.
+The picture says the same:</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">income</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">"predictive_check"</span><span class="p">);</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/df896097e8541fcdfe4a58853b5258e76d046534c45807b7f04e98e1f782b91b.png" src="../_images/df896097e8541fcdfe4a58853b5258e76d046534c45807b7f04e98e1f782b91b.png" />
+</div>
+</div>
+<p>On the log scale the skew is reproduced, and what remains is the tails:
+the ACS top-codes median income at $250,001, so the largest tract income is
+smaller than a lognormal model expects.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">logged</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_mean</span><span class="p">(</span><span class="s2">"median_income"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">tracts</span><span class="p">,</span> <span class="n">log</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">threshold</span><span class="o">=</span><span class="mi">60_000</span><span class="p">)</span>
+<span class="n">logged</span><span class="o">.</span><span class="n">predictive_check</span><span class="p">()</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"notes"</span><span class="p">]</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>['The observed minimum, 9,201, is below more than 99.9% of replicated values.',
+ 'The observed maximum, 250,001, is below 99.7% of replicated values.',
+ 'Replicated values come from 1,000 data sets, each drawn from one posterior draw.']
+</code></pre></div>
+</div>
+</div>
+</div>
+<h2 id="every-posterior-at-once">Every posterior at once<a class="headerlink" href="#every-posterior-at-once" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">.plot_posterior()</span></code> draws each posterior the result holds, one panel each, as
+ArviZ’s <code class="docutils literal notranslate"><span class="pre">plot_posterior</span></code> does: the difference, each group’s own rate, and each
+effect size, with the median and the interval’s limits, and on the first panel
+the share on each side of the threshold and inside a ROPE.</p>
+<div class="cell docutils container">
+<div class="cell_input docutils container">
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">plot_posterior</span><span class="p">(</span><span class="n">rope</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">));</span>
+</code></pre></div>
+</div>
+</div>
+<div class="cell_output docutils container">
+<img alt="../_images/c54c49e7084f65d2939eedbabbd8373f9034767178b5dec44f16889936eabb46.png" src="../_images/c54c49e7084f65d2939eedbabbd8373f9034767178b5dec44f16889936eabb46.png" />
+</div>
+</div>
 <h2 id="effect-sizes">Effect sizes<a class="headerlink" href="#effect-sizes" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
@@ -1829,7 +2189,7 @@ at most 0.3 percentage points.</p>
 </table>
 </div></div></div>
 </div>
-<h2 id="the-software">The software<a class="headerlink" href="#the-software" title="Link to this heading">¶</a></h2>
+<h2 id="the-software-and-the-seed">The software and the seed<a class="headerlink" href="#the-software-and-the-seed" title="Link to this heading">¶</a></h2>
 <p>Cite the version you used, and the methods behind the numbers. <code class="docutils literal notranslate"><span class="pre">.cite()</span></code>
 writes both as BibTeX, with the version you have installed:</p>
 <div class="cell docutils container">
@@ -1842,7 +2202,7 @@ writes both as BibTeX, with the version you have installed:</p>
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>@software{bayesplain,
   author  = {Knaap, Elijah},
   title   = {bayesplain},
-  version = {0.5.1.dev2+gf0152f04c},
+  version = {0.5.2.dev4+g8f42ca66c},
   year    = {2026},
   doi     = {10.5281/zenodo.22801019},
   url     = {https://github.com/knaaptime/bayesplain},
@@ -1875,9 +2235,10 @@ writes both as BibTeX, with the version you have installed:</p>
 </div>
 <p>The concept DOI covers every release; each release also has its own.
 <a class="reference internal" href="cite.html"><span class="doc">How to cite the package and its methods</span></a> saves the entries to a <code class="docutils literal notranslate"><span class="pre">.bib</span></code> file.</p>
-<p>The default random seed is fixed, so anyone who reruns the analysis with the
-same version gets the same digits. Say so, and pin the version in your
-environment.</p>
+<p>Every result records the seed its draws used: the summary prints it beside
+the draws, <code class="docutils literal notranslate"><span class="pre">.report()</span></code> states it, and <code class="docutils literal notranslate"><span class="pre">res.seed</span></code> returns it. Set the seed in
+the first lines of the script, where a reader sees it, and pin the version in
+your environment; anyone who reruns the analysis then gets the same digits.</p>
 
 
 

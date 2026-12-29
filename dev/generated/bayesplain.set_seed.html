@@ -1929,17 +1929,25 @@
 <h1 id="bayesplain-set-seed">bayesplain.set_seed<a class="headerlink" href="#bayesplain-set-seed" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
 <dt class="sig sig-object highlight py" id="bayesplain.set_seed">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">set_seed</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.set_seed.seed" title="bayesplain.set_seed.seed (Python parameter) — Seed to use."><span class="n"><span class="pre">seed</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_config.py#L55-L66"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.set_seed" title="Link to this definition">¶</a></dt>
+<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">set_seed</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.set_seed.seed" title="bayesplain.set_seed.seed (Python parameter) — Seed to use."><span class="n"><span class="pre">seed</span></span></a></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_config.py#L58-L77"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.set_seed" title="Link to this definition">¶</a></dt>
 <dd><p>Set the default seed for every subsequent analysis.</p>
 <dl class="field-list simple">
 <dt class="field-odd" id="bayesplain.set_seed-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.set_seed-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="bayesplain.set_seed.seed"><span class="sig-name descname">seed</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> or None</span></span><a class="headerlink" href="#bayesplain.set_seed.seed" title="Permalink to this definition">¶</a></dt><dd><p>Seed to use. Pass <code class="docutils literal notranslate"><span class="pre">None</span></code> for genuinely random draws, which is the
-right choice when demonstrating that Monte Carlo error is real.</p>
+<dt id="bayesplain.set_seed.seed"><span class="sig-name descname">seed</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> or None</span></span><a class="headerlink" href="#bayesplain.set_seed.seed" title="Permalink to this definition">¶</a></dt><dd><p>Seed to use. <code class="docutils literal notranslate"><span class="pre">None</span></code> restores the default, under which each analysis
+draws a fresh seed and records it as <code class="docutils literal notranslate"><span class="pre">Result.seed</span></code>.</p>
 </dd>
 </dl>
 </dd>
 </dl>
+<p class="example rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">([</span><span class="mf">4.1</span><span class="p">,</span> <span class="mf">5.0</span><span class="p">,</span> <span class="mf">6.2</span><span class="p">,</span> <span class="mf">5.5</span><span class="p">],</span> <span class="p">[</span><span class="mf">6.0</span><span class="p">,</span> <span class="mf">7.1</span><span class="p">,</span> <span class="mf">6.6</span><span class="p">,</span> <span class="mf">7.9</span><span class="p">])</span><span class="o">.</span><span class="n">seed</span>
+<span class="go">12345</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="kc">None</span><span class="p">)</span>
+</code></pre></div>
+</div>
 </dd></dl>
 
 

@@ -1590,6 +1590,8 @@ style once in its first cell and students see the full reading every time.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
+<span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
+
 <span class="n">bp</span><span class="o">.</span><span class="n">set_style</span><span class="p">(</span><span class="s2">"teaching"</span><span class="p">)</span>
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">([</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"District A"</span><span class="p">,</span> <span class="s2">"District B"</span><span class="p">])</span>
 <span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
@@ -1653,7 +1655,8 @@ style once in its first cell and students see the full reading every time.</p>
 Students who leave the course with the research style keep the code they
 learned and lose nothing but the commentary.</p>
 <h2 id="identical-digits-across-a-class">Identical digits across a class<a class="headerlink" href="#identical-digits-across-a-class" title="Link to this heading">¶</a></h2>
-<p>The random seed is fixed by default, so every student running the same
+<p>The package sets no seed by default. A course sets one in the first cell of
+every notebook, where students see it, so every student running the same
 analysis sees the same digits, and office hours are spent on statistics rather
 than on Monte Carlo noise.</p>
 <div class="cell docutils container">
@@ -1670,9 +1673,10 @@ than on Monte Carlo noise.</p>
 </div>
 </div>
 </div>
-<p>Having hidden that noise, the package shows it: every sampled result prints
-its Monte Carlo standard error. <code class="docutils literal notranslate"><span class="pre">bp.set_seed(None)</span></code> makes the draws vary, which
-is how to show a class that the wobble is real.</p>
+<p>Having fixed that noise, the package shows it: every sampled result prints
+the seed it used and the Monte Carlo error of its median and its interval’s
+limits. <code class="docutils literal notranslate"><span class="pre">bp.set_seed(None)</span></code> makes the draws vary from run to run, which is how
+to show a class that the wobble is real.</p>
 <h2 id="autograding">Autograding<a class="headerlink" href="#autograding" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">Result.to_dict()</span></code> returns the headline numbers as a flat dictionary whose
 keys do not change between releases, so a test is a dictionary comparison with
