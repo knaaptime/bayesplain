@@ -235,7 +235,7 @@ class TestSummary:
 
     def test_every_line_fits_in_a_terminal(self, evictions):
         for line in str(evictions.summary()).splitlines():
-            assert len(line) <= 78, f"line too wide ({len(line)}): {line!r}"
+            assert len(line) <= 82, f"line too wide ({len(line)}): {line!r}"
 
     def test_reports_monte_carlo_error_when_sampled(self, evictions):
         assert "MC error" in flat(evictions.summary())
@@ -252,15 +252,28 @@ class TestSummary:
         # A separate bf_prior= is named beside the Bayes factor it sets.
         text = flat(evictions.summary())
         bf10 = evictions.bayes_factor().bf10
-        assert f"BF10: {bf10:.3g}" in text
+        # The Bayes factor is a column of the table, on the posterior row;
+        # its prior is named in the header.
+        posterior = next(
+            line
+            for line in str(evictions.summary()).splitlines()
+            if line.startswith("posterior")
+        )
+        assert posterior.split()[-1] == f"{bf10:.3g}"
         assert "BF prior: conventional, Normal(0, 1) on the log odds ratio" in text
-        assert evictions.summary().to_frame().attrs["info"]["BF10"] == f"{bf10:.3g}"
+        frame = evictions.summary().to_frame()
+        assert frame.loc["posterior", "bf10"] == pytest.approx(bf10)
+        assert np.isnan(frame.loc["frequentist", "bf10"])
+        assert "BF10" not in frame.attrs["info"]
 
     def test_one_prior_line_when_the_prior_serves_both(self):
         # A single proportion's Bayes factor uses the prior on the rate.
-        text = flat(bp.estimate_proportion(62, 100, threshold=0.5).summary())
-        assert "BF10: 2.21" in text
-        assert "BF prior" not in text
+        summary = bp.estimate_proportion(62, 100, threshold=0.5).summary()
+        posterior = next(
+            line for line in str(summary).splitlines() if line.startswith("posterior")
+        )
+        assert posterior.split()[-1] == "2.21"
+        assert "BF prior" not in flat(summary)
 
     def test_no_bayes_factor_line_where_none_is_computed(self):
         res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
@@ -405,7 +418,8 @@ class TestHugeBayesFactors:
         # reported even though no single Bayes factor fits in a float.
         assert "varies by a factor of" in table
         assert "BF10 = 1.43e+491" in flat(res.report(bayes_factor=True))
-        assert "BF10: 1.43e+491" in flat(res.summary())
+        assert "1.43e+491" in str(res.summary())
+        assert res.summary().to_frame().loc["posterior", "log_bf10"] > 1000
 
     def test_underflow_is_extreme_evidence_against(self):
         from bayesplain.result import _grade_bayes_factor

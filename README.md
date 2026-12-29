@@ -79,24 +79,23 @@ res.summary()
 ```
 
 ```
-                             compare_proportions
-==============================================================================
+                               compare_proportions
+==================================================================================
 Quantity: difference in rate (District B − District A)
-Units:              percentage points    Observations:                     460
-Estimate:            posterior median    Interval:         95% highest-density
-P(District B higher):           0.945    Draws:                        100,000
-Seed:                           12345    MC error, median:               0.015
-MC error, limits:               0.096    Prior:         uninformed, Beta(1, 1)
-BF10:                           0.778
+Units:                percentage points    Observations:                       460
+Estimate:              posterior median    Interval:           95% highest-density
+P(District B higher):             0.945    Draws:                          100,000
+Seed:                             12345    MC error, median:                 0.015
+MC error, limits:                 0.096    Prior:           uninformed, Beta(1, 1)
 BF prior: conventional, Normal(0, 1) on the log odds ratio
-==============================================================================
-               estimate         sd      lower      upper  statistic    p-value
-------------------------------------------------------------------------------
-posterior          5.72       3.58      -1.23      12.86
-frequentist        5.80                 -1.25      12.84      2.559     0.1096
-==============================================================================
-Test: two-proportion z-test (equivalently chi-square, 1 df); statistic:
-      chi-square (1 df); interval: Wald.
+==================================================================================
+              estimate        sd     lower     upper statistic   p-value      BF10
+----------------------------------------------------------------------------------
+posterior         5.72      3.58     -1.23     12.86                         0.778
+frequentist       5.80               -1.25     12.84     2.559    0.1096
+==================================================================================
+Test: two-proportion z-test (equivalently chi-square, 1 df); statistic: chi-square
+      (1 df); interval: Wald.
 ```
 
 The two intervals nearly coincide: the numbers agree, and only what may be said

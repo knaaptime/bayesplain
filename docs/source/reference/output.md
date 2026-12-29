@@ -5,7 +5,7 @@
 `res.summary()` returns a {class}`~bayesplain.Summary`, laid out the way a
 statsmodels summary is: a title, a header of facts in two columns, a table
 with one row for the posterior and one for its frequentist twin, the test,
-and numbered notes. It prints as 78-column text, displays as HTML tables in a
+and numbered notes. It prints as 82-column text, displays as HTML tables in a
 notebook, and converts to data frames.
 
 | Header | What it reports |
@@ -21,7 +21,6 @@ notebook, and converts to data frames.
 | `Draws`, `Seed` | `exact` for a closed-form posterior; otherwise the number of independent draws and the seed that reproduces them |
 | `MC error, median`, `MC error, limits` | for sampled posteriors, the Monte Carlo standard error of the median and the larger of the two limits' errors, in the table's units, from 50 batches of the draws; the limits of a highest-density interval settle only as the cube root of the number of draws |
 | `Prior` | the prior on the estimate, by name and parameters |
-| `BF10` | the Bayes factor for the alternative, where the analysis computes one, printed from its log so that none overflows |
 | `BF prior` | the Bayes factor's prior, when it differs from the estimate's: a separate `bf_prior=`, or a `prior=` that reaches only the Bayes factor because the estimate's prior is learned from the data |
 
 | Column | `posterior` row | `frequentist` row |
@@ -30,6 +29,7 @@ notebook, and converts to data frames.
 | `sd` | posterior standard deviation | blank |
 | `lower`, `upper` | credible interval | confidence interval, where the test has one |
 | `statistic`, `p-value` | blank | the test statistic and its *p*-value |
+| `BF10` | the Bayes factor for the alternative, printed from its log so that none overflows; the column appears where the analysis computes one | blank |
 
 Under the table, `Test:` names the conventional test, its statistic's degrees
 of freedom, and the confidence interval's method; `Notes:` carries caveats
@@ -40,7 +40,8 @@ with its hypotheses in the notes. A *p*-value too small to represent prints as
 
 `res.summary().to_frame()` is the table as a data frame, unrounded, indexed by
 `posterior` and `frequentist`, with columns `estimate`, `sd`, `lower`,
-`upper`, `statistic`, and `p_value`; its `attrs` hold the header as `info`,
+`upper`, `statistic`, `p_value`, `bf10`, and `log_bf10`, which carries a Bayes
+factor too large for a float; its `attrs` hold the header as `info`,
 and the `test`, `notes`, `unit`, and `level`. `.tables` gives the header and
 the table as two data frames.
 

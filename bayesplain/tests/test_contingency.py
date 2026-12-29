@@ -166,7 +166,7 @@ class TestOutput:
             col_labels=["black doll", "white doll"],
         )
         for line in str(res.summary()).splitlines():
-            assert len(line) <= 78, f"line too wide ({len(line)}): {line!r}"
+            assert len(line) <= 82, f"line too wide ({len(line)}): {line!r}"
 
     def test_tiny_p_value_does_not_print_as_zero_percent(self):
         res = bp.contingency(DOLLS)

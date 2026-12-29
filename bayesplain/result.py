@@ -24,7 +24,7 @@ from typing import Any
 import numpy as np
 
 from ._config import get_style, make_rng
-from ._summary import Summary
+from ._summary import Summary, _format_bf
 from .core import intervals
 from .frequentist import FrequentistTwin
 
@@ -301,37 +301,6 @@ class Decision:
 
     def __repr__(self) -> str:
         return f"{self.verdict[0].upper()}{self.verdict[1:]}: {self.label}."
-
-
-def _format_bf(log_bf: float) -> str:
-    """Print a Bayes factor from its log, so that no size overflows.
-
-    ``exp`` overflows past about e^709 and underflows below about e^-745, so a
-    Bayes factor beyond 10^±300 is written from its base-10 log instead. An
-    ordinary one prints as before, ``1.06e+04``; the correlation of income and
-    rent across 2,412 tracts prints ``1.43e+491`` rather than ``inf``.
-
-    Examples
-    --------
-    >>> _format_bf(0.0)
-    '1'
-    >>> _format_bf(1129.418)
-    '3.16e+490'
-    >>> _format_bf(-1129.418)
-    '3.16e-491'
-    """
-    if np.isnan(log_bf):
-        return "nan"
-    if np.isinf(log_bf):
-        return "inf" if log_bf > 0 else "0"
-    log10 = log_bf / np.log(10.0)
-    if abs(log10) < 300:
-        return f"{np.exp(log_bf):.3g}"
-    exponent = int(np.floor(log10))
-    mantissa = 10.0 ** (log10 - exponent)
-    if float(f"{mantissa:.3g}") >= 10.0:
-        mantissa, exponent = mantissa / 10.0, exponent + 1
-    return f"{mantissa:.3g}e{exponent:+03d}"
 
 
 @dataclass(frozen=True)
@@ -1856,9 +1825,11 @@ class Result:
         quantity, its units, the observations, the interval, the probability
         of direction, the draws, the prior), then a table with the posterior
         on one row and its frequentist twin on the next, with the estimate,
-        spread, interval, statistic, and *p*-value in columns, then the test
-        and any notes about this data. It displays as tables in a notebook,
-        and ``.to_frame()`` gives the table as a data frame. Under
+        spread, interval, statistic, *p*-value, and Bayes factor in columns
+        (the Bayes factor on the posterior row, its prior named in the
+        header), then the test and any notes about this data. It displays as
+        tables in a notebook, and ``.to_frame()`` gives the table as a data
+        frame. Under
         :func:`bayesplain.set_style` ``('teaching')`` it is the full document
         :meth:`explain` prints.
 
@@ -1955,8 +1926,10 @@ class Result:
             if prior_label:
                 info.append(("Prior", prior_label))
             bf_label = getattr(self.bf_prior, "label", None)
+        # The Bayes factor sits in the table, on the posterior row beside
+        # the frequentist row's p-value; its prior is named in the header.
         if self.log_bf10 is not None and not np.isnan(self.log_bf10):
-            info.append(("BF10", _format_bf(self.log_bf10)))
+            rows[0][1]["log_bf10"] = float(self.log_bf10)
             if bf_label:
                 info.append(("BF prior", bf_label))
         return Summary(
