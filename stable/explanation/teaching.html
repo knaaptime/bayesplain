@@ -1614,6 +1614,17 @@ style once in its first cell and students see the full reading every time.</p>
          are consistent with anything from −1.2 to 12.9 percentage points
          (95% credible interval).
 
+ BAYES FACTOR — how much better one hypothesis predicts the data
+
+   H0                        equal rates
+   H1                        different rates
+   BF10                      0.778
+
+   Read: The data are 1.29 times as probable under H0 (equal rates) as
+         under H1 (different rates): evidence against a difference not
+         worth more than a bare mention. The number depends on the prior
+         under H1, so a report names that prior.
+
  FREQUENTIST — two-proportion z-test (equivalently chi-square, 1 df)
 
    chi-square (1 df)         2.559
@@ -1636,6 +1647,7 @@ style once in its first cell and students see the full reading every time.</p>
 
 --------------------------------------------------------------------------
  assumption   prior: uninformed, Beta(1, 1)
+              Bayes factor's prior: conventional, Normal(0, 1) on the log odds ratio
  precision    100,000 independent draws; Monte Carlo error on the mean
               is ±0.00011. These are exact samples, not a Markov chain.
  next         .probability('&gt;', x)  .decide(rope=(lo, hi))  .sensitivity()

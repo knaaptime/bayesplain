@@ -1670,6 +1670,17 @@ How they line up
          are consistent with anything from −1.2 to 12.9 percentage points
          (95% credible interval).
 
+ BAYES FACTOR — how much better one hypothesis predicts the data
+
+   H0                        equal rates
+   H1                        different rates
+   BF10                      0.778
+
+   Read: The data are 1.29 times as probable under H0 (equal rates) as
+         under H1 (different rates): evidence against a difference not
+         worth more than a bare mention. The number depends on the prior
+         under H1, so a report names that prior.
+
  FREQUENTIST — two-proportion z-test (equivalently chi-square, 1 df)
 
    chi-square (1 df)         2.559
@@ -1692,6 +1703,7 @@ How they line up
 
 --------------------------------------------------------------------------
  assumption   prior: uninformed, Beta(1, 1)
+              Bayes factor's prior: conventional, Normal(0, 1) on the log odds ratio
  precision    100,000 independent draws; Monte Carlo error on the mean
               is ±0.00011. These are exact samples, not a Markov chain.
  next         .probability('&gt;', x)  .decide(rope=(lo, hi))  .sensitivity()
@@ -1774,7 +1786,7 @@ it correctly.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>FrequentistTwin(test='one-way ANOVA', statistic_name='F', statistic=3.7525902070898627, pvalue=0.02632744587262931, dof=2.0, estimate=0.06028006536927165, interval=None, interval_level=0.95, interval_method='none reported for eta-squared', null_statement='every group had the same mean')
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>FrequentistTwin(test='one-way ANOVA', statistic_name='F', statistic=3.752590207089863, pvalue=0.02632744587262931, dof=2.0, estimate=0.06028006536927165, interval=None, interval_level=0.95, interval_method='none reported for eta-squared', null_statement='every group had the same mean')
 </code></pre></div>
 </div>
 </div>
