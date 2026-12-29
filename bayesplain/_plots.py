@@ -119,6 +119,12 @@ def draw_panel(
     ax.plot(grid * scale, density, color=_color("main"), lw=2)
     ax.fill_between(grid * scale, density, color=_color("fill"), alpha=0.15)
     median, (lo, hi) = _summaries(obj, level, kind)
+    if decimals is None:
+        # One number of places for the panel, set by the interval's width:
+        # three significant figures of the width, so the limits and the median
+        # read alike and a limit near zero keeps its sign.
+        width = abs(hi - lo) * scale
+        decimals = int(np.clip(2 - np.floor(np.log10(width)), 0, 6)) if width > 0 else 2
     ax.plot(
         [lo * scale, hi * scale],
         [0, 0],

@@ -1497,7 +1497,8 @@ class Result:
         pandas.DataFrame
             One row per test quantity: ``observed``, the median and central
             95% of the replicated values, and ``posterior_predictive_p``,
-            the share of replicated values above the observed one.
+            the share of replicated values above the observed one, with
+            half of any ties.
             ``attrs["notes"]`` names each quantity in a tail.
 
         Raises
