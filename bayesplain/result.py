@@ -2601,7 +2601,7 @@ class Result:
             zorder=5,
         )
         ax.annotate(
-            f"{level:.0%} credible interval",
+            f"{level:.0%} highest-density interval",
             xy=(0.5 * (lo + hi) * scale, 0),
             xytext=(0, 8),
             textcoords="offset points",
@@ -2623,7 +2623,7 @@ class Result:
         a reader should take from the vertical direction, and both survive
         without a scale.
         """
-        ax.set_xlabel(_join_unit(self.quantity + "   ", self.unit).strip())
+        ax.set_xlabel(self.quantity + (f" ({self.unit})" if self.unit else ""))
         ax.set_ylabel("how plausible each value is")
         ax.set_yticks([])
         ax.spines[["top", "right", "left"]].set_visible(False)
