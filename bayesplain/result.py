@@ -2401,13 +2401,9 @@ class Result:
 
         Examples
         --------
-        >>> import matplotlib
-        >>> matplotlib.use("Agg")
         >>> import bayesplain as bp
         >>> res = bp.compare_proportions([34, 51], [220, 240], seed=1)
-        >>> axes = res.plot_posterior(rope=(-0.05, 0.05))
-        >>> len(axes) >= 3
-        True
+        >>> axes = res.plot_posterior(rope=(-0.05, 0.05))  # doctest: +SKIP
         """
         try:
             import matplotlib.pyplot as plt

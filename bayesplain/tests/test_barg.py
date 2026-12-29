@@ -239,3 +239,63 @@ def test_plot_posterior_draws_every_quantity():
     # The difference, the two groups, and the standardized difference.
     assert len(axes) == 4
     assert "group 1" in axes[1].get_title()
+
+
+class TestEdges:
+    def test_probabilities_round_to_one_only_when_indistinguishable(self):
+        from bayesplain.result import _fmt_probability
+
+        assert _fmt_probability(1 - 1e-14) == "1"
+        assert _fmt_probability(0.999995) == "0.999995"
+
+    def test_criterion_must_be_a_decisive_probability(self):
+        res = bp.compare_means(X, Y)
+        with pytest.raises(ValueError, match="criterion must be"):
+            res.model_probabilities(criterion=0.3)
+        with pytest.raises(ValueError, match="criterion must be"):
+            res.sensitivity(criterion=1.0)
+
+    def test_one_bf_prior_row_has_no_range_to_report(self):
+        sens = bp.compare_means(X, Y).sensitivity(bf_priors=["modest"])
+        assert not any(
+            "ranges from" in note and "BF10" in note for note in sens.attrs["notes"]
+        )
+
+    def test_check_takes_its_own_seed(self):
+        res = bp.compare_means(X, Y)
+        assert res.predictive_check(seed=7).equals(res.predictive_check(seed=7))
+        assert not res.predictive_check(seed=7).equals(res.predictive_check())
+        with pytest.raises(ValueError, match="at least 100"):
+            res.predictive_check(n_replicates=10)
+
+    def test_batch_error_needs_draws_to_batch(self):
+        assert np.isnan(intervals.batch_se(np.arange(10.0), np.median)[0])
+
+
+class TestPlotPosterior:
+    @pytest.fixture(autouse=True)
+    def _agg(self):
+        pytest.importorskip("matplotlib")
+        import matplotlib
+
+        matplotlib.use("Agg")
+
+    def test_an_exact_posterior_is_split_at_the_threshold(self):
+        res = bp.estimate_proportion(34, 220, threshold=0.2)
+        axes = res.plot_posterior(kind="eti")
+        texts = " ".join(t.get_text() for t in axes[0].texts)
+        assert "equal-tailed" in texts and "<" in texts
+
+    def test_an_effect_that_restates_the_headline_is_drawn_once(self):
+        res = bp.compare_proportions([34, 51], [220, 240])
+        titles = [ax.get_title() for ax in res.plot_posterior()]
+        assert sum("difference in rate" in t for t in titles) == 1
+
+    def test_effects_that_cannot_be_computed_are_left_out(self):
+        res = bp.compare_means(X, Y)
+
+        def refuse():
+            raise NotImplementedError("no effects")
+
+        res._effects = refuse
+        assert len(res.plot_posterior()) == 3
