@@ -153,7 +153,16 @@ class TestBayesFactor:
         res = bp.compare_means(x, y)
         sens = res.sensitivity()
         assert any("skeptical, Normal(0," in p for p in sens.index)
-        assert "Bayes factor uses bf_prior=" in " ".join(sens.attrs["notes"])
+        prior_rows = sens[sens["varied"] == "prior"]
+        bf_rows = sens[sens["varied"] == "bf_prior"]
+        # Varying prior= leaves the Bayes factor alone; varying bf_prior=
+        # moves it and leaves the interval alone.
+        assert prior_rows["bf10"].nunique() == 1
+        assert bf_rows["bf10"].nunique() == len(bp.priors.EFFECT_SENSITIVITY_LADDER)
+        assert bf_rows["interval_low"].nunique() == 1
+        assert "Across the bf_prior presets BF10 ranges" in " ".join(
+            sens.attrs["notes"]
+        )
 
     def test_informed_prior_matches_brute_force_integration(self):
         # The posterior under a normal prior, against direct quadrature of

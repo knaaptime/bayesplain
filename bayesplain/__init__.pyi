@@ -10,7 +10,6 @@ from . import teach as teach
 from ._categories import SMALL_EFFECT_W as SMALL_EFFECT_W
 from ._categories import categories as categories
 from ._config import DEFAULT_DRAWS as DEFAULT_DRAWS
-from ._config import DEFAULT_SEED as DEFAULT_SEED
 from ._config import get_draws as get_draws
 from ._config import get_seed as get_seed
 from ._config import get_style as get_style

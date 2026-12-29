@@ -26,37 +26,20 @@ arrived, which is its prior, and the data cannot overrule that choice the way
 they overrule a prior on an estimate.
 
 ```{code-cell} ipython3
-import pandas as pd
-
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 res = bp.compare_proportions([34, 51], [220, 240], labels=["District A", "District B"])
-res.sensitivity()[["interval_low", "interval_high", "bf10"]]
+res.sensitivity()[["varied", "interval_low", "interval_high", "bf10"]]
 ```
 
-Across the priors on each rate, the interval's ends move by about half a point
-and the Bayes factor not at all, because it has a prior of its own. Vary that
-one instead:
-
-```{code-cell} ipython3
-pd.DataFrame(
-    [
-        {
-            "bf_prior": name,
-            "interval_low": fit.interval()[0],
-            "interval_high": fit.interval()[1],
-            "bf10": fit.bayes_factor().bf10,
-        }
-        for name in ("modest", "conventional", "uninformed", "generous")
-        for fit in [bp.compare_proportions([34, 51], [220, 240], bf_prior=name)]
-    ]
-).set_index("bf_prior")
-```
-
-Now the interval does not move at all, and the Bayes factor runs from 1.2 to
-0.42, a factor of almost three, from slightly favoring a difference to
-slightly favoring none. Both are correct, and they are correct about different
-things.
+In the rows that vary the prior on each rate, the interval's ends move by
+about half a point and the Bayes factor not at all, because it has a prior of
+its own. In the rows that vary that prior, `bf_prior=`, the interval does not
+move at all, and the Bayes factor runs from 1.2 to 0.42, a factor of almost
+three, from slightly favoring a difference to slightly favoring none. Both
+are correct, and they are correct about different things.
 
 ## A planner's question is an estimation question
 

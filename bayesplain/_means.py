@@ -30,7 +30,7 @@ import numpy as np
 from scipy import stats
 
 from . import frequentist, priors
-from ._config import get_draws, make_rng
+from ._config import get_draws, make_rng, records_seed
 from ._frame import (
     check_nan_policy,
     column,
@@ -41,7 +41,14 @@ from ._frame import (
 )
 from .core import hierarchical, normal_t
 from .core import weights as weights_core
-from .result import Prediction, Result, _missing_note, _prior_phrase, _weighting_note
+from .result import (
+    OWN_PRIOR,
+    Prediction,
+    Result,
+    _missing_note,
+    _prior_phrase,
+    _weighting_note,
+)
 
 __all__ = ["estimate_mean", "compare_means"]
 
@@ -145,6 +152,52 @@ def _under_prior(values, prior, rng, size):
     return rng.choice(values.size, size=size, p=weight)
 
 
+#: Why a weighted analysis has no posterior predictive check.
+_NO_WEIGHTED_CHECK = (
+    "predictive_check() does not take weights=; a replicated data set cannot "
+    "reproduce a weighted sample's design."
+)
+
+
+def _normal_check(observed, summaries, prior, *, log, pooled=False, target=None):
+    """Build a posterior predictive model for normal data, one group or two.
+
+    ``summaries`` holds each group's (n, mean, sd) on the model's scale. The
+    averages and spreads are drawn jointly under the reference prior, then
+    resampled by ``prior`` on ``target`` (the average, or the difference of
+    two), the same importance step the standardized effects use.
+    """
+    from ._checks import PredictiveModel, continuous_statistics
+
+    labels = list(observed)
+    sizes = [int(n) for n, _, _ in summaries]
+
+    def replicate(size, rng):
+        k = _effect_draws(prior, size)
+        if pooled:
+            dof = sum(sizes) - len(sizes)
+            ss = sum((n - 1) * sd**2 for n, _, sd in summaries)
+            sigma = np.sqrt(ss / rng.chisquare(dof, size=k))
+            mus = [rng.normal(m, sigma / np.sqrt(n)) for n, m, _ in summaries]
+            sigmas = [sigma] * len(summaries)
+        else:
+            pairs = [_mean_and_spread(n, m, sd, k, rng) for n, m, sd in summaries]
+            mus, sigmas = [mu for mu, _ in pairs], [sg for _, sg in pairs]
+        value = mus[0] if target is None else target(mus)
+        keep = _under_prior(value, prior, rng, size)
+        out = {}
+        for label, n, mu, sigma in zip(labels, sizes, mus, sigmas):
+            data = rng.normal(mu[keep, None], sigma[keep, None], size=(size, n))
+            out[label] = np.exp(data) if log else data
+        return out
+
+    return PredictiveModel(
+        observed={k: np.asarray(v, dtype=float) for k, v in observed.items()},
+        replicate=replicate,
+        statistics=continuous_statistics(),
+    )
+
+
 def _effect_draws(prior, size: int) -> int:
     """How many flat-prior draws to make, so resampling has room."""
     return size if prior.flat else 4 * size
@@ -190,6 +243,7 @@ def _exp_twin(twin, test_suffix: str, null_statement: str):
     )
 
 
+@records_seed
 def estimate_mean(
     x,
     *,
@@ -416,16 +470,16 @@ def estimate_mean(
             inverse=_safe_log if log else None,
         )
 
-    def _refit(spec):
+    def _refit(spec, bf_spec=None):
         return estimate_mean(
             x,
             weights=w_full,
-            prior=spec,
+            prior=prior if spec is OWN_PRIOR else spec,
             threshold=threshold,
             label=label,
             unit=unit,
             log=log,
-            bf_prior=bf_resolved,
+            bf_prior=bf_resolved if bf_spec is None else bf_spec,
             n_draws=n_draws,
             seed=seed,
         )
@@ -472,11 +526,21 @@ def estimate_mean(
         refit=_refit,
         prior_ladder=ladder,
         bf_prior=bf_resolved,
+        bf_prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
         no_sensitivity_reason=(
             "estimate_mean() without threshold= has no center for its prior "
             "ladder; .sensitivity(priors=...) takes explicit priors."
         ),
         model=_model("mean", resolved, log),
+        predictive=None
+        if w is not None
+        else _normal_check(
+            {label or "observations": np.exp(values) if log else values},
+            [(n, sample_mean, sd)],
+            resolved,
+            log=log,
+        ),
+        no_check_reason=_NO_WEIGHTED_CHECK,
         effects=_effects,
         n_draws=n_draws,
         n=cases,
@@ -486,6 +550,7 @@ def estimate_mean(
     )
 
 
+@records_seed
 def compare_means(
     x,
     y=None,
@@ -732,6 +797,18 @@ def compare_means(
         n2, mean2, sd2 = normal_t.summarise(b, "y")
     post1 = normal_t.mean_posterior(n1, mean1, sd1)
     post2 = normal_t.mean_posterior(n2, mean2, sd2)
+    check = (
+        None
+        if weighted
+        else _normal_check(
+            {labels[0]: np.exp(a) if log else a, labels[1]: np.exp(b) if log else b},
+            [(n1, mean1, sd1), (n2, mean2, sd2)],
+            resolved,
+            log=log,
+            pooled=equal_var,
+            target=lambda mus: mus[1] - mus[0],
+        )
+    )
 
     if equal_var:
         posterior = normal_t.pooled_difference_posterior(n1, mean1, sd1, n2, mean2, sd2)
@@ -788,17 +865,17 @@ def compare_means(
             f"{spread_ratio:.1f}, which equal_var=True ignores."
         )
 
-    def _refit(spec):
+    def _refit(spec, bf_spec=None):
         return compare_means(
             x,
             y,
             weights=(wx, wy) if weighted else None,
-            prior=spec,
+            prior=prior if spec is OWN_PRIOR else spec,
             labels=labels,
             equal_var=equal_var,
             log=log,
             unit=unit,
-            bf_prior=bf_resolved,
+            bf_prior=bf_resolved if bf_spec is None else bf_spec,
             n_draws=n_draws,
             seed=seed,
         )
@@ -873,6 +950,8 @@ def compare_means(
             welch=not equal_var,
             model=model,
             effects=_effects,
+            predictive=check,
+            no_check_reason=_NO_WEIGHTED_CHECK,
         )
 
     return Result(
@@ -901,8 +980,11 @@ def compare_means(
         refit=_refit,
         prior_ladder=ladder,
         bf_prior=bf_resolved,
+        bf_prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
         model=model,
         effects=_effects,
+        predictive=check,
+        no_check_reason=_NO_WEIGHTED_CHECK,
         n_draws=n_draws,
         n=cases,
         n_dropped=dropped,
@@ -935,6 +1017,16 @@ def _compare_paired(
     else:
         n, mean_d, sd_d = weights_core.weighted_mean_sd(differences, weights)
     posterior = normal_t.mean_posterior(n, mean_d, sd_d)
+    check = (
+        None
+        if weights is not None
+        else _normal_check(
+            {"difference (log scale)" if log else "difference": differences},
+            [(n, mean_d, sd_d)],
+            resolved,
+            log=False,
+        )
+    )
     draws, posterior = _draw(
         posterior,
         posterior.logpdf,
@@ -978,12 +1070,12 @@ def _compare_paired(
             m, sd = float(sample.mean()), float(sample.std(ddof=1))
             components[f"{name} (n={n})"] = normal_t.mean_posterior(n, m, sd)
 
-    def _refit(spec):
+    def _refit(spec, bf_spec=None):
         return _compare_paired(
             a,
             b,
-            priors.resolve_location(spec),
-            bf_resolved,
+            resolved if spec is OWN_PRIOR else priors.resolve_location(spec),
+            bf_resolved if bf_spec is None else priors.resolve_effect_size(bf_spec),
             labels,
             log,
             unit,
@@ -1034,6 +1126,8 @@ def _compare_paired(
             paired=True,
             model=model,
             effects=_effects,
+            predictive=check,
+            no_check_reason=_NO_WEIGHTED_CHECK,
         )
 
     return Result(
@@ -1061,8 +1155,11 @@ def _compare_paired(
         refit=_refit,
         prior_ladder=ladder,
         bf_prior=bf_resolved,
+        bf_prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
         model=model,
         effects=_effects,
+        predictive=check,
+        no_check_reason=_NO_WEIGHTED_CHECK,
         n_draws=n_draws,
         n=cases,
         n_dropped=dropped,
@@ -1109,6 +1206,8 @@ def _ratio_result(
     welch=False,
     model="",
     effects=None,
+    predictive=None,
+    no_check_reason="",
 ):
     """Assemble a log-scale comparison, reported as a ratio of typical values."""
     what = "typical within-pair ratio" if paired else "ratio of typical values"
@@ -1140,8 +1239,11 @@ def _ratio_result(
         refit=refit,
         prior_ladder=ladder,
         bf_prior=bf_resolved,
+        bf_prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
         model=model,
         effects=effects,
+        predictive=predictive,
+        no_check_reason=no_check_reason,
         n_draws=n_draws,
         n=n,
         n_dropped=n_dropped,

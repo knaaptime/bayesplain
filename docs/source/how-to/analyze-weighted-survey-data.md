@@ -25,6 +25,8 @@ import pandas as pd
 
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 rng = np.random.default_rng(1)
 renter = np.r_[np.ones(300, bool), np.zeros(300, bool)]
 survey = pd.DataFrame(

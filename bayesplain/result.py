@@ -38,7 +38,7 @@ _TIGHT_UNITS = frozenset({"%", "×", "°"})
 
 #: How the research summary's header names each kind of interval. The default,
 #: highest-density, is the plain credible interval; the other is named.
-_INTERVAL_NAMES = {"hdi": "credible interval", "eti": "credible, equal-tailed"}
+_INTERVAL_NAMES = {"hdi": "highest-density", "eti": "equal-tailed"}
 
 #: How the teaching report names the kind after the interval it prints.
 _INTERVAL_KINDS = {"hdi": "highest density", "eti": "equal-tailed"}
@@ -159,6 +159,56 @@ def _prior_phrase(prior) -> str:
     if sep:
         return f"a {head} prior on the {tail}"
     return f"a {form} prior"
+
+
+#: Why an analysis has no posterior predictive check.
+_SATURATED = " by construction, so a predictive check has nothing to test."
+_NO_CHECK = {
+    "estimate_proportion": "A binomial model reproduces any count" + _SATURATED,
+    "compare_proportions": "Binomial models reproduce any counts" + _SATURATED,
+    "contingency": "A multinomial model reproduces any table" + _SATURATED,
+    "categories": "A multinomial model reproduces any counts" + _SATURATED,
+    "correlation": (
+        "correlation() models Pearson's r, not the observations, so it has no "
+        "predictive check."
+    ),
+    "compare_groups": (
+        "compare_groups() has no predictive check; compare_means() checks two "
+        "groups at a time."
+    ),
+    "compare_estimates": (
+        "compare_estimates() sees published estimates, not observations, so it "
+        "has no predictive check."
+    ),
+}
+
+#: Passed as a refit's prior, keeps the prior the analysis was given.
+OWN_PRIOR = object()
+
+
+def _least_priors(log_bf10: float, criterion: float) -> tuple[float, float]:
+    """Least prior probabilities of H1 and of H0 that reach ``criterion``.
+
+    The posterior probability of H1 is B p / (B p + 1 - p) for a Bayes factor
+    B and prior probability p, so it reaches c only if
+    p >= c / (B (1 - c) + c); for H0 the factor is 1 / B. Computed on the log
+    scale, so a factor past the range of a float still gives a probability.
+    """
+    log_c, log_rest = np.log(criterion), np.log1p(-criterion)
+    h1 = float(np.exp(log_c - np.logaddexp(log_bf10 + log_rest, log_c)))
+    h0 = float(np.exp(log_c - np.logaddexp(-log_bf10 + log_rest, log_c)))
+    return h1, h0
+
+
+def _fmt_probability(value: float) -> str:
+    """Three significant figures, never rounding a probability up to 1."""
+    if value > 0.999:
+        gap = 1.0 - value
+        if gap < 1e-12:
+            return "1"
+        # Enough decimals to show the first digit that is not a nine.
+        return f"{value:.{int(np.ceil(-np.log10(gap)))}f}"
+    return f"{value:.3g}"
 
 
 def _table(rows, index: str | None = None, notes=()):
@@ -829,9 +879,13 @@ class Result:
         predictor: Callable[..., Prediction] | None = None,
         no_predict_reason: str = "",
         next_steps: str = "",
-        refit: Callable[[Any], Result] | None = None,
+        refit: Callable[..., Result] | None = None,
         prior_ladder: Sequence[Any] | None = None,
         bf_prior: Any = None,
+        bf_prior_ladder: Sequence[Any] | None = None,
+        predictive: Any = None,
+        no_check_reason: str = "",
+        seed: int | None = None,
         interval_prior_note: str = "",
         interval_prior_label: str = "",
         model: str = "",
@@ -875,6 +929,10 @@ class Result:
         self._refit = refit
         self.prior_ladder = tuple(prior_ladder) if prior_ladder else ()
         self.bf_prior = bf_prior
+        self.bf_prior_ladder = tuple(bf_prior_ladder) if bf_prior_ladder else ()
+        self._predictive = predictive
+        self.no_check_reason = no_check_reason
+        self.seed = int(seed) if seed is not None else None
         self.interval_prior_note = interval_prior_note
         self.interval_prior_label = interval_prior_label
         self.model = model
@@ -1000,20 +1058,57 @@ class Result:
         above = self.probability(">", self.direction_reference)
         return float(max(above, 1.0 - above))
 
-    def monte_carlo_error(self) -> float:
-        """Monte Carlo standard error of the posterior mean.
+    def monte_carlo_error(
+        self, statistic: str = "mean", level: float = 0.95, kind: str = "hdi"
+    ) -> float | tuple[float, float]:
+        """Monte Carlo standard error of a summary of the posterior draws.
 
-        Reported rather than hidden. Because the package fixes a default seed
-        so that a whole classroom sees identical digits, the noise that seed
-        conceals should be stated explicitly somewhere -- this is where.
+        The summary prints the error of the median and of the interval's
+        limits, the numbers it reports. The limits of a highest-density
+        interval carry several times the error of the mean.
+
+        Parameters
+        ----------
+        statistic : {'mean', 'median', 'interval'}, default 'mean'
+            Which summary. The mean's error is ``sd / sqrt(draws)``; the
+            median's and the limits' come from 50 batches of the draws, with
+            the cube-root rate of a shortest interval for HDI limits.
+        level : float, default 0.95
+            Credible level, for ``'interval'``.
+        kind : {'hdi', 'eti'}, default 'hdi'
+            Interval type, for ``'interval'``.
 
         Returns
         -------
-        float
-            Standard error of the mean, or 0.0 when the answer is analytic.
+        float or tuple of float
+            The standard error, on the scale of the draws; a pair, one for
+            each limit, for ``'interval'``. Zero when the answer is exact.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> res = bp.compare_means([4.1, 5.0, 6.2, 5.5], [6.0, 7.1, 6.6, 7.9], seed=1)
+        >>> low, high = res.monte_carlo_error("interval")
+        >>> bool(low > res.monte_carlo_error("mean"))
+        True
         """
+        if statistic not in ("mean", "median", "interval"):
+            raise ValueError(
+                f"statistic must be 'mean', 'median', or 'interval', got {statistic!r}."
+            )
+        if statistic == "interval":
+            if self.exact:
+                return (0.0, 0.0)
+            low, high = intervals.batch_se(
+                self.draws,
+                lambda d: intervals.interval(draws=d, level=level, kind=kind),
+                rate=1.0 / 3.0 if kind == "hdi" else 0.5,
+            )
+            return (float(low), float(high))
         if self.exact:
             return 0.0
+        if statistic == "median":
+            return float(intervals.batch_se(self.draws, np.median)[0])
         return intervals.monte_carlo_se(self.draws)
 
     # -- decisions ---------------------------------------------------------
@@ -1299,6 +1394,83 @@ class Result:
             caveat=caveat,
         )
 
+    def model_probabilities(
+        self, prior_h1: Sequence[float] | None = None, criterion: float = 0.95
+    ):
+        """Turn the Bayes factor into posterior probabilities of the hypotheses.
+
+        A Bayes factor is the ratio that converts the prior odds of H1 to its
+        posterior odds, so a decision on the factor alone assumes the two
+        hypotheses were equally likely beforehand. This reports the posterior
+        probability of each hypothesis over a range of prior probabilities,
+        and the least prior probability of each that lifts its posterior
+        probability to ``criterion`` (Kruschke 2021).
+
+        Parameters
+        ----------
+        prior_h1 : sequence of float, optional
+            Prior probabilities of H1, each strictly between 0 and 1. Defaults
+            to 0.05, 0.1, 0.25, 0.5, 0.75, 0.9, and 0.95.
+        criterion : float, default 0.95
+            The posterior probability a decision requires.
+
+        Returns
+        -------
+        pandas.DataFrame
+            Indexed by ``prior_h1``, with ``posterior_h1`` and
+            ``posterior_h0``. ``attrs`` holds ``criterion``,
+            ``least_prior_h1``, and ``least_prior_h0``; ``attrs["notes"]``
+            states the hypotheses and the least priors.
+
+        Raises
+        ------
+        NotImplementedError
+            If the analysis has no Bayes factor.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> res = bp.compare_proportions([34, 51], [220, 240])
+        >>> table = res.model_probabilities()
+        >>> round(float(table.loc[0.5, "posterior_h1"]), 3)
+        0.437
+        """
+        import pandas as pd
+        from scipy.special import expit
+
+        factor = self._bayes_factor()
+        log_bf = float(factor.log_bf10)
+        grid = np.asarray(
+            (0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95) if prior_h1 is None else prior_h1,
+            dtype=float,
+        ).ravel()
+        if grid.size == 0 or not np.all((grid > 0.0) & (grid < 1.0)):
+            raise ValueError(
+                "prior_h1 must hold probabilities strictly between 0 and 1."
+            )
+        if not 0.5 <= criterion < 1.0:
+            raise ValueError(f"criterion must be in [0.5, 1), got {criterion!r}.")
+        log_odds = np.log(grid) - np.log1p(-grid) + log_bf
+        frame = pd.DataFrame(
+            {"posterior_h1": expit(log_odds), "posterior_h0": expit(-log_odds)},
+            index=pd.Index(grid, name="prior_h1"),
+        )
+        least_h1, least_h0 = _least_priors(log_bf, criterion)
+        frame.attrs["criterion"] = criterion
+        frame.attrs["least_prior_h1"] = least_h1
+        frame.attrs["least_prior_h0"] = least_h0
+        frame.attrs["notes"] = [
+            note
+            for note in (
+                factor.caveat,
+                f"P(H1 | data) reaches {criterion:g} only if P(H1) >= "
+                f"{_fmt_probability(least_h1)}; P(H0 | data) reaches "
+                f"{criterion:g} only if P(H0) >= {_fmt_probability(least_h0)}.",
+            )
+            if note
+        ]
+        return frame
+
     # -- forecasting -------------------------------------------------------
 
     def predict(self, *args, **kwargs) -> Prediction:
@@ -1331,40 +1503,174 @@ class Result:
             )
         return self._predictor(*args, **kwargs)
 
+    def predictive_check(self, n_replicates: int = 1000, seed: int | None = None):
+        """Check that the model reproduces the data it was fit to.
+
+        Draws ``n_replicates`` data sets of the observed size, each from its
+        own posterior draw, and compares test quantities computed on the
+        data with the same quantities computed on the replicated sets: the
+        minimum, maximum, and skewness for averages; the residuals' skewness
+        and curvature for a line; dispersion and the largest period rate for
+        counts per period. An observed value in a far tail marks a feature
+        of the data the model does not produce.
+
+        Parameters
+        ----------
+        n_replicates : int, default 1000
+            Replicated data sets to draw.
+        seed : int, optional
+            Seed for the replicated data. Defaults to the seed the analysis
+            used, so the check reproduces with the result.
+
+        Returns
+        -------
+        pandas.DataFrame
+            One row per test quantity: ``observed``, the median and central
+            95% of the replicated values, and ``posterior_predictive_p``,
+            the share of replicated values above the observed one.
+            ``attrs["notes"]`` names each quantity in a tail.
+
+        Raises
+        ------
+        NotImplementedError
+            If the analysis does not see individual observations, or its
+            model reproduces the counts it was given by construction.
+
+        Examples
+        --------
+        >>> import numpy as np
+        >>> import bayesplain as bp
+        >>> incomes = np.random.default_rng(1).lognormal(10, 1, size=200)
+        >>> table = bp.estimate_mean(incomes, seed=1).predictive_check()
+        >>> bool(table.loc["minimum", "posterior_predictive_p"] < 0.025)
+        True
+        """
+        from . import _checks
+
+        model = self._predictive_model()
+        if int(n_replicates) < 100:
+            raise ValueError(f"n_replicates must be at least 100, got {n_replicates}.")
+        rng = np.random.default_rng(self._check_seed(seed))
+        return _checks.check_table(model, int(n_replicates), rng)
+
+    def _predictive_model(self):
+        """Return the analysis's predictive model, or raise the reason it has none."""
+        if self._predictive is None:
+            raise NotImplementedError(
+                self.no_check_reason
+                or _NO_CHECK.get(self.analysis)
+                or f"{self.analysis or 'this analysis'} has no posterior "
+                "predictive check."
+            )
+        return self._predictive
+
+    def _check_seed(self, seed):
+        """Choose the seed for replicated data: the given one, else the analysis's."""
+        if seed is not None:
+            return int(seed)
+        return self.seed if self.seed is not None else None
+
     # -- sensitivity -------------------------------------------------------
 
-    def sensitivity(self, priors: Sequence[Any] | None = None):
+    def sensitivity(
+        self,
+        priors: Sequence[Any] | None = None,
+        *,
+        bf_priors: Sequence[Any] | None = None,
+        rope: tuple[float, float] | None = None,
+        criterion: float = 0.95,
+    ):
         """Rerun the analysis under a range of priors and show what moves.
+
+        The first row is the analysis as reported, when its prior is not
+        among those tried. Rows varying ``prior=`` follow. Where the Bayes
+        factor has a prior of its own, ``bf_prior=``, rows varying it come
+        last, with the estimate's prior as reported; the interval does not
+        move in those rows, and the Bayes factor does.
 
         Parameters
         ----------
         priors : sequence, optional
             Prior specifications to try. Defaults to this analysis's ladder,
             ordered from least to most constraining.
+        bf_priors : sequence, optional
+            Priors for the Bayes factor to try, where it has its own.
+            Defaults to that prior's ladder; an empty sequence skips them.
+        rope : tuple of float, optional
+            A region of practical equivalence; adds each row's
+            :meth:`decide` verdict.
+        criterion : float, default 0.95
+            The posterior probability of a hypothesis a decision requires,
+            for the ``least_prior`` columns.
 
         Returns
         -------
         pandas.DataFrame
-            One row per prior, indexed by the prior's label: the interval, the
-            probability of the likelier side of the threshold and the
-            probability of exceeding it, as :meth:`to_dict` names them, and
-            the Bayes factor. ``attrs["notes"]`` states what changed across
-            the priors.
+            One row per prior, indexed by the prior's label: which argument
+            the row varies (``varied``), the interval, the probability of
+            the likelier side of the threshold and the probability of
+            exceeding it, as :meth:`to_dict` names them, the Bayes factor,
+            the least prior probabilities of H1 and of H0 that reach
+            ``criterion`` (see :meth:`model_probabilities`), and with
+            ``rope=`` the verdict. ``attrs["notes"]`` states what changed
+            across the priors.
 
         Raises
         ------
         NotImplementedError
             If this analysis cannot be refit under a different prior.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> res = bp.compare_means([4.1, 5.0, 6.2, 5.5], [6.0, 7.1, 6.6, 7.9], seed=1)
+        >>> table = res.sensitivity()
+        >>> sorted(set(table["varied"]))
+        ['bf_prior', 'prior']
         """
-        rows, probs, bounds, bfs = self._sensitivity_runs(priors)
-        notes = self._sensitivity_notes(probs, bounds, bfs)
+        if not 0.5 <= criterion < 1.0:
+            raise ValueError(f"criterion must be in [0.5, 1), got {criterion!r}.")
+        runs = self._sensitivity_runs(priors, bf_priors)
+        rows = []
+        for varied, label, res in runs:
+            lo, hi = res.interval()
+            signed = res.probability(">", res.direction_reference)
+            row = {
+                "prior": label,
+                "varied": varied,
+                "interval_low": lo,
+                "interval_high": hi,
+                # The two meanings to_dict() keeps apart: the likelier side
+                # of the threshold, and the probability of exceeding it.
+                "probability_of_direction": max(signed, 1.0 - signed),
+                "probability_above_reference": signed,
+                "bf10": float("nan"),
+                "log_bf10": float("nan"),
+                "least_prior_h1": float("nan"),
+                "least_prior_h0": float("nan"),
+            }
+            try:
+                factor = res._bayes_factor()
+            except NotImplementedError:
+                pass
+            else:
+                log_bf = float(factor.log_bf10)
+                row["bf10"], row["log_bf10"] = factor.bf10, log_bf
+                row["least_prior_h1"], row["least_prior_h0"] = _least_priors(
+                    log_bf, criterion
+                )
+            if rope is not None:
+                row["verdict"] = res.decide(rope=rope).verdict
+            rows.append(row)
+        notes = self._sensitivity_notes(runs, rows, criterion, rope is not None)
         frame = _table(rows, index="prior", notes=notes)
         frame.attrs["quantity"] = self.quantity
         frame.attrs["unit"] = self.unit
+        frame.attrs["criterion"] = criterion
         return frame
 
-    def _sensitivity_runs(self, priors):
-        """Refit under each prior; return the rows and what the verdict needs."""
+    def _sensitivity_runs(self, priors, bf_priors=None):
+        """Fit the results to tabulate: as reported, under each prior and bf_prior."""
         if self._refit is None or (priors is None and not self.prior_ladder):
             raise NotImplementedError(
                 self.no_sensitivity_reason
@@ -1374,41 +1680,47 @@ class Result:
         specs = list(priors) if priors is not None else list(self.prior_ladder)
         if not specs:
             raise ValueError("no priors to compare.")
-        probs, bounds, bfs, rows = [], [], [], []
+        # Where the interval's prior is learned from the data, the refit
+        # varies the prior the Bayes factor reads.
+        varied = "bf_prior" if self.interval_prior_label else "prior"
+        runs = []
         for spec in specs:
             res = self._refit(spec)
-            lo, hi = res.interval()
-            signed = res.probability(">", res.direction_reference)
-            probs.append(signed)
-            bounds.append((lo, hi))
-            try:
-                factor = res._bayes_factor()
-                bf10, log_bf10 = factor.bf10, float(factor.log_bf10)
-                bfs.append(factor.log_bf10)
-            except NotImplementedError:
-                bf10 = log_bf10 = float("nan")
-            rows.append(
-                {
-                    "prior": getattr(res.prior, "label", str(spec)),
-                    "interval_low": lo,
-                    "interval_high": hi,
-                    # The two meanings to_dict() keeps apart: the likelier
-                    # side of the threshold, and the probability of exceeding it.
-                    "probability_of_direction": max(signed, 1.0 - signed),
-                    "probability_above_reference": signed,
-                    "bf10": bf10,
-                    "log_bf10": log_bf10,
-                }
+            runs.append((varied, getattr(res.prior, "label", None) or str(spec), res))
+        own = getattr(self.prior, "label", None)
+        if own and own not in {label for _, label, _ in runs}:
+            runs.insert(0, (varied, own, self))
+        separate = self.bf_prior is not None and bool(self.bf_prior_ladder)
+        if bf_priors is not None and len(bf_priors) and not separate:
+            raise ValueError(
+                f"bf_priors applies only where the Bayes factor has a prior of "
+                f"its own; {self.analysis or 'this analysis'} has none."
             )
-        return rows, probs, bounds, bfs
+        if separate:
+            bf_specs = self.bf_prior_ladder if bf_priors is None else bf_priors
+            for spec in bf_specs:
+                res = self._refit(OWN_PRIOR, bf_spec=spec)
+                label = getattr(res.bf_prior, "label", None) or str(spec)
+                runs.append(("bf_prior", label, res))
+        return runs
 
-    def _bayes_factor_sensitivity_note(self, log_bfs) -> list[str]:
-        """State how the Bayes factor moved over the priors, on the log scale."""
+    def _bayes_factor_sensitivity_note(self, rows) -> list[str]:
+        """State how the Bayes factor moved over the rows, on the log scale."""
+        own = [r["log_bf10"] for r in rows if r["varied"] == "bf_prior"]
+        if self.bf_prior is not None and own:
+            usable = [b for b in own if np.isfinite(b)]
+            if len(usable) < 2:
+                return []
+            return [
+                f"Across the bf_prior presets BF10 ranges from "
+                f"{_format_bf(min(usable))} to {_format_bf(max(usable))}; "
+                "bf_prior leaves the interval unchanged."
+            ]
         if self.bf_prior is not None:
             name = getattr(self.bf_prior, "name", str(self.bf_prior))
             form = getattr(self.bf_prior, "label", "").split(", ", 1)[-1]
             return [f"Every row's Bayes factor uses bf_prior={name!r}, {form}."]
-        usable = [b for b in log_bfs if np.isfinite(b)]
+        usable = [r["log_bf10"] for r in rows if np.isfinite(r["log_bf10"])]
         if len(usable) < 2:
             return []
         spread = max(usable) - min(usable)
@@ -1422,8 +1734,33 @@ class Result:
             moved = _format_bf(spread)
         return [f"The Bayes factor varies by a factor of {moved} across these priors."]
 
-    def _sensitivity_notes(self, probs, bounds, bfs=()) -> list[str]:
-        """State what changed across the priors tried.
+    def _sensitivity_notes(self, runs, rows, criterion, has_rope) -> list[str]:
+        """State what changed across the priors tried."""
+        kind = runs[0][0]
+        estimate_rows = [r for r in rows if r["varied"] == kind]
+        probs = [r["probability_above_reference"] for r in estimate_rows]
+        bounds = [(r["interval_low"], r["interval_high"]) for r in estimate_rows]
+        notes = [self._interval_sensitivity_note(probs, bounds)]
+        notes += self._bayes_factor_sensitivity_note(rows)
+        if any(np.isfinite(r["least_prior_h1"]) for r in rows):
+            notes.append(
+                "least_prior_h1 and least_prior_h0 are the least prior "
+                "probabilities that give H1 and H0 a posterior probability of "
+                f"{criterion:g}."
+            )
+        if has_rope:
+            verdicts = [r["verdict"] for r in rows]
+            if len(set(verdicts)) == 1:
+                notes.append(f"The verdict is {verdicts[0]!r} under every prior.")
+            else:
+                counts = ", ".join(
+                    f"{v!r} under {verdicts.count(v)}" for v in dict.fromkeys(verdicts)
+                )
+                notes.append(f"The verdict varies across priors: {counts}.")
+        return notes
+
+    def _interval_sensitivity_note(self, probs, bounds) -> str:
+        """State how the estimate moved across the priors tried.
 
         Reports the estimate and the Bayes factor separately, because they do
         not have the same prior sensitivity. A direction probability pinned at
@@ -1477,7 +1814,7 @@ class Result:
                 "The posterior favors different sides of the threshold under "
                 "different priors."
             )
-        return [note, *self._bayes_factor_sensitivity_note(bfs)]
+        return note
 
     # -- output ------------------------------------------------------------
 
@@ -1601,7 +1938,12 @@ class Result:
             info.append(("Draws", "exact"))
         else:
             info.append(("Draws", f"{self.n_draws:,}"))
-            info.append(("MC error", f"{self.monte_carlo_error():.2g}"))
+            if self.seed is not None:
+                info.append(("Seed", f"{self.seed}"))
+            median_se = self.monte_carlo_error("median")
+            limits_se = max(self.monte_carlo_error("interval", level=level, kind=kind))
+            info.append(("MC error, median", f"{median_se * scale:.2g}"))
+            info.append(("MC error, limits", f"{limits_se * scale:.2g}"))
         # The interval's prior, then the Bayes factor with its own prior when
         # that differs: a separate bf_prior=, or a prior= that reaches only the
         # Bayes factor because the interval's prior is learned from the data.
@@ -1768,6 +2110,7 @@ class Result:
             "n_effective": self.n_effective,
             "n_draws": self.n_draws,
             "monte_carlo_se": self.monte_carlo_error(),
+            "seed": None if self.exact else self.seed,
             "prior": getattr(self.prior, "label", None),
         }
         if self.interval_prior_label:
@@ -1861,7 +2204,7 @@ class Result:
         )
 
     def report(
-        self, level: float = 0.95, kind: str = "hdi", bayes_factor: bool = False
+        self, level: float = 0.95, kind: str = "hdi", bayes_factor: bool | None = None
     ) -> _Report:
         """Write the result as a paragraph for the methods and results sections.
 
@@ -1877,8 +2220,10 @@ class Result:
             Credible and confidence level.
         kind : {'hdi', 'eti'}, default 'hdi'
             Interval type.
-        bayes_factor : bool, default False
-            Add a sentence reporting the Bayes factor and its prior.
+        bayes_factor : bool, optional
+            Whether to add a sentence reporting the Bayes factor and its
+            prior. By default the sentence appears whenever the analysis has
+            a Bayes factor.
 
         Returns
         -------
@@ -1909,8 +2254,9 @@ class Result:
         if self.exact:
             sentences.append("The posterior is exact.")
         else:
+            seeded = f" (seed {self.seed})" if self.seed is not None else ""
             sentences.append(
-                f"Summaries use {self.n_draws:,} independent posterior draws."
+                f"Summaries use {self.n_draws:,} independent posterior draws{seeded}."
             )
         estimate = (
             f"The posterior median was {self._fmt(self.point())}, with a {pct} "
@@ -1947,6 +2293,8 @@ class Result:
                     f"{self._fmt_range(*f.interval)}"
                 )
             sentences.append(text + ".")
+        if bayes_factor is None:
+            bayes_factor = self.log_bf10 is not None and not np.isnan(self.log_bf10)
         if bayes_factor:
             bf = self._bayes_factor()
             prior = self.bf_prior if self.bf_prior is not None else self.prior
@@ -2008,8 +2356,89 @@ class Result:
             kinds.append("prior_posterior")
         if self.components:
             kinds.append("components")
+        if self._predictive is not None:
+            kinds.append("predictive_check")
         kinds.extend(sorted(self.custom_plots))
         return kinds
+
+    def plot_posterior(
+        self,
+        threshold: float | None = None,
+        rope: tuple[float, float] | None = None,
+        level: float = 0.95,
+        kind: str = "hdi",
+        columns: int = 3,
+    ):
+        """Draw every posterior the result holds, one panel each.
+
+        The layout of ArviZ's ``plot_posterior``: the headline quantity, then
+        each group's own posterior, then each effect size, every panel with
+        its density, credible interval and limits, and median. The headline
+        panel also splits the posterior at the threshold and, with
+        ``rope=``, gives the share inside the region of practical
+        equivalence, as :meth:`decide` reads it. The draws are independent,
+        so there are no chains to trace.
+
+        Parameters
+        ----------
+        threshold : float, optional
+            Where to split the headline posterior. Defaults to the threshold
+            the analysis tested.
+        rope : tuple of float, optional
+            A region of practical equivalence for the headline quantity, in
+            the units :meth:`decide` takes.
+        level : float, default 0.95
+            Credible level.
+        kind : {'hdi', 'eti'}, default 'hdi'
+            Interval type.
+        columns : int, default 3
+            Panels per row.
+
+        Returns
+        -------
+        numpy.ndarray of matplotlib.axes.Axes
+            One axes per panel, in reading order.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> res = bp.compare_proportions([34, 51], [220, 240], seed=1)
+        >>> axes = res.plot_posterior(rope=(-0.05, 0.05))  # doctest: +SKIP
+        """
+        try:
+            import matplotlib.pyplot as plt
+        except ImportError as err:  # pragma: no cover - environment dependent
+            raise ImportError(
+                "plotting needs matplotlib. Install it with "
+                "`pip install bayesplain[plot]`."
+            ) from err
+        from . import _plots
+
+        panels = _plots.posterior_panels(self)
+        columns = max(1, min(int(columns), len(panels)))
+        rows = -(-len(panels) // columns)
+        fig, grid = plt.subplots(
+            rows, columns, figsize=(3.6 * columns, 2.9 * rows), squeeze=False
+        )
+        axes = grid.ravel()
+        reference = self.direction_reference if threshold is None else threshold
+        for i, (title, obj, scale, unit) in enumerate(panels):
+            _plots.draw_panel(
+                axes[i],
+                title,
+                obj,
+                scale,
+                unit,
+                level=level,
+                kind=kind,
+                reference=reference if i == 0 else None,
+                rope=rope if i == 0 else None,
+                decimals=self.decimals if i == 0 else None,
+            )
+        for ax in axes[len(panels) :]:
+            ax.set_visible(False)
+        fig.tight_layout()
+        return axes[: len(panels)]
 
     def plot(
         self,
@@ -2028,7 +2457,9 @@ class Result:
             available; ``'components'`` shows each group's posterior
             separately, which is the picture that explains where a difference
             came from. Some analyses add their own -- a correlation offers
-            ``'scatter'``. See ``.plot_kinds()``.
+            ``'scatter'``. ``'predictive_check'`` overlays the data on data
+            sets replicated from the posterior; see :meth:`predictive_check`.
+            See ``.plot_kinds()``.
         threshold : float, optional
             Shade the posterior beyond this value and label the shaded mass.
             Defaults to ``direction_reference`` for comparisons.
@@ -2064,6 +2495,15 @@ class Result:
 
         if kind in self.custom_plots:
             return self.custom_plots[kind](ax)
+        if kind == "predictive_check":
+            from . import _checks
+
+            rng = np.random.default_rng(self._check_seed(None))
+            model = self._predictive_model()
+            ax = _checks.plot_check(model, rng, ax)
+            unit = f" ({self.unit})" if self.unit and self.unit != "%" else ""
+            ax.set_xlabel(model.axis + unit)
+            return ax
         if kind == "components":
             return self._plot_components(ax, scale)
 
@@ -2214,7 +2654,9 @@ class Result:
     def _prior_curve(self, points: int = 512, size: int = 20_000):
         """Grid and density for the prior of the quantity, over its central 99%."""
         if self._prior_draws is not None:
-            draws = np.asarray(self._prior_draws(size, make_rng()), dtype=float)
+            draws = np.asarray(
+                self._prior_draws(size, make_rng(self.seed)), dtype=float
+            )
             draws = draws[np.isfinite(draws)]
             lo, hi = np.quantile(draws, [0.005, 0.995])
             inside = draws[(draws >= lo) & (draws <= hi)]

@@ -21,6 +21,8 @@ import pandas as pd
 
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 true = {"North": 11.0, "South": 14.5, "East": 11.5, "West": 12.0, "Pilot": 12.5}
 sizes = {"North": 52, "South": 47, "East": 61, "West": 44, "Pilot": 6}
 rng = np.random.default_rng(30)

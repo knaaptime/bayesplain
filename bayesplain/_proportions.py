@@ -17,7 +17,7 @@ import numpy as np
 from scipy import stats
 
 from . import frequentist, priors
-from ._config import get_draws, make_rng
+from ._config import get_draws, make_rng, records_seed
 from ._frame import (
     _present,
     binary,
@@ -32,6 +32,7 @@ from ._frame import (
 from .core import beta_binomial, hierarchical, two_rates
 from .core import weights as weights_core
 from .result import (
+    OWN_PRIOR,
     Prediction,
     Result,
     _missing_note,
@@ -53,6 +54,7 @@ _ESTIMANDS = {
 # ---------------------------------------------------------------------------
 
 
+@records_seed
 def estimate_proportion(
     successes,
     n=None,
@@ -308,6 +310,7 @@ def estimate_proportion(
 # ---------------------------------------------------------------------------
 
 
+@records_seed
 def compare_proportions(
     successes,
     n=None,
@@ -582,27 +585,29 @@ def compare_proportions(
             "unreliable there, the exact posterior is not."
         )
 
-    def _refit(spec):
+    def _refit(spec, bf_spec=None):
+        own = prior if spec is OWN_PRIOR else spec
+        bf = bf_resolved if bf_spec is None else bf_spec
         if weighted is not None:
             ys, ks, ws = weighted
             return compare_proportions(
                 ys,
                 by=ks,
                 weights=ws,
-                prior=spec,
+                prior=own,
                 labels=labels,
                 estimand=estimand,
-                bf_prior=bf_resolved,
+                bf_prior=bf,
                 n_draws=n_draws,
                 seed=seed,
             )
         return compare_proportions(
             [x1, x2],
             [n1, n2],
-            prior=spec,
+            prior=own,
             labels=labels,
             estimand=estimand,
-            bf_prior=bf_resolved,
+            bf_prior=bf,
             n_draws=n_draws,
             seed=seed,
         )
@@ -638,6 +643,7 @@ def compare_proportions(
         component_scale=100.0,
         refit=_refit,
         prior_ladder=priors.SENSITIVITY_LADDER,
+        bf_prior_ladder=priors.ODDS_RATIO_SENSITIVITY_LADDER,
         model=(
             "independent binomial likelihoods and "
             f"{_prior_phrase(resolved)} on each group's rate"

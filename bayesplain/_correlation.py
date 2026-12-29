@@ -27,7 +27,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import frequentist, priors
-from ._config import get_draws, make_rng
+from ._config import get_draws, make_rng, records_seed
 from ._frame import check_nan_policy, column, enforce_nan_policy
 from .core import correlation as core_corr
 from .core import grid as grid_utils
@@ -36,6 +36,7 @@ from .result import Result, _missing_note, _prior_phrase
 __all__ = ["correlation"]
 
 
+@records_seed
 def correlation(
     x,
     y,

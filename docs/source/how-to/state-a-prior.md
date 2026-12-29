@@ -15,6 +15,8 @@ estimated; {doc}`../explanation/priors` explains the choices.
 
 ```{code-cell} ipython3
 import bayesplain as bp
+
+bp.set_seed(12345)
 ```
 
 ## A named preset

@@ -58,7 +58,6 @@ _ATTRIBUTES = {
     "_categories": ("SMALL_EFFECT_W", "categories"),
     "_config": (
         "DEFAULT_DRAWS",
-        "DEFAULT_SEED",
         "get_draws",
         "get_seed",
         "get_style",
@@ -148,7 +147,6 @@ __all__ = [
     "set_draws",
     "get_style",
     "set_style",
-    "DEFAULT_SEED",
     "DEFAULT_DRAWS",
     "__version__",
 ]

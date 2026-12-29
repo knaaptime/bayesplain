@@ -141,10 +141,38 @@ class TestCompareProportions:
 
 
 class TestReproducibility:
-    def test_default_seed_gives_identical_digits(self):
+    def test_a_set_seed_gives_identical_digits(self):
         first = bp.compare_proportions([34, 51], [220, 240])
         second = bp.compare_proportions([34, 51], [220, 240])
         assert np.array_equal(first.draws, second.draws)
+        assert first.seed == second.seed == 12345
+
+    def test_no_seed_is_set_by_default(self):
+        # The suite's fixture sets one; the package itself sets none.
+        bp.set_seed(None)
+        assert bp.get_seed() is None
+        first = bp.compare_proportions([34, 51], [220, 240])
+        second = bp.compare_proportions([34, 51], [220, 240])
+        assert first.seed != second.seed
+        assert not np.array_equal(first.draws, second.draws)
+
+    def test_the_recorded_seed_reproduces_an_unseeded_result(self):
+        bp.set_seed(None)
+        first = bp.compare_means([4.1, 5.0, 6.2, 5.5], [6.0, 7.1, 6.6, 7.9])
+        again = bp.compare_means(
+            [4.1, 5.0, 6.2, 5.5], [6.0, 7.1, 6.6, 7.9], seed=first.seed
+        )
+        assert np.array_equal(first.draws, again.draws)
+        assert first.to_dict()["seed"] == first.seed
+        # The report wraps its lines; a long seed can fall across a break.
+        assert f"seed {first.seed}" in " ".join(str(first.report()).split())
+        assert "Seed:" in first.summary().as_text()
+
+    def test_an_exact_result_reports_no_seed(self):
+        res = bp.estimate_proportion(34, 220)
+        assert res.to_dict()["seed"] is None
+        assert "Seed:" not in res.summary().as_text()
+        assert "seed" not in str(res.report())
 
     def test_seed_none_gives_different_draws(self):
         first = bp.compare_proportions([34, 51], [220, 240], seed=None)

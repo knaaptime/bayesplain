@@ -106,7 +106,7 @@ def test_result_summary_is_a_summary():
     lo, hi = res.interval(level=0.9)
     assert frame.loc["posterior", "lower"] == pytest.approx(lo * res.display_scale)
     assert frame.loc["frequentist", "p_value"] == res.frequentist.pvalue
-    assert "90% credible interval" in summary.text
+    assert "90% highest-density" in summary.text
 
 
 @pytest.mark.parametrize("pad", range(50, 78))
@@ -120,11 +120,13 @@ def test_wrapping_keeps_hyphenated_words_whole(pad):
     assert " ".join(note.split()).count("two-sample t-test") == 2
 
 
-def test_interval_header_names_a_credible_interval_not_hdi():
+def test_interval_header_names_its_kind_in_words():
+    # The BARG asks a report to say whether its interval is density-based or
+    # quantile-based; the header says so without abbreviations.
     import bayesplain as bp
 
     res = bp.estimate_proportion(7, 20)
     text = res.summary().as_text()
-    assert "95% credible interval" in text
+    assert "95% highest-density" in text
     assert "HDI" not in text
-    assert "credible, equal-tailed" in res.summary(kind="eti").as_text()
+    assert "95% equal-tailed" in res.summary(kind="eti").as_text()

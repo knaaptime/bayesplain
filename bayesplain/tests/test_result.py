@@ -175,9 +175,14 @@ class TestSensitivity:
         assert "P(direction) varies by less than 0.05" in notes
 
     def test_says_the_bayes_factor_has_its_own_prior(self, evictions):
-        # The rows vary the prior on each rate, which the Bayes factor does not
-        # use, so the table says so and names the prior that it does use.
-        text = " ".join(evictions.sensitivity().attrs["notes"])
+        # The prior rows vary the prior on each rate, which the Bayes factor
+        # does not use; the bf_prior rows vary the one it does use.
+        sens = evictions.sensitivity()
+        bf_rows = sens[sens["varied"] == "bf_prior"]
+        assert "conventional, Normal(0, 1) on the log odds ratio" in bf_rows.index
+        assert "Across the bf_prior presets" in " ".join(sens.attrs["notes"])
+        # Skipping the bf_prior rows names the prior every row uses instead.
+        text = " ".join(evictions.sensitivity(bf_priors=()).attrs["notes"])
         assert "Bayes factor uses bf_prior=" in text
         assert "Normal(0, 1) on the log odds ratio" in text
 
@@ -369,7 +374,8 @@ class TestHugeBayesFactors:
         # Two priors whose Bayes factors differ by e^40: the ratio itself is
         # written from its log rather than as forty-odd digits.
         res = bp.estimate_proportion(34, 220)
-        text = " ".join(res._bayes_factor_sensitivity_note([0.0, 40.0]))
+        rows = [{"varied": "prior", "log_bf10": b} for b in (0.0, 40.0)]
+        text = " ".join(res._bayes_factor_sensitivity_note(rows))
         assert "a factor of 2.35e+17" in text
 
     def test_tract_correlation_prints_no_infinity(self):

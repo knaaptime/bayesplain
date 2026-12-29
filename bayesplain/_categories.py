@@ -27,7 +27,7 @@ from dataclasses import replace
 import numpy as np
 
 from . import frequentist, priors
-from ._config import get_draws, make_rng
+from ._config import get_draws, make_rng, records_seed
 from ._frame import (
     _present,
     check_nan_policy,
@@ -55,6 +55,7 @@ __all__ = ["categories", "SMALL_EFFECT_W"]
 SMALL_EFFECT_W = 0.1
 
 
+@records_seed
 def categories(
     x,
     expected=None,

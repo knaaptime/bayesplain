@@ -29,6 +29,8 @@ Put this in the first cell of every notebook:
 ```{code-cell} ipython3
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 bp.set_style("teaching")
 ```
 
@@ -36,16 +38,18 @@ Every `summary()` now prints the full document: each number read in a
 sentence, what the conventional test claims, and why the two answers can look
 as if they disagree. `.explain()` prints the same document whatever the style.
 
-## Leave the seed alone
+## Set the seed in the first cell
 
-The default seed is fixed, so every student running the same cell gets the
+The package sets no seed by default. Set one in the first cell of every
+notebook, beside the style, so every student running the same cell gets the
 same digits:
 
 ```{code-cell} ipython3
 bp.get_seed()
 ```
 
-Call `bp.set_seed(None)` only to show that Monte Carlo error is real.
+Every result records the seed it used, as `res.seed`. Call
+`bp.set_seed(None)` only to show that Monte Carlo error is real.
 
 ## Grade the numbers, not the printout
 

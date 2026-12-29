@@ -22,6 +22,8 @@ import pandas as pd
 
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 survey = pd.DataFrame(
     {
         "commute": [22.0, 35, np.nan, 41, 18, 30, 27, np.nan, 33, 25],

@@ -19,6 +19,8 @@ actual place.
 ```{code-cell} ipython3
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 bp.datasets.describe()
 ```
 
