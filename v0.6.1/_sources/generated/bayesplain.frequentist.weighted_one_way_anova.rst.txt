@@ -1,0 +1,6 @@
+﻿bayesplain.frequentist.weighted\_one\_way\_anova
+================================================
+
+.. currentmodule:: bayesplain.frequentist
+
+.. autofunction:: weighted_one_way_anova

@@ -1,0 +1,6 @@
+﻿bayesplain.core.weights.validate\_weights
+=========================================
+
+.. currentmodule:: bayesplain.core.weights
+
+.. autofunction:: validate_weights

@@ -1,0 +1,6 @@
+﻿bayesplain.core.weights.weighted\_mean\_sd
+==========================================
+
+.. currentmodule:: bayesplain.core.weights
+
+.. autofunction:: weighted_mean_sd
