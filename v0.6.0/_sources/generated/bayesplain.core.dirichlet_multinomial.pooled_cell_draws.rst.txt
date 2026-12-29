@@ -1,0 +1,6 @@
+﻿bayesplain.core.dirichlet\_multinomial.pooled\_cell\_draws
+==========================================================
+
+.. currentmodule:: bayesplain.core.dirichlet_multinomial
+
+.. autofunction:: pooled_cell_draws

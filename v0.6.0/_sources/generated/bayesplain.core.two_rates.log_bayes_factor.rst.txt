@@ -1,0 +1,6 @@
+﻿bayesplain.core.two\_rates.log\_bayes\_factor
+=============================================
+
+.. currentmodule:: bayesplain.core.two_rates
+
+.. autofunction:: log_bayes_factor
