@@ -29,8 +29,13 @@ _DEFAULT_CYCLE = ("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728")
 def _color(role: str) -> str:
     """Return the color for a plot role, from the active style if one is set."""
     import matplotlib as mpl
+    from matplotlib.colors import to_hex
 
-    cycle = [str(c) for c in mpl.rcParams["axes.prop_cycle"].by_key().get("color", [])]
+    # matplotlib 3.11 holds the default cycle as RGB tuples, earlier versions
+    # as hex strings; compare and return hex either way.
+    cycle = [
+        to_hex(c) for c in mpl.rcParams["axes.prop_cycle"].by_key().get("color", [])
+    ]
     if not cycle or tuple(c.lower() for c in cycle[:4]) == _DEFAULT_CYCLE:
         return _OWN[role]
     pick = {
@@ -42,5 +47,5 @@ def _color(role: str) -> str:
         "fourth_text": 3,
     }
     if role == "muted":
-        return str(mpl.rcParams.get("axes.edgecolor", _OWN["muted"]))
+        return to_hex(mpl.rcParams.get("axes.edgecolor", _OWN["muted"]))
     return cycle[pick[role] % len(cycle)]

@@ -344,6 +344,14 @@ class TestPlotColors:
         }
         with mpl.rc_context(book):
             assert _color("main") == "#0467a8"
+        # matplotlib 3.11 holds colors as RGB tuples.
+        tuples = {
+            "axes.prop_cycle": mpl.cycler(color=[(0.0, 0.0, 1.0), (1.0, 0.0, 0.0)])
+        }
+        with mpl.rc_context(tuples):
+            assert _color("main") == "#0000ff"
+            assert _color("accent") == "#ff0000"
+        with mpl.rc_context(book):
             assert _color("accent") == "#e0691e"
             assert _color("fourth") == "#0467a8"
             assert _color("muted") == "#5c6b74"
