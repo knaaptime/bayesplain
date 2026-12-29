@@ -164,7 +164,8 @@ class TestReproducibility:
         )
         assert np.array_equal(first.draws, again.draws)
         assert first.to_dict()["seed"] == first.seed
-        assert f"seed {first.seed}" in str(first.report())
+        # The report wraps its lines; a long seed can fall across a break.
+        assert f"seed {first.seed}" in " ".join(str(first.report()).split())
         assert "Seed:" in first.summary().as_text()
 
     def test_an_exact_result_reports_no_seed(self):

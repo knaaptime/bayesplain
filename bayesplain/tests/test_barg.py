@@ -213,8 +213,12 @@ class TestMonteCarloError:
 class TestReportAndSeed:
     def test_report_carries_the_bayes_factor_by_default(self):
         res = bp.compare_means(X, Y)
-        assert "BF10 =" in str(res.report())
-        assert "BF10 =" not in str(res.report(bayes_factor=False))
+
+        def flat(text):
+            return " ".join(str(text).split())
+
+        assert "BF10 =" in flat(res.report())
+        assert "BF10" not in flat(res.report(bayes_factor=False))
 
     def test_refits_share_the_seed(self):
         bp.set_seed(None)
