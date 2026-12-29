@@ -2518,7 +2518,7 @@ class Result:
             rng = np.random.default_rng(self._check_seed(None))
             model = self._predictive_model()
             ax = _checks.plot_check(model, rng, ax)
-            unit = f" ({self.unit})" if self.unit and self.unit != "%" else ""
+            unit = f" [{self.unit}]" if self.unit and self.unit != "%" else ""
             ax.set_xlabel(model.axis + unit)
             return ax
         if kind == "components":
@@ -2624,7 +2624,7 @@ class Result:
         a reader should take from the vertical direction, and both survive
         without a scale.
         """
-        ax.set_xlabel(self.quantity + (f" ({self.unit})" if self.unit else ""))
+        ax.set_xlabel(self.quantity + (f" [{self.unit}]" if self.unit else ""))
         ax.set_ylabel("how plausible each value is")
         ax.set_yticks([])
         ax.spines[["top", "right", "left"]].set_visible(False)
