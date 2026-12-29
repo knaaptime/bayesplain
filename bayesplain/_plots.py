@@ -19,7 +19,7 @@ from .core import intervals
 __all__ = ["posterior_panels", "draw_panel"]
 
 
-def posterior_panels(result):
+def posterior_panels(result, effects: bool = True):
     """List the quantities to draw: (title, draws or distribution, scale, unit)."""
     panels = [
         (
@@ -35,19 +35,23 @@ def posterior_panels(result):
         else result.display_scale
     )
     unit = "%" if scale == 100.0 else result.unit
+    headline = float(np.median(result.draws))
+    # A single quantity's one component is the headline itself.
+    single = not result.is_comparison and len(result.components) == 1
     for label, obj in result.components.items():
-        panels.append((str(label), obj, scale, unit))
-    if result._effects is not None:
+        if not single:
+            panels.append((str(label), obj, scale, unit))
+    if effects and result._effects is not None:
         try:
-            effects = result._effects() or []
+            found = result._effects() or []
         except (NotImplementedError, ValueError):
-            effects = []
-        headline = np.median(result.draws) * result.display_scale
-        for name, draws in effects:
+            found = []
+        shown = headline * result.display_scale
+        for name, draws in found:
             draws = np.asarray(draws, dtype=float)
             # A comparison's effects can restate the headline in its own
             # units; one panel of it is enough.
-            if np.isclose(np.median(draws), headline, rtol=1e-9, atol=1e-12):
+            if np.isclose(np.median(draws), shown, rtol=1e-9, atol=1e-12):
                 continue
             panels.append((name, draws, 1.0, ""))
     return panels

@@ -347,3 +347,19 @@ class TestPlotColors:
             assert _color("accent") == "#e0691e"
             assert _color("fourth") == "#0467a8"
             assert _color("muted") == "#5c6b74"
+
+
+class TestPosteriorPanels:
+    def test_a_single_quantity_is_drawn_once(self):
+        from bayesplain._plots import posterior_panels
+
+        esp = bp.estimate_proportion(62, 100, threshold=0.5)
+        titles = [p[0] for p in posterior_panels(esp, effects=False)]
+        assert titles == ["rate (62 of 100)"]
+
+    def test_effects_can_be_left_out(self):
+        from bayesplain._plots import posterior_panels
+
+        res = bp.compare_means(X, Y)
+        assert len(posterior_panels(res)) == 4
+        assert len(posterior_panels(res, effects=False)) == 3

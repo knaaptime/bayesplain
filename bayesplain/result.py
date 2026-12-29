@@ -2380,6 +2380,7 @@ class Result:
         level: float = 0.95,
         kind: str = "hdi",
         columns: int = 3,
+        effects: bool = True,
     ):
         """Draw every posterior the result holds, one panel each.
 
@@ -2405,6 +2406,9 @@ class Result:
             Interval type.
         columns : int, default 3
             Panels per row.
+        effects : bool, default True
+            Whether to draw the effect sizes, as :meth:`effect_size` gives
+            them, after the headline quantity and the groups.
 
         Returns
         -------
@@ -2426,7 +2430,7 @@ class Result:
             ) from err
         from . import _plots
 
-        panels = _plots.posterior_panels(self)
+        panels = _plots.posterior_panels(self, effects=effects)
         columns = max(1, min(int(columns), len(panels)))
         rows = -(-len(panels) // columns)
         fig, grid = plt.subplots(
