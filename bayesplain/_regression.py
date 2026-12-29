@@ -24,15 +24,16 @@ import numpy as np
 from scipy import stats
 
 from . import frequentist, priors
-from ._config import get_draws, make_rng
+from ._config import get_draws, make_rng, records_seed
 from ._frame import check_nan_policy, column, enforce_nan_policy
 from .core import normal_t
 from .core import regression as core_reg
-from .result import Prediction, Result, _missing_note, _prior_phrase
+from .result import OWN_PRIOR, Prediction, Result, _missing_note, _prior_phrase
 
 __all__ = ["regression"]
 
 
+@records_seed
 def regression(
     x,
     y,
@@ -183,15 +184,15 @@ def regression(
             decimals=2,
         )
 
-    def _refit(spec):
+    def _refit(spec, bf_spec=None):
         return regression(
             a,
             b,
-            prior=spec,
+            prior=prior if spec is OWN_PRIOR else spec,
             labels=labels,
             unit=unit,
             threshold=threshold,
-            bf_prior=bf_resolved,
+            bf_prior=bf_resolved if bf_spec is None else bf_spec,
             n_draws=n_draws,
             seed=seed,
         )
@@ -232,11 +233,13 @@ def regression(
         refit=_refit,
         prior_ladder=ladder,
         bf_prior=bf_resolved,
+        bf_prior_ladder=priors.EFFECT_SENSITIVITY_LADDER,
         model=(
             "a normal linear model with one predictor, the reference prior on "
             "the intercept and the residual standard deviation, and "
             f"{_prior_phrase(resolved)} on the slope"
         ),
+        predictive=_line_check(a, b, resolved, labels[1]),
         effects=lambda: [
             (
                 "standardized slope (sd of y per sd of x)",
@@ -252,6 +255,39 @@ def regression(
             if post
             else ".probability('>', x)  .sensitivity()"
         ),
+    )
+
+
+def _line_check(x, y, prior, label):
+    """Build a posterior predictive model for a line with normal residuals.
+
+    The intercept, slope, and residual spread are drawn jointly under the
+    reference prior, then resampled by the slope's prior, the importance
+    step the means use.
+    """
+    from ._checks import PredictiveModel, regression_statistics
+    from ._means import _effect_draws, _under_prior
+
+    n = x.size
+    design = np.column_stack([np.ones(n), x])
+    xtx_inv = np.linalg.inv(design.T @ design)
+    coef = xtx_inv @ design.T @ y
+    sse = float(((y - design @ coef) ** 2).sum())
+    chol = np.linalg.cholesky(xtx_inv)
+
+    def replicate(size, rng):
+        k = _effect_draws(prior, size)
+        sigma = np.sqrt(sse / rng.chisquare(n - 2, size=k))
+        betas = coef + sigma[:, None] * (rng.standard_normal((k, 2)) @ chol.T)
+        keep = _under_prior(betas[:, 1], prior, rng, size)
+        mean = betas[keep] @ design.T
+        return {label: mean + sigma[keep, None] * rng.standard_normal((size, n))}
+
+    return PredictiveModel(
+        observed={label: y},
+        replicate=replicate,
+        statistics=regression_statistics(x),
+        axis=label,
     )
 
 

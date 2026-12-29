@@ -1,11 +1,12 @@
 """Package-wide defaults: the seed, the number of draws, and the output style.
 
-The seed is fixed by default, so the same analysis gives the same digits on
-every run and every machine. That is reproducibility by default, which a
-paper needs as much as a classroom does: a reader rerunning the code gets the
-numbers that were reported, and a class running the same cell gets one answer
-to discuss. Having fixed the Monte Carlo noise, the package reports it: every
-summary of a sampled quantity prints its Monte Carlo standard error.
+No seed is set by default. An analysis uses the seed passed as ``seed=``, or
+the one set with :func:`set_seed`, and otherwise draws a fresh seed from the
+operating system. Either way the result records the seed it used, as
+``Result.seed``, and prints it beside the draws, so any result can be
+reproduced after the fact. A script, notebook, or chapter sets its seed in
+its first lines, where a reader sees it. Every summary of a sampled quantity
+also prints its Monte Carlo standard error.
 
 The style decides what :meth:`Result.summary` prints. ``'research'``, the
 default, gives the numbers a paper reports, compactly. ``'teaching'`` gives the
@@ -16,10 +17,11 @@ in its first cell.
 
 from __future__ import annotations
 
+import functools
+
 import numpy as np
 
 __all__ = [
-    "DEFAULT_SEED",
     "DEFAULT_DRAWS",
     "STYLES",
     "get_seed",
@@ -29,15 +31,16 @@ __all__ = [
     "get_style",
     "set_style",
     "make_rng",
+    "resolve_seed",
+    "records_seed",
 ]
 
-DEFAULT_SEED = 12345
 DEFAULT_DRAWS = 100_000
 
 #: The output styles :func:`set_style` accepts.
 STYLES = ("research", "teaching")
 
-_state = {"seed": DEFAULT_SEED, "draws": DEFAULT_DRAWS, "style": "research"}
+_state = {"seed": None, "draws": DEFAULT_DRAWS, "style": "research"}
 
 
 def get_seed() -> int | None:
@@ -46,8 +49,8 @@ def get_seed() -> int | None:
     Returns
     -------
     int or None
-        The seed used when a call does not supply its own. ``None`` means
-        draws are non-reproducible.
+        The seed used when a call does not supply its own. ``None``, the
+        default, means each analysis draws a fresh seed and records it.
     """
     return _state["seed"]
 
@@ -58,8 +61,16 @@ def set_seed(seed: int | None) -> None:
     Parameters
     ----------
     seed : int or None
-        Seed to use. Pass ``None`` for genuinely random draws, which is the
-        right choice when demonstrating that Monte Carlo error is real.
+        Seed to use. ``None`` restores the default, under which each analysis
+        draws a fresh seed and records it as ``Result.seed``.
+
+    Examples
+    --------
+    >>> import bayesplain as bp
+    >>> bp.set_seed(12345)
+    >>> bp.compare_means([4.1, 5.0, 6.2, 5.5], [6.0, 7.1, 6.6, 7.9]).seed
+    12345
+    >>> bp.set_seed(None)
     """
     if seed is not None:
         seed = int(seed)
@@ -149,3 +160,43 @@ def make_rng(seed: int | None = "unset") -> np.random.Generator:
     if isinstance(seed, str) and seed == "unset":
         seed = _state["seed"]
     return np.random.default_rng(seed)
+
+
+def resolve_seed(seed: int | None | str = "unset") -> int:
+    """Settle the seed an analysis uses, drawing a fresh one if none is set.
+
+    Parameters
+    ----------
+    seed : int, None, or 'unset'
+        An explicit seed; ``None`` for a fresh one; or the sentinel
+        ``'unset'`` to take the seed set with :func:`set_seed`, and a fresh one
+        if none is set.
+
+    Returns
+    -------
+    int
+        The seed, a non-negative integer that reproduces the draws.
+    """
+    if isinstance(seed, str) and seed == "unset":
+        seed = _state["seed"]
+    if seed is None:
+        return int(np.random.SeedSequence().generate_state(1)[0])
+    return int(seed)
+
+
+def records_seed(analysis):
+    """Settle an analysis's seed once, and record it on the result it returns.
+
+    Every generator the analysis builds, and every refit it offers, then uses
+    the same seed, so ``Result.seed`` reproduces the whole result.
+    """
+
+    @functools.wraps(analysis)
+    def run(*args, seed="unset", **kwargs):
+        seed = resolve_seed(seed)
+        result = analysis(*args, seed=seed, **kwargs)
+        if getattr(result, "seed", "absent") is None:
+            result.seed = seed
+        return result
+
+    return run

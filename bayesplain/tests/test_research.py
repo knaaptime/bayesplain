@@ -113,7 +113,10 @@ class TestTables:
 
     def test_sensitivity_and_shares_tables(self, crashes):
         sens = bp.compare_proportions([34, 51], [220, 240]).sensitivity()
-        assert len(sens) == len(bp.priors.SENSITIVITY_LADDER)
+        assert (sens["varied"] == "prior").sum() == len(bp.priors.SENSITIVITY_LADDER)
+        assert (sens["varied"] == "bf_prior").sum() == len(
+            bp.priors.ODDS_RATIO_SENSITIVITY_LADDER
+        )
         shares = bp.categories("road_surface", data=crashes).shares()
         assert {"interval_low", "expected_share", "excludes_expected"} <= set(shares)
         assert shares.index.name == "category"

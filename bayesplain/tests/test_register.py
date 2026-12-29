@@ -76,6 +76,9 @@ CASES = {
     "compare_means": lambda: bp.compare_means(_x, _y),
     "compare_means_paired": lambda: bp.compare_means(_x, _y, paired=True),
     "estimate_rate": lambda: bp.estimate_rate(30, 10, threshold=2),
+    "estimate_rate_periods": lambda: bp.estimate_rate(
+        [3, 5, 19, 2, 8, 4, 1, 12], 1, threshold=4
+    ),
     "compare_rates": lambda: bp.compare_rates([30, 50], [10, 12]),
     "contingency_2x2": lambda: bp.contingency([[10, 20], [30, 40]]),
     "contingency_3x2": lambda: bp.contingency([[10, 20], [30, 40], [15, 25]]),
@@ -87,7 +90,15 @@ CASES = {
     "compare_estimates": lambda: bp.compare_estimates([10, 12], [1, 1]),
 }
 
-FRAMES = ("pairwise", "groups", "effect_size", "sensitivity", "shares")
+FRAMES = (
+    "pairwise",
+    "groups",
+    "effect_size",
+    "sensitivity",
+    "shares",
+    "model_probabilities",
+    "predictive_check",
+)
 
 
 def _texts(result):
@@ -117,6 +128,20 @@ def _texts(result):
         texts["decide"] = repr(result.decide(rope=(-0.05, 0.05)))
     except Exception:  # noqa: BLE001
         pass
+    try:
+        frame = result.sensitivity(rope=(-0.05, 0.05))
+    except Exception:  # noqa: BLE001
+        pass
+    else:
+        for i, note in enumerate(frame.attrs.get("notes", [])):
+            texts[f"sensitivity(rope=) note {i}"] = note
+    for method in ("predictive_check", "model_probabilities"):
+        try:
+            getattr(result, method)()
+        except NotImplementedError as err:
+            texts[f"{method} reason"] = str(err)
+        except Exception:  # noqa: BLE001
+            pass
     return texts
 
 

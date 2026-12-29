@@ -27,7 +27,7 @@ from dataclasses import replace
 import numpy as np
 
 from . import frequentist, priors
-from ._config import get_draws, make_rng
+from ._config import get_draws, make_rng, records_seed
 from ._frame import (
     _present,
     check_nan_policy,
@@ -39,7 +39,7 @@ from ._frame import (
 )
 from .core import dirichlet_multinomial as dm
 from .core import weights as weights_core
-from .result import Result, _missing_note, _prior_phrase, _weighting_note
+from .result import OWN_PRIOR, Result, _missing_note, _prior_phrase, _weighting_note
 
 __all__ = ["contingency"]
 
@@ -51,6 +51,7 @@ __all__ = ["contingency"]
 SMALL_EFFECT_V = 0.1
 
 
+@records_seed
 def contingency(
     table,
     *,
@@ -264,9 +265,14 @@ def contingency(
 
     odds = effect == "log_odds_ratio"
 
-    def _refit(spec):
+    def _refit(spec, bf_spec=None):
         varied = (
-            {"prior": spec, "bf_prior": bf_resolved} if odds else {"bf_prior": spec}
+            {
+                "prior": prior if spec is OWN_PRIOR else spec,
+                "bf_prior": bf_resolved if bf_spec is None else bf_spec,
+            }
+            if odds
+            else {"bf_prior": spec}
         )
         if weighted is not None:
             outcome, keys, w = weighted
@@ -303,6 +309,7 @@ def contingency(
         posterior=None,  # no closed form for an effect size built from a table
         prior=resolved if odds else bf_resolved,
         bf_prior=bf_resolved if odds else None,
+        bf_prior_ladder=priors.SENSITIVITY_LADDER if odds else None,
         subject=subject,
         analysis="contingency",
         frequentist=twin,

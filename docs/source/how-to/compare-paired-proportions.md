@@ -22,6 +22,8 @@ import pandas as pd
 
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 rng = np.random.default_rng(8)
 owner_2020 = rng.random(400) < 0.30
 owner_2024 = np.where(owner_2020, rng.random(400) < 0.85, rng.random(400) < 0.12)

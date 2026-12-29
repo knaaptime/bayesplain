@@ -101,7 +101,14 @@ class TestContingencyBayesFactorPrior:
         assert len({round(r["bf10"], 6) for r in rows}) == len(rows)
 
     def test_note_names_the_bayes_factor_prior(self):
-        text = " ".join(bp.contingency(self.TABLE).sensitivity().attrs["notes"])
+        sens = bp.contingency(self.TABLE).sensitivity()
+        assert any(
+            "Dirichlet(1)" in label
+            for label in sens[sens["varied"] == "bf_prior"].index
+        )
+        text = " ".join(
+            bp.contingency(self.TABLE).sensitivity(bf_priors=()).attrs["notes"]
+        )
         assert "Bayes factor uses bf_prior=" in text and "Dirichlet(1)" in text
 
 
@@ -158,7 +165,7 @@ def test_package_ships_its_type_marker():
 
 def test_a_direction_whose_probability_moves_says_so():
     res = bp.compare_proportions([34, 51], [220, 240])
-    text = " ".join(res._sensitivity_notes([0.70, 0.90], [(0.0, 1.0)] * 2))
+    text = res._interval_sensitivity_note([0.70, 0.90], [(0.0, 1.0)] * 2)
     assert "P(direction) ranges from 0.700 to 0.900" in text
 
 

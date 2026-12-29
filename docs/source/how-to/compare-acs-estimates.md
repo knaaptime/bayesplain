@@ -19,6 +19,8 @@ The figures below are illustrative, not real tracts.
 import pandas as pd
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 acs = pd.DataFrame({
     "tract": ["Tract 1", "Tract 2", "Tract 3", "Tract 4", "Tract 5"],
     "median_income": [61_250, 74_900, 58_000, 90_000, 66_000],

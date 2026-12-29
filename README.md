@@ -68,6 +68,8 @@ frequentist answer is "not significant"; both come from the same four numbers.
 ```python
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 res = bp.compare_proportions(
     successes=[34, 51],
     n=[220, 240],
@@ -81,9 +83,10 @@ res.summary()
 ==============================================================================
 Quantity: difference in rate (District B − District A)
 Units:              percentage points    Observations:                     460
-Estimate:            posterior median    Interval:       95% credible interval
+Estimate:            posterior median    Interval:         95% highest-density
 P(District B higher):           0.945    Draws:                        100,000
-MC error:                     0.00011    Prior:         uninformed, Beta(1, 1)
+Seed:                           12345    MC error, median:               0.015
+MC error, limits:               0.096    Prior:         uninformed, Beta(1, 1)
 BF10:                           0.778
 BF prior: conventional, Normal(0, 1) on the log odds ratio
 ==============================================================================
@@ -167,12 +170,14 @@ The resolved prior and its parameters print in every summary.
 
 ## Reproducibility
 
-The default seed is fixed (`bp.get_seed()` → `12345`), so the same code gives
-the same digits on every run and every machine, and a reader who reruns an
-analysis gets the numbers that were reported. The Monte Carlo noise is fixed,
-not hidden: every sampled quantity prints its Monte Carlo standard error, and
-`bp.set_seed(None)` makes the draws vary. Many quantities are closed form and
-carry no Monte Carlo error at all.
+The package sets no seed by default. A script sets one in its first lines,
+`bp.set_seed(12345)`, where a reader sees it; without one, each analysis draws
+a fresh seed. Either way the result records the seed it used: the summary
+prints it beside the draws, `.report()` states it, and passing `res.seed` back
+as `seed=` reproduces the run. The Monte Carlo noise is reported, not hidden:
+every sampled quantity prints the Monte Carlo error of its median and of its
+interval's limits. Many quantities are closed form and carry no Monte Carlo
+error at all.
 
 ## The analyses
 

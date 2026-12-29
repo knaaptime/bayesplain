@@ -27,6 +27,8 @@ style once in its first cell and students see the full reading every time.
 ```{code-cell} ipython3
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 bp.set_style("teaching")
 res = bp.compare_proportions([34, 51], [220, 240], labels=["District A", "District B"])
 res.summary()
@@ -42,7 +44,8 @@ learned and lose nothing but the commentary.
 
 ## Identical digits across a class
 
-The random seed is fixed by default, so every student running the same
+The package sets no seed by default. A course sets one in the first cell of
+every notebook, where students see it, so every student running the same
 analysis sees the same digits, and office hours are spent on statistics rather
 than on Monte Carlo noise.
 
@@ -52,9 +55,10 @@ import bayesplain as bp
 bp.get_seed(), bp.get_draws()
 ```
 
-Having hidden that noise, the package shows it: every sampled result prints
-its Monte Carlo standard error. `bp.set_seed(None)` makes the draws vary, which
-is how to show a class that the wobble is real.
+Having fixed that noise, the package shows it: every sampled result prints
+the seed it used and the Monte Carlo error of its median and its interval's
+limits. `bp.set_seed(None)` makes the draws vary from run to run, which is how
+to show a class that the wobble is real.
 
 ## Autograding
 

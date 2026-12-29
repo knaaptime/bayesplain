@@ -30,7 +30,7 @@ from __future__ import annotations
 import numpy as np
 from scipy import special, stats
 
-from ._config import get_draws, make_rng
+from ._config import get_draws, make_rng, records_seed
 from ._frame import check_nan_policy, column, enforce_nan_policy
 from .core import hierarchical
 from .frequentist import FrequentistTwin
@@ -45,6 +45,7 @@ _COVARIANCE_NOTE = (
 )
 
 
+@records_seed
 def compare_estimates(
     estimates,
     moe=None,

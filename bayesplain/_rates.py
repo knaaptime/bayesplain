@@ -22,7 +22,7 @@ import numpy as np
 from scipy import stats
 
 from . import frequentist, priors
-from ._config import get_draws, make_rng
+from ._config import get_draws, make_rng, records_seed
 from ._frame import (
     _present,
     check_nan_policy,
@@ -88,15 +88,52 @@ def _rates_by(events, exposure, by, data, labels):
             f"by= must split the data into exactly two groups, but it gives "
             f"{len(found)}: {', '.join(names[:8])}."
         )
-    totals = [
-        (y[keep][keys[keep] == g].sum(), t[keep][keys[keep] == g].sum()) for g in found
-    ]
+    periods = [(y[keep][keys[keep] == g], t[keep][keys[keep] == g]) for g in found]
+    totals = [(yg.sum(), tg.sum()) for yg, tg in periods]
     return (
         [totals[0][0], totals[1][0]],
         [totals[0][1], totals[1][1]],
         names if labels is None else labels,
         int(keep.sum()),
         int((~keep).sum()),
+        periods,
+    )
+
+
+#: Why a rate given as totals has no posterior predictive check.
+_NO_RATE_CHECK = (
+    "predictive_check() needs counts for three or more periods; a total cannot "
+    "show whether counts vary more than a constant rate allows."
+)
+_NO_RATES_CHECK = (
+    "predictive_check() needs counts per period, as rows split with by=, and "
+    "three or more periods in each group."
+)
+
+
+def _rate_check(groups, posts):
+    """Build a posterior predictive model for counts per period at a constant rate.
+
+    ``groups`` maps each label to its per-period counts and exposures, and
+    ``posts`` to the posterior of its rate; each replicated data set draws
+    one rate, then a Poisson count for every period.
+    """
+    from ._checks import PredictiveModel, count_statistics
+
+    def replicate(size, rng):
+        out = {}
+        for label, (_, t) in groups.items():
+            rate = posts[label].rvs(size=size, random_state=rng)
+            out[label] = rng.poisson(rate[:, None] * t).astype(float)
+        return out
+
+    return PredictiveModel(
+        observed={
+            label: np.asarray(y, dtype=float) for label, (y, _) in groups.items()
+        },
+        replicate=replicate,
+        statistics=count_statistics({label: t for label, (_, t) in groups.items()}),
+        axis="count per period",
     )
 
 
@@ -140,6 +177,7 @@ def _dispersion_note(y, t):
 # ---------------------------------------------------------------------------
 
 
+@records_seed
 def estimate_rate(
     events,
     exposure=1.0,
@@ -342,6 +380,14 @@ def estimate_rate(
         n=int(y_periods.size) if per_period else None,
         n_dropped=dropped,
         notes=notes,
+        predictive=(
+            _rate_check(
+                {label or "events": (y_periods, t_periods)}, {label or "events": post}
+            )
+            if y_periods.size >= 3
+            else None
+        ),
+        no_check_reason=_NO_RATE_CHECK,
         next_steps=(".probability('>', x)  .predict(exposure=1)  .sensitivity()"),
     )
 
@@ -351,6 +397,7 @@ def estimate_rate(
 # ---------------------------------------------------------------------------
 
 
+@records_seed
 def compare_rates(
     events,
     exposure=None,
@@ -428,9 +475,9 @@ def compare_rates(
     0.931
     """
     check_nan_policy(nan_policy)
-    n_rows, dropped = None, 0
+    n_rows, dropped, periods = None, 0, None
     if by is not None:
-        events, exposure, labels, n_rows, dropped = _rates_by(
+        events, exposure, labels, n_rows, dropped, periods = _rates_by(
             events, exposure, by, data, labels
         )
         enforce_nan_policy(nan_policy, dropped, "incomplete rows")
@@ -540,6 +587,15 @@ def compare_rates(
         n=n_rows,
         n_dropped=dropped,
         notes=notes,
+        predictive=(
+            _rate_check(
+                {labels[0]: periods[0], labels[1]: periods[1]},
+                {labels[0]: post1, labels[1]: post2},
+            )
+            if periods is not None and min(p[0].size for p in periods) >= 3
+            else None
+        ),
+        no_check_reason=_NO_RATES_CHECK,
         no_predict_reason=(
             "a comparison of rates has no single next observation; "
             "estimate_rate() forecasts one group."

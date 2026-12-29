@@ -19,6 +19,8 @@ It follows on from {doc}`first-analysis`.
 ```{code-cell} ipython3
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 parcels = bp.datasets.load_parcels()
 parcels.groupby("construction").assessed_value.agg(["count", "median"])
 ```

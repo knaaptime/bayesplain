@@ -16,9 +16,10 @@ notebook, and converts to data frames.
 | `Effective n` | Kish's effective sample size, for weighted data |
 | `Dropped` | the cases dropped for a missing value, when there were any |
 | `Estimate` | the point estimate in the `posterior` row, the posterior median |
-| `Interval` | the level of the interval columns, a credible interval (highest-density) by default; `level=` sets the level and `kind="eti"` gives the equal-tailed credible interval |
+| `Interval` | the level and kind of the interval columns: highest-density by default; `level=` sets the level and `kind="eti"` gives the equal-tailed credible interval |
 | `P(... higher)`, `P(above ...)` | for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding `threshold=` |
-| `Draws`, `MC error` | `exact` for a closed-form posterior; otherwise the number of independent draws and the Monte Carlo error of the mean |
+| `Draws`, `Seed` | `exact` for a closed-form posterior; otherwise the number of independent draws and the seed that reproduces them |
+| `MC error, median`, `MC error, limits` | for sampled posteriors, the Monte Carlo standard error of the median and the larger of the two limits' errors, in the table's units, from 50 batches of the draws; the limits of a highest-density interval settle only as the cube root of the number of draws |
 | `Prior` | the prior on the estimate, by name and parameters |
 | `BF10` | the Bayes factor for the alternative, where the analysis computes one, printed from its log so that none overflows |
 | `BF prior` | the Bayes factor's prior, when it differs from the estimate's: a separate `bf_prior=`, or a `prior=` that reaches only the Bayes factor because the estimate's prior is learned from the data |
@@ -71,6 +72,7 @@ change when a method is corrected.
 | `n`, `n_dropped` | the observations used, or `None` for a total with no count of cases; and the cases dropped for a missing value |
 | `n_effective` | Kish's effective sample size, for a weighted analysis; otherwise `None` |
 | `n_draws`, `monte_carlo_se` | the draws used, and the Monte Carlo error of the mean |
+| `seed` | the seed that reproduces the draws, or `None` for a closed-form posterior |
 | `prior` | the prior on the estimate, by name and parameters |
 | `bf_prior` | the Bayes factor's own prior, where it has one |
 | `log_bf10`, `bf10` | the Bayes factor, where the analysis defines one |
@@ -81,8 +83,9 @@ change when a method is corrected.
 
 ## Tables
 
-`.pairwise()`, `.groups()`, `.sensitivity()`, `.effect_size()`, and, for
-`categories()`, `.shares()` each return a pandas data frame, unrounded,
+`.pairwise()`, `.groups()`, `.sensitivity()`, `.effect_size()`,
+`.model_probabilities()`, `.predictive_check()`, and, for `categories()`,
+`.shares()` each return a pandas data frame, unrounded,
 indexed by what each row describes. What a reader needs to read it right, such
 as why pooled pairs need no correction for multiple comparisons, is in
 `.attrs["notes"]`; for `.sensitivity()` the notes state what changed across
@@ -107,7 +110,9 @@ and `interval_high` (equal-tailed), `interval_level`, and, when pooled,
 | --- | --- | --- |
 | `.pairwise()` | `comparison` | `first`, `second`, `difference`, `interval_low`, `interval_high`, `interval_level`, `probability_first_higher`, and `bf10`, `log_bf10`, `rope_verdict`, or `z_test_p_value` where they apply |
 | `.groups()` | `group` or `unit` | `n`, `estimate`, `interval_low`, `interval_high`, `interval_level`, and `weight` when pooled |
-| `.sensitivity()` | `prior` | `interval_low`, `interval_high`, `probability_of_direction`, `probability_above_reference`, `bf10`, `log_bf10`, the probabilities as in `to_dict()` |
+| `.sensitivity()` | `prior` | `varied` (`prior` or `bf_prior`), `interval_low`, `interval_high`, `probability_of_direction`, `probability_above_reference`, the probabilities as in `to_dict()`, `bf10`, `log_bf10`, `least_prior_h1`, `least_prior_h0`, and with `rope=` the `verdict` |
+| `.model_probabilities()` | `prior_h1` | `posterior_h1`, `posterior_h0`; `attrs` holds `criterion`, `least_prior_h1`, `least_prior_h0` |
+| `.predictive_check()` | `statistic` | `observed`, `replicated_median`, `replicated_low`, `replicated_high`, `posterior_predictive_p` |
 | `.effect_size()` | `effect` | `estimate`, `interval_low`, `interval_high`, `interval_level` |
 | `.shares()` | `category` | `observed`, `observed_share`, `expected_share`, `share_median`, `interval_low`, `interval_high`, `probability_above_expected`, `excludes_expected` |
 

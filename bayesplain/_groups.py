@@ -34,7 +34,7 @@ from __future__ import annotations
 import numpy as np
 
 from . import frequentist
-from ._config import get_draws, make_rng
+from ._config import get_draws, make_rng, records_seed
 from ._frame import (
     check_nan_policy,
     column,
@@ -55,6 +55,7 @@ from .result import (
 __all__ = ["compare_groups"]
 
 
+@records_seed
 def compare_groups(
     x,
     by=None,
