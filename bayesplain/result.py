@@ -1997,6 +1997,9 @@ class Result:
         lines += _wrap(self._sentence(level=level), prefix="   Read: ")
         lines += [""]
 
+        # -- the Bayes factor, read as the posterior is
+        lines += self._explain_bayes_factor(pad)
+
         # -- frequentist half
         if self.frequentist is not None:
             f = self.frequentist
@@ -2025,6 +2028,7 @@ class Result:
         # -- footer
         prior_label = getattr(self.prior, "label", None)
         lines += [_THIN]
+        bf_label = getattr(self.bf_prior, "label", None)
         if self.interval_prior_label:
             lines += [
                 f" assumption   prior: {self.interval_prior_label}",
@@ -2032,6 +2036,8 @@ class Result:
             ]
         elif prior_label:
             lines += [f" assumption   prior: {prior_label}"]
+            if bf_label and self.log_bf10 is not None:
+                lines += [f"              Bayes factor's prior: {bf_label}"]
         if self.exact:
             lines += [
                 " precision    exact — the posterior is closed form, so these "
@@ -2050,6 +2056,38 @@ class Result:
         lines += _wrap(self._next_steps_line(), prefix=" next         ")
         lines += [_RULE]
         return _Report("\n".join(lines))
+
+    def _explain_bayes_factor(self, pad: int) -> list[str]:
+        """Write the teaching document's Bayes factor block, empty if there is none."""
+        if self.log_bf10 is None or np.isnan(self.log_bf10):
+            return []
+        import re
+
+        log_bf = float(self.log_bf10)
+        factor = self._bayes_factor()
+        found = re.search(
+            r"H0: (.*?); H1: (.*?), (?:under|with) ", self.bf_caveat or ""
+        )
+        h0, h1 = found.groups() if found else ("no effect", self.bf_alternative)
+        if log_bf >= 0:
+            times, top, bottom = _format_bf(log_bf), f"H1 ({h1})", f"H0 ({h0})"
+        else:
+            times, top, bottom = _format_bf(-log_bf), f"H0 ({h0})", f"H1 ({h1})"
+        reading = (
+            f"The data are {times} times as probable under {top} as under "
+            f"{bottom}: {factor.interpretation}. The number depends on the "
+            "prior under H1, so a report names that prior."
+        )
+        lines = [
+            " BAYES FACTOR — how much better one hypothesis predicts the data",
+            "",
+            f"   {'H0':<{pad}}{h0}",
+            f"   {'H1':<{pad}}{h1}",
+            f"   {'BF10':<{pad}}{_format_bf(log_bf)}",
+            "",
+        ]
+        lines += _wrap(reading, prefix="   Read: ")
+        return lines + [""]
 
     def to_dict(self, level: float = 0.95) -> dict[str, Any]:
         """Flat dictionary of the headline numbers, for autograding.

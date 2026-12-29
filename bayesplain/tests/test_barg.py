@@ -299,3 +299,29 @@ class TestPlotPosterior:
 
         res._effects = refuse
         assert len(res.plot_posterior()) == 3
+
+
+class TestTeachingBayesFactor:
+    def test_the_teaching_document_reads_the_bayes_factor(self):
+        text = " ".join(str(bp.compare_means(X, Y).explain()).split())
+        assert "BAYES FACTOR" in text
+        assert "H0 equal averages" in text and "H1 different averages" in text
+        assert "times as probable under H0 (equal averages)" in text
+        assert "Bayes factor's prior: conventional, Cauchy(0.707)" in text
+
+    def test_a_factor_past_float_range_reads_from_its_log(self):
+        tracts = bp.datasets.load_tracts()
+        res = bp.correlation("median_income", "median_rent", data=tracts)
+        text = " ".join(str(res.explain()).split())
+        assert "1.43e+491 times as probable under H1" in text
+
+    def test_no_block_without_a_bayes_factor(self):
+        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        assert "BAYES FACTOR" not in str(res.explain())
+
+    def test_the_teaching_style_summary_carries_it(self):
+        bp.set_style("teaching")
+        try:
+            assert "BAYES FACTOR" in str(bp.estimate_proportion(62, 100).summary())
+        finally:
+            bp.set_style("research")
