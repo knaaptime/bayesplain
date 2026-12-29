@@ -43,6 +43,7 @@ from ._frame import (
     read_weights,
     split_by,
 )
+from ._style import _color
 from .core import hierarchical, normal_t
 from .core import weights as weights_core
 from .result import (
@@ -564,21 +565,21 @@ def _forest_plot(result):
             sample = result.group_draws[name] * scale
             lo, hi = np.quantile(sample, [0.025, 0.975])
             inner = np.quantile(sample, [0.25, 0.75])
-            ax.plot([lo, hi], [row, row], color="#4a4e69", lw=1.6, zorder=2)
-            ax.plot(inner, [row, row], color="#22223b", lw=5, zorder=3)
+            ax.plot([lo, hi], [row, row], color=_color("fill"), lw=1.6, zorder=2)
+            ax.plot(inner, [row, row], color=_color("main"), lw=5, zorder=3)
             ax.plot(
                 np.median(sample),
                 row,
                 "o",
                 color="white",
-                markeredgecolor="#22223b",
+                markeredgecolor=_color("main"),
                 markersize=7,
                 zorder=4,
             )
         if result.pooling is not None:
             ax.axvline(
                 result.pooling["grand_mean"] * scale,
-                color="#c9184a",
+                color=_color("accent"),
                 ls="--",
                 lw=1.2,
                 zorder=1,
@@ -613,7 +614,7 @@ def _pairwise_plot(result):
             diff = (result.group_draws[a] - result.group_draws[b]) * scale
             lo, hi = np.quantile(diff, [0.025, 0.975])
             crosses = lo < 0 < hi
-            color = "#9a8c98" if crosses else "#22223b"
+            color = _color("muted") if crosses else _color("main")
             ax.plot([lo, hi], [row, row], color=color, lw=1.6, zorder=2)
             ax.plot(
                 np.median(diff),
@@ -624,7 +625,7 @@ def _pairwise_plot(result):
                 markersize=7,
                 zorder=4,
             )
-        ax.axvline(0, color="#c9184a", lw=1.2, zorder=1)
+        ax.axvline(0, color=_color("accent"), lw=1.2, zorder=1)
         ax.set_yticks(range(len(pairs)))
         ax.set_yticklabels([f"{a} − {b}" for a, b in pairs])
         ax.set_xlabel(f"difference ({result.unit})" if result.unit else "difference")

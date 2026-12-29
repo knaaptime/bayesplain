@@ -26,6 +26,7 @@ from scipy import stats
 from . import frequentist, priors
 from ._config import get_draws, make_rng, records_seed
 from ._frame import check_nan_policy, column, enforce_nan_policy
+from ._style import _color
 from .core import normal_t
 from .core import regression as core_reg
 from .result import OWN_PRIOR, Prediction, Result, _missing_note, _prior_phrase
@@ -327,16 +328,20 @@ def _line_plot(a, b, fit, labels):
     """Scatter, fitted line, and a 95% credible band for the average outcome."""
 
     def draw(ax):
-        ax.scatter(a, b, s=22, alpha=0.55, color="#4a4e69", edgecolor="none")
+        ax.scatter(a, b, s=22, alpha=0.55, color=_color("fill"), edgecolor="none")
         grid = np.linspace(a.min(), a.max(), 200)
         crit = stats.t.ppf(0.975, fit.n - 2)
         leverage = 1.0 / fit.n + (grid - fit.x_mean) ** 2 / fit.sxx
         band = fit.residual_sd * np.sqrt(leverage)
         line = fit.at(grid)
         ax.fill_between(
-            grid, line - crit * band, line + crit * band, color="#c9184a", alpha=0.18
+            grid,
+            line - crit * band,
+            line + crit * band,
+            color=_color("accent"),
+            alpha=0.18,
         )
-        ax.plot(grid, line, color="#c9184a", lw=1.8)
+        ax.plot(grid, line, color=_color("accent"), lw=1.8)
         ax.set_xlabel(labels[0])
         ax.set_ylabel(labels[1])
         ax.spines[["top", "right"]].set_visible(False)

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import numpy as np
 
+from ._style import _color
 from .core import intervals
 
 __all__ = ["posterior_panels", "draw_panel"]
@@ -111,11 +112,15 @@ def draw_panel(
     """Draw one posterior: density, interval, median, threshold, ROPE."""
     grid, density = _curve(obj)
     top = float(np.max(density))
-    ax.plot(grid * scale, density, color="#22223b", lw=2)
-    ax.fill_between(grid * scale, density, color="#4a4e69", alpha=0.15)
+    ax.plot(grid * scale, density, color=_color("main"), lw=2)
+    ax.fill_between(grid * scale, density, color=_color("fill"), alpha=0.15)
     median, (lo, hi) = _summaries(obj, level, kind)
     ax.plot(
-        [lo * scale, hi * scale], [0, 0], color="#22223b", lw=4, solid_capstyle="butt"
+        [lo * scale, hi * scale],
+        [0, 0],
+        color=_color("main"),
+        lw=4,
+        solid_capstyle="butt",
     )
     for limit in (lo, hi):
         ax.annotate(
@@ -140,16 +145,17 @@ def draw_panel(
     ax.annotate(
         f"{level:.0%} {name}",
         ((lo + hi) / 2 * scale, 0),
-        xytext=(0, 5),
+        # Above the limits' labels, which a narrow interval brings together.
+        xytext=(0, 19),
         textcoords="offset points",
         ha="center",
         va="bottom",
         fontsize=9,
-        color="#22223b",
+        color=_color("main"),
     )
     if rope is not None:
         r_lo, r_hi = rope
-        ax.axvspan(r_lo * scale, r_hi * scale, color="#e09f3e", alpha=0.2, lw=0)
+        ax.axvspan(r_lo * scale, r_hi * scale, color=_color("fourth"), alpha=0.2, lw=0)
         inside = _share_below(obj, r_hi) - _share_below(obj, r_lo)
         ax.text(
             0.5,
@@ -159,11 +165,11 @@ def draw_panel(
             ha="center",
             va="top",
             fontsize=9,
-            color="#9c6644",
+            color=_color("fourth_text"),
         )
     if reference is not None:
         below = _share_below(obj, reference)
-        ax.axvline(reference * scale, color="#c9184a", lw=1.2, ls="--")
+        ax.axvline(reference * scale, color=_color("accent"), lw=1.2, ls="--")
         ax.text(
             reference * scale,
             top * 0.55,
@@ -171,7 +177,7 @@ def draw_panel(
             ha="center",
             va="center",
             fontsize=9,
-            color="#c9184a",
+            color=_color("accent"),
             bbox={"facecolor": "white", "edgecolor": "none", "alpha": 0.8},
         )
     import textwrap

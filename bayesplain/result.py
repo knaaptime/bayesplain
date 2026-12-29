@@ -24,6 +24,7 @@ from typing import Any
 import numpy as np
 
 from ._config import get_style, make_rng
+from ._style import _color
 from ._summary import Summary, _format_bf
 from .core import intervals
 from .frequentist import FrequentistTwin
@@ -2519,9 +2520,9 @@ class Result:
             return self._plot_components(ax, scale)
 
         grid, density = self._density_curve()
-        ax.plot(grid * scale, density, color="#22223b", lw=2, zorder=3)
+        ax.plot(grid * scale, density, color=_color("main"), lw=2, zorder=3)
         ax.fill_between(
-            grid * scale, density, color="#4a4e69", alpha=0.18, zorder=2, **kwargs
+            grid * scale, density, color=_color("fill"), alpha=0.18, zorder=2, **kwargs
         )
 
         if kind == "prior_posterior":
@@ -2541,7 +2542,7 @@ class Result:
             ax.plot(
                 prior_grid * scale,
                 prior_density,
-                color="#9a8c98",
+                color=_color("muted"),
                 lw=1.6,
                 ls="--",
                 zorder=3,
@@ -2572,25 +2573,25 @@ class Result:
             ax.fill_between(
                 grid[beyond] * scale,
                 density[beyond],
-                color="#c9184a",
+                color=_color("accent"),
                 alpha=0.28,
                 zorder=2,
             )
-            ax.axvline(threshold * scale, color="#c9184a", lw=1.2, zorder=4)
+            ax.axvline(threshold * scale, color=_color("accent"), lw=1.2, zorder=4)
             ax.annotate(
                 f"{label} = {mass:.2f}",
                 xy=(0.98, 0.94),
                 xycoords="axes fraction",
                 ha="right",
                 fontsize=10,
-                color="#c9184a",
+                color=_color("accent"),
             )
 
         lo, hi = self.interval(level=level)
         ax.plot(
             [lo * scale, hi * scale],
             [0, 0],
-            color="#22223b",
+            color=_color("main"),
             lw=4,
             solid_capstyle="butt",
             zorder=5,
@@ -2602,7 +2603,7 @@ class Result:
             textcoords="offset points",
             ha="center",
             fontsize=9,
-            color="#22223b",
+            color=_color("main"),
         )
         self._style_axes(ax)
         return ax

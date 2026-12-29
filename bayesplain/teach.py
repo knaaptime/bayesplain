@@ -25,6 +25,7 @@ import numpy as np
 from scipy import stats
 
 from . import priors
+from ._style import _color
 from ._text import Text
 from .core import beta_binomial
 from .core import grid as grid_utils
@@ -490,7 +491,7 @@ class GridPosterior:
         ax.plot(
             self.grid,
             self.prior / self.prior.max(),
-            color="#9a8c98",
+            color=_color("muted"),
             ls="--",
             lw=1.6,
             label="prior",
@@ -499,7 +500,7 @@ class GridPosterior:
         ax.plot(
             self.grid,
             self.likelihood / self.likelihood.max(),
-            color="#c9184a",
+            color=_color("accent"),
             ls=":",
             lw=1.6,
             label="likelihood",
@@ -508,7 +509,7 @@ class GridPosterior:
         ax.plot(
             self.grid,
             self.posterior / self.posterior.max(),
-            color="#22223b",
+            color=_color("main"),
             lw=2.2,
             label="posterior",
             **style,
@@ -516,7 +517,7 @@ class GridPosterior:
         ax.fill_between(
             self.grid,
             self.posterior / self.posterior.max(),
-            color="#4a4e69",
+            color=_color("fill"),
             alpha=0.15,
         )
         ax.set_xlabel(self.label)
@@ -796,15 +797,15 @@ class SequentialUpdate:
             self.checkpoints,
             bounds[:, 0],
             bounds[:, 1],
-            color="#4a4e69",
+            color=_color("fill"),
             alpha=0.20,
             label=f"{self.level:.0%} credible",
         )
-        ax.plot(self.checkpoints, self.means, color="#22223b", lw=2)
+        ax.plot(self.checkpoints, self.means, color=_color("main"), lw=2)
         ax.plot(
             self.checkpoints,
             self.successes / self.checkpoints,
-            color="#c9184a",
+            color=_color("accent"),
             ls=":",
             lw=1.5,
             label="observed share",

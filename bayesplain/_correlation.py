@@ -29,6 +29,7 @@ import numpy as np
 from . import frequentist, priors
 from ._config import get_draws, make_rng, records_seed
 from ._frame import check_nan_policy, column, enforce_nan_policy
+from ._style import _color
 from .core import correlation as core_corr
 from .core import grid as grid_utils
 from .result import Result, _missing_note, _prior_phrase
@@ -203,13 +204,13 @@ def _scatter_plot(a, b, labels):
     """Build the scatter-plot callable this result exposes as kind='scatter'."""
 
     def draw(ax):
-        ax.scatter(a, b, s=22, alpha=0.55, color="#4a4e69", edgecolor="none")
+        ax.scatter(a, b, s=22, alpha=0.55, color=_color("fill"), edgecolor="none")
         # A least-squares line, purely to guide the eye. The posterior above
         # is about the correlation, not about this line's slope.
         if np.ptp(a) > 0:
             slope, intercept = np.polyfit(a, b, 1)
             span = np.array([a.min(), a.max()])
-            ax.plot(span, slope * span + intercept, color="#c9184a", lw=1.5)
+            ax.plot(span, slope * span + intercept, color=_color("accent"), lw=1.5)
         ax.set_xlabel(labels[0])
         ax.set_ylabel(labels[1])
         ax.spines[["top", "right"]].set_visible(False)
