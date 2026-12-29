@@ -16,6 +16,8 @@ count or value will be, which is what a budget or a staffing plan turns on.
 
 ```{code-cell} ipython3
 import bayesplain as bp
+
+bp.set_seed(12345)
 ```
 
 ## Successes among the next cases

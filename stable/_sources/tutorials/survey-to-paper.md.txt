@@ -26,6 +26,8 @@ import pandas as pd
 
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 rng = np.random.default_rng(2027)
 n = 1200
 renter = rng.random(n) < 0.5

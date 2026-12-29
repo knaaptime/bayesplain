@@ -17,6 +17,8 @@ deaths per thousand collisions. The two need different functions.
 ```{code-cell} ipython3
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 crashes = bp.datasets.load_collisions()
 ```
 

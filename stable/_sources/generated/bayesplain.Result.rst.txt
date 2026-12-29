@@ -21,11 +21,14 @@
       ~Result.effect_size
       ~Result.explain
       ~Result.interval
+      ~Result.model_probabilities
       ~Result.monte_carlo_error
       ~Result.plot
       ~Result.plot_kinds
+      ~Result.plot_posterior
       ~Result.point
       ~Result.predict
+      ~Result.predictive_check
       ~Result.probability
       ~Result.probability_of_direction
       ~Result.report

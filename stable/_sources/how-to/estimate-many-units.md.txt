@@ -22,6 +22,8 @@ The bundled Baltimore parcels record whether each parcel is a rowhouse, in
 ```{code-cell} ipython3
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 parcels = bp.datasets.load_parcels()
 res = bp.estimate_proportion("rowhouse", by="tract", pool=True, data=parcels)
 res.summary()

@@ -16,6 +16,8 @@ version, and the papers behind the methods it used.
 ```{code-cell} ipython3
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 crashes = bp.datasets.load_collisions()
 res = bp.contingency("alcohol_involved", by="county", data=crashes)
 res.cite()

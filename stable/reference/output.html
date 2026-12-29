@@ -1547,21 +1547,24 @@ notebook, and converts to data frames.</p>
 <td><p>the point estimate in the <code class="docutils literal notranslate"><span class="pre">posterior</span></code> row, the posterior median</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Interval</span></code></p></td>
-<td><p>the level of the interval columns, a credible interval (highest-density) by default; <code class="docutils literal notranslate"><span class="pre">level=</span></code> sets the level and <code class="docutils literal notranslate"><span class="pre">kind=&quot;eti&quot;</span></code> gives the equal-tailed credible interval</p></td>
+<td><p>the level and kind of the interval columns: highest-density by default; <code class="docutils literal notranslate"><span class="pre">level=</span></code> sets the level and <code class="docutils literal notranslate"><span class="pre">kind=&quot;eti&quot;</span></code> gives the equal-tailed credible interval</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">P(...</span> <span class="pre">higher)</span></code>, <code class="docutils literal notranslate"><span class="pre">P(above</span> <span class="pre">...)</span></code></p></td>
 <td><p>for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding <code class="docutils literal notranslate"><span class="pre">threshold=</span></code></p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Draws</span></code>, <code class="docutils literal notranslate"><span class="pre">MC</span> <span class="pre">error</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">exact</span></code> for a closed-form posterior; otherwise the number of independent draws and the Monte Carlo error of the mean</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Draws</span></code>, <code class="docutils literal notranslate"><span class="pre">Seed</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">exact</span></code> for a closed-form posterior; otherwise the number of independent draws and the seed that reproduces them</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">Prior</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">MC</span> <span class="pre">error,</span> <span class="pre">median</span></code>, <code class="docutils literal notranslate"><span class="pre">MC</span> <span class="pre">error,</span> <span class="pre">limits</span></code></p></td>
+<td><p>for sampled posteriors, the Monte Carlo standard error of the median and the larger of the two limits’ errors, in the table’s units, from 50 batches of the draws; the limits of a highest-density interval settle only as the cube root of the number of draws</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Prior</span></code></p></td>
 <td><p>the prior on the estimate, by name and parameters</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BF10</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BF10</span></code></p></td>
 <td><p>the Bayes factor for the alternative, where the analysis computes one, printed from its log so that none overflows</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">BF</span> <span class="pre">prior</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">BF</span> <span class="pre">prior</span></code></p></td>
 <td><p>the Bayes factor’s prior, when it differs from the estimate’s: a separate <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>, or a <code class="docutils literal notranslate"><span class="pre">prior=</span></code> that reaches only the Bayes factor because the estimate’s prior is learned from the data</p></td>
 </tr>
 </tbody>
@@ -1655,27 +1658,31 @@ change when a method is corrected.</p>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">n_draws</span></code>, <code class="docutils literal notranslate"><span class="pre">monte_carlo_se</span></code></p></td>
 <td><p>the draws used, and the Monte Carlo error of the mean</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">prior</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">seed</span></code></p></td>
+<td><p>the seed that reproduces the draws, or <code class="docutils literal notranslate"><span class="pre">None</span></code> for a closed-form posterior</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">prior</span></code></p></td>
 <td><p>the prior on the estimate, by name and parameters</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bf_prior</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bf_prior</span></code></p></td>
 <td><p>the Bayes factor’s own prior, where it has one</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">log_bf10</span></code>, <code class="docutils literal notranslate"><span class="pre">bf10</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">log_bf10</span></code>, <code class="docutils literal notranslate"><span class="pre">bf10</span></code></p></td>
 <td><p>the Bayes factor, where the analysis defines one</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">frequentist_test</span></code>, <code class="docutils literal notranslate"><span class="pre">frequentist_statistic</span></code>, <code class="docutils literal notranslate"><span class="pre">p_value</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">frequentist_test</span></code>, <code class="docutils literal notranslate"><span class="pre">frequentist_statistic</span></code>, <code class="docutils literal notranslate"><span class="pre">p_value</span></code></p></td>
 <td><p>the conventional test</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ci_low</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_high</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ci_low</span></code>, <code class="docutils literal notranslate"><span class="pre">ci_high</span></code></p></td>
 <td><p>its confidence interval, where it has one</p></td>
 </tr>
 </tbody>
 </table>
 <p><code class="docutils literal notranslate"><span class="pre">to_frame()</span></code> adds <code class="docutils literal notranslate"><span class="pre">interval_kind</span></code>.</p>
 <h2 id="tables">Tables<a class="headerlink" href="#tables" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">.pairwise()</span></code>, <code class="docutils literal notranslate"><span class="pre">.groups()</span></code>, <code class="docutils literal notranslate"><span class="pre">.sensitivity()</span></code>, <code class="docutils literal notranslate"><span class="pre">.effect_size()</span></code>, and, for
-<code class="docutils literal notranslate"><span class="pre">categories()</span></code>, <code class="docutils literal notranslate"><span class="pre">.shares()</span></code> each return a pandas data frame, unrounded,
+<p><code class="docutils literal notranslate"><span class="pre">.pairwise()</span></code>, <code class="docutils literal notranslate"><span class="pre">.groups()</span></code>, <code class="docutils literal notranslate"><span class="pre">.sensitivity()</span></code>, <code class="docutils literal notranslate"><span class="pre">.effect_size()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.model_probabilities()</span></code>, <code class="docutils literal notranslate"><span class="pre">.predictive_check()</span></code>, and, for <code class="docutils literal notranslate"><span class="pre">categories()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.shares()</span></code> each return a pandas data frame, unrounded,
 indexed by what each row describes. What a reader needs to read it right, such
 as why pooled pairs need no correction for multiple comparisons, is in
 <code class="docutils literal notranslate"><span class="pre">.attrs[&quot;notes&quot;]</span></code>; for <code class="docutils literal notranslate"><span class="pre">.sensitivity()</span></code> the notes state what changed across
@@ -1711,7 +1718,15 @@ and <code class="docutils literal notranslate"><span class="pre">interval_high</
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.sensitivity()</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">prior</span></code></p></td>
-<td><p><code class="docutils literal notranslate"><span class="pre">interval_low</span></code>, <code class="docutils literal notranslate"><span class="pre">interval_high</span></code>, <code class="docutils literal notranslate"><span class="pre">probability_of_direction</span></code>, <code class="docutils literal notranslate"><span class="pre">probability_above_reference</span></code>, <code class="docutils literal notranslate"><span class="pre">bf10</span></code>, <code class="docutils literal notranslate"><span class="pre">log_bf10</span></code>, the probabilities as in <code class="docutils literal notranslate"><span class="pre">to_dict()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">varied</span></code> (<code class="docutils literal notranslate"><span class="pre">prior</span></code> or <code class="docutils literal notranslate"><span class="pre">bf_prior</span></code>), <code class="docutils literal notranslate"><span class="pre">interval_low</span></code>, <code class="docutils literal notranslate"><span class="pre">interval_high</span></code>, <code class="docutils literal notranslate"><span class="pre">probability_of_direction</span></code>, <code class="docutils literal notranslate"><span class="pre">probability_above_reference</span></code>, the probabilities as in <code class="docutils literal notranslate"><span class="pre">to_dict()</span></code>, <code class="docutils literal notranslate"><span class="pre">bf10</span></code>, <code class="docutils literal notranslate"><span class="pre">log_bf10</span></code>, <code class="docutils literal notranslate"><span class="pre">least_prior_h1</span></code>, <code class="docutils literal notranslate"><span class="pre">least_prior_h0</span></code>, and with <code class="docutils literal notranslate"><span class="pre">rope=</span></code> the <code class="docutils literal notranslate"><span class="pre">verdict</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.model_probabilities()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">prior_h1</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">posterior_h1</span></code>, <code class="docutils literal notranslate"><span class="pre">posterior_h0</span></code>; <code class="docutils literal notranslate"><span class="pre">attrs</span></code> holds <code class="docutils literal notranslate"><span class="pre">criterion</span></code>, <code class="docutils literal notranslate"><span class="pre">least_prior_h1</span></code>, <code class="docutils literal notranslate"><span class="pre">least_prior_h0</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.predictive_check()</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">statistic</span></code></p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">observed</span></code>, <code class="docutils literal notranslate"><span class="pre">replicated_median</span></code>, <code class="docutils literal notranslate"><span class="pre">replicated_low</span></code>, <code class="docutils literal notranslate"><span class="pre">replicated_high</span></code>, <code class="docutils literal notranslate"><span class="pre">posterior_predictive_p</span></code></p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">.effect_size()</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">effect</span></code></p></td>

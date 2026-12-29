@@ -1563,6 +1563,8 @@ anyone who wants them.</p>
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
+<span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
+
 <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">describe</span><span class="p">()</span>
 </code></pre></div>
 </div>
@@ -1842,15 +1844,21 @@ rather than argument.</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
+      <th>varied</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>probability_of_direction</th>
       <th>probability_above_reference</th>
       <th>bf10</th>
       <th>log_bf10</th>
+      <th>least_prior_h1</th>
+      <th>least_prior_h0</th>
     </tr>
     <tr>
       <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
       <th></th>
       <th></th>
       <th></th>
@@ -1862,120 +1870,111 @@ rather than argument.</p>
   <tbody>
     <tr>
       <th>uninformed, Beta(1, 1)</th>
+      <td>prior</td>
       <td>-0.012286</td>
       <td>0.128573</td>
       <td>0.94482</td>
       <td>0.94482</td>
       <td>0.777678</td>
       <td>-0.251443</td>
+      <td>0.960679</td>
+      <td>0.936612</td>
     </tr>
     <tr>
       <th>jeffreys, Beta(0.5, 0.5)</th>
+      <td>prior</td>
       <td>-0.011774</td>
       <td>0.128953</td>
       <td>0.94604</td>
       <td>0.94604</td>
       <td>0.777678</td>
       <td>-0.251443</td>
+      <td>0.960679</td>
+      <td>0.936612</td>
     </tr>
     <tr>
       <th>gentle, Beta(2, 2)</th>
+      <td>prior</td>
       <td>-0.013416</td>
       <td>0.127717</td>
       <td>0.94231</td>
       <td>0.94231</td>
       <td>0.777678</td>
       <td>-0.251443</td>
+      <td>0.960679</td>
+      <td>0.936612</td>
     </tr>
     <tr>
       <th>skeptical, Beta(10, 10)</th>
+      <td>prior</td>
       <td>-0.018141</td>
       <td>0.123144</td>
       <td>0.92233</td>
       <td>0.92233</td>
       <td>0.777678</td>
       <td>-0.251443</td>
+      <td>0.960679</td>
+      <td>0.936612</td>
+    </tr>
+    <tr>
+      <th>modest, Normal(0, 0.5) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>-0.012286</td>
+      <td>0.128573</td>
+      <td>0.94482</td>
+      <td>0.94482</td>
+      <td>1.213400</td>
+      <td>0.193426</td>
+      <td>0.939971</td>
+      <td>0.958428</td>
+    </tr>
+    <tr>
+      <th>conventional, Normal(0, 1) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>-0.012286</td>
+      <td>0.128573</td>
+      <td>0.94482</td>
+      <td>0.94482</td>
+      <td>0.777678</td>
+      <td>-0.251443</td>
+      <td>0.960679</td>
+      <td>0.936612</td>
+    </tr>
+    <tr>
+      <th>uninformed, Normal(0, 1.5) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>-0.012286</td>
+      <td>0.128573</td>
+      <td>0.94482</td>
+      <td>0.94482</td>
+      <td>0.547218</td>
+      <td>-0.602908</td>
+      <td>0.972005</td>
+      <td>0.912259</td>
+    </tr>
+    <tr>
+      <th>generous, Normal(0, 2) on the log odds ratio</th>
+      <td>bf_prior</td>
+      <td>-0.012286</td>
+      <td>0.128573</td>
+      <td>0.94482</td>
+      <td>0.94482</td>
+      <td>0.418545</td>
+      <td>-0.870972</td>
+      <td>0.978446</td>
+      <td>0.888297</td>
     </tr>
   </tbody>
 </table>
 </div></div></div>
 </div>
-<p>The interval barely moves, so this conclusion is driven by the data. The Bayes
-factor is the same in every row, because it does not use the prior on the
-rates. It has its own, <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>: how large a difference to expect if there
-is one. Vary that instead:</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
-<span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">ODDS_RATIO_SENSITIVITY_LADDER</span><span class="p">:</span>
-    <span class="n">r</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">([</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">bf_prior</span><span class="o">=</span><span class="n">name</span><span class="p">)</span>
-    <span class="n">lo</span><span class="p">,</span> <span class="n">hi</span> <span class="o">=</span> <span class="n">r</span><span class="o">.</span><span class="n">interval</span><span class="p">()</span>
-    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span>
-        <span class="s2">"bf_prior"</span><span class="p">:</span> <span class="n">r</span><span class="o">.</span><span class="n">bf_prior</span><span class="o">.</span><span class="n">label</span><span class="p">,</span>
-        <span class="s2">"interval"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">lo</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2"> to </span><span class="si">{</span><span class="n">hi</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-        <span class="s2">"BF10"</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">r</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">bf10</span><span class="p">,</span> <span class="mi">3</span><span class="p">),</span>
-    <span class="p">})</span>
-
-<span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>bf_prior</th>
-      <th>interval</th>
-      <th>BF10</th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>0</th>
-      <td>modest, Normal(0, 0.5) on the log odds ratio</td>
-      <td>-0.0123 to 0.1286</td>
-      <td>1.213</td>
-    </tr>
-    <tr>
-      <th>1</th>
-      <td>conventional, Normal(0, 1) on the log odds ratio</td>
-      <td>-0.0123 to 0.1286</td>
-      <td>0.778</td>
-    </tr>
-    <tr>
-      <th>2</th>
-      <td>uninformed, Normal(0, 1.5) on the log odds ratio</td>
-      <td>-0.0123 to 0.1286</td>
-      <td>0.547</td>
-    </tr>
-    <tr>
-      <th>3</th>
-      <td>generous, Normal(0, 2) on the log odds ratio</td>
-      <td>-0.0123 to 0.1286</td>
-      <td>0.419</td>
-    </tr>
-  </tbody>
-</table>
-</div></div></div>
-</div>
-<p>The interval does not move at all, and the Bayes factor falls by about a
-factor of three, crossing 1 on the way: the wider the alternative, the more of
-its belief it spends on differences far larger than the one observed. Both
+<p>The interval barely moves under the priors on each rate, so this conclusion is
+driven by the data. In those rows the Bayes factor stays put, because it does
+not use the prior on the rates. It has its own, <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>: how large a
+difference to expect if there is one. The last four rows vary that one. The
+interval does not move at all, and the Bayes factor falls by about a factor of
+three, crossing 1 on the way: the wider the alternative, the more of its
+belief it spends on differences far larger than the one observed. Both
 facts are true, and reporting only the second would be misleading in one
 direction while reporting only the first would be misleading in the other.</p>
 <p>The Bayes factor gets its own prior for a reason. A prior on each rate would
@@ -2157,15 +2156,21 @@ question “how much did the assumption matter” has an answer for averages too
   <thead>
     <tr style="text-align: right;">
       <th></th>
+      <th>varied</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>probability_of_direction</th>
       <th>probability_above_reference</th>
       <th>bf10</th>
       <th>log_bf10</th>
+      <th>least_prior_h1</th>
+      <th>least_prior_h0</th>
     </tr>
     <tr>
       <th>prior</th>
+      <th></th>
+      <th></th>
+      <th></th>
       <th></th>
       <th></th>
       <th></th>
@@ -2177,39 +2182,99 @@ question “how much did the assumption matter” has an answer for averages too
   <tbody>
     <tr>
       <th>reference, flat</th>
+      <td>prior</td>
       <td>-0.081127</td>
       <td>0.692128</td>
       <td>0.93849</td>
       <td>0.93849</td>
       <td>0.624178</td>
       <td>-0.471319</td>
+      <td>0.968193</td>
+      <td>0.922236</td>
     </tr>
     <tr>
       <th>wide, Normal(0, 0.971)</th>
+      <td>prior</td>
       <td>-0.093271</td>
       <td>0.667996</td>
       <td>0.93503</td>
       <td>0.93503</td>
       <td>0.624178</td>
       <td>-0.471319</td>
+      <td>0.968193</td>
+      <td>0.922236</td>
     </tr>
     <tr>
       <th>modest, Normal(0, 0.485)</th>
+      <td>prior</td>
       <td>-0.103424</td>
       <td>0.615211</td>
       <td>0.92334</td>
       <td>0.92334</td>
       <td>0.624178</td>
       <td>-0.471319</td>
+      <td>0.968193</td>
+      <td>0.922236</td>
     </tr>
     <tr>
       <th>skeptical, Normal(0, 0.194)</th>
+      <td>prior</td>
       <td>-0.115234</td>
       <td>0.428490</td>
       <td>0.85977</td>
       <td>0.85977</td>
       <td>0.624178</td>
       <td>-0.471319</td>
+      <td>0.968193</td>
+      <td>0.922236</td>
+    </tr>
+    <tr>
+      <th>modest, Cauchy(0.5)</th>
+      <td>bf_prior</td>
+      <td>-0.081127</td>
+      <td>0.692128</td>
+      <td>0.93849</td>
+      <td>0.93849</td>
+      <td>0.769107</td>
+      <td>-0.262525</td>
+      <td>0.961096</td>
+      <td>0.935951</td>
+    </tr>
+    <tr>
+      <th>conventional, Cauchy(0.707)</th>
+      <td>bf_prior</td>
+      <td>-0.081127</td>
+      <td>0.692128</td>
+      <td>0.93849</td>
+      <td>0.93849</td>
+      <td>0.624178</td>
+      <td>-0.471319</td>
+      <td>0.968193</td>
+      <td>0.922236</td>
+    </tr>
+    <tr>
+      <th>uninformed, Cauchy(1)</th>
+      <td>bf_prior</td>
+      <td>-0.081127</td>
+      <td>0.692128</td>
+      <td>0.93849</td>
+      <td>0.93849</td>
+      <td>0.482926</td>
+      <td>-0.727893</td>
+      <td>0.975213</td>
+      <td>0.901726</td>
+    </tr>
+    <tr>
+      <th>generous, Cauchy(1.414)</th>
+      <td>bf_prior</td>
+      <td>-0.081127</td>
+      <td>0.692128</td>
+      <td>0.93849</td>
+      <td>0.93849</td>
+      <td>0.360508</td>
+      <td>-1.020240</td>
+      <td>0.981379</td>
+      <td>0.872606</td>
     </tr>
   </tbody>
 </table>

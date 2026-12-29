@@ -1529,12 +1529,12 @@ arrived, which is its prior, and the data cannot overrule that choice the way
 they overrule a prior on an estimate.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
+<span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
 
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">([</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"District A"</span><span class="p">,</span> <span class="s2">"District B"</span><span class="p">])</span>
-<span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()[[</span><span class="s2">"interval_low"</span><span class="p">,</span> <span class="s2">"interval_high"</span><span class="p">,</span> <span class="s2">"bf10"</span><span class="p">]]</span>
+<span class="n">res</span><span class="o">.</span><span class="n">sensitivity</span><span class="p">()[[</span><span class="s2">"varied"</span><span class="p">,</span> <span class="s2">"interval_low"</span><span class="p">,</span> <span class="s2">"interval_high"</span><span class="p">,</span> <span class="s2">"bf10"</span><span class="p">]]</span>
 </code></pre></div>
 </div>
 </div>
@@ -1557,6 +1557,7 @@ they overrule a prior on an estimate.</p>
   <thead>
     <tr style="text-align: right;">
       <th></th>
+      <th>varied</th>
       <th>interval_low</th>
       <th>interval_high</th>
       <th>bf10</th>
@@ -1566,108 +1567,62 @@ they overrule a prior on an estimate.</p>
       <th></th>
       <th></th>
       <th></th>
+      <th></th>
     </tr>
   </thead>
   <tbody>
     <tr>
       <th>uninformed, Beta(1, 1)</th>
+      <td>prior</td>
       <td>-0.012286</td>
       <td>0.128573</td>
       <td>0.777678</td>
     </tr>
     <tr>
       <th>jeffreys, Beta(0.5, 0.5)</th>
+      <td>prior</td>
       <td>-0.011774</td>
       <td>0.128953</td>
       <td>0.777678</td>
     </tr>
     <tr>
       <th>gentle, Beta(2, 2)</th>
+      <td>prior</td>
       <td>-0.013416</td>
       <td>0.127717</td>
       <td>0.777678</td>
     </tr>
     <tr>
       <th>skeptical, Beta(10, 10)</th>
+      <td>prior</td>
       <td>-0.018141</td>
       <td>0.123144</td>
       <td>0.777678</td>
     </tr>
-  </tbody>
-</table>
-</div></div></div>
-</div>
-<p>Across the priors on each rate, the interval’s ends move by about half a point
-and the Bayes factor not at all, because it has a prior of its own. Vary that
-one instead:</p>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span>
-    <span class="p">[</span>
-        <span class="p">{</span>
-            <span class="s2">"bf_prior"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span>
-            <span class="s2">"interval_low"</span><span class="p">:</span> <span class="n">fit</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">0</span><span class="p">],</span>
-            <span class="s2">"interval_high"</span><span class="p">:</span> <span class="n">fit</span><span class="o">.</span><span class="n">interval</span><span class="p">()[</span><span class="mi">1</span><span class="p">],</span>
-            <span class="s2">"bf10"</span><span class="p">:</span> <span class="n">fit</span><span class="o">.</span><span class="n">bayes_factor</span><span class="p">()</span><span class="o">.</span><span class="n">bf10</span><span class="p">,</span>
-        <span class="p">}</span>
-        <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"modest"</span><span class="p">,</span> <span class="s2">"conventional"</span><span class="p">,</span> <span class="s2">"uninformed"</span><span class="p">,</span> <span class="s2">"generous"</span><span class="p">)</span>
-        <span class="k">for</span> <span class="n">fit</span> <span class="ow">in</span> <span class="p">[</span><span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">([</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">bf_prior</span><span class="o">=</span><span class="n">name</span><span class="p">)]</span>
-    <span class="p">]</span>
-<span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"bf_prior"</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-<div class="cell_output docutils container">
-<div class="output text_html"><div>
-<style scoped>
-    .dataframe tbody tr th:only-of-type {
-        vertical-align: middle;
-    }
-
-    .dataframe tbody tr th {
-        vertical-align: top;
-    }
-
-    .dataframe thead th {
-        text-align: right;
-    }
-</style>
-<table border="1" class="dataframe">
-  <thead>
-    <tr style="text-align: right;">
-      <th></th>
-      <th>interval_low</th>
-      <th>interval_high</th>
-      <th>bf10</th>
-    </tr>
     <tr>
-      <th>bf_prior</th>
-      <th></th>
-      <th></th>
-      <th></th>
-    </tr>
-  </thead>
-  <tbody>
-    <tr>
-      <th>modest</th>
+      <th>modest, Normal(0, 0.5) on the log odds ratio</th>
+      <td>bf_prior</td>
       <td>-0.012286</td>
       <td>0.128573</td>
       <td>1.213400</td>
     </tr>
     <tr>
-      <th>conventional</th>
+      <th>conventional, Normal(0, 1) on the log odds ratio</th>
+      <td>bf_prior</td>
       <td>-0.012286</td>
       <td>0.128573</td>
       <td>0.777678</td>
     </tr>
     <tr>
-      <th>uninformed</th>
+      <th>uninformed, Normal(0, 1.5) on the log odds ratio</th>
+      <td>bf_prior</td>
       <td>-0.012286</td>
       <td>0.128573</td>
       <td>0.547218</td>
     </tr>
     <tr>
-      <th>generous</th>
+      <th>generous, Normal(0, 2) on the log odds ratio</th>
+      <td>bf_prior</td>
       <td>-0.012286</td>
       <td>0.128573</td>
       <td>0.418545</td>
@@ -1676,10 +1631,12 @@ one instead:</p>
 </table>
 </div></div></div>
 </div>
-<p>Now the interval does not move at all, and the Bayes factor runs from 1.2 to
-0.42, a factor of almost three, from slightly favoring a difference to
-slightly favoring none. Both are correct, and they are correct about different
-things.</p>
+<p>In the rows that vary the prior on each rate, the interval’s ends move by
+about half a point and the Bayes factor not at all, because it has a prior of
+its own. In the rows that vary that prior, <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>, the interval does not
+move at all, and the Bayes factor runs from 1.2 to 0.42, a factor of almost
+three, from slightly favoring a difference to slightly favoring none. Both
+are correct, and they are correct about different things.</p>
 <h2 id="a-planner-s-question-is-an-estimation-question">A planner’s question is an estimation question<a class="headerlink" href="#a-planner-s-question-is-an-estimation-question" title="Link to this heading">¶</a></h2>
 <p>“How large is the gap, and how sure are we?” is the question a recommendation
 turns on, so the estimate is the summary’s table. The Bayes factor answers a

@@ -41,6 +41,8 @@ number of draws.
 import bambi as bmb
 import bayesplain as bp
 
+bp.set_seed(12345)
+
 parcels = bp.datasets.load_parcels()
 model = bmb.Model("assessed_value ~ sqft + construction", parcels)
 fitted = model.fit(random_seed=12345)
