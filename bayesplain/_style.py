@@ -27,16 +27,7 @@ _DEFAULT_CYCLE = ("#1f77b4", "#ff7f0e", "#2ca02c", "#d62728")
 
 
 def _color(role: str) -> str:
-    """Return the color for a plot role, from the active style if one is set.
-
-    Examples
-    --------
-    >>> import matplotlib as mpl
-    >>> book = {"axes.prop_cycle": mpl.cycler(color=["#0467a8", "#e0691e"])}
-    >>> with mpl.rc_context(book):
-    ...     _color("main"), _color("accent")
-    ('#0467a8', '#e0691e')
-    """
+    """Return the color for a plot role, from the active style if one is set."""
     import matplotlib as mpl
 
     cycle = [str(c) for c in mpl.rcParams["axes.prop_cycle"].by_key().get("color", [])]

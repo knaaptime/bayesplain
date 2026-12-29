@@ -325,3 +325,25 @@ class TestTeachingBayesFactor:
             assert "BAYES FACTOR" in str(bp.estimate_proportion(62, 100).summary())
         finally:
             bp.set_style("research")
+
+
+class TestPlotColors:
+    def test_the_default_style_keeps_the_package_palette(self):
+        pytest.importorskip("matplotlib")
+        from bayesplain._style import _OWN, _color
+
+        assert _color("main") == _OWN["main"]
+
+    def test_a_style_sets_the_colors(self):
+        mpl = pytest.importorskip("matplotlib")
+        from bayesplain._style import _color
+
+        book = {
+            "axes.prop_cycle": mpl.cycler(color=["#0467a8", "#e0691e", "#14938d"]),
+            "axes.edgecolor": "#5c6b74",
+        }
+        with mpl.rc_context(book):
+            assert _color("main") == "#0467a8"
+            assert _color("accent") == "#e0691e"
+            assert _color("fourth") == "#0467a8"
+            assert _color("muted") == "#5c6b74"
