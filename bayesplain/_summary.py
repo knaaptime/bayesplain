@@ -1,10 +1,11 @@
 """A summary laid out the way statsmodels lays one out, and as data frames.
 
 A centered title, a block of labeled facts in two columns, a table of
-estimates with the interval's bounds in columns named lower and upper, and numbered
-notes, between rules 78 characters wide. The same summary displays as HTML in
-a notebook and converts to data frames, so the numbers a reader sees are the
-numbers a script gets.
+estimates with the interval's bounds in columns named lower and upper, the
+frequentist row's p-value and the posterior row's Bayes factor beside them,
+and numbered notes, between rules 82 characters wide. The same summary
+displays as HTML in a notebook and converts to data frames, so the numbers a
+reader sees are the numbers a script gets.
 """
 
 from __future__ import annotations
@@ -16,9 +17,9 @@ import numpy as np
 
 __all__ = ["Summary"]
 
-WIDTH = 78
-_HALF = 37
-_NUMBER = 11
+WIDTH = 82
+_HALF = 39
+_NUMBER = 10
 
 
 def _number(value, decimals: int) -> str:
@@ -28,6 +29,44 @@ def _number(value, decimals: int) -> str:
     if not np.isfinite(value):
         return "inf" if value > 0 else "-inf"
     return f"{value:,.{decimals}f}"
+
+
+def _format_bf(log_bf: float) -> str:
+    """Print a Bayes factor from its log, so that no size overflows.
+
+    ``exp`` overflows past about e^709 and underflows below about e^-745, so a
+    Bayes factor beyond 10^±300 is written from its base-10 log instead. An
+    ordinary one prints as before, ``1.06e+04``; the correlation of income and
+    rent across 2,412 tracts prints ``1.43e+491`` rather than ``inf``.
+
+    Examples
+    --------
+    >>> _format_bf(0.0)
+    '1'
+    >>> _format_bf(1129.418)
+    '3.16e+490'
+    >>> _format_bf(-1129.418)
+    '3.16e-491'
+    """
+    if np.isnan(log_bf):
+        return "nan"
+    if np.isinf(log_bf):
+        return "inf" if log_bf > 0 else "0"
+    log10 = log_bf / np.log(10.0)
+    if abs(log10) < 300:
+        return f"{np.exp(log_bf):.3g}"
+    exponent = int(np.floor(log10))
+    mantissa = 10.0 ** (log10 - exponent)
+    if float(f"{mantissa:.3g}") >= 10.0:
+        mantissa, exponent = mantissa / 10.0, exponent + 1
+    return f"{mantissa:.3g}e{exponent:+03d}"
+
+
+def _bf(log_bf10) -> str:
+    """Format a Bayes factor cell from its log, blank when there is none."""
+    if log_bf10 is None or (isinstance(log_bf10, float) and np.isnan(log_bf10)):
+        return ""
+    return _format_bf(float(log_bf10))
 
 
 def _general(value) -> str:
@@ -53,8 +92,8 @@ class Summary:
         Labeled facts for the header block, in order.
     rows : sequence of (str, dict)
         Each row's label and its values by column: ``estimate``, ``sd``,
-        ``lower``, ``upper``, ``statistic``, ``p_value``. Missing columns are
-        blank.
+        ``lower``, ``upper``, ``statistic``, ``p_value``, and ``log_bf10``,
+        from which the ``BF10`` column prints. Missing columns are blank.
     level : float
         Credible and confidence level of the interval columns.
     decimals : int
@@ -67,7 +106,7 @@ class Summary:
         The unit of the estimate columns.
     """
 
-    COLUMNS = ("estimate", "sd", "lower", "upper", "statistic", "p_value")
+    COLUMNS = ("estimate", "sd", "lower", "upper", "statistic", "p_value", "bf10")
 
     def __init__(
         self,
@@ -118,7 +157,13 @@ class Summary:
         # Named for what they hold, not by quantiles: the posterior row's
         # interval is highest-density by default, which no pair of tail
         # quantiles describes, and the header block states the level.
-        return ["estimate", "sd", "lower", "upper", "statistic", "p-value"]
+        headings = ["estimate", "sd", "lower", "upper", "statistic", "p-value"]
+        return headings + ["BF10"] if self._has_bf else headings
+
+    @property
+    def _has_bf(self) -> bool:
+        """Whether any row carries a Bayes factor, and so the table its column."""
+        return any(values.get("log_bf10") is not None for _, values in self.rows)
 
     def _cells(self, values: dict) -> list[str]:
         d = self.decimals
@@ -131,7 +176,7 @@ class Summary:
             "< 1e-300"
             if values.get("p_value") == 0
             else _general(values.get("p_value")),
-        ]
+        ] + ([_bf(values.get("log_bf10"))] if self._has_bf else [])
 
     # -- text ----------------------------------------------------------------
 
@@ -162,14 +207,14 @@ class Summary:
         return lines
 
     def as_text(self) -> str:
-        """Lay the summary out as text, 78 characters wide.
+        """Lay the summary out as text, 82 characters wide.
 
         Returns
         -------
         str
             The title, the header block, the table, the test, and the notes.
         """
-        label_width = WIDTH - _NUMBER * len(self.COLUMNS)
+        label_width = WIDTH - _NUMBER * len(self._headings())
         lines = [self.title.center(WIDTH).rstrip(), "=" * WIDTH]
         lines += self._info_lines()
         lines += ["=" * WIDTH]
@@ -273,14 +318,28 @@ class Summary:
         -------
         pandas.DataFrame
             One row per line of the table, unrounded, in the units of the
-            printed table. ``attrs`` holds the header block as ``info``, the
-            ``test``, the ``notes``, the ``unit``, and the ``level``.
+            printed table, with ``log_bf10`` beside ``bf10``, since a Bayes
+            factor past about 1e308 is infinite as a float. ``attrs`` holds the
+            header block as ``info``, the ``test``, the ``notes``, the
+            ``unit``, and the ``level``.
         """
         import pandas as pd
 
+        def entry(values, column):
+            if column != "bf10":
+                return values.get(column)
+            log_bf = values.get("log_bf10")
+            if log_bf is None:
+                return None
+            with np.errstate(over="ignore"):
+                return float(np.exp(log_bf))
+
         frame = pd.DataFrame(
             [
-                {column: values.get(column) for column in self.COLUMNS}
+                {
+                    **{column: entry(values, column) for column in self.COLUMNS},
+                    "log_bf10": values.get("log_bf10"),
+                }
                 for _, values in self.rows
             ],
             index=pd.Index([label for label, _ in self.rows], name=None),

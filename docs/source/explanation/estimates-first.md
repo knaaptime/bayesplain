@@ -12,9 +12,10 @@ kernelspec:
 
 Every result leads with an estimate: a best value, a credible interval, and
 the probability that the quantity clears a threshold you name. The Bayes
-factor, which grades the evidence for one hypothesis against another, follows
-in the summary's header with the prior it depends on. The order reflects what
-each number can tell you.
+factor, which grades the evidence for one hypothesis against another, sits
+beside them in the summary's table, on the posterior row, with the prior it
+depends on named in the header. The order reflects what each number can tell
+you.
 
 ## They answer different questions
 
@@ -44,10 +45,10 @@ are correct, and they are correct about different things.
 ## A planner's question is an estimation question
 
 "How large is the gap, and how sure are we?" is the question a recommendation
-turns on, so the estimate is the summary's table. The Bayes factor answers a
-different question, whether a point hypothesis predicts the data worse than
-its alternative, and the summary reports it in the header, as statsmodels
-reports R² beside its coefficients.
+turns on, so the estimate leads the summary's table. The Bayes factor answers
+a different question, whether a point hypothesis predicts the data worse than
+its alternative, and the table reports it in its last column, as the
+frequentist row reports its *p*-value.
 
 ## The two priors are separate arguments
 

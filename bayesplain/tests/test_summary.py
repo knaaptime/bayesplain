@@ -31,17 +31,17 @@ def _summary(**kwargs):
 def test_text_is_laid_out_like_statsmodels():
     lines = _summary().as_text().splitlines()
     assert lines[0].strip() == "example"
-    assert lines[1] == "=" * 78
+    assert lines[1] == "=" * 82
     header = next(line for line in lines if "estimate" in line)
     assert header.split()[2:4] == ["lower", "upper"]
     assert "[0.025" not in "".join(lines)
-    assert all(len(line) <= 78 for line in lines)
+    assert all(len(line) <= 82 for line in lines)
     assert str(_summary()) == repr(_summary()) == _summary().text
 
 
 def test_frame_is_unrounded_and_carries_the_header():
     frame = _summary().to_frame()
-    assert list(frame.columns) == list(Summary.COLUMNS)
+    assert list(frame.columns) == [*Summary.COLUMNS, "log_bf10"]
     assert frame.loc["posterior", "estimate"] == 0.1566
     assert np.isnan(frame.loc["posterior", "p_value"])
     assert frame.attrs["info"] == {"Quantity": "a share", "Observations": "220"}
@@ -94,7 +94,7 @@ def test_infinite_and_missing_values_print_plainly():
 
 def test_long_row_labels_are_shortened():
     text = _summary(rows=[("a label far too long for the column", {"estimate": 1.0})])
-    assert "a label fa…" in text.as_text()
+    assert "a label far too long…" in text.as_text()
 
 
 def test_result_summary_is_a_summary():

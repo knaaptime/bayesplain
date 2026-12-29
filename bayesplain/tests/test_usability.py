@@ -234,7 +234,7 @@ class TestStyle:
         assert len(text.splitlines()) < len(result.explain().text.splitlines())
         assert "Read:" not in text
         for line in text.splitlines():
-            assert len(line) <= 78, f"{name}: line too wide: {line!r}"
+            assert len(line) <= 82, f"{name}: line too wide: {line!r}"
 
     @pytest.mark.parametrize("name, result", list(_every_result().items()))
     def test_research_summary_carries_the_twin(self, name, result):

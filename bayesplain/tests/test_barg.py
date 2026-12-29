@@ -299,3 +299,75 @@ class TestPlotPosterior:
 
         res._effects = refuse
         assert len(res.plot_posterior()) == 3
+
+
+class TestTeachingBayesFactor:
+    def test_the_teaching_document_reads_the_bayes_factor(self):
+        text = " ".join(str(bp.compare_means(X, Y).explain()).split())
+        assert "BAYES FACTOR" in text
+        assert "H0 equal averages" in text and "H1 different averages" in text
+        assert "times as probable under H0 (equal averages)" in text
+        assert "Bayes factor's prior: conventional, Cauchy(0.707)" in text
+
+    def test_a_factor_past_float_range_reads_from_its_log(self):
+        tracts = bp.datasets.load_tracts()
+        res = bp.correlation("median_income", "median_rent", data=tracts)
+        text = " ".join(str(res.explain()).split())
+        assert "1.43e+491 times as probable under H1" in text
+
+    def test_no_block_without_a_bayes_factor(self):
+        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        assert "BAYES FACTOR" not in str(res.explain())
+
+    def test_the_teaching_style_summary_carries_it(self):
+        bp.set_style("teaching")
+        try:
+            assert "BAYES FACTOR" in str(bp.estimate_proportion(62, 100).summary())
+        finally:
+            bp.set_style("research")
+
+
+class TestPlotColors:
+    def test_the_default_style_keeps_the_package_palette(self):
+        pytest.importorskip("matplotlib")
+        from bayesplain._style import _OWN, _color
+
+        assert _color("main") == _OWN["main"]
+
+    def test_a_style_sets_the_colors(self):
+        mpl = pytest.importorskip("matplotlib")
+        from bayesplain._style import _color
+
+        book = {
+            "axes.prop_cycle": mpl.cycler(color=["#0467a8", "#e0691e", "#14938d"]),
+            "axes.edgecolor": "#5c6b74",
+        }
+        with mpl.rc_context(book):
+            assert _color("main") == "#0467a8"
+        # matplotlib 3.11 holds colors as RGB tuples.
+        tuples = {
+            "axes.prop_cycle": mpl.cycler(color=[(0.0, 0.0, 1.0), (1.0, 0.0, 0.0)])
+        }
+        with mpl.rc_context(tuples):
+            assert _color("main") == "#0000ff"
+            assert _color("accent") == "#ff0000"
+        with mpl.rc_context(book):
+            assert _color("accent") == "#e0691e"
+            assert _color("fourth") == "#0467a8"
+            assert _color("muted") == "#5c6b74"
+
+
+class TestPosteriorPanels:
+    def test_a_single_quantity_is_drawn_once(self):
+        from bayesplain._plots import posterior_panels
+
+        esp = bp.estimate_proportion(62, 100, threshold=0.5)
+        titles = [p[0] for p in posterior_panels(esp, effects=False)]
+        assert titles == ["rate (62 of 100)"]
+
+    def test_effects_can_be_left_out(self):
+        from bayesplain._plots import posterior_panels
+
+        res = bp.compare_means(X, Y)
+        assert len(posterior_panels(res)) == 4
+        assert len(posterior_panels(res, effects=False)) == 3

@@ -16,6 +16,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
+from ._style import _color
+
 __all__ = [
     "PredictiveModel",
     "continuous_statistics",
@@ -195,7 +197,7 @@ def _share(value: float) -> str:
 def plot_check(model: PredictiveModel, rng: np.random.Generator, ax, lines: int = 50):
     """Overlay the data's empirical CDF on those of replicated data sets."""
     replicated = model.replicate(lines, rng)
-    colors = ("#22223b", "#c9184a", "#2a9d8f", "#e09f3e")
+    colors = (_color("main"), _color("accent"), _color("third"), _color("fourth"))
     for i, (group, values) in enumerate(model.observed.items()):
         color = colors[i % len(colors)]
         for row in replicated[group]:

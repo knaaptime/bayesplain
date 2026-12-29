@@ -36,6 +36,7 @@ from ._frame import (
     n_missing,
     read_weights,
 )
+from ._style import _color
 from .core import dirichlet_multinomial as dm
 from .core import weights as weights_core
 from .result import (
@@ -449,14 +450,14 @@ def _shares_plot(names, shares0, marginals):
             draws = marginals[name] * 100
             lo, hi = np.quantile(draws, [0.025, 0.975])
             inner = np.quantile(draws, [0.25, 0.75])
-            ax.plot([lo, hi], [row, row], color="#4a4e69", lw=1.6, zorder=2)
-            ax.plot(inner, [row, row], color="#22223b", lw=5, zorder=3)
+            ax.plot([lo, hi], [row, row], color=_color("fill"), lw=1.6, zorder=2)
+            ax.plot(inner, [row, row], color=_color("main"), lw=5, zorder=3)
             ax.plot(
                 np.median(draws),
                 row,
                 "o",
                 color="white",
-                markeredgecolor="#22223b",
+                markeredgecolor=_color("main"),
                 markersize=7,
                 zorder=4,
             )
@@ -464,7 +465,7 @@ def _shares_plot(names, shares0, marginals):
                 shares0[row] * 100,
                 row,
                 "|",
-                color="#c9184a",
+                color=_color("accent"),
                 markersize=16,
                 mew=2,
                 zorder=5,

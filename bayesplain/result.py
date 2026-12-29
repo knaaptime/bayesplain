@@ -24,7 +24,8 @@ from typing import Any
 import numpy as np
 
 from ._config import get_style, make_rng
-from ._summary import Summary
+from ._style import _color
+from ._summary import Summary, _format_bf
 from .core import intervals
 from .frequentist import FrequentistTwin
 
@@ -301,37 +302,6 @@ class Decision:
 
     def __repr__(self) -> str:
         return f"{self.verdict[0].upper()}{self.verdict[1:]}: {self.label}."
-
-
-def _format_bf(log_bf: float) -> str:
-    """Print a Bayes factor from its log, so that no size overflows.
-
-    ``exp`` overflows past about e^709 and underflows below about e^-745, so a
-    Bayes factor beyond 10^±300 is written from its base-10 log instead. An
-    ordinary one prints as before, ``1.06e+04``; the correlation of income and
-    rent across 2,412 tracts prints ``1.43e+491`` rather than ``inf``.
-
-    Examples
-    --------
-    >>> _format_bf(0.0)
-    '1'
-    >>> _format_bf(1129.418)
-    '3.16e+490'
-    >>> _format_bf(-1129.418)
-    '3.16e-491'
-    """
-    if np.isnan(log_bf):
-        return "nan"
-    if np.isinf(log_bf):
-        return "inf" if log_bf > 0 else "0"
-    log10 = log_bf / np.log(10.0)
-    if abs(log10) < 300:
-        return f"{np.exp(log_bf):.3g}"
-    exponent = int(np.floor(log10))
-    mantissa = 10.0 ** (log10 - exponent)
-    if float(f"{mantissa:.3g}") >= 10.0:
-        mantissa, exponent = mantissa / 10.0, exponent + 1
-    return f"{mantissa:.3g}e{exponent:+03d}"
 
 
 @dataclass(frozen=True)
@@ -1527,7 +1497,8 @@ class Result:
         pandas.DataFrame
             One row per test quantity: ``observed``, the median and central
             95% of the replicated values, and ``posterior_predictive_p``,
-            the share of replicated values above the observed one.
+            the share of replicated values above the observed one, with
+            half of any ties.
             ``attrs["notes"]`` names each quantity in a tail.
 
         Raises
@@ -1856,9 +1827,11 @@ class Result:
         quantity, its units, the observations, the interval, the probability
         of direction, the draws, the prior), then a table with the posterior
         on one row and its frequentist twin on the next, with the estimate,
-        spread, interval, statistic, and *p*-value in columns, then the test
-        and any notes about this data. It displays as tables in a notebook,
-        and ``.to_frame()`` gives the table as a data frame. Under
+        spread, interval, statistic, *p*-value, and Bayes factor in columns
+        (the Bayes factor on the posterior row, its prior named in the
+        header), then the test and any notes about this data. It displays as
+        tables in a notebook, and ``.to_frame()`` gives the table as a data
+        frame. Under
         :func:`bayesplain.set_style` ``('teaching')`` it is the full document
         :meth:`explain` prints.
 
@@ -1955,8 +1928,10 @@ class Result:
             if prior_label:
                 info.append(("Prior", prior_label))
             bf_label = getattr(self.bf_prior, "label", None)
+        # The Bayes factor sits in the table, on the posterior row beside
+        # the frequentist row's p-value; its prior is named in the header.
         if self.log_bf10 is not None and not np.isnan(self.log_bf10):
-            info.append(("BF10", _format_bf(self.log_bf10)))
+            rows[0][1]["log_bf10"] = float(self.log_bf10)
             if bf_label:
                 info.append(("BF prior", bf_label))
         return Summary(
@@ -2024,6 +1999,9 @@ class Result:
         lines += _wrap(self._sentence(level=level), prefix="   Read: ")
         lines += [""]
 
+        # -- the Bayes factor, read as the posterior is
+        lines += self._explain_bayes_factor(pad)
+
         # -- frequentist half
         if self.frequentist is not None:
             f = self.frequentist
@@ -2052,6 +2030,7 @@ class Result:
         # -- footer
         prior_label = getattr(self.prior, "label", None)
         lines += [_THIN]
+        bf_label = getattr(self.bf_prior, "label", None)
         if self.interval_prior_label:
             lines += [
                 f" assumption   prior: {self.interval_prior_label}",
@@ -2059,6 +2038,8 @@ class Result:
             ]
         elif prior_label:
             lines += [f" assumption   prior: {prior_label}"]
+            if bf_label and self.log_bf10 is not None:
+                lines += [f"              Bayes factor's prior: {bf_label}"]
         if self.exact:
             lines += [
                 " precision    exact — the posterior is closed form, so these "
@@ -2077,6 +2058,38 @@ class Result:
         lines += _wrap(self._next_steps_line(), prefix=" next         ")
         lines += [_RULE]
         return _Report("\n".join(lines))
+
+    def _explain_bayes_factor(self, pad: int) -> list[str]:
+        """Write the teaching document's Bayes factor block, empty if there is none."""
+        if self.log_bf10 is None or np.isnan(self.log_bf10):
+            return []
+        import re
+
+        log_bf = float(self.log_bf10)
+        factor = self._bayes_factor()
+        found = re.search(
+            r"H0: (.*?); H1: (.*?), (?:under|with) ", self.bf_caveat or ""
+        )
+        h0, h1 = found.groups() if found else ("no effect", self.bf_alternative)
+        if log_bf >= 0:
+            times, top, bottom = _format_bf(log_bf), f"H1 ({h1})", f"H0 ({h0})"
+        else:
+            times, top, bottom = _format_bf(-log_bf), f"H0 ({h0})", f"H1 ({h1})"
+        reading = (
+            f"The data are {times} times as probable under {top} as under "
+            f"{bottom}: {factor.interpretation}. The number depends on the "
+            "prior under H1, so a report names that prior."
+        )
+        lines = [
+            " BAYES FACTOR — how much better one hypothesis predicts the data",
+            "",
+            f"   {'H0':<{pad}}{h0}",
+            f"   {'H1':<{pad}}{h1}",
+            f"   {'BF10':<{pad}}{_format_bf(log_bf)}",
+            "",
+        ]
+        lines += _wrap(reading, prefix="   Read: ")
+        return lines + [""]
 
     def to_dict(self, level: float = 0.95) -> dict[str, Any]:
         """Flat dictionary of the headline numbers, for autograding.
@@ -2368,6 +2381,7 @@ class Result:
         level: float = 0.95,
         kind: str = "hdi",
         columns: int = 3,
+        effects: bool = True,
     ):
         """Draw every posterior the result holds, one panel each.
 
@@ -2393,6 +2407,9 @@ class Result:
             Interval type.
         columns : int, default 3
             Panels per row.
+        effects : bool, default True
+            Whether to draw the effect sizes, as :meth:`effect_size` gives
+            them, after the headline quantity and the groups.
 
         Returns
         -------
@@ -2414,7 +2431,7 @@ class Result:
             ) from err
         from . import _plots
 
-        panels = _plots.posterior_panels(self)
+        panels = _plots.posterior_panels(self, effects=effects)
         columns = max(1, min(int(columns), len(panels)))
         rows = -(-len(panels) // columns)
         fig, grid = plt.subplots(
@@ -2501,16 +2518,16 @@ class Result:
             rng = np.random.default_rng(self._check_seed(None))
             model = self._predictive_model()
             ax = _checks.plot_check(model, rng, ax)
-            unit = f" ({self.unit})" if self.unit and self.unit != "%" else ""
+            unit = f" [{self.unit}]" if self.unit and self.unit != "%" else ""
             ax.set_xlabel(model.axis + unit)
             return ax
         if kind == "components":
             return self._plot_components(ax, scale)
 
         grid, density = self._density_curve()
-        ax.plot(grid * scale, density, color="#22223b", lw=2, zorder=3)
+        ax.plot(grid * scale, density, color=_color("main"), lw=2, zorder=3)
         ax.fill_between(
-            grid * scale, density, color="#4a4e69", alpha=0.18, zorder=2, **kwargs
+            grid * scale, density, color=_color("fill"), alpha=0.18, zorder=2, **kwargs
         )
 
         if kind == "prior_posterior":
@@ -2530,7 +2547,7 @@ class Result:
             ax.plot(
                 prior_grid * scale,
                 prior_density,
-                color="#9a8c98",
+                color=_color("muted"),
                 lw=1.6,
                 ls="--",
                 zorder=3,
@@ -2561,37 +2578,37 @@ class Result:
             ax.fill_between(
                 grid[beyond] * scale,
                 density[beyond],
-                color="#c9184a",
+                color=_color("accent"),
                 alpha=0.28,
                 zorder=2,
             )
-            ax.axvline(threshold * scale, color="#c9184a", lw=1.2, zorder=4)
+            ax.axvline(threshold * scale, color=_color("accent"), lw=1.2, zorder=4)
             ax.annotate(
                 f"{label} = {mass:.2f}",
                 xy=(0.98, 0.94),
                 xycoords="axes fraction",
                 ha="right",
                 fontsize=10,
-                color="#c9184a",
+                color=_color("accent"),
             )
 
         lo, hi = self.interval(level=level)
         ax.plot(
             [lo * scale, hi * scale],
             [0, 0],
-            color="#22223b",
+            color=_color("main"),
             lw=4,
             solid_capstyle="butt",
             zorder=5,
         )
         ax.annotate(
-            f"{level:.0%} credible interval",
+            f"{level:.0%} highest-density interval",
             xy=(0.5 * (lo + hi) * scale, 0),
             xytext=(0, 8),
             textcoords="offset points",
             ha="center",
             fontsize=9,
-            color="#22223b",
+            color=_color("main"),
         )
         self._style_axes(ax)
         return ax
@@ -2607,7 +2624,7 @@ class Result:
         a reader should take from the vertical direction, and both survive
         without a scale.
         """
-        ax.set_xlabel(_join_unit(self.quantity + "   ", self.unit).strip())
+        ax.set_xlabel(self.quantity + (f" [{self.unit}]" if self.unit else ""))
         ax.set_ylabel("how plausible each value is")
         ax.set_yticks([])
         ax.spines[["top", "right", "left"]].set_visible(False)
