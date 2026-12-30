@@ -1,0 +1,51 @@
+﻿bayesplain.Result
+=================
+
+.. currentmodule:: bayesplain
+
+.. autoclass:: Result
+   :members:
+   :inherited-members:
+   :exclude-members: __init__, __new__
+
+   
+   
+   
+   .. rubric:: Methods
+
+   .. autosummary::
+   
+      ~Result.bayes_factor
+      ~Result.cite
+      ~Result.decide
+      ~Result.effect_size
+      ~Result.explain
+      ~Result.interval
+      ~Result.model_probabilities
+      ~Result.monte_carlo_error
+      ~Result.plot
+      ~Result.plot_check
+      ~Result.plot_components
+      ~Result.plot_forest
+      ~Result.plot_grid
+      ~Result.plot_line
+      ~Result.plot_pairwise
+      ~Result.plot_posteriors
+      ~Result.plot_prior
+      ~Result.plot_scatter
+      ~Result.plot_sequence
+      ~Result.plot_shares
+      ~Result.point
+      ~Result.predict
+      ~Result.predictive_check
+      ~Result.probability
+      ~Result.probability_of_direction
+      ~Result.report
+      ~Result.sensitivity
+      ~Result.sentence
+      ~Result.summary
+      ~Result.to_dict
+      ~Result.to_frame
+      ~Result.translate
+   
+   

@@ -1,0 +1,6 @@
+﻿bayesplain.frequentist.weighted\_two\_means
+===========================================
+
+.. currentmodule:: bayesplain.frequentist
+
+.. autofunction:: weighted_two_means

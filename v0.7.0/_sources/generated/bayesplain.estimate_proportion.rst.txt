@@ -1,0 +1,6 @@
+﻿bayesplain.estimate\_proportion
+===============================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: estimate_proportion

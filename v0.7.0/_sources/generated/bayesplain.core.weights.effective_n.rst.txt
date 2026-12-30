@@ -1,0 +1,6 @@
+﻿bayesplain.core.weights.effective\_n
+====================================
+
+.. currentmodule:: bayesplain.core.weights
+
+.. autofunction:: effective_n

@@ -1,0 +1,6 @@
+﻿bayesplain.frequentist.fisher\_exact
+====================================
+
+.. currentmodule:: bayesplain.frequentist
+
+.. autofunction:: fisher_exact
