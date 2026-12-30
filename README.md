@@ -18,9 +18,11 @@ paragraph, and installs with numpy, scipy, and pandas alone.
 
 Each analysis is named for the question it answers rather than for the test it
 runs: `compare_proportions`, not a chi-square; `compare_means`, not a *t*-test.
+A function that estimates one quantity starts with `estimate_` and one that
+compares two or more with `compare_`, and every one puts the outcome first.
 It began as the software for a course that teaches statistics through
-Bayesian estimation, and it still serves one: `bp.set_style("teaching")` makes
-every summary read each number in a sentence.
+Bayesian estimation, and it still serves one: `.explain()` reads each number
+of any result in a sentence.
 
 **Documentation:** <https://knaaptime.com/bayesplain/stable/>
 

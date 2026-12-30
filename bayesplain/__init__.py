@@ -9,9 +9,9 @@ analysis is named for the question it answers, not the test it runs.
 Three design commitments
 ------------------------
 **Estimation first, Bayes factors second.** The headline output is a posterior,
-a credible interval, and the probability of clearing a threshold you name.
-``BF = 4.2`` is not a sentence anyone puts in a memo, so the Bayes factor is a
-method call rather than a printed default.
+a credible interval, and the probability of clearing a threshold you name. The
+Bayes factor is reported beside them, with the prior it depends on, as a
+p-value or R-squared is.
 
 **Every result carries its frequentist twin.** The chi-square statistic, the t,
 the p-value, the confidence interval -- computed and printed next to the
@@ -131,12 +131,12 @@ def __getattr__(name: str):
     elif name in _RENAMED:
         raise AttributeError(
             f"module {__name__!r} has no attribute {name!r}; since 0.7.0 it is "
-            f"{_RENAMED[name]}."
+            f"{_RENAMED[name]}"
         )
     elif name in _TESTS:
         raise AttributeError(
             f"module {__name__!r} has no attribute {name!r}; {_TESTS[name]} "
-            "reports that test beside the posterior."
+            "reports that test beside the posterior"
         )
     else:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

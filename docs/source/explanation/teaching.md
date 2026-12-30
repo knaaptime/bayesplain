@@ -20,26 +20,19 @@ them.
 A summary is, by default, the short table a paper reports. A class needs more
 than that: each number read in a sentence, what the conventional test does and
 does not claim, and why the two answers can look as if they disagree when
-they do not. `.explain()` prints that document for any result, and
-`bp.set_style("teaching")` makes every summary print it, so a course sets the
-style once in its first cell and students see the full reading every time.
+they do not. `.explain()` prints that document for any result:
 
 ```{code-cell} ipython3
 import bayesplain as bp
 
 bp.set_seed(12345)
 
-bp.set_style("teaching")
 res = bp.compare_proportions([34, 51], [220, 240], labels=["District A", "District B"])
-res.summary()
+res.explain()
 ```
 
-```{code-cell} ipython3
-bp.set_style("research")
-```
-
-The numbers are the same in both styles; only the prose around them changes.
-Students who leave the course with the research style keep the code they
+The numbers are the same as in `.summary()`; only the prose around them
+changes. Students who move from `.explain()` to `.summary()` keep the code they
 learned and lose nothing but the commentary.
 
 ## Identical digits across a class

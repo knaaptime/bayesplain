@@ -16,7 +16,7 @@ notebook, and converts to data frames.
 | `Effective n` | Kish's effective sample size, for weighted data |
 | `Dropped` | the cases dropped for a missing value, when there were any |
 | `Estimate` | the point estimate in the `posterior` row, the posterior median |
-| `Interval` | the level and kind of the interval columns: highest-density by default; `level=` sets the level and `kind="eti"` gives the equal-tailed credible interval |
+| `Interval` | the level and kind of the interval columns: highest-density by default; `level=` sets the level and `method="eti"` gives the equal-tailed credible interval |
 | `P(... higher)`, `P(above ...)` | for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding `threshold=` |
 | `Draws`, `Seed` | `exact` for a closed-form posterior; otherwise the number of independent draws and the seed that reproduces them |
 | `MC error, median`, `MC error, limits` | for sampled posteriors, the Monte Carlo standard error of the median and the larger of the two limits' errors, in the table's units, from 50 batches of the draws; the limits of a highest-density interval settle only as the cube root of the number of draws |
@@ -47,10 +47,10 @@ the table as two data frames.
 
 `res.explain()` prints the same numbers with each one read in a sentence,
 what the conventional test does and does not claim, why the two answers can
-look as if they disagree, and the methods to try next. Under
-`bp.set_style("teaching")`, `summary()` prints that document instead, and a
-notebook shows a result in its one-line form; `bp.teach.sentence(res)` gives
-the one-sentence reading. A forecast's summary has the same layout, with rows for
+look as if they disagree, and the methods to try next;
+`bp.teach.sentence(res)` gives the one-sentence reading, and
+`bp.teach.translate(res)` sets what the *p*-value claims beside what the
+posterior claims. A forecast's summary has the same layout, with rows for
 the forecast, the plug-in interval that treats the estimate as exact, and the
 textbook prediction interval.
 
@@ -97,9 +97,7 @@ the priors. `.sensitivity()` also carries `.attrs["quantity"]` and
 `bf10`, `bf01`, and `log_bf10`; its `.attrs["notes"]` state the two
 hypotheses and the prior under the alternative.
 Past about 1e308 `bf10` overflows to infinity, and `log_bf10` carries the
-value. Under `bp.set_style("teaching")` it returns a
-{class}`~bayesplain.BayesFactor` instead, which prints both numbers with the
-grade and the caveat, and whose `.to_series()` gives the Series.
+value. `.explain()` reads the Bayes factor in words, with its grade.
 
 With `by=`, `estimate_proportion`, `estimate_mean`, and `estimate_rate`
 return the quantity over all units as the headline, and `.groups()` gives one
