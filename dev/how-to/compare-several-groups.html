@@ -1569,7 +1569,7 @@
 <h2 id="averages">Averages<a class="headerlink" href="#averages" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_groups</span><span class="p">(</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_means</span><span class="p">(</span>
     <span class="s2">"assessed_value"</span><span class="p">,</span> <span class="n">by</span><span class="o">=</span><span class="s2">"construction"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">parcels</span><span class="p">,</span> <span class="n">unit</span><span class="o">=</span><span class="s2">"dollars"</span><span class="p">,</span> <span class="n">pool</span><span class="o">=</span><span class="kc">True</span>
 <span class="p">)</span>
 <span class="n">res</span><span class="o">.</span><span class="n">groups</span><span class="p">()</span>
@@ -1912,7 +1912,7 @@ only to report each group exactly as its own data describe it.</p>
 <h2 id="a-chart">A chart<a class="headerlink" href="#a-chart" title="Link to this heading">¶</a></h2>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"forest"</span><span class="p">);</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">plot_forest</span><span class="p">();</span>
 </code></pre></div>
 </div>
 </div>

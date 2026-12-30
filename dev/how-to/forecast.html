@@ -1570,7 +1570,7 @@ With little data, the gap between the two is most of the uncertainty.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">parcels</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_parcels</span><span class="p">()</span>
-<span class="n">line</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">regression</span><span class="p">(</span><span class="s2">"sqft"</span><span class="p">,</span> <span class="s2">"assessed_value"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">parcels</span><span class="p">)</span>
+<span class="n">line</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_regression</span><span class="p">(</span><span class="s2">"assessed_value"</span><span class="p">,</span> <span class="s2">"sqft"</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">parcels</span><span class="p">)</span>
 <span class="n">line</span><span class="o">.</span><span class="n">predict</span><span class="p">(</span><span class="n">x</span><span class="o">=</span><span class="mi">1500</span><span class="p">)</span><span class="o">.</span><span class="n">interval</span><span class="p">()</span>
 </code></pre></div>
 </div>

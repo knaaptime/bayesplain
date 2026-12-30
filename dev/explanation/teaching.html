@@ -1583,18 +1583,15 @@ them.</p>
 <p>A summary is, by default, the short table a paper reports. A class needs more
 than that: each number read in a sentence, what the conventional test does and
 does not claim, and why the two answers can look as if they disagree when
-they do not. <code class="docutils literal notranslate"><span class="pre">.explain()</span></code> prints that document for any result, and
-<code class="docutils literal notranslate"><span class="pre">bp.set_style(&quot;teaching&quot;)</span></code> makes every summary print it, so a course sets the
-style once in its first cell and students see the full reading every time.</p>
+they do not. <code class="docutils literal notranslate"><span class="pre">.explain()</span></code> prints that document for any result:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
 <span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
 
-<span class="n">bp</span><span class="o">.</span><span class="n">set_style</span><span class="p">(</span><span class="s2">"teaching"</span><span class="p">)</span>
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_proportions</span><span class="p">([</span><span class="mi">34</span><span class="p">,</span> <span class="mi">51</span><span class="p">],</span> <span class="p">[</span><span class="mi">220</span><span class="p">,</span> <span class="mi">240</span><span class="p">],</span> <span class="n">labels</span><span class="o">=</span><span class="p">[</span><span class="s2">"District A"</span><span class="p">,</span> <span class="s2">"District B"</span><span class="p">])</span>
-<span class="n">res</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<span class="n">res</span><span class="o">.</span><span class="n">explain</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -1656,15 +1653,8 @@ style once in its first cell and students see the full reading every time.</p>
 </div>
 </div>
 </div>
-<div class="cell docutils container">
-<div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">set_style</span><span class="p">(</span><span class="s2">"research"</span><span class="p">)</span>
-</code></pre></div>
-</div>
-</div>
-</div>
-<p>The numbers are the same in both styles; only the prose around them changes.
-Students who leave the course with the research style keep the code they
+<p>The numbers are the same as in <code class="docutils literal notranslate"><span class="pre">.summary()</span></code>; only the prose around them
+changes. Students who move from <code class="docutils literal notranslate"><span class="pre">.explain()</span></code> to <code class="docutils literal notranslate"><span class="pre">.summary()</span></code> keep the code they
 learned and lose nothing but the commentary.</p>
 <h2 id="identical-digits-across-a-class">Identical digits across a class<a class="headerlink" href="#identical-digits-across-a-class" title="Link to this heading">¶</a></h2>
 <p>The package sets no seed by default. A course sets one in the first cell of
@@ -1695,19 +1685,19 @@ keys do not change between releases, so a test is a dictionary comparison with
 a tolerance rather than a scrape of printed text. Values can change between
 releases when a method is corrected; pin a version for the length of a term.</p>
 <h2 id="have-students-write-the-sentence-first">Have students write the sentence first<a class="headerlink" href="#have-students-write-the-sentence-first" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">bp.teach.sentence(res)</span></code> writes the memo-ready sentence. Ask students to
-write it themselves before they call it, or the convenience becomes the
-lesson.
-<code class="docutils literal notranslate"><span class="pre">.translate()</span></code> sets what the p-value claims beside what the posterior claims,
-for the same data, and works as a prompt for the same exercise in the other
-direction.</p>
+<p><code class="docutils literal notranslate"><span class="pre">res.sentence()</span></code> writes the memo-ready sentence. Ask students to write it
+themselves before they call it, or the convenience becomes the lesson.
+<code class="docutils literal notranslate"><span class="pre">res.translate()</span></code> sets what the p-value claims beside what the posterior
+claims, for the same data, and works as a prompt for the same exercise in the
+other direction.</p>
 <h2 id="mechanisms-the-analyses-hide">Mechanisms the analyses hide<a class="headerlink" href="#mechanisms-the-analyses-hide" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">bayesplain.teach</span></code> holds helpers that exist only to be taught with. Each
-exposes a step the analysis functions do silently, so a class can watch it
-once before trusting the one-liner.</p>
+<p>Three tools expose a step the analyses take silently, so a class can watch it
+once before trusting the one-liner, and each is also a working tool.
+<code class="docutils literal notranslate"><span class="pre">natural_frequencies()</span></code> lays out Bayes’ rule for a screening test as whole
+counts:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">natural_frequencies</span><span class="p">(</span><span class="n">base_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">sensitivity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">specificity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">natural_frequencies</span><span class="p">(</span><span class="n">base_rate</span><span class="o">=</span><span class="mf">0.05</span><span class="p">,</span> <span class="n">sensitivity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">,</span> <span class="n">specificity</span><span class="o">=</span><span class="mf">0.9</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -1739,12 +1729,13 @@ Rows: does it have the condition?
 </div>
 </div>
 <p>The detector is 90% accurate in both directions and wrong two times in three,
-because what it looks for is rare. <code class="docutils literal notranslate"><span class="pre">grid_posterior</span></code> steps through prior times
-likelihood over a grid, and <code class="docutils literal notranslate"><span class="pre">sequential</span></code> shows a posterior tightening as data
-arrive.</p>
-<p><code class="docutils literal notranslate"><span class="pre">precision_planning</span></code> teaches well too, though it is a working tool and lives at
-the top level. It replaces the power calculation with the question of how
-precisely the answer will be known.</p>
+because what it looks for is rare. <code class="docutils literal notranslate"><span class="pre">estimate_on_grid()</span></code> multiplies a prior by
+a likelihood over a grid, with the arithmetic in <code class="docutils literal notranslate"><span class="pre">.table()</span></code> and the three
+curves in <code class="docutils literal notranslate"><span class="pre">.plot_grid()</span></code>, and returns a result like every other analysis’s.
+<code class="docutils literal notranslate"><span class="pre">estimate_proportion(outcomes,</span> <span class="pre">step=10)</span></code> shows the posterior tightening as
+the outcomes arrive, in <code class="docutils literal notranslate"><span class="pre">.sequence()</span></code> and <code class="docutils literal notranslate"><span class="pre">.plot_sequence()</span></code>.
+<code class="docutils literal notranslate"><span class="pre">precision_planning_proportion()</span></code> replaces the power calculation with the
+question of how precisely the answer will be known.</p>
 <h2 id="lessons-the-bundled-data-carry">Lessons the bundled data carry<a class="headerlink" href="#lessons-the-bundled-data-carry" title="Link to this heading">¶</a></h2>
 <p>The tract and block-group files hold the same variables for the same county
 at two scales, and their income-rent correlations have non-overlapping

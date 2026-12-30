@@ -1,6 +1,0 @@
-﻿bayesplain.set\_style
-=====================
-
-.. currentmodule:: bayesplain
-
-.. autofunction:: set_style

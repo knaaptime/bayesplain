@@ -1,7 +1,7 @@
-﻿bayesplain.teach.NaturalFrequencies
-===================================
+﻿bayesplain.NaturalFrequencies
+=============================
 
-.. currentmodule:: bayesplain.teach
+.. currentmodule:: bayesplain
 
 .. autoclass:: NaturalFrequencies
    :members:

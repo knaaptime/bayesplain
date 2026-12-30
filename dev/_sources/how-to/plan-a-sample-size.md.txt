@@ -26,7 +26,7 @@ To know an eviction-filing rate expected near 15% to within ten percentage
 points, end to end:
 
 ```{code-cell} ipython3
-bp.precision_planning(target_width=0.10, expected_rate=0.15).summary()
+bp.precision_planning_proportion(target_width=0.10, expected_rate=0.15).summary()
 ```
 
 ## An average
@@ -53,7 +53,7 @@ rate you expect. One centered elsewhere raises it:
 
 ```{code-cell} ipython3
 plans = [
-    bp.precision_planning(0.10, expected_rate=0.15, prior=prior)
+    bp.precision_planning_proportion(0.10, expected_rate=0.15, prior=prior)
     for prior in ("uninformed", bp.priors.from_previous_study(15, 100), "skeptical")
 ]
 {plan.prior.label: plan.required_n for plan in plans}

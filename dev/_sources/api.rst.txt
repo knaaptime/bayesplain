@@ -20,14 +20,14 @@ one takes a data frame with ``data=`` and column names, in the order
    compare_proportions
    estimate_rate
    compare_rates
-   contingency
-   categories
    estimate_mean
    compare_means
-   correlation
-   regression
-   compare_groups
+   estimate_shares
+   compare_shares
+   estimate_correlation
+   estimate_regression
    compare_estimates
+   estimate_on_grid
 
 
 Planning a study
@@ -38,7 +38,7 @@ How many observations it takes to know an answer to a stated precision.
 .. autosummary::
    :toctree: generated/
 
-   precision_planning
+   precision_planning_proportion
    precision_planning_mean
    PrecisionPlan
 
@@ -124,26 +124,20 @@ Usable on their own when you only want the classical answer.
    weighted_one_way_anova
 
 
-Teaching tools
---------------
+Bayes' rule and the grid
+------------------------
 
-.. currentmodule:: bayesplain.teach
+.. currentmodule:: bayesplain
 
-Pedagogy-only helpers that show a mechanism the analysis functions deliberately
-hide. Nothing here belongs in a research package; all of it belongs in a first
-course.
+The mechanisms the analyses carry out in closed form: Bayes' rule for a
+screening test as whole counts, and the likelihood a grid analysis takes.
 
 .. autosummary::
    :toctree: generated/
 
    natural_frequencies
-   grid_posterior
-   binomial_likelihood
-   sequential
-   sentence
    NaturalFrequencies
-   GridPosterior
-   SequentialUpdate
+   binomial_likelihood
 
 
 Datasets
@@ -175,8 +169,6 @@ Configuration
    set_seed
    get_draws
    set_draws
-   get_style
-   set_style
 
 
 Core mathematics

@@ -11,17 +11,17 @@
       
       
       
-        <link rel="prev" href="bayesplain.teach.binomial_likelihood.html">
+        <link rel="prev" href="bayesplain.estimate_on_grid.html">
       
       
-        <link rel="next" href="bayesplain.teach.sentence.html">
+        <link rel="next" href="bayesplain.precision_planning_mean.html">
       
       
       <link rel="icon" href="">
     
     
       
-        <title>bayesplain.teach.sequential - bayesplain</title>
+        <title>bayesplain.precision_planning_proportion - bayesplain</title>
       
     
     
@@ -72,7 +72,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#bayesplain.teach.sequential" class="md-skip">
+        <a href="#bayesplain.precision_planning_proportion" class="md-skip">
           Skip to content
         </a>
       
@@ -107,7 +107,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              bayesplain.teach.sequential
+              bayesplain.precision_planning_proportion
             
           </span>
         </div>
@@ -1198,12 +1198,25 @@
                 
   
   
+    
   
   
   
-    <li class="md-nav__item">
-      <a href="../api.html#planning-a-study" class="md-nav__link">
+    
+    
+      
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
         
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_2" checked>
+        
+          
+          <div class="md-nav__link md-nav__container">
+            <a href="../api.html#planning-a-study" class="md-nav__link ">
+              
   
   
   <span class="md-ellipsis">
@@ -1212,8 +1225,252 @@
   </span>
   
 
+            </a>
+            
+              
+              <label class="md-nav__link " for="__nav_4_2_2" id="__nav_4_2_2_label" tabindex="0">
+                <span class="md-nav__icon md-icon"></span>
+              </label>
+            
+          </div>
+        
+        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_2_label" aria-expanded="true">
+          <label class="md-nav__title" for="__nav_4_2_2">
+            <span class="md-nav__icon md-icon"></span>
+            <span>Planning a study</span>
+          </label>
+          <ul class="md-nav__list" data-md-scrollfix>
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>precision_<wbr>planning_<wbr>proportion</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>precision_<wbr>planning_<wbr>proportion</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#bayesplain.precision_planning_proportion" class="md-nav__link">
+    
+      <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.precision_planning_proportion (Python function) — Find the sample size that makes an interval narrow enough to act on."><span>bayesplain.<wbr>precision_<wbr>planning_<wbr>proportion</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="bayesplain.precision_planning_proportion">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.precision_planning_proportion-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.precision_planning_proportion.target_width" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.precision_planning_proportion.target_width (Python parameter) — The widest interval you could still act on, on the rate&#39;s own scale. 0.05 means five percentage points."><span>target_<wbr>width</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.precision_planning_proportion.expected_rate" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.precision_planning_proportion.expected_rate (Python parameter) — The rate to plan around."><span>expected_<wbr>rate</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.precision_planning_proportion.level" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.precision_planning_proportion.level (Python parameter) — Credible level."><span>level</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.precision_planning_proportion.prior" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.precision_planning_proportion.prior (Python parameter) — Prior on the rate."><span>prior</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.precision_planning_proportion.max_n" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.precision_planning_proportion.max_n (Python parameter) — Give up beyond this, rather than searching forever for an unattainable precision."><span>max_<wbr>n</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.precision_planning_proportion-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.precision_planning_proportion-return-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Return type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.precision_planning_mean.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>precision_<wbr>planning_<wbr>mean</span>
+    
+  </span>
+  
+
       </a>
     </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.PrecisionPlan.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>Precision<wbr>Plan</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+          </ul>
+        </nav>
+      
+    </li>
+  
   
 
               
@@ -1294,399 +1551,22 @@
                 
   
   
-    
-  
-  
-  
-    
-    
-      
-    
-    
-    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
-      
-        
-        
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4_2_6" checked>
-        
-          
-          <div class="md-nav__link md-nav__container">
-            <a href="../api.html#teaching-tools" class="md-nav__link ">
-              
-  
-  
-  <span class="md-ellipsis">
-    <span>Teaching tools</span>
-    
-  </span>
-  
-
-            </a>
-            
-              
-              <label class="md-nav__link " for="__nav_4_2_6" id="__nav_4_2_6_label" tabindex="0">
-                <span class="md-nav__icon md-icon"></span>
-              </label>
-            
-          </div>
-        
-        <nav class="md-nav" data-md-level="3" aria-labelledby="__nav_4_2_6_label" aria-expanded="true">
-          <label class="md-nav__title" for="__nav_4_2_6">
-            <span class="md-nav__icon md-icon"></span>
-            <span>Teaching tools</span>
-          </label>
-          <ul class="md-nav__list" data-md-scrollfix>
-            
-              
-                
-  
-  
   
   
   
     <li class="md-nav__item">
-      <a href="bayesplain.teach.natural_frequencies.html" class="md-nav__link">
+      <a href="../api.html#bayes-rule-and-the-grid" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>bayesplain.<wbr>teach.<wbr>natural_<wbr>frequencies</span>
+    <span>Bayes’ rule and the grid</span>
     
   </span>
   
 
       </a>
     </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="bayesplain.teach.grid_posterior.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>teach.<wbr>grid_<wbr>posterior</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="bayesplain.teach.binomial_likelihood.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>teach.<wbr>binomial_<wbr>likelihood</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>teach.<wbr>sequential</span>
-    
-  </span>
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="#" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>teach.<wbr>sequential</span>
-    
-  </span>
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary">
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential" class="md-nav__link">
-    
-      <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential (Python function) — Recompute the posterior after each chunk of incoming data."><span>bayesplain.<wbr>teach.<wbr>sequential</span></span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="bayesplain.teach.sequential">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential-parameters" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Parameters</span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Parameters">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.outcomes" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.outcomes (Python parameter) — A sequence of 0/1 or boolean outcomes, in the order observed."><span>outcomes</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.step" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.step (Python parameter) — Chunk size."><span>step</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.prior" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.prior (Python parameter) — Prior on the rate, before any data."><span>prior</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.level" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.level (Python parameter) — Credible level for the reported intervals."><span>level</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.label" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.label (Python parameter) — What is being estimated, for printed output."><span>label</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential-returns" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Returns</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential-return-type" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Return type</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="bayesplain.teach.sentence.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>teach.<wbr>sentence</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="bayesplain.teach.NaturalFrequencies.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>teach.<wbr>Natural<wbr>Frequencies</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="bayesplain.teach.GridPosterior.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>teach.<wbr>Grid<wbr>Posterior</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="bayesplain.teach.SequentialUpdate.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>teach.<wbr>Sequential<wbr>Update</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-          </ul>
-        </nav>
-      
-    </li>
-  
   
 
               
@@ -1973,20 +1853,20 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential" class="md-nav__link">
+  <a href="#bayesplain.precision_planning_proportion" class="md-nav__link">
     
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential (Python function) — Recompute the posterior after each chunk of incoming data."><span>bayesplain.<wbr>teach.<wbr>sequential</span></span>
+      <span title="bayesplain.precision_planning_proportion (Python function) — Find the sample size that makes an interval narrow enough to act on."><span>bayesplain.<wbr>precision_<wbr>planning_<wbr>proportion</span></span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="bayesplain.teach.sequential">
+    <nav class="md-nav" aria-label="bayesplain.precision_planning_proportion">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential-parameters" class="md-nav__link">
+  <a href="#bayesplain.precision_planning_proportion-parameters" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Parameters</span>
@@ -1997,60 +1877,60 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.outcomes" class="md-nav__link">
+  <a href="#bayesplain.precision_planning_proportion.target_width" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.outcomes (Python parameter) — A sequence of 0/1 or boolean outcomes, in the order observed."><span>outcomes</span></span>
+      <span title="bayesplain.precision_planning_proportion.target_width (Python parameter) — The widest interval you could still act on, on the rate&#39;s own scale. 0.05 means five percentage points."><span>target_<wbr>width</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.step" class="md-nav__link">
+  <a href="#bayesplain.precision_planning_proportion.expected_rate" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.step (Python parameter) — Chunk size."><span>step</span></span>
+      <span title="bayesplain.precision_planning_proportion.expected_rate (Python parameter) — The rate to plan around."><span>expected_<wbr>rate</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.prior" class="md-nav__link">
+  <a href="#bayesplain.precision_planning_proportion.level" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.prior (Python parameter) — Prior on the rate, before any data."><span>prior</span></span>
+      <span title="bayesplain.precision_planning_proportion.level (Python parameter) — Credible level."><span>level</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.level" class="md-nav__link">
+  <a href="#bayesplain.precision_planning_proportion.prior" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.level (Python parameter) — Credible level for the reported intervals."><span>level</span></span>
+      <span title="bayesplain.precision_planning_proportion.prior (Python parameter) — Prior on the rate."><span>prior</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential.label" class="md-nav__link">
+  <a href="#bayesplain.precision_planning_proportion.max_n" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.teach.sequential.label (Python parameter) — What is being estimated, for printed output."><span>label</span></span>
+      <span title="bayesplain.precision_planning_proportion.max_n (Python parameter) — Give up beyond this, rather than searching forever for an unattainable precision."><span>max_<wbr>n</span></span>
     </span>
   </a>
   
@@ -2062,7 +1942,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential-returns" class="md-nav__link">
+  <a href="#bayesplain.precision_planning_proportion-returns" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Returns</span>
@@ -2072,7 +1952,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.teach.sequential-return-type" class="md-nav__link">
+  <a href="#bayesplain.precision_planning_proportion-return-type" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Return type</span>
@@ -2103,55 +1983,68 @@
 
 
   
-    <a href="https://github.com/knaaptime/bayesplain/blob/main/docs/generated/bayesplain.teach.sequential.rst" title="Edit this page" class="md-content__button md-icon">
+    <a href="https://github.com/knaaptime/bayesplain/blob/main/docs/generated/bayesplain.precision_planning_proportion.rst" title="Edit this page" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 9h5.5L13 3.5zM6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4c0-1.11.89-2 2-2m.12 13.5 3.74 3.74 1.42-1.41-2.33-2.33 2.33-2.33-1.42-1.41zm11.16 0-3.74-3.74-1.42 1.41 2.33 2.33-2.33 2.33 1.42 1.41z"/></svg>
     </a>
   
   
 
-<h1 id="bayesplain-teach-sequential">bayesplain.teach.sequential<a class="headerlink" href="#bayesplain-teach-sequential" title="Link to this heading">¶</a></h1>
+<h1 id="bayesplain-precision-planning-proportion">bayesplain.precision_planning_proportion<a class="headerlink" href="#bayesplain-precision-planning-proportion" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
-<dt class="sig sig-object highlight sig-wrap py" id="bayesplain.teach.sequential">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.teach.</span></span><span class="sig-name descname"><span class="pre">sequential</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.teach.sequential.outcomes" title="bayesplain.teach.sequential.outcomes (Python parameter) — A sequence of 0/1 or boolean outcomes, in the order observed."><span class="n"><span class="pre">outcomes</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.teach.sequential.step" title="bayesplain.teach.sequential.step (Python parameter) — Chunk size."><span class="n"><span class="pre">step</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">10</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.teach.sequential.prior" title="bayesplain.teach.sequential.prior (Python parameter) — Prior on the rate, before any data."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'uninformed'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.teach.sequential.level" title="bayesplain.teach.sequential.level (Python parameter) — Credible level for the reported intervals."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.teach.sequential.label" title="bayesplain.teach.sequential.label (Python parameter) — What is being estimated, for printed output."><span class="n"><span class="pre">label</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'rate'</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/teach.py#L828-L907"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.teach.sequential" title="Link to this definition">¶</a></dt>
-<dd><p>Recompute the posterior after each chunk of incoming data.</p>
-<p>For the lesson where evidence arrives a bit at a time and the class watches
-the estimate move and the interval close. Also the cheapest way to make
-two abstractions concrete at once: that a posterior is a running summary of
-everything seen so far, and that precision improves like the square root of
-the sample rather than in proportion to it.</p>
+<dt class="sig sig-object highlight sig-wrap py" id="bayesplain.precision_planning_proportion">
+<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">precision_planning_proportion</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_proportion.target_width" title="bayesplain.precision_planning_proportion.target_width (Python parameter) — The widest interval you could still act on, on the rate's own scale. 0.05 means five percentage points."><span class="n"><span class="pre">target_width</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_proportion.expected_rate" title="bayesplain.precision_planning_proportion.expected_rate (Python parameter) — The rate to plan around."><span class="n"><span class="pre">expected_rate</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.5</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_proportion.level" title="bayesplain.precision_planning_proportion.level (Python parameter) — Credible level."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_proportion.prior" title="bayesplain.precision_planning_proportion.prior (Python parameter) — Prior on the rate."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'uninformed'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_proportion.max_n" title="bayesplain.precision_planning_proportion.max_n (Python parameter) — Give up beyond this, rather than searching forever for an unattainable precision."><span class="n"><span class="pre">max_n</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1000000</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_planning.py#L124-L235"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.precision_planning_proportion" title="Link to this definition">¶</a></dt>
+<dd><p>Find the sample size that makes an interval narrow enough to act on.</p>
+<p>Computed exactly rather than through a normal approximation: for each
+candidate <code class="docutils literal notranslate"><span class="pre">n</span></code> the actual Beta posterior interval is measured, and the
+search stops at the first <code class="docutils literal notranslate"><span class="pre">n</span></code> that meets the target.</p>
 <dl class="field-list simple">
-<dt class="field-odd" id="bayesplain.teach.sequential-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.teach.sequential-parameters" title="Permalink to this headline">¶</a></dt>
+<dt class="field-odd" id="bayesplain.precision_planning_proportion-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.precision_planning_proportion-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="bayesplain.teach.sequential.outcomes"><span class="sig-name descname">outcomes</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.teach.sequential.outcomes" title="Permalink to this definition">¶</a></dt><dd><p>A sequence of 0/1 or boolean outcomes, <strong>in the order observed</strong>. A
-boolean pandas column works directly.</p>
+<dt id="bayesplain.precision_planning_proportion.target_width"><span class="sig-name descname">target_width</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a></span></span><a class="headerlink" href="#bayesplain.precision_planning_proportion.target_width" title="Permalink to this definition">¶</a></dt><dd><p>The widest interval you could still act on, on the rate’s own scale.
+<code class="docutils literal notranslate"><span class="pre">0.05</span></code> means five percentage points.</p>
 </dd>
-<dt id="bayesplain.teach.sequential.step"><span class="sig-name descname">step</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, default 10</span></span><a class="headerlink" href="#bayesplain.teach.sequential.step" title="Permalink to this definition">¶</a></dt><dd><p>Chunk size. Ten is a good classroom pace: enough steps to see a trend,
-few enough to read the table aloud.</p>
+<dt id="bayesplain.precision_planning_proportion.expected_rate"><span class="sig-name descname">expected_rate</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, default 0.5</span></span><a class="headerlink" href="#bayesplain.precision_planning_proportion.expected_rate" title="Permalink to this definition">¶</a></dt><dd><p>The rate to plan around. 0.5 is the conservative choice, since a rate
+near one half is the hardest to pin down; plan around a rate closer to
+what you expect if you have grounds for one.</p>
 </dd>
-<dt id="bayesplain.teach.sequential.prior"><span class="sig-name descname">prior</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>, or <a class="reference internal" href="bayesplain.priors.BetaPrior.html#bayesplain.priors.BetaPrior" title="bayesplain.priors.BetaPrior (Python class) — A Beta prior over a proportion, carrying its own explanation.">BetaPrior</a>, default 'uninformed'</span></span><a class="headerlink" href="#bayesplain.teach.sequential.prior" title="Permalink to this definition">¶</a></dt><dd><p>Prior on the rate, before any data.</p>
+<dt id="bayesplain.precision_planning_proportion.level"><span class="sig-name descname">level</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, default 0.95</span></span><a class="headerlink" href="#bayesplain.precision_planning_proportion.level" title="Permalink to this definition">¶</a></dt><dd><p>Credible level.</p>
 </dd>
-<dt id="bayesplain.teach.sequential.level"><span class="sig-name descname">level</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, default 0.95</span></span><a class="headerlink" href="#bayesplain.teach.sequential.level" title="Permalink to this definition">¶</a></dt><dd><p>Credible level for the reported intervals.</p>
+<dt id="bayesplain.precision_planning_proportion.prior"><span class="sig-name descname">prior</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#tuple" title="(in Python v3.15)">tuple</a>, or <a class="reference internal" href="bayesplain.priors.BetaPrior.html#bayesplain.priors.BetaPrior" title="bayesplain.priors.BetaPrior (Python class) — A Beta prior over a proportion, carrying its own explanation.">BetaPrior</a>, default 'uninformed'</span></span><a class="headerlink" href="#bayesplain.precision_planning_proportion.prior" title="Permalink to this definition">¶</a></dt><dd><p>Prior on the rate. Note that strength alone does not help: a prior
+centered near <code class="docutils literal notranslate"><span class="pre">expected_rate</span></code> reduces the data required, while an
+equally strong prior centered elsewhere increases it, since it pulls the
+posterior toward a region of higher variance. Making that distinction
+visible is much of the point of this method.</p>
 </dd>
-<dt id="bayesplain.teach.sequential.label"><span class="sig-name descname">label</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, default 'rate'</span></span><a class="headerlink" href="#bayesplain.teach.sequential.label" title="Permalink to this definition">¶</a></dt><dd><p>What is being estimated, for printed output.</p>
+<dt id="bayesplain.precision_planning_proportion.max_n"><span class="sig-name descname">max_n</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, default 1_000_000</span></span><a class="headerlink" href="#bayesplain.precision_planning_proportion.max_n" title="Permalink to this definition">¶</a></dt><dd><p>Give up beyond this, rather than searching forever for an
+unattainable precision.</p>
 </dd>
 </dl>
 </dd>
-<dt class="field-even" id="bayesplain.teach.sequential-returns">Returns<span class="colon">:</span><a class="headerlink" href="#bayesplain.teach.sequential-returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p>Call <code class="docutils literal notranslate"><span class="pre">.table()</span></code> or <code class="docutils literal notranslate"><span class="pre">.plot()</span></code>.</p>
+<dt class="field-even" id="bayesplain.precision_planning_proportion-returns">Returns<span class="colon">:</span><a class="headerlink" href="#bayesplain.precision_planning_proportion-returns" title="Permalink to this headline">¶</a></dt>
+<dd class="field-even"><p>Call <code class="docutils literal notranslate"><span class="pre">.summary()</span></code>.</p>
 </dd>
-<dt class="field-odd" id="bayesplain.teach.sequential-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.teach.sequential-return-type" title="Permalink to this headline">¶</a></dt>
-<dd class="field-odd"><p><a class="reference internal" href="bayesplain.teach.SequentialUpdate.html#bayesplain.teach.SequentialUpdate" title="bayesplain.teach.SequentialUpdate (Python class) — The posterior after each successive chunk of data.">SequentialUpdate</a></p>
+<dt class="field-odd" id="bayesplain.precision_planning_proportion-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.precision_planning_proportion-return-type" title="Permalink to this headline">¶</a></dt>
+<dd class="field-odd"><p><a class="reference internal" href="bayesplain.PrecisionPlan.html#bayesplain.PrecisionPlan" title="bayesplain.PrecisionPlan (Python class) — How much data a target precision requires.">PrecisionPlan</a></p>
 </dd>
 </dl>
 <p class="example rubric">Examples</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">outcomes</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">0</span><span class="p">,</span> <span class="mi">1</span><span class="p">,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">*</span> <span class="mi">20</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">run</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">teach</span><span class="o">.</span><span class="n">sequential</span><span class="p">(</span><span class="n">outcomes</span><span class="p">,</span> <span class="n">step</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">len</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">posteriors</span><span class="p">)</span>
-<span class="go">5</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">run</span><span class="o">.</span><span class="n">widths</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">run</span><span class="o">.</span><span class="n">widths</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
-<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plan</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_proportion</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">plan</span><span class="o">.</span><span class="n">required_n</span>
+<span class="go">195</span>
+</code></pre></div>
+</div>
+<p>What matters is not how strong the prior is but whether it agrees with what
+you expect to find. A prior centered on the rate you are planning around
+halves the data you need; one of similar strength centered somewhere else
+<em>increases</em> it, because it drags the posterior toward the middle where a
+rate is hardest to pin down:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="n">agrees</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">from_previous_study</span><span class="p">(</span><span class="n">successes</span><span class="o">=</span><span class="mi">15</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">100</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_proportion</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">agrees</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
+<span class="go">95</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_proportion</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="s2">"skeptical"</span><span class="p">)</span><span class="o">.</span><span class="n">required_n</span>
+<span class="go">207</span>
 </code></pre></div>
 </div>
 </dd></dl>

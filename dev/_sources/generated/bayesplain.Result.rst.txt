@@ -24,8 +24,17 @@
       ~Result.model_probabilities
       ~Result.monte_carlo_error
       ~Result.plot
-      ~Result.plot_kinds
-      ~Result.plot_posterior
+      ~Result.plot_check
+      ~Result.plot_components
+      ~Result.plot_forest
+      ~Result.plot_grid
+      ~Result.plot_line
+      ~Result.plot_pairwise
+      ~Result.plot_posteriors
+      ~Result.plot_prior
+      ~Result.plot_scatter
+      ~Result.plot_sequence
+      ~Result.plot_shares
       ~Result.point
       ~Result.predict
       ~Result.predictive_check
@@ -33,6 +42,7 @@
       ~Result.probability_of_direction
       ~Result.report
       ~Result.sensitivity
+      ~Result.sentence
       ~Result.summary
       ~Result.to_dict
       ~Result.to_frame

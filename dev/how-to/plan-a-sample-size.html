@@ -1532,7 +1532,7 @@ width of interval you need and a rough expectation.</p>
 points, end to end:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_proportion</span><span class="p">(</span><span class="n">target_width</span><span class="o">=</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">)</span><span class="o">.</span><span class="n">summary</span><span class="p">()</span>
 </code></pre></div>
 </div>
 </div>
@@ -1647,7 +1647,7 @@ rate you expect. One centered elsewhere raises it:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">plans</span> <span class="o">=</span> <span class="p">[</span>
-    <span class="n">bp</span><span class="o">.</span><span class="n">precision_planning</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">)</span>
+    <span class="n">bp</span><span class="o">.</span><span class="n">precision_planning_proportion</span><span class="p">(</span><span class="mf">0.10</span><span class="p">,</span> <span class="n">expected_rate</span><span class="o">=</span><span class="mf">0.15</span><span class="p">,</span> <span class="n">prior</span><span class="o">=</span><span class="n">prior</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">prior</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"uninformed"</span><span class="p">,</span> <span class="n">bp</span><span class="o">.</span><span class="n">priors</span><span class="o">.</span><span class="n">from_previous_study</span><span class="p">(</span><span class="mi">15</span><span class="p">,</span> <span class="mi">100</span><span class="p">),</span> <span class="s2">"skeptical"</span><span class="p">)</span>
 <span class="p">]</span>
 <span class="p">{</span><span class="n">plan</span><span class="o">.</span><span class="n">prior</span><span class="o">.</span><span class="n">label</span><span class="p">:</span> <span class="n">plan</span><span class="o">.</span><span class="n">required_n</span> <span class="k">for</span> <span class="n">plan</span> <span class="ow">in</span> <span class="n">plans</span><span class="p">}</span>

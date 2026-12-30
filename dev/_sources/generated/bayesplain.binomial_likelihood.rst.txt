@@ -1,0 +1,6 @@
+﻿bayesplain.binomial\_likelihood
+===============================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: binomial_likelihood

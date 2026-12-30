@@ -54,7 +54,7 @@ table
 ```
 
 ```{code-cell} ipython3
-bp.contingency(table).summary()
+bp.compare_shares(table).summary()
 ```
 
 ## Tracts and block groups: the same place, twice
@@ -68,7 +68,7 @@ blocks = bp.datasets.load_blockgroups().dropna(subset=["median_income", "median_
 
 pd.concat(
     [
-        bp.correlation("median_income", "median_rent", data=d, aggregated=True)
+        bp.estimate_correlation("median_income", "median_rent", data=d, aggregated=True)
         .to_frame()
         .assign(geography=name)
         for name, d in [("tracts", tracts), ("block groups", blocks)]
@@ -87,7 +87,7 @@ Passing `aggregated=True` attaches both caveats to the result, so they travel
 with the analysis rather than living only in the analyst's memory.
 
 ```{code-cell} ipython3
-res = bp.correlation(
+res = bp.estimate_correlation(
     tracts.median_income, tracts.median_rent, aggregated=True
 )
 res.notes
@@ -106,8 +106,8 @@ groups = {
     for name, sub in parcels.groupby("construction")
 }
 
-raw = bp.compare_groups(groups, unit="dollars")
-pooled = bp.compare_groups(groups, unit="dollars", pool=True)
+raw = bp.compare_means(groups, unit="dollars")
+pooled = bp.compare_means(groups, unit="dollars", pool=True)
 ```
 
 ```{code-cell} ipython3
@@ -131,9 +131,9 @@ about its true value than a large group's is.
 import matplotlib.pyplot as plt
 
 fig, axes = plt.subplots(1, 2, figsize=(13, 4), sharex=True)
-raw.plot(kind="forest", ax=axes[0])
+raw.plot_forest(ax=axes[0])
 axes[0].set_title("no pooling", fontsize=10)
-pooled.plot(kind="forest", ax=axes[1])
+pooled.plot_forest(ax=axes[1])
 axes[1].set_title("pool=True", fontsize=10)
 fig.tight_layout()
 ```

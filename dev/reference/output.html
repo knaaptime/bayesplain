@@ -1547,7 +1547,7 @@ notebook, and converts to data frames.</p>
 <td><p>the point estimate in the <code class="docutils literal notranslate"><span class="pre">posterior</span></code> row, the posterior median</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">Interval</span></code></p></td>
-<td><p>the level and kind of the interval columns: highest-density by default; <code class="docutils literal notranslate"><span class="pre">level=</span></code> sets the level and <code class="docutils literal notranslate"><span class="pre">kind=&quot;eti&quot;</span></code> gives the equal-tailed credible interval</p></td>
+<td><p>the level and kind of the interval columns: highest-density by default; <code class="docutils literal notranslate"><span class="pre">level=</span></code> sets the level and <code class="docutils literal notranslate"><span class="pre">method=&quot;eti&quot;</span></code> gives the equal-tailed credible interval</p></td>
 </tr>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">P(...</span> <span class="pre">higher)</span></code>, <code class="docutils literal notranslate"><span class="pre">P(above</span> <span class="pre">...)</span></code></p></td>
 <td><p>for a comparison, the probability of the more likely direction; for one quantity, the probability of exceeding <code class="docutils literal notranslate"><span class="pre">threshold=</span></code></p></td>
@@ -1610,10 +1610,10 @@ and the <code class="docutils literal notranslate"><span class="pre">test</span>
 the table as two data frames.</p>
 <p><code class="docutils literal notranslate"><span class="pre">res.explain()</span></code> prints the same numbers with each one read in a sentence,
 what the conventional test does and does not claim, why the two answers can
-look as if they disagree, and the methods to try next. Under
-<code class="docutils literal notranslate"><span class="pre">bp.set_style(&quot;teaching&quot;)</span></code>, <code class="docutils literal notranslate"><span class="pre">summary()</span></code> prints that document instead, and a
-notebook shows a result in its one-line form; <code class="docutils literal notranslate"><span class="pre">bp.teach.sentence(res)</span></code> gives
-the one-sentence reading. A forecast’s summary has the same layout, with rows for
+look as if they disagree, and the methods to try next;
+<code class="docutils literal notranslate"><span class="pre">res.sentence()</span></code> gives the one-sentence reading, and
+<code class="docutils literal notranslate"><span class="pre">res.translate()</span></code> sets what the <em>p</em>-value claims beside what the
+posterior claims. A forecast’s summary has the same layout, with rows for
 the forecast, the plug-in interval that treats the estimate as exact, and the
 textbook prediction interval.</p>
 <h2 id="to-dict-and-to-frame"><code class="docutils literal notranslate"><span class="pre">to_dict()</span></code> and <code class="docutils literal notranslate"><span class="pre">to_frame()</span></code><a class="headerlink" href="#to-dict-and-to-frame" title="Link to this heading">¶</a></h2>
@@ -1680,10 +1680,10 @@ change when a method is corrected.</p>
 </tr>
 </tbody>
 </table>
-<p><code class="docutils literal notranslate"><span class="pre">to_frame()</span></code> adds <code class="docutils literal notranslate"><span class="pre">interval_kind</span></code>.</p>
+<p><code class="docutils literal notranslate"><span class="pre">to_frame()</span></code> adds <code class="docutils literal notranslate"><span class="pre">interval_method</span></code>.</p>
 <h2 id="tables">Tables<a class="headerlink" href="#tables" title="Link to this heading">¶</a></h2>
 <p><code class="docutils literal notranslate"><span class="pre">.pairwise()</span></code>, <code class="docutils literal notranslate"><span class="pre">.groups()</span></code>, <code class="docutils literal notranslate"><span class="pre">.sensitivity()</span></code>, <code class="docutils literal notranslate"><span class="pre">.effect_size()</span></code>,
-<code class="docutils literal notranslate"><span class="pre">.model_probabilities()</span></code>, <code class="docutils literal notranslate"><span class="pre">.predictive_check()</span></code>, and, for <code class="docutils literal notranslate"><span class="pre">categories()</span></code>,
+<code class="docutils literal notranslate"><span class="pre">.model_probabilities()</span></code>, <code class="docutils literal notranslate"><span class="pre">.predictive_check()</span></code>, and, for <code class="docutils literal notranslate"><span class="pre">estimate_shares()</span></code>,
 <code class="docutils literal notranslate"><span class="pre">.shares()</span></code> each return a pandas data frame, unrounded,
 indexed by what each row describes. What a reader needs to read it right, such
 as why pooled pairs need no correction for multiple comparisons, is in
@@ -1694,9 +1694,7 @@ the priors. <code class="docutils literal notranslate"><span class="pre">.sensit
 <code class="docutils literal notranslate"><span class="pre">bf10</span></code>, <code class="docutils literal notranslate"><span class="pre">bf01</span></code>, and <code class="docutils literal notranslate"><span class="pre">log_bf10</span></code>; its <code class="docutils literal notranslate"><span class="pre">.attrs[&quot;notes&quot;]</span></code> state the two
 hypotheses and the prior under the alternative.
 Past about 1e308 <code class="docutils literal notranslate"><span class="pre">bf10</span></code> overflows to infinity, and <code class="docutils literal notranslate"><span class="pre">log_bf10</span></code> carries the
-value. Under <code class="docutils literal notranslate"><span class="pre">bp.set_style(&quot;teaching&quot;)</span></code> it returns a
-<a class="reference internal" href="../generated/bayesplain.BayesFactor.html#bayesplain.BayesFactor" title="bayesplain.BayesFactor (Python class) — A Bayes factor, with the caveat it should never be quoted without."><code class="xref py py-class docutils literal notranslate"><span class="pre">BayesFactor</span></code></a> instead, which prints both numbers with the
-grade and the caveat, and whose <code class="docutils literal notranslate"><span class="pre">.to_series()</span></code> gives the Series.</p>
+value. <code class="docutils literal notranslate"><span class="pre">.explain()</span></code> reads the Bayes factor in words, with its grade.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">by=</span></code>, <code class="docutils literal notranslate"><span class="pre">estimate_proportion</span></code>, <code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, and <code class="docutils literal notranslate"><span class="pre">estimate_rate</span></code>
 return the quantity over all units as the headline, and <code class="docutils literal notranslate"><span class="pre">.groups()</span></code> gives one
 row per unit: <code class="docutils literal notranslate"><span class="pre">unit</span></code>, <code class="docutils literal notranslate"><span class="pre">n</span></code>, <code class="docutils literal notranslate"><span class="pre">estimate</span></code> (the posterior median), <code class="docutils literal notranslate"><span class="pre">interval_low</span></code>

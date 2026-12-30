@@ -874,10 +874,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#turn-on-the-teaching-text" class="md-nav__link">
+  <a href="#read-results-with-the-teaching-text" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>Turn on the teaching text</span>
+      <span>Read results with the teaching text</span>
     </span>
   </a>
   
@@ -1461,10 +1461,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#turn-on-the-teaching-text" class="md-nav__link">
+  <a href="#read-results-with-the-teaching-text" class="md-nav__link">
     
     <span class="md-ellipsis">
-      <span>Turn on the teaching text</span>
+      <span>Read results with the teaching text</span>
     </span>
   </a>
   
@@ -1520,29 +1520,25 @@ of each result, and answers a grader can check without parsing printed text.</p>
 <h2 id="pin-the-version-for-the-term">Pin the version for the term<a class="headerlink" href="#pin-the-version-for-the-term" title="Link to this heading">¶</a></h2>
 <p>Install the same minor version for everyone, so no release during the term
 moves an answer key:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bayesplain~=0.4.0"</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><code>pip<span class="w"> </span>install<span class="w"> </span><span class="s2">"bayesplain~=0.7.0"</span>
 </code></pre></div>
 </div>
-<h2 id="turn-on-the-teaching-text">Turn on the teaching text<a class="headerlink" href="#turn-on-the-teaching-text" title="Link to this heading">¶</a></h2>
-<p>Put this in the first cell of every notebook:</p>
+<h2 id="read-results-with-the-teaching-text">Read results with the teaching text<a class="headerlink" href="#read-results-with-the-teaching-text" title="Link to this heading">¶</a></h2>
+<p><code class="docutils literal notranslate"><span class="pre">.explain()</span></code> prints the full document for any result: each number read in a
+sentence, what the conventional test claims, and why the two answers can look
+as if they disagree. <code class="docutils literal notranslate"><span class="pre">.summary()</span></code> prints the short table a paper reports.</p>
+<h2 id="set-the-seed-in-the-first-cell">Set the seed in the first cell<a class="headerlink" href="#set-the-seed-in-the-first-cell" title="Link to this heading">¶</a></h2>
+<p>The package sets no seed by default. Set one in the first cell of every
+notebook, so every student running the same cell gets the same digits:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
 
 <span class="n">bp</span><span class="o">.</span><span class="n">set_seed</span><span class="p">(</span><span class="mi">12345</span><span class="p">)</span>
-
-<span class="n">bp</span><span class="o">.</span><span class="n">set_style</span><span class="p">(</span><span class="s2">"teaching"</span><span class="p">)</span>
 </code></pre></div>
 </div>
 </div>
 </div>
-<p>Every <code class="docutils literal notranslate"><span class="pre">summary()</span></code> now prints the full document: each number read in a
-sentence, what the conventional test claims, and why the two answers can look
-as if they disagree. <code class="docutils literal notranslate"><span class="pre">.explain()</span></code> prints the same document whatever the style.</p>
-<h2 id="set-the-seed-in-the-first-cell">Set the seed in the first cell<a class="headerlink" href="#set-the-seed-in-the-first-cell" title="Link to this heading">¶</a></h2>
-<p>The package sets no seed by default. Set one in the first cell of every
-notebook, beside the style, so every student running the same cell gets the
-same digits:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">bp</span><span class="o">.</span><span class="n">get_seed</span><span class="p">()</span>

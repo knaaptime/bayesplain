@@ -1,0 +1,6 @@
+﻿bayesplain.estimate\_shares
+===========================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: estimate_shares

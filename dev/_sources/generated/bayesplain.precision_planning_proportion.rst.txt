@@ -1,0 +1,6 @@
+﻿bayesplain.precision\_planning\_proportion
+==========================================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: precision_planning_proportion

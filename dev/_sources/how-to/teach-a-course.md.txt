@@ -19,30 +19,25 @@ Install the same minor version for everyone, so no release during the term
 moves an answer key:
 
 ```bash
-pip install "bayesplain~=0.4.0"
+pip install "bayesplain~=0.7.0"
 ```
 
-## Turn on the teaching text
+## Read results with the teaching text
 
-Put this in the first cell of every notebook:
+`.explain()` prints the full document for any result: each number read in a
+sentence, what the conventional test claims, and why the two answers can look
+as if they disagree. `.summary()` prints the short table a paper reports.
+
+## Set the seed in the first cell
+
+The package sets no seed by default. Set one in the first cell of every
+notebook, so every student running the same cell gets the same digits:
 
 ```{code-cell} ipython3
 import bayesplain as bp
 
 bp.set_seed(12345)
-
-bp.set_style("teaching")
 ```
-
-Every `summary()` now prints the full document: each number read in a
-sentence, what the conventional test claims, and why the two answers can look
-as if they disagree. `.explain()` prints the same document whatever the style.
-
-## Set the seed in the first cell
-
-The package sets no seed by default. Set one in the first cell of every
-notebook, beside the style, so every student running the same cell gets the
-same digits:
 
 ```{code-cell} ipython3
 bp.get_seed()
@@ -64,9 +59,3 @@ assert out["p_value"] > 0.05
 ```
 
 {doc}`../reference/output` lists every key.
-
-```{code-cell} ipython3
-:tags: [remove-cell]
-
-bp.set_style("research")
-```
