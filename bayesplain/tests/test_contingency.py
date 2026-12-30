@@ -41,7 +41,7 @@ class TestEffectChoice:
     def test_larger_table_defaults_to_cramers_v(self):
         res = bp.compare_shares(MODE_BY_DISTRICT)
         assert "Cramér's V" in res.quantity
-        assert res.direction_reference == bp.SMALL_EFFECT_V
+        assert res.direction_reference == 0.1
 
     def test_cramers_v_is_bounded(self):
         res = bp.compare_shares(MODE_BY_DISTRICT)

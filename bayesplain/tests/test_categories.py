@@ -61,7 +61,7 @@ class TestCategories:
 
     def test_large_samples_fall_back_to_cohens_small_bar(self):
         res = bp.estimate_shares([3300] * 7)
-        assert res.direction_reference == pytest.approx(bp.SMALL_EFFECT_W)
+        assert res.direction_reference == pytest.approx(0.1)
 
     def test_explicit_threshold_is_respected(self):
         res = bp.estimate_shares(DAYS, threshold=0.3)

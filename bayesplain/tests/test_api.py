@@ -70,3 +70,14 @@ class TestThresholds:
         assert bp.estimate_proportion(62, 100).threshold is None
         assert bp.estimate_proportion(62, 100, threshold=0.55).threshold == 0.55
         assert bp.estimate_proportion(62, 100).direction_reference == 0.5
+
+
+class TestNames:
+    def test_estimate_proportion_takes_a_label(self):
+        res = bp.estimate_proportion(1046, 12000, label="alcohol")
+        assert res.quantity == "rate of alcohol (1,046 of 12,000)"
+        assert res.sensitivity().shape[0] > 1
+
+    def test_constants_stay_off_the_top_level(self):
+        for name in ("SMALL_EFFECT_V", "SMALL_EFFECT_W", "DEFAULT_DRAWS"):
+            assert name not in bp.__all__

@@ -7,14 +7,11 @@ from . import datasets as datasets
 from . import frequentist as frequentist
 from . import priors as priors
 from . import teach as teach
-from ._categories import SMALL_EFFECT_W as SMALL_EFFECT_W
 from ._categories import estimate_shares as estimate_shares
-from ._config import DEFAULT_DRAWS as DEFAULT_DRAWS
 from ._config import get_draws as get_draws
 from ._config import get_seed as get_seed
 from ._config import set_draws as set_draws
 from ._config import set_seed as set_seed
-from ._contingency import SMALL_EFFECT_V as SMALL_EFFECT_V
 from ._contingency import compare_shares as compare_shares
 from ._correlation import estimate_correlation as estimate_correlation
 from ._estimates import compare_estimates as compare_estimates

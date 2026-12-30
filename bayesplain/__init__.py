@@ -55,15 +55,14 @@ import os
 #: test holds the two together.
 _SUBMODULES = ("core", "datasets", "frequentist", "priors", "teach")
 _ATTRIBUTES = {
-    "_categories": ("SMALL_EFFECT_W", "estimate_shares"),
+    "_categories": ("estimate_shares",),
     "_config": (
-        "DEFAULT_DRAWS",
         "get_draws",
         "get_seed",
         "set_draws",
         "set_seed",
     ),
-    "_contingency": ("SMALL_EFFECT_V", "compare_shares"),
+    "_contingency": ("compare_shares",),
     "_correlation": ("estimate_correlation",),
     "_estimates": ("compare_estimates",),
     "_means": ("compare_means", "estimate_mean"),
@@ -116,9 +115,7 @@ __all__ = [
     "estimate_rate",
     "compare_rates",
     "compare_shares",
-    "SMALL_EFFECT_V",
     "estimate_shares",
-    "SMALL_EFFECT_W",
     "estimate_mean",
     "compare_means",
     "estimate_correlation",
@@ -145,7 +142,6 @@ __all__ = [
     "set_seed",
     "get_draws",
     "set_draws",
-    "DEFAULT_DRAWS",
     "__version__",
 ]
 

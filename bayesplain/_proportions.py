@@ -62,6 +62,7 @@ def estimate_proportion(
     prior="uninformed",
     threshold: float | None = None,
     bf_prior=None,
+    label: str = "",
     weights=None,
     by=None,
     pool: bool = False,
@@ -97,6 +98,9 @@ def estimate_proportion(
     bf_prior : str, tuple, or BetaPrior, optional
         The Beta prior on the rate under the alternative, used by the Bayes
         factor only, in the forms ``prior`` takes. Defaults to ``prior``.
+    label : str, optional
+        What is being counted, e.g. ``"collisions involving alcohol"``.
+        Defaults to the column name when ``successes`` names one.
     weights : array_like or str, optional
         Survey weights, one per case, or the name of a column of them in
         ``data``; the outcomes must then be given case by case. The weighted
@@ -172,6 +176,7 @@ def estimate_proportion(
     if pool:
         raise ValueError("pool=True needs by=, naming the units to pool across.")
     successes, name = column(successes, data, "successes")
+    name = label or name
     check_nan_policy(nan_policy)
     dropped = 0
     if weights is not None and n is not None:
@@ -260,6 +265,7 @@ def estimate_proportion(
                 prior=spec,
                 threshold=threshold,
                 bf_prior=bf_prior,
+                label=name or "",
                 n_draws=n_draws,
                 seed=seed,
             )
@@ -269,6 +275,7 @@ def estimate_proportion(
             prior=spec,
             threshold=threshold,
             bf_prior=bf_prior,
+            label=name or "",
             n_draws=n_draws,
             seed=seed,
         )
@@ -280,7 +287,7 @@ def estimate_proportion(
             if not whole
             else f"rate of {name} ({successes:,} of {n:,})"
             if name
-            else f"rate ({successes} of {n})"
+            else f"rate ({successes:,} of {n:,})"
         ),
         draws=draws,
         posterior=post,
