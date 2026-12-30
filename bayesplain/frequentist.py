@@ -1097,7 +1097,7 @@ def weighted_one_way_anova(groups, weights) -> FrequentistTwin:
     """
     from .core.weights import weighted_mean_sd
 
-    summaries = [weighted_mean_sd(g, w) for g, w in zip(groups, weights)]
+    summaries = [weighted_mean_sd(g, w) for g, w in zip(groups, weights, strict=True)]
     sizes = np.array([item[0] for item in summaries])
     means = np.array([item[1] for item in summaries])
     sds = np.array([item[2] for item in summaries])

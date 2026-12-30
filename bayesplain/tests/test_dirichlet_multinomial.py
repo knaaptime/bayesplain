@@ -117,7 +117,9 @@ def _marginal_dependent(table, a1, a2):
     for row in np.asarray(table, dtype=float):
         successes, trials = row[0], row.sum()
         value, _ = integrate.quad(
-            lambda p: stats.binom.pmf(successes, trials, p) * stats.beta.pdf(p, a1, a2),
+            lambda p, s=successes, t=trials: (
+                stats.binom.pmf(s, t, p) * stats.beta.pdf(p, a1, a2)
+            ),
             0.0,
             1.0,
         )

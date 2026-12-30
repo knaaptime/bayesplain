@@ -216,15 +216,15 @@ def estimate_shares(
                 weighted[0],
                 weights=weighted[1],
                 labels=names,
-                expected=dict(zip(names, shares0)),
+                expected=dict(zip(names, shares0, strict=True)),
                 bf_prior=spec,
                 threshold=threshold,
                 n_draws=n_draws,
                 seed=seed,
             )
         return estimate_shares(
-            dict(zip(names, counts)),
-            expected=dict(zip(names, shares0)),
+            dict(zip(names, counts, strict=True)),
+            expected=dict(zip(names, shares0, strict=True)),
             bf_prior=spec,
             threshold=threshold,
             n_draws=n_draws,
@@ -320,7 +320,7 @@ def _read_counts(data, labels, whole=True):
             if labels is not None:
                 order = [str(v) for v in labels]
                 missing = set(order) - set(names)
-                lookup = dict(zip(names, values))
+                lookup = dict(zip(names, values, strict=True))
                 values = np.array([lookup.get(k, 0.0) for k in order])
                 names = order
                 if set(found) - set(order):

@@ -560,7 +560,8 @@ def compare_proportions(
             "between groups would be estimated from a single difference."
         )
     pairs = [
-        beta_binomial.validate_counts(s, t, whole=whole) for s, t in zip(successes, n)
+        beta_binomial.validate_counts(s, t, whole=whole)
+        for s, t in zip(successes, n, strict=True)
     ]
     (x1, n1), (x2, n2) = pairs
 
@@ -738,7 +739,8 @@ def _compare_several(
     from ._groups import _forest_plot, _make_groups_table, _pairwise_plot
 
     counts = [
-        beta_binomial.validate_counts(s, t, whole=whole) for s, t in zip(successes, n)
+        beta_binomial.validate_counts(s, t, whole=whole)
+        for s, t in zip(successes, n, strict=True)
     ]
     x = np.array([c[0] for c in counts], dtype=float)
     t = np.array([c[1] for c in counts], dtype=float)
@@ -1150,7 +1152,7 @@ def _estimate_proportion_by(
             raise ValueError(
                 "with successes and n as counts, by= must name each unit once."
             )
-        for xi, ti in zip(x, t):
+        for xi, ti in zip(x, t, strict=True):
             beta_binomial.validate_counts(xi, ti)
     k = len(names)
     if k < 2:

@@ -87,7 +87,7 @@ class TestCategories:
         # exactly leave each posterior share centered there too.
         shares = np.array([0.6, 0.3, 0.1])
         res = bp.estimate_shares(list(shares * 1000), expected=shares)
-        for name, share in zip(res.shares_table, shares):
+        for name, share in zip(res.shares_table, shares, strict=True):
             assert np.mean(res.components[name]) == pytest.approx(share, abs=0.002)
 
     @pytest.mark.parametrize(

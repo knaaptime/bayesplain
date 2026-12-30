@@ -181,10 +181,13 @@ def compare_several_means(
             int((~np.isfinite(np.asarray(s, dtype=float))).sum()) for s in samples
         )
     else:
-        keeps = [np.isfinite(s) & np.isfinite(w) for s, w in zip(samples, weight_split)]
+        keeps = [
+            np.isfinite(s) & np.isfinite(w)
+            for s, w in zip(samples, weight_split, strict=True)
+        ]
         blank = sum(int((~k).sum()) for k in keeps)
-        samples = [s[k] for s, k in zip(samples, keeps)]
-        weight_split = [w[k] for w, k in zip(weight_split, keeps)]
+        samples = [s[k] for s, k in zip(samples, keeps, strict=True)]
+        weight_split = [w[k] for w, k in zip(weight_split, keeps, strict=True)]
     dropped = unlabeled + blank
     enforce_nan_policy(nan_policy, dropped)
     n_draws = get_draws() if n_draws is None else int(n_draws)
@@ -192,11 +195,12 @@ def compare_several_means(
 
     if weights is None:
         stats_per_group = [
-            normal_t.summarise(s, name) for s, name in zip(samples, names)
+            normal_t.summarise(s, name) for s, name in zip(samples, names, strict=True)
         ]
     else:
         stats_per_group = [
-            weights_core.weighted_mean_sd(s, w) for s, w in zip(samples, weight_split)
+            weights_core.weighted_mean_sd(s, w)
+            for s, w in zip(samples, weight_split, strict=True)
         ]
     cases = int(sum(np.isfinite(np.asarray(s, dtype=float)).sum() for s in samples))
     sizes = np.array([item[0] for item in stats_per_group], dtype=float)
@@ -241,7 +245,7 @@ def compare_several_means(
         direction_reference=float(threshold),
         components={
             f"{name} (n={int(size)})": group_draws[name]
-            for name, size in zip(names, sizes)
+            for name, size in zip(names, sizes, strict=True)
         },
         component_axis=f"group average ({unit})" if unit else "group average",
         n_draws=n_draws,

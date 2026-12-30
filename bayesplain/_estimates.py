@@ -132,7 +132,7 @@ def compare_estimates(
     decimals = _decimals_for(float(np.median(se)))
     components = {
         f"{name} ({_short(e)} ± {_short(m)})": stats.norm(e, s)
-        for name, e, s, m in zip(labels, est, se, margin)
+        for name, e, s, m in zip(labels, est, se, margin, strict=True)
     }
     notes = [
         f"Margins of error are read as {level:.0%} intervals"
@@ -297,7 +297,7 @@ def _read(estimates, moe, labels, data):
     keep = np.isfinite(est) & np.isfinite(margin)
     dropped = int((~keep).sum())
     est, margin = est[keep], margin[keep]
-    labels = [name for name, k in zip(labels, keep) if k]
+    labels = [name for name, k in zip(labels, keep, strict=True) if k]
     if (margin < 0).any():
         raise ValueError(
             "a margin of error is negative. The Census Bureau publishes "

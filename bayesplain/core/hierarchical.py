@@ -270,7 +270,7 @@ def _rate_posterior(logit_mu, log_kappa, x, n) -> np.ndarray:
     kappa = np.exp(log_kappa)[None, :]
     a, b = mu * kappa, other * kappa
     log_post = -x.size * special.betaln(a, b)
-    for successes, trials in zip(x, n):
+    for successes, trials in zip(x, n, strict=True):
         log_post = log_post + special.betaln(a + successes, b + trials - successes)
     # Flat on mu and half-Cauchy(1) on the log-odds spread, expressed on the
     # grid's own scales.
@@ -328,7 +328,7 @@ def shrink_proportions(successes, n) -> dict:
 
     mu, kappa = special.expit(logit_mu), np.exp(log_kappa)
     weights, means, sds = [], [], []
-    for successes_i, trials in zip(x, t):
+    for successes_i, trials in zip(x, t, strict=True):
         a = mu[:, None] * kappa + successes_i
         total = kappa + trials
         centre = a / total

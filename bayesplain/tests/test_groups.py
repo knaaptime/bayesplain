@@ -141,7 +141,7 @@ class TestCompareGroups:
 class TestPooling:
     def test_smallest_group_moves_the_most(self, districts):
         pooled = bp.compare_means(districts, pool=True)
-        weights = dict(zip(pooled.group_names, pooled.pooling["weights"]))
+        weights = dict(zip(pooled.group_names, pooled.pooling["weights"], strict=True))
         assert weights["Harbor"] == min(weights.values())
         assert weights["Harbor"] < 0.7
 

@@ -259,7 +259,7 @@ class TestCompareEstimates:
         res = bp.compare_estimates(
             "income", moe="moe", labels="tract", data=df, pool=True
         )
-        weights = dict(zip(res.group_names, res.pooling["weights"]))
+        weights = dict(zip(res.group_names, res.pooling["weights"], strict=True))
         assert min(weights, key=weights.get) == "D"
         pairs = res.pairwise(only=[("D", "C")])
         assert pairs.loc["D − C", "z_test_p_value"] < 0.05

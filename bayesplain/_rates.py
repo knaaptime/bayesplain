@@ -148,7 +148,7 @@ def _read_periods(events, exposure):
             f"events has {y.size} periods but exposure has {t.size}; pass one "
             "exposure per period, or a single exposure shared by every period."
         )
-    checked = [gp.validate_events(yi, ti) for yi, ti in zip(y, t)]
+    checked = [gp.validate_events(yi, ti) for yi, ti in zip(y, t, strict=True)]
     y = np.array([c[0] for c in checked], dtype=float)
     t = np.array([c[1] for c in checked], dtype=float)
     return y, t
@@ -516,7 +516,9 @@ def compare_rates(
             "compare_rates needs exactly two groups: two event counts and two "
             "exposures."
         )
-    (y1, t1), (y2, t2) = (gp.validate_events(y, t) for y, t in zip(events, exposure))
+    (y1, t1), (y2, t2) = (
+        gp.validate_events(y, t) for y, t in zip(events, exposure, strict=True)
+    )
     if y1 + y2 == 0:
         raise ValueError(
             "no events in either group, so there is nothing to compare. The "
@@ -690,7 +692,7 @@ def _estimate_rate_by(
     totals_y = np.array([y[keys == g].sum() for g in found])
     totals_t = np.array([t[keys == g].sum() for g in found])
     rows_per = np.array([(keys == g).sum() for g in found], dtype=float)
-    for yi, ti in zip(totals_y, totals_t):
+    for yi, ti in zip(totals_y, totals_t, strict=True):
         gp.validate_events(yi, ti)
     k = len(names)
     if k < 2:

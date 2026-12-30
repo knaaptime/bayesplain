@@ -467,7 +467,7 @@ class TestTwoRateBayesFactor:
         b = [
             row["bf10"] for row in generous.pairwise().reset_index().to_dict("records")
         ]
-        assert all(x != y for x, y in zip(a, b))
+        assert all(x != y for x, y in zip(a, b, strict=True))
 
 
 class TestPriorPosteriorPlot:

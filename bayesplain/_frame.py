@@ -274,7 +274,9 @@ def crosstab(rows, columns, row_name=None, column_name=None, weights=None):
     counts = np.zeros((len(row_levels), len(col_levels)))
     row_index = {level: i for i, level in enumerate(row_levels)}
     col_index = {level: j for j, level in enumerate(col_levels)}
-    for row, col, weight in zip(rows.tolist(), columns.tolist(), w.tolist()):
+    for row, col, weight in zip(
+        rows.tolist(), columns.tolist(), w.tolist(), strict=True
+    ):
         counts[row_index[row], col_index[col]] += weight
     return row_names, col_names, counts
 

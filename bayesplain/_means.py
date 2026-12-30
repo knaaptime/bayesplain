@@ -228,7 +228,7 @@ def _normal_check(observed, summaries, prior, *, log, pooled=False, target=None)
         value = mus[0] if target is None else target(mus)
         keep = _under_prior(value, prior, rng, size)
         out = {}
-        for label, n, mu, sigma in zip(labels, sizes, mus, sigmas):
+        for label, n, mu, sigma in zip(labels, sizes, mus, sigmas, strict=True):
             data = rng.normal(mu[keep, None], sigma[keep, None], size=(size, n))
             out[label] = np.exp(data) if log else data
         return out
@@ -1173,7 +1173,7 @@ def _compare_paired(
     # overlapping whenever units differ a lot from each other, which is the
     # picture that shows why pairing matters.
     components = {}
-    for name, sample in zip(labels, (a, b)):
+    for name, sample in zip(labels, (a, b), strict=True):
         if sample.size >= 2 and np.ptp(sample) > 0:
             m, sd = float(sample.mean()), float(sample.std(ddof=1))
             components[f"{name} (n={n})"] = normal_t.mean_posterior(n, m, sd)
@@ -1399,7 +1399,9 @@ def _estimate_mean_by(
     enforce_nan_policy(nan_policy, dropped)
     names, samples = split_by(values, keys, by_name)
     samples = [s[np.isfinite(s)] for s in samples]
-    small = [nm for nm, s in zip(names, samples) if s.size < 2 or np.ptp(s) == 0]
+    small = [
+        nm for nm, s in zip(names, samples, strict=True) if s.size < 2 or np.ptp(s) == 0
+    ]
     if small:
         raise ValueError(
             f"{len(small)} unit(s) have fewer than two distinct values, so "
@@ -1412,7 +1414,9 @@ def _estimate_mean_by(
         raise ValueError(f"by= gives {k} unit; estimate_mean() alone does that.")
     if pool and k < 3:
         raise ValueError("pool=True needs at least three units.")
-    summaries = [normal_t.summarise(s, nm) for s, nm in zip(samples, names)]
+    summaries = [
+        normal_t.summarise(s, nm) for s, nm in zip(samples, names, strict=True)
+    ]
     sizes = np.array([item[0] for item in summaries], dtype=float)
     means = np.array([item[1] for item in summaries], dtype=float)
     sds = np.array([item[2] for item in summaries], dtype=float)

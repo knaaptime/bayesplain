@@ -139,7 +139,7 @@ def hdi_from_dist(dist, level: float = 0.95) -> tuple[float, float]:
     if found.success:
         candidates.append(float(found.x))
     widths = [width(c) for c in candidates]
-    finite = [(w, c) for w, c in zip(widths, candidates) if np.isfinite(w)]
+    finite = [(w, c) for w, c in zip(widths, candidates, strict=True) if np.isfinite(w)]
     if not finite:
         # An unbounded tail with no finite interval; fall back to equal tails.
         return float(dist.ppf(spare / 2)), float(dist.ppf(1 - spare / 2))

@@ -115,7 +115,7 @@ class TestHints:
 
     def test_other_names_are_plain_attribute_errors(self):
         with pytest.raises(AttributeError, match="no attribute 'nonsense'$"):
-            bp.nonsense
+            _ = bp.nonsense
         assert not hasattr(bp, "ttest")
 
 

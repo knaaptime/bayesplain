@@ -125,3 +125,6 @@ claude.md
 
 **.pytest_cache
 **.ruff_cache
+# pixi runs tasks only; its environment and lockfile are not kept
+.pixi/
+pixi.lock
