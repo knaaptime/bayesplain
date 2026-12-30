@@ -218,31 +218,16 @@ def test_every_plot_draws_or_says_why_not(name, result):
     plt.close("all")
 
 
-@pytest.fixture
-def teaching():
-    """Switch to the teaching style for one test, then back."""
-    bp.set_style("teaching")
-    try:
-        yield
-    finally:
-        bp.set_style("research")
-
-
 class TestStyle:
-    def test_research_is_the_default(self):
-        assert bp.get_style() == "research"
-
-    def test_unknown_style_is_refused(self):
-        with pytest.raises(ValueError, match="research"):
-            bp.set_style("lab")
-        assert bp.get_style() == "research"
+    def test_there_is_no_global_style(self):
+        assert not hasattr(bp, "set_style")
+        assert not hasattr(bp, "get_style")
 
     @pytest.mark.parametrize("name, result", list(_every_result().items()))
-    def test_teaching_summary_is_explain(self, name, result, teaching):
-        # The course's printed output depends on this: under the teaching
-        # style, summary() prints exactly what it printed before 0.4.0.
-        assert result.summary().text == result.explain().text
-        assert result._repr_html_() is None
+    def test_summary_is_the_table_and_explain_the_document(self, name, result):
+        assert "Read:" not in result.summary().text
+        assert "Read:" in result.explain().text
+        assert "<caption" in result._repr_html_()
 
     @pytest.mark.parametrize("name, result", list(_every_result().items()))
     def test_research_summary_is_short_and_fits(self, name, result):
@@ -277,11 +262,10 @@ class TestStyle:
         assert res.frequentist.pvalue == 0
         assert "< 1e-300" in res.summary().text
 
-    def test_forecast_follows_the_style(self, teaching):
+    def test_forecast_summary_is_the_table(self):
         forecast = bp.estimate_proportion(3, 20).predict(n=10)
-        assert forecast.summary().text == forecast.explain().text
-        bp.set_style("research")
         assert "Read:" not in forecast.summary().text
+        assert "Read:" in forecast.explain().text
 
 
 def test_text_displays_as_itself_and_is_still_a_string():

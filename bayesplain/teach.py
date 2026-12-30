@@ -37,6 +37,7 @@ __all__ = [
     "grid_posterior",
     "sequential",
     "sentence",
+    "translate",
     "NaturalFrequencies",
     "GridPosterior",
     "SequentialUpdate",
@@ -937,3 +938,33 @@ def sentence(result, level: float = 0.95) -> Text:
     'The best estimate of the rate'
     """
     return Text(result._sentence(level=level))
+
+
+def translate(result, level: float = 0.95):
+    """Set the two frameworks' claims about a result side by side, in words.
+
+    The method behind a final-exam requirement: translate a posterior-based
+    finding into frequentist terms for a skeptical audience who will ask for
+    a p-value, without misstating either one.
+
+    Parameters
+    ----------
+    result : Result
+        Any analysis's result.
+    level : float, default 0.95
+        Credible level to quote.
+
+    Returns
+    -------
+    _Report
+        Printable text contrasting what the p-value claims with what the
+        posterior claims for these data.
+
+    Examples
+    --------
+    >>> import bayesplain as bp
+    >>> text = bp.teach.translate(bp.estimate_proportion(62, 100))
+    >>> str(text).splitlines()[0]
+    'THE QUANTITY: rate (62 of 100)'
+    """
+    return result._translate(level=level)

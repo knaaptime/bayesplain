@@ -174,8 +174,6 @@ Configuration
    set_seed
    get_draws
    set_draws
-   get_style
-   set_style
 
 
 Core mathematics

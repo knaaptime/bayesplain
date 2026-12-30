@@ -136,12 +136,8 @@ class TestBayesFactor:
         (caveat,) = series.attrs["notes"]
         assert caveat == evictions._bayes_factor().caveat
 
-    def test_teaching_style_returns_the_text(self, evictions):
-        bp.set_style("teaching")
-        try:
-            factor = evictions.bayes_factor()
-        finally:
-            bp.set_style("research")
+    def test_the_bayes_factor_object_prints_its_caveat(self, evictions):
+        factor = evictions._bayes_factor()
         assert isinstance(factor, bp.BayesFactor)
         assert str(factor).startswith("BF10 = ")
         assert factor.caveat in str(factor)
@@ -216,12 +212,14 @@ class TestLanguage:
         assert bp.teach.sentence(res).startswith("District A is higher")
 
     def test_translate_states_both_claims(self, evictions):
-        text = flat(evictions.translate())
+        text = flat(bp.teach.translate(evictions))
         assert "What the posterior says" in text
         assert "not the probability that the null is true" in text
 
     def test_translate_names_the_ci_misreading(self, evictions):
-        assert "only available for a credible interval" in flat(evictions.translate())
+        assert "only available for a credible interval" in flat(
+            bp.teach.translate(evictions)
+        )
 
 
 class TestSummary:
@@ -401,11 +399,7 @@ class TestHugeBayesFactors:
 
         # The teaching text writes a Bayes factor this large from its log.
         # Whole word: "uninformed" contains the letters.
-        bp.set_style("teaching")
-        try:
-            text = str(res.bayes_factor())
-        finally:
-            bp.set_style("research")
+        text = str(res._bayes_factor())
         assert not re.search(r"\binf\b", text)
         # The research Series holds the float, which overflows, beside its log.
         series = res.bayes_factor()

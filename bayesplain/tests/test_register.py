@@ -145,14 +145,6 @@ def _texts(result):
     return texts
 
 
-@pytest.fixture(scope="module", autouse=True)
-def _research_style():
-    previous = bp.get_style()
-    bp.set_style("research")
-    yield
-    bp.set_style(previous)
-
-
 @pytest.mark.parametrize("name", sorted(CASES))
 def test_output_follows_the_register(name):
     texts = _texts(CASES[name]())

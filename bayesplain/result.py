@@ -23,7 +23,7 @@ from typing import Any
 
 import numpy as np
 
-from ._config import get_style, make_rng
+from ._config import make_rng
 from ._style import _color
 from ._summary import Summary, _format_bf
 from .core import intervals
@@ -322,9 +322,8 @@ class Decision:
 class BayesFactor:
     """A Bayes factor, with the caveat it should never be quoted without.
 
-    :meth:`Result.bayes_factor` returns this object under the ``'teaching'``
-    style, where it prints as text with its caveat, and the pandas Series of
-    :meth:`to_series` under the default ``'research'`` style.
+    It prints as text with its caveat; :meth:`Result.bayes_factor` returns
+    the pandas Series of :meth:`to_series`.
 
     Attributes
     ----------
@@ -555,16 +554,15 @@ class Prediction:
     def _fmt_range(self, low: float, high: float) -> str:
         return _join_unit(f"{self._fmt(low)} to {self._fmt(high)}", self.unit)
 
-    def summary(self, level: float = 0.95) -> Summary | _Report:
+    def summary(self, level: float = 0.95) -> Summary:
         """Report the forecast next to the plug-in forecast it improves on.
 
-        Under the default ``'research'`` style this is a :class:`Summary`
-        laid out as statsmodels lays one out: the median forecast and its
-        interval, the plug-in interval that treats the estimate as exact, and
-        the textbook prediction interval where one exists. It displays as
+        A :class:`Summary` laid out as statsmodels lays one out: the median
+        forecast and its interval, the plug-in interval that treats the
+        estimate as exact, and the textbook prediction interval where one
+        exists. It displays as
         tables in a notebook, and ``.to_frame()`` gives the numbers as a data
-        frame. Under the ``'teaching'`` style it is what :meth:`explain`
-        prints.
+        frame.
 
         Parameters
         ----------
@@ -573,12 +571,9 @@ class Prediction:
 
         Returns
         -------
-        Summary or _Report
-            A :class:`Summary` under the research style; the text of
-            :meth:`explain` under the teaching style.
+        Summary
+            The forecast with its intervals; :meth:`explain` reads each one.
         """
-        if get_style() == "teaching":
-            return self.explain(level=level)
         return self._summary_table(level)
 
     def _summary_table(self, level: float) -> Summary:
@@ -611,16 +606,13 @@ class Prediction:
 
     def _repr_html_(self) -> str | None:
         """Show the research summary as tables in a notebook."""
-        if get_style() == "teaching":
-            return None
         return self._summary_table(0.95).as_html()
 
     def explain(self, level: float = 0.95) -> _Report:
         """Report the forecast with a reading of each interval.
 
         The same numbers as :meth:`summary`, with the forecast read in a plain
-        sentence and why the plug-in interval is narrower. This is what
-        :meth:`summary` prints under the ``'teaching'`` style.
+        sentence and why the plug-in interval is narrower.
 
         Parameters
         ----------
@@ -1193,24 +1185,8 @@ class Result:
             "interval)."
         )
 
-    def translate(self, level: float = 0.95) -> _Report:
-        """Set the two frameworks' claims side by side, in words.
-
-        The method behind the final-exam requirement: translate a
-        posterior-based finding into frequentist terms for a skeptical audience
-        who will ask for a p-value, without misstating either one.
-
-        Parameters
-        ----------
-        level : float, default 0.95
-            Credible level to quote.
-
-        Returns
-        -------
-        _Report
-            Printable text contrasting what the p-value claims with what the
-            posterior claims for this specific data.
-        """
+    def _translate(self, level: float = 0.95) -> _Report:
+        """Build the text :func:`bayesplain.teach.translate` returns."""
         lo, hi = self.interval(level=level)
         prob = self.probability(">", self.direction_reference)
         pct = f"{level:.0%}"
@@ -1346,25 +1322,20 @@ class Result:
 
         Returns
         -------
-        pandas.Series or BayesFactor
-            Under the default ``'research'`` style, a Series of ``bf10``,
-            ``bf01``, and ``log_bf10``, with the verbal grade and the caveat in
-            ``attrs["notes"]`` (see :meth:`BayesFactor.to_series`). Under the
-            ``'teaching'`` style, a :class:`BayesFactor`, which prints as text
-            with its caveat.
+        pandas.Series
+            ``bf10``, ``bf01``, and ``log_bf10``, with the caveat in
+            ``attrs["notes"]`` (see :meth:`BayesFactor.to_series`).
+            :meth:`explain` reads the Bayes factor in words.
 
         Raises
         ------
         NotImplementedError
             If this analysis does not define one.
         """
-        factor = self._bayes_factor()
-        if get_style() == "teaching":
-            return factor
-        return factor.to_series()
+        return self._bayes_factor().to_series()
 
     def _bayes_factor(self) -> BayesFactor:
-        """Return the Bayes factor as a :class:`BayesFactor`, whatever the style."""
+        """Return the Bayes factor as a :class:`BayesFactor`."""
         if self.log_bf10 is None:
             raise NotImplementedError(
                 self.no_bayes_factor_reason
@@ -1844,11 +1815,10 @@ class Result:
             parts.append(".sensitivity()")
         return "  ".join(parts)
 
-    def summary(self, level: float = 0.95, method: str = "hdi") -> Summary | _Report:
+    def summary(self, level: float = 0.95, method: str = "hdi") -> Summary:
         """Report the headline numbers: the posterior, then its frequentist twin.
 
-        Under the default ``'research'`` style this is a :class:`Summary`
-        laid out as statsmodels lays one out: a header of facts (the
+        A :class:`Summary` laid out as statsmodels lays one out: a header of facts (the
         quantity, its units, the observations, the interval, the probability
         of direction, the draws, the prior), then a table with the posterior
         on one row and its frequentist twin on the next, with the estimate,
@@ -1856,9 +1826,7 @@ class Result:
         (the Bayes factor on the posterior row, its prior named in the
         header), then the test and any notes about this data. It displays as
         tables in a notebook, and ``.to_frame()`` gives the table as a data
-        frame. Under
-        :func:`bayesplain.set_style` ``('teaching')`` it is the full document
-        :meth:`explain` prints.
+        frame. :meth:`explain` reads every number in a sentence.
 
         Parameters
         ----------
@@ -1869,9 +1837,8 @@ class Result:
 
         Returns
         -------
-        Summary or _Report
-            A :class:`Summary` under the research style; the text of
-            :meth:`explain` under the teaching style.
+        Summary
+            The research summary.
 
         Examples
         --------
@@ -1880,8 +1847,6 @@ class Result:
         >>> list(table.index)
         ['posterior', 'frequentist']
         """
-        if get_style() == "teaching":
-            return self.explain(level=level, method=method)
         return self._summary_table(level, method)
 
     def _summary_table(self, level: float, method: str) -> Summary:
@@ -1972,13 +1937,7 @@ class Result:
         )
 
     def _repr_html_(self) -> str | None:
-        """Show the research summary as tables in a notebook.
-
-        Under the ``'teaching'`` style this returns ``None``, so a notebook
-        shows the plain one-line form, as it did before the style existed.
-        """
-        if get_style() == "teaching":
-            return None
+        """Show the research summary as tables in a notebook."""
         return self._summary_table(0.95, "hdi").as_html()
 
     def explain(self, level: float = 0.95, method: str = "hdi") -> _Report:
@@ -1987,8 +1946,7 @@ class Result:
         The same numbers as :meth:`summary`, each read in a plain sentence, with
         what the conventional test does and does not claim, a paragraph on why
         the two answers can look as if they disagree, and the methods to try
-        next. This is what :meth:`summary` prints under the ``'teaching'``
-        style.
+        next.
 
         Parameters
         ----------

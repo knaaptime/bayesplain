@@ -195,11 +195,6 @@ def test_forecast_research_summary_and_html():
     text = forecast.summary().text
     assert "textbook" in text and "Read:" not in text
     assert "<caption" in forecast._repr_html_()
-    bp.set_style("teaching")
-    try:
-        assert forecast._repr_html_() is None
-    finally:
-        bp.set_style("research")
 
 
 def test_core_weight_checks():

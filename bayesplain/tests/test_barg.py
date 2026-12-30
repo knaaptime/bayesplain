@@ -321,13 +321,6 @@ class TestTeachingBayesFactor:
         res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         assert "BAYES FACTOR" not in str(res.explain())
 
-    def test_the_teaching_style_summary_carries_it(self):
-        bp.set_style("teaching")
-        try:
-            assert "BAYES FACTOR" in str(bp.estimate_proportion(62, 100).summary())
-        finally:
-            bp.set_style("research")
-
 
 class TestPlotColors:
     def test_the_default_style_keeps_the_package_palette(self):
