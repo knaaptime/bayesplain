@@ -59,7 +59,7 @@ bp.estimate_mean(commutes, unit="minutes").predict().interval()
 
 ```{code-cell} ipython3
 parcels = bp.datasets.load_parcels()
-line = bp.regression("sqft", "assessed_value", data=parcels)
+line = bp.estimate_regression("assessed_value", "sqft", data=parcels)
 line.predict(x=1500).interval()
 ```
 

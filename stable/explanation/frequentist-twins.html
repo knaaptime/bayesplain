@@ -1558,10 +1558,10 @@ about the same data, and where the posterior says more.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare_rates</span></code></p></td>
 <td><p>exact conditional test for two Poisson rates</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">contingency</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare_shares</span></code></p></td>
 <td><p>Pearson chi-square test of independence</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">categories</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_shares</span></code></p></td>
 <td><p>chi-square goodness-of-fit test</p></td>
 </tr>
 <tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code></p></td>
@@ -1570,13 +1570,13 @@ about the same data, and where the posterior says more.</p>
 <tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare_means</span></code></p></td>
 <td><p>Welch’s <em>t</em>-test (or pooled Student’s, or paired)</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">correlation</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_correlation</span></code></p></td>
 <td><p>Pearson <em>r</em>, Fisher-<em>z</em> interval</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">regression</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_regression</span></code></p></td>
 <td><p><em>t</em>-test on the least-squares slope</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare_groups</span></code></p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compare_means</span></code></p></td>
 <td><p>one-way ANOVA</p></td>
 </tr>
 </tbody>
@@ -1593,7 +1593,7 @@ about the same data, and where the posterior says more.</p>
 <span class="n">x</span> <span class="o">=</span> <span class="n">rng</span><span class="o">.</span><span class="n">normal</span><span class="p">(</span><span class="mi">50</span><span class="p">,</span> <span class="mi">12</span><span class="p">,</span> <span class="mi">40</span><span class="p">)</span>
 
 <span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_mean</span><span class="p">(</span><span class="n">x</span><span class="p">)</span>
-<span class="p">{</span><span class="s2">"credible"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="n">kind</span><span class="o">=</span><span class="s2">"eti"</span><span class="p">),</span> <span class="mi">6</span><span class="p">),</span> <span class="s2">"confidence"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">interval</span><span class="p">,</span> <span class="mi">6</span><span class="p">)}</span>
+<span class="p">{</span><span class="s2">"credible"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">interval</span><span class="p">(</span><span class="n">method</span><span class="o">=</span><span class="s2">"eti"</span><span class="p">),</span> <span class="mi">6</span><span class="p">),</span> <span class="s2">"confidence"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">interval</span><span class="p">,</span> <span class="mi">6</span><span class="p">)}</span>
 </code></pre></div>
 </div>
 </div>
@@ -1786,7 +1786,7 @@ it correctly.</p>
 </div>
 </div>
 <div class="cell_output docutils container">
-<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>FrequentistTwin(test='one-way ANOVA', statistic_name='F', statistic=3.752590207089863, pvalue=0.02632744587262931, dof=2.0, estimate=0.06028006536927165, interval=None, interval_level=0.95, interval_method='none reported for eta-squared', null_statement='every group had the same mean')
+<div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>FrequentistTwin(test='one-way ANOVA', statistic_name='F', statistic=3.7525902070898627, pvalue=0.02632744587262931, dof=2.0, estimate=0.06028006536927165, interval=None, interval_level=0.95, interval_method='none reported for eta-squared', null_statement='every group had the same mean')
 </code></pre></div>
 </div>
 </div>
@@ -1804,7 +1804,7 @@ full distribution.</p>
 <span class="n">parcels</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">datasets</span><span class="o">.</span><span class="n">load_parcels</span><span class="p">()</span>
 <span class="n">table</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">crosstab</span><span class="p">(</span><span class="n">parcels</span><span class="o">.</span><span class="n">construction</span><span class="p">,</span> <span class="n">parcels</span><span class="o">.</span><span class="n">condition</span><span class="p">)</span>
 
-<span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+<span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_shares</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
 <span class="n">res</span><span class="o">.</span><span class="n">effect_size</span><span class="p">()</span>
 </code></pre></div>
 </div>
@@ -1872,7 +1872,7 @@ cases per cell and misbehaves below that. The posterior does not degrade; it
 simply widens, which is the honest response to thin data.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">sparse</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">contingency</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">18</span><span class="p">]])</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">sparse</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">compare_shares</span><span class="p">([[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">20</span><span class="p">],</span> <span class="p">[</span><span class="mi">3</span><span class="p">,</span> <span class="mi">18</span><span class="p">]])</span>
 <span class="n">sparse</span><span class="o">.</span><span class="n">notes</span>
 </code></pre></div>
 </div>

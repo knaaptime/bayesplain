@@ -1645,7 +1645,7 @@ estimated.</p>
 <td><p>the rate, as <code class="docutils literal notranslate"><span class="pre">Beta(a,</span> <span class="pre">b)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, <code class="docutils literal notranslate"><span class="pre">jeffreys</span></code>, <code class="docutils literal notranslate"><span class="pre">gentle</span></code>, <code class="docutils literal notranslate"><span class="pre">skeptical</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">contingency</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compare_shares</span></code></p></td>
 <td><p>cell probabilities, as <code class="docutils literal notranslate"><span class="pre">Dirichlet(a)</span></code>, for the log odds ratio of a 2×2 table; Cramér’s <em>V</em> learns its own</p></td>
 <td><p>same four names</p></td>
 </tr>
@@ -1653,7 +1653,7 @@ estimated.</p>
 <td><p>the average or the difference, as <code class="docutils literal notranslate"><span class="pre">Normal(mean,</span> <span class="pre">sd)</span></code> in the data’s units</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">reference</span></code> (flat, the default), or a <code class="docutils literal notranslate"><span class="pre">(mean,</span> <span class="pre">sd)</span></code> pair</p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">correlation</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_correlation</span></code></p></td>
 <td><p>the correlation, as a stretched beta</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">concentrated</span></code>, <code class="docutils literal notranslate"><span class="pre">modest</span></code>, <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, <code class="docutils literal notranslate"><span class="pre">generous</span></code></p></td>
 </tr>
@@ -1661,25 +1661,30 @@ estimated.</p>
 <td><p>the rate, as <code class="docutils literal notranslate"><span class="pre">Gamma(shape,</span> <span class="pre">exposure)</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">jeffreys</span></code> (default), <code class="docutils literal notranslate"><span class="pre">uninformed</span></code></p></td>
 </tr>
-<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">regression</span></code></p></td>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_regression</span></code></p></td>
 <td><p>the slope, as <code class="docutils literal notranslate"><span class="pre">Normal(mean,</span> <span class="pre">sd)</span></code> in the data’s units</p></td>
 <td><p>same as means</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">categories</span></code></p></td>
-<td><p>category shares, as <code class="docutils literal notranslate"><span class="pre">Dirichlet</span></code>, centered on the expected shares</p></td>
-<td><p>same four as proportions</p></td>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">estimate_shares</span></code></p></td>
+<td><p>none: the shares’ prior is learned, centered on the expected shares</p></td>
+<td><p>none; <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> takes the four proportion presets</p></td>
 </tr>
 </tbody>
 </table>
-<p><code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code>, and <code class="docutils literal notranslate"><span class="pre">regression</span></code> also take <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>, a
-Cauchy prior on standardized effect size with the presets <code class="docutils literal notranslate"><span class="pre">modest</span></code>, <code class="docutils literal notranslate"><span class="pre">conventional</span></code> (the
-default), <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, and <code class="docutils literal notranslate"><span class="pre">generous</span></code>. <code class="docutils literal notranslate"><span class="pre">compare_proportions</span></code> takes one too, a
+<p>Every analysis that computes a Bayes factor also takes <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code>, the prior
+under the alternative, which the Bayes factor uses and nothing else does. For
+<code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code>, and <code class="docutils literal notranslate"><span class="pre">estimate_regression</span></code> it is a Cauchy
+prior on standardized effect size with the presets <code class="docutils literal notranslate"><span class="pre">modest</span></code>, <code class="docutils literal notranslate"><span class="pre">conventional</span></code>
+(the default), <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, and <code class="docutils literal notranslate"><span class="pre">generous</span></code>. For <code class="docutils literal notranslate"><span class="pre">compare_proportions</span></code> it is a
 Normal prior on the log odds ratio with the same four names (standard
 deviations 0.5, 1, 1.5, and 2; the default of 1 is that of JASP’s A/B test
-<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../reference/references.html#id14" title="Quentin F. Gronau, Akash Raj K. N., and Eric-Jan Wagenmakers. Informed Bayesian inference for the A/B test. Journal of Statistical Software, 100(17):1–39, 2021. doi:10.18637/jss.v100.i17.">Gronau <em>et al.</em>, 2021</a>]</span>). <code class="docutils literal notranslate"><span class="pre">contingency</span></code> takes one as well, the Dirichlet
-concentration of the Gunel–Dickey Bayes factor, with the four table presets
-and <code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, Dirichlet(1), as the default. Each is used by the Bayes
-factor and by nothing else.</p>
+<span class="bibtex-citation" id="id1">[<a class="reference internal" href="../reference/references.html#id14" title="Quentin F. Gronau, Akash Raj K. N., and Eric-Jan Wagenmakers. Informed Bayesian inference for the A/B test. Journal of Statistical Software, 100(17):1–39, 2021. doi:10.18637/jss.v100.i17.">Gronau <em>et al.</em>, 2021</a>]</span>). For <code class="docutils literal notranslate"><span class="pre">compare_shares</span></code> it is the Dirichlet concentration
+of the Gunel–Dickey Bayes factor, with the four table presets and
+<code class="docutils literal notranslate"><span class="pre">uninformed</span></code>, Dirichlet(1), as the default, and for <code class="docutils literal notranslate"><span class="pre">estimate_shares</span></code> the
+Dirichlet concentration centered on the expected shares, since the
+intervals’ prior is learned from the data. For a single proportion, a rate,
+two rates, and a correlation, <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> takes the forms <code class="docutils literal notranslate"><span class="pre">prior=</span></code> takes and
+defaults to <code class="docutils literal notranslate"><span class="pre">prior=</span></code>.</p>
 <p>The rate presets carry no exposure, so neither says anything about how large a
 rate is — only how much to lean when events are rare. To say something about
 size, use an earlier period:

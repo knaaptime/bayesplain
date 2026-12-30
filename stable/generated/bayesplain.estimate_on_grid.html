@@ -11,17 +11,17 @@
       
       
       
-        <link rel="prev" href="bayesplain.contingency.html">
+        <link rel="prev" href="bayesplain.compare_estimates.html">
       
       
-        <link rel="next" href="bayesplain.estimate_mean.html">
+        <link rel="next" href="bayesplain.precision_planning_proportion.html">
       
       
       <link rel="icon" href="">
     
     
       
-        <title>bayesplain.categories - bayesplain</title>
+        <title>bayesplain.estimate_on_grid - bayesplain</title>
       
     
     
@@ -72,7 +72,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#bayesplain.categories" class="md-skip">
+        <a href="#bayesplain.estimate_on_grid" class="md-skip">
           Skip to content
         </a>
       
@@ -107,7 +107,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              bayesplain.categories
+              bayesplain.estimate_on_grid
             
           </span>
         </div>
@@ -1321,267 +1321,6 @@
   
   
     <li class="md-nav__item">
-      <a href="bayesplain.contingency.html" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>contingency</span>
-    
-  </span>
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-    
-  
-    
-  
-  
-  
-    <li class="md-nav__item md-nav__item--active">
-      
-      
-      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-      
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>categories</span>
-    
-  </span>
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
-      <a href="#" class="md-nav__link md-nav__link--active">
-        
-  
-  
-  <span class="md-ellipsis">
-    <span>bayesplain.<wbr>categories</span>
-    
-  </span>
-  
-
-      </a>
-      
-        
-
-<nav class="md-nav md-nav--secondary">
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      Table of contents
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#bayesplain.categories" class="md-nav__link">
-    
-      <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories (Python function) — Compare how one categorical variable splits against expected shares."><span>bayesplain.<wbr>categories</span></span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="bayesplain.categories">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories-parameters" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Parameters</span>
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Parameters">
-      <ul class="md-nav__list">
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.x" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.x (Python parameter) — Either the counts in each category -- a list of numbers, a {category: count} mapping, or the output of Series.value_counts() -- or the raw observations themselves, one label per case, which are tallied for you; or the name of a column of them in data."><span>x</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.expected" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.expected (Python parameter) — The shares each category should hold."><span>expected</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.prior" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.prior (Python parameter) — Dirichlet concentration over the category shares, centered on the expected shares, for the Bayes factor: &#39;uninformed&#39; is worth one observation per category, spread in the expected proportions."><span>prior</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.labels" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.labels (Python parameter) — Category names, when they cannot be read from x."><span>labels</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.threshold" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.threshold (Python parameter) — The value of Cohen&#39;s w the reported probability is measured against. Defaults to Cohen&#39;s &#34;small&#34; bar, 0.1."><span>threshold</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.weights" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.weights (Python parameter) — Survey weights, one per case, or the name of a column of them in data; needs one label per case."><span>weights</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.nan_policy" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.nan_policy (Python parameter) — For one label per case, whether to drop missing ones, which the result reports, or to raise an error."><span>nan_<wbr>policy</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.n_draws" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.n_draws (Python parameter) — Number of draws."><span>n_<wbr>draws</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.seed" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.seed (Python parameter) — Seed for the draws."><span>seed</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.data" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.data (Python parameter) — Where to look x up when it is a column name."><span>data</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories-returns" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Returns</span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories-return-type" class="md-nav__link">
-    
-    <span class="md-ellipsis">
-      <span>Return type</span>
-    </span>
-  </a>
-  
-</li>
-        
-      </ul>
-    </nav>
-  
-</li>
-      
-    </ul>
-  
-</nav>
-      
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-  
-    <li class="md-nav__item">
       <a href="bayesplain.estimate_mean.html" class="md-nav__link">
         
   
@@ -1630,12 +1369,12 @@
   
   
     <li class="md-nav__item">
-      <a href="bayesplain.correlation.html" class="md-nav__link">
+      <a href="bayesplain.estimate_shares.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>bayesplain.<wbr>correlation</span>
+    <span>bayesplain.<wbr>estimate_<wbr>shares</span>
     
   </span>
   
@@ -1654,12 +1393,12 @@
   
   
     <li class="md-nav__item">
-      <a href="bayesplain.regression.html" class="md-nav__link">
+      <a href="bayesplain.compare_shares.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>bayesplain.<wbr>regression</span>
+    <span>bayesplain.<wbr>compare_<wbr>shares</span>
     
   </span>
   
@@ -1678,12 +1417,36 @@
   
   
     <li class="md-nav__item">
-      <a href="bayesplain.compare_groups.html" class="md-nav__link">
+      <a href="bayesplain.estimate_correlation.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>bayesplain.<wbr>compare_<wbr>groups</span>
+    <span>bayesplain.<wbr>estimate_<wbr>correlation</span>
+    
+  </span>
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="bayesplain.estimate_regression.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>estimate_<wbr>regression</span>
     
   </span>
   
@@ -1713,6 +1476,231 @@
   
 
       </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+    
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>estimate_<wbr>on_<wbr>grid</span>
+    
+  </span>
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="#" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    <span>bayesplain.<wbr>estimate_<wbr>on_<wbr>grid</span>
+    
+  </span>
+  
+
+      </a>
+      
+        
+
+<nav class="md-nav md-nav--secondary">
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Table of contents
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid" class="md-nav__link">
+    
+      <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid (Python function) — Estimate one parameter by multiplying a prior by a likelihood on a grid."><span>bayesplain.<wbr>estimate_<wbr>on_<wbr>grid</span></span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="bayesplain.estimate_on_grid">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid-parameters" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Parameters</span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Parameters">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid.grid" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid.grid (Python parameter) — Candidate values, strictly increasing."><span>grid</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid.likelihood" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid.likelihood (Python parameter) — The likelihood of the observed data at each candidate. binomial_likelihood() builds the usual one for a rate."><span>likelihood</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid.prior" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid.prior (Python parameter) — Relative prior weight at each candidate."><span>prior</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid.discrete" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid.discrete (Python parameter) — Whether the grid enumerates distinct hypotheses, whose posterior sums to 1, or approximates a continuous parameter, whose posterior density integrates to 1."><span>discrete</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid.label" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid.label (Python parameter) — What the grid is a grid of."><span>label</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid.unit" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid.unit (Python parameter) — Display unit."><span>unit</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid.threshold" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid.threshold (Python parameter) — The value the reported probability is measured against."><span>threshold</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid.n_draws" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid.n_draws (Python parameter) — Number of draws."><span>n_<wbr>draws</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid.seed" class="md-nav__link">
+    
+      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
+    
+    <span class="md-ellipsis">
+      <span title="bayesplain.estimate_on_grid.seed (Python parameter) — Seed for the draws."><span>seed</span></span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid-returns" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Returns</span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#bayesplain.estimate_on_grid-return-type" class="md-nav__link">
+    
+    <span class="md-ellipsis">
+      <span>Return type</span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
     </li>
   
 
@@ -1831,12 +1819,12 @@
   
   
     <li class="md-nav__item">
-      <a href="../api.html#teaching-tools" class="md-nav__link">
+      <a href="../api.html#bayes-rule-and-the-grid" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Teaching tools</span>
+    <span>Bayes’ rule and the grid</span>
     
   </span>
   
@@ -2129,20 +2117,20 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#bayesplain.categories" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid" class="md-nav__link">
     
       <span aria-label="Python function" class="objinfo-icon objinfo-icon__procedure" title="Python function">F</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories (Python function) — Compare how one categorical variable splits against expected shares."><span>bayesplain.<wbr>categories</span></span>
+      <span title="bayesplain.estimate_on_grid (Python function) — Estimate one parameter by multiplying a prior by a likelihood on a grid."><span>bayesplain.<wbr>estimate_<wbr>on_<wbr>grid</span></span>
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="bayesplain.categories">
+    <nav class="md-nav" aria-label="bayesplain.estimate_on_grid">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories-parameters" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid-parameters" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Parameters</span>
@@ -2153,120 +2141,108 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories.x" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid.grid" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.x (Python parameter) — Either the counts in each category -- a list of numbers, a {category: count} mapping, or the output of Series.value_counts() -- or the raw observations themselves, one label per case, which are tallied for you; or the name of a column of them in data."><span>x</span></span>
+      <span title="bayesplain.estimate_on_grid.grid (Python parameter) — Candidate values, strictly increasing."><span>grid</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories.expected" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid.likelihood" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.expected (Python parameter) — The shares each category should hold."><span>expected</span></span>
+      <span title="bayesplain.estimate_on_grid.likelihood (Python parameter) — The likelihood of the observed data at each candidate. binomial_likelihood() builds the usual one for a rate."><span>likelihood</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories.prior" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid.prior" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.prior (Python parameter) — Dirichlet concentration over the category shares, centered on the expected shares, for the Bayes factor: &#39;uninformed&#39; is worth one observation per category, spread in the expected proportions."><span>prior</span></span>
+      <span title="bayesplain.estimate_on_grid.prior (Python parameter) — Relative prior weight at each candidate."><span>prior</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories.labels" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid.discrete" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.labels (Python parameter) — Category names, when they cannot be read from x."><span>labels</span></span>
+      <span title="bayesplain.estimate_on_grid.discrete (Python parameter) — Whether the grid enumerates distinct hypotheses, whose posterior sums to 1, or approximates a continuous parameter, whose posterior density integrates to 1."><span>discrete</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories.threshold" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid.label" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.threshold (Python parameter) — The value of Cohen&#39;s w the reported probability is measured against. Defaults to Cohen&#39;s &#34;small&#34; bar, 0.1."><span>threshold</span></span>
+      <span title="bayesplain.estimate_on_grid.label (Python parameter) — What the grid is a grid of."><span>label</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories.weights" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid.unit" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.weights (Python parameter) — Survey weights, one per case, or the name of a column of them in data; needs one label per case."><span>weights</span></span>
+      <span title="bayesplain.estimate_on_grid.unit (Python parameter) — Display unit."><span>unit</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories.nan_policy" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid.threshold" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.nan_policy (Python parameter) — For one label per case, whether to drop missing ones, which the result reports, or to raise an error."><span>nan_<wbr>policy</span></span>
+      <span title="bayesplain.estimate_on_grid.threshold (Python parameter) — The value the reported probability is measured against."><span>threshold</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories.n_draws" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid.n_draws" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.n_draws (Python parameter) — Number of draws."><span>n_<wbr>draws</span></span>
+      <span title="bayesplain.estimate_on_grid.n_draws (Python parameter) — Number of draws."><span>n_<wbr>draws</span></span>
     </span>
   </a>
   
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories.seed" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid.seed" class="md-nav__link">
     
       <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
     
     <span class="md-ellipsis">
-      <span title="bayesplain.categories.seed (Python parameter) — Seed for the draws."><span>seed</span></span>
-    </span>
-  </a>
-  
-</li>
-        
-          <li class="md-nav__item">
-  <a href="#bayesplain.categories.data" class="md-nav__link">
-    
-      <span aria-label="Python parameter" class="objinfo-icon objinfo-icon__sub-data" title="Python parameter">p</span>
-    
-    <span class="md-ellipsis">
-      <span title="bayesplain.categories.data (Python parameter) — Where to look x up when it is a column name."><span>data</span></span>
+      <span title="bayesplain.estimate_on_grid.seed (Python parameter) — Seed for the draws."><span>seed</span></span>
     </span>
   </a>
   
@@ -2278,7 +2254,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories-returns" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid-returns" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Returns</span>
@@ -2288,7 +2264,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#bayesplain.categories-return-type" class="md-nav__link">
+  <a href="#bayesplain.estimate_on_grid-return-type" class="md-nav__link">
     
     <span class="md-ellipsis">
       <span>Return type</span>
@@ -2319,84 +2295,81 @@
 
 
   
-    <a href="https://github.com/knaaptime/bayesplain/blob/main/docs/generated/bayesplain.categories.rst" title="Edit this page" class="md-content__button md-icon">
+    <a href="https://github.com/knaaptime/bayesplain/blob/main/docs/generated/bayesplain.estimate_on_grid.rst" title="Edit this page" class="md-content__button md-icon">
       
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 9h5.5L13 3.5zM6 2h8l6 6v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4c0-1.11.89-2 2-2m.12 13.5 3.74 3.74 1.42-1.41-2.33-2.33 2.33-2.33-1.42-1.41zm11.16 0-3.74-3.74-1.42 1.41 2.33 2.33-2.33 2.33 1.42 1.41z"/></svg>
     </a>
   
   
 
-<h1 id="bayesplain-categories">bayesplain.categories<a class="headerlink" href="#bayesplain-categories" title="Link to this heading">¶</a></h1>
+<h1 id="bayesplain-estimate-on-grid">bayesplain.estimate_on_grid<a class="headerlink" href="#bayesplain-estimate-on-grid" title="Link to this heading">¶</a></h1>
 <dl class="py function objdesc">
-<dt class="sig sig-object highlight sig-wrap py" id="bayesplain.categories">
-<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">categories</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.x" title="bayesplain.categories.x (Python parameter) — Either the counts in each category -- a list of numbers, a {category: count} mapping, or the output of Series.value_counts() -- or the raw observations themselves, one label per case, which are tallied for you; or the name of a column of them in data."><span class="n"><span class="pre">x</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.expected" title="bayesplain.categories.expected (Python parameter) — The shares each category should hold."><span class="n"><span class="pre">expected</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.prior" title="bayesplain.categories.prior (Python parameter) — Dirichlet concentration over the category shares, centered on the expected shares, for the Bayes factor: 'uninformed' is worth one observation per category, spread in the expected proportions."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'uninformed'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.labels" title="bayesplain.categories.labels (Python parameter) — Category names, when they cannot be read from x."><span class="n"><span class="pre">labels</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.threshold" title="bayesplain.categories.threshold (Python parameter) — The value of Cohen's w the reported probability is measured against. Defaults to Cohen's &quot;small&quot; bar, 0.1."><span class="n"><span class="pre">threshold</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.weights" title="bayesplain.categories.weights (Python parameter) — Survey weights, one per case, or the name of a column of them in data; needs one label per case."><span class="n"><span class="pre">weights</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.nan_policy" title="bayesplain.categories.nan_policy (Python parameter) — For one label per case, whether to drop missing ones, which the result reports, or to raise an error."><span class="n"><span class="pre">nan_policy</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'omit'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.n_draws" title="bayesplain.categories.n_draws (Python parameter) — Number of draws."><span class="n"><span class="pre">n_draws</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.seed" title="bayesplain.categories.seed (Python parameter) — Seed for the draws."><span class="n"><span class="pre">seed</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'unset'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.categories.data" title="bayesplain.categories.data (Python parameter) — Where to look x up when it is a column name."><span class="n"><span class="pre">data</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_config.py#L59-L285"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.categories" title="Link to this definition">¶</a></dt>
-<dd><p>Compare how one categorical variable splits against expected shares.</p>
+<dt class="sig sig-object highlight sig-wrap py" id="bayesplain.estimate_on_grid">
+<span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">estimate_on_grid</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_on_grid.grid" title="bayesplain.estimate_on_grid.grid (Python parameter) — Candidate values, strictly increasing."><span class="n"><span class="pre">grid</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_on_grid.likelihood" title="bayesplain.estimate_on_grid.likelihood (Python parameter) — The likelihood of the observed data at each candidate. binomial_likelihood() builds the usual one for a rate."><span class="n"><span class="pre">likelihood</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_on_grid.prior" title="bayesplain.estimate_on_grid.prior (Python parameter) — Relative prior weight at each candidate."><span class="n"><span class="pre">prior</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_on_grid.discrete" title="bayesplain.estimate_on_grid.discrete (Python parameter) — Whether the grid enumerates distinct hypotheses, whose posterior sums to 1, or approximates a continuous parameter, whose posterior density integrates to 1."><span class="n"><span class="pre">discrete</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">True</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_on_grid.label" title="bayesplain.estimate_on_grid.label (Python parameter) — What the grid is a grid of."><span class="n"><span class="pre">label</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'value'</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_on_grid.unit" title="bayesplain.estimate_on_grid.unit (Python parameter) — Display unit."><span class="n"><span class="pre">unit</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_on_grid.threshold" title="bayesplain.estimate_on_grid.threshold (Python parameter) — The value the reported probability is measured against."><span class="n"><span class="pre">threshold</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_on_grid.n_draws" title="bayesplain.estimate_on_grid.n_draws (Python parameter) — Number of draws."><span class="n"><span class="pre">n_draws</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="kc">None</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.estimate_on_grid.seed" title="bayesplain.estimate_on_grid.seed (Python parameter) — Seed for the draws."><span class="n"><span class="pre">seed</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">'unset'</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_config.py#L139-L284"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.estimate_on_grid" title="Link to this definition">¶</a></dt>
+<dd><p>Estimate one parameter by multiplying a prior by a likelihood on a grid.</p>
+<p>The posterior at each candidate value is the prior times the likelihood,
+divided by their total. Nothing else is involved, so the arithmetic can be
+read row by row in <code class="docutils literal notranslate"><span class="pre">.table()</span></code>, and a likelihood of any shape gives a
+posterior that no conjugate family offers.</p>
 <dl class="field-list simple">
-<dt class="field-odd" id="bayesplain.categories-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.categories-parameters" title="Permalink to this headline">¶</a></dt>
+<dt class="field-odd" id="bayesplain.estimate_on_grid-parameters">Parameters<span class="colon">:</span><a class="headerlink" href="#bayesplain.estimate_on_grid-parameters" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><dl class="simple api-field highlight">
-<dt id="bayesplain.categories.x"><span class="sig-name descname">x</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like, mapping, pandas Series, or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a></span></span><a class="headerlink" href="#bayesplain.categories.x" title="Permalink to this definition">¶</a></dt><dd><p>Either the counts in each category – a list of numbers, a
-<code class="docutils literal notranslate"><span class="pre">{category:</span> <span class="pre">count}</span></code> mapping, or the output of
-<code class="docutils literal notranslate"><span class="pre">Series.value_counts()</span></code> – or the raw observations themselves, one
-label per case, which are tallied for you; or the name of a column of
-them in <code class="docutils literal notranslate"><span class="pre">data</span></code>.</p>
+<dt id="bayesplain.estimate_on_grid.grid"><span class="sig-name descname">grid</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.estimate_on_grid.grid" title="Permalink to this definition">¶</a></dt><dd><p>Candidate values, strictly increasing.</p>
 </dd>
-<dt id="bayesplain.categories.expected"><span class="sig-name descname">expected</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like or mapping, optional</span></span><a class="headerlink" href="#bayesplain.categories.expected" title="Permalink to this definition">¶</a></dt><dd><p>The shares each category should hold. Defaults to equal shares.
-Given as shares or as counts (it is normalized), in the same order as
-the categories, or as a <code class="docutils literal notranslate"><span class="pre">{category:</span> <span class="pre">share}</span></code> mapping.</p>
+<dt id="bayesplain.estimate_on_grid.likelihood"><span class="sig-name descname">likelihood</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like</span></span><a class="headerlink" href="#bayesplain.estimate_on_grid.likelihood" title="Permalink to this definition">¶</a></dt><dd><p>The likelihood of the observed data at each candidate.
+<a class="reference internal" href="bayesplain.binomial_likelihood.html#bayesplain.binomial_likelihood" title="bayesplain.binomial_likelihood (Python function) — Return the binomial likelihood of the data at each rate on a grid."><code class="xref py py-func docutils literal notranslate"><span class="pre">binomial_likelihood()</span></code></a> builds the usual one for a rate.</p>
 </dd>
-<dt id="bayesplain.categories.prior"><span class="sig-name descname">prior</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, or <a class="reference internal" href="bayesplain.priors.ConcentrationPrior.html#bayesplain.priors.ConcentrationPrior" title="bayesplain.priors.ConcentrationPrior (Python class) — A symmetric Dirichlet prior over the cells of a contingency table.">ConcentrationPrior</a>, default 'uninformed'</span></span><a class="headerlink" href="#bayesplain.categories.prior" title="Permalink to this definition">¶</a></dt><dd><p>Dirichlet concentration over the category shares, centered on the
-expected shares, for the Bayes factor: <code class="docutils literal notranslate"><span class="pre">'uninformed'</span></code> is worth one
-observation per category, spread in the expected proportions. The
-intervals do not use it: their prior is centered on the expected shares
-with a strength learned from the data. See
-<a class="reference internal" href="bayesplain.priors.describe.html#bayesplain.priors.describe" title="bayesplain.priors.describe (Python function) — Explain what a prior assumes, or list every preset."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.priors.describe()</span></code></a>.</p>
+<dt id="bayesplain.estimate_on_grid.prior"><span class="sig-name descname">prior</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like, optional</span></span><a class="headerlink" href="#bayesplain.estimate_on_grid.prior" title="Permalink to this definition">¶</a></dt><dd><p>Relative prior weight at each candidate. It need not sum to 1, since
+it is normalized here. Defaults to flat.</p>
 </dd>
-<dt id="bayesplain.categories.labels"><span class="sig-name descname">labels</span><span class="p"> : </span><span class="desctype"><span class="desctype">sequence of <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, optional</span></span><a class="headerlink" href="#bayesplain.categories.labels" title="Permalink to this definition">¶</a></dt><dd><p>Category names, when they cannot be read from <code class="docutils literal notranslate"><span class="pre">x</span></code>.</p>
+<dt id="bayesplain.estimate_on_grid.discrete"><span class="sig-name descname">discrete</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#bool" title="(in Python v3.15)">bool</a>, default True</span></span><a class="headerlink" href="#bayesplain.estimate_on_grid.discrete" title="Permalink to this definition">¶</a></dt><dd><p>Whether the grid enumerates distinct hypotheses, whose posterior sums
+to 1, or approximates a continuous parameter, whose posterior density
+integrates to 1.</p>
 </dd>
-<dt id="bayesplain.categories.threshold"><span class="sig-name descname">threshold</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, optional</span></span><a class="headerlink" href="#bayesplain.categories.threshold" title="Permalink to this definition">¶</a></dt><dd><p>The value of Cohen’s w the reported probability is measured against.
-Defaults to Cohen’s “small” bar, 0.1.</p>
+<dt id="bayesplain.estimate_on_grid.label"><span class="sig-name descname">label</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, default 'value'</span></span><a class="headerlink" href="#bayesplain.estimate_on_grid.label" title="Permalink to this definition">¶</a></dt><dd><p>What the grid is a grid of.</p>
 </dd>
-<dt id="bayesplain.categories.weights"><span class="sig-name descname">weights</span><span class="p"> : </span><span class="desctype"><span class="desctype">array_like or <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, optional</span></span><a class="headerlink" href="#bayesplain.categories.weights" title="Permalink to this definition">¶</a></dt><dd><p>Survey weights, one per case, or the name of a column of them in
-<code class="docutils literal notranslate"><span class="pre">data</span></code>; needs one label per case. Each category’s weighted count is
-scaled so the counts sum to Kish’s effective sample size. See
-<code class="xref py py-mod docutils literal notranslate"><span class="pre">bayesplain.core.weights</span></code>.</p>
+<dt id="bayesplain.estimate_on_grid.unit"><span class="sig-name descname">unit</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)">str</a>, optional</span></span><a class="headerlink" href="#bayesplain.estimate_on_grid.unit" title="Permalink to this definition">¶</a></dt><dd><p>Display unit.</p>
 </dd>
-<dt id="bayesplain.categories.nan_policy"><span class="sig-name descname">nan_policy</span><span class="p"> : </span><span class="desctype"><span class="desctype">{'omit', 'raise'}, default 'omit'</span></span><a class="headerlink" href="#bayesplain.categories.nan_policy" title="Permalink to this definition">¶</a></dt><dd><p>For one label per case, whether to drop missing ones, which the
-result reports, or to raise an error.</p>
+<dt id="bayesplain.estimate_on_grid.threshold"><span class="sig-name descname">threshold</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)">float</a>, optional</span></span><a class="headerlink" href="#bayesplain.estimate_on_grid.threshold" title="Permalink to this definition">¶</a></dt><dd><p>The value the reported probability is measured against.</p>
 </dd>
-<dt id="bayesplain.categories.n_draws"><span class="sig-name descname">n_draws</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, optional</span></span><a class="headerlink" href="#bayesplain.categories.n_draws" title="Permalink to this definition">¶</a></dt><dd><p>Number of draws. Defaults to the package setting.</p>
+<dt id="bayesplain.estimate_on_grid.n_draws"><span class="sig-name descname">n_draws</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a>, optional</span></span><a class="headerlink" href="#bayesplain.estimate_on_grid.n_draws" title="Permalink to this definition">¶</a></dt><dd><p>Number of draws. Defaults to the package setting.</p>
 </dd>
-<dt id="bayesplain.categories.seed"><span class="sig-name descname">seed</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> or None, optional</span></span><a class="headerlink" href="#bayesplain.categories.seed" title="Permalink to this definition">¶</a></dt><dd><p>Seed for the draws.</p>
-</dd>
-<dt id="bayesplain.categories.data"><span class="sig-name descname">data</span><span class="p"> : </span><span class="desctype"><span class="desctype">data frame, optional</span></span><a class="headerlink" href="#bayesplain.categories.data" title="Permalink to this definition">¶</a></dt><dd><p>Where to look <code class="docutils literal notranslate"><span class="pre">x</span></code> up when it is a column name.</p>
+<dt id="bayesplain.estimate_on_grid.seed"><span class="sig-name descname">seed</span><span class="p"> : </span><span class="desctype"><span class="desctype"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)">int</a> or None, optional</span></span><a class="headerlink" href="#bayesplain.estimate_on_grid.seed" title="Permalink to this definition">¶</a></dt><dd><p>Seed for the draws.</p>
 </dd>
 </dl>
 </dd>
-<dt class="field-even" id="bayesplain.categories-returns">Returns<span class="colon">:</span><a class="headerlink" href="#bayesplain.categories-returns" title="Permalink to this headline">¶</a></dt>
-<dd class="field-even"><p>The headline is Cohen’s w, the overall size of the departure. Call
-<code class="docutils literal notranslate"><span class="pre">.shares()</span></code> for the table this analysis is really about: each
-category’s share, with an interval, against what was expected.</p>
+<dt class="field-even" id="bayesplain.estimate_on_grid-returns">Returns<span class="colon">:</span><a class="headerlink" href="#bayesplain.estimate_on_grid-returns" title="Permalink to this headline">¶</a></dt>
+<dd class="field-even"><p>With <code class="docutils literal notranslate"><span class="pre">.table()</span></code>, the prior, likelihood, their product, and the
+posterior at each candidate, and <code class="docutils literal notranslate"><span class="pre">.plot_grid()</span></code>, the three curves on
+shared axes. There is no frequentist twin, since no test exists for an
+arbitrary likelihood, and no Bayes factor.</p>
 </dd>
-<dt class="field-odd" id="bayesplain.categories-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.categories-return-type" title="Permalink to this headline">¶</a></dt>
+<dt class="field-odd" id="bayesplain.estimate_on_grid-return-type">Return type<span class="colon">:</span><a class="headerlink" href="#bayesplain.estimate_on_grid-return-type" title="Permalink to this headline">¶</a></dt>
 <dd class="field-odd"><p><a class="reference internal" href="bayesplain.Result.html#bayesplain.Result" title="bayesplain.Result (Python class) — What every bayesplain analysis hands back.">Result</a></p>
 </dd>
 </dl>
 <p class="example rubric">Examples</p>
-<p>Collisions by day of the week, against an even split:</p>
+<p>Four candidate violation rates, and 7 violations found in 20 inspections:</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">bayesplain</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">bp</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">days</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"Mon"</span><span class="p">:</span> <span class="mi">31</span><span class="p">,</span> <span class="s2">"Tue"</span><span class="p">:</span> <span class="mi">28</span><span class="p">,</span> <span class="s2">"Wed"</span><span class="p">:</span> <span class="mi">30</span><span class="p">,</span> <span class="s2">"Thu"</span><span class="p">:</span> <span class="mi">33</span><span class="p">,</span>
-<span class="gp">... </span>        <span class="s2">"Fri"</span><span class="p">:</span> <span class="mi">45</span><span class="p">,</span> <span class="s2">"Sat"</span><span class="p">:</span> <span class="mi">38</span><span class="p">,</span> <span class="s2">"Sun"</span><span class="p">:</span> <span class="mi">25</span><span class="p">}</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">categories</span><span class="p">(</span><span class="n">days</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span><span class="o">.</span><span class="n">frequentist</span><span class="o">.</span><span class="n">pvalue</span> <span class="o">&lt;</span> <span class="mf">0.05</span>
-<span class="go">False</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fri</span> <span class="o">=</span> <span class="n">res</span><span class="o">.</span><span class="n">shares_table</span><span class="p">[</span><span class="s2">"Fri"</span><span class="p">]</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">fri</span><span class="p">[</span><span class="s2">"interval_low"</span><span class="p">]</span> <span class="o">&lt;</span> <span class="n">fri</span><span class="p">[</span><span class="s2">"expected_share"</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">candidates</span> <span class="o">=</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.2</span><span class="p">,</span> <span class="mf">0.3</span><span class="p">,</span> <span class="mf">0.4</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_on_grid</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">candidates</span><span class="p">,</span> <span class="n">bp</span><span class="o">.</span><span class="n">binomial_likelihood</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">candidates</span><span class="p">),</span> <span class="n">label</span><span class="o">=</span><span class="s2">"rate"</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">round</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">),</span> <span class="mi">4</span><span class="p">)</span>
+<span class="go">0.3278</span>
+</code></pre></div>
+</div>
+<p>A fine continuous grid reproduces the closed form:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><code><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">fine</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.001</span><span class="p">,</span> <span class="mf">0.999</span><span class="p">,</span> <span class="mi">999</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">res</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_on_grid</span><span class="p">(</span>
+<span class="gp">... </span>    <span class="n">fine</span><span class="p">,</span> <span class="n">bp</span><span class="o">.</span><span class="n">binomial_likelihood</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">20</span><span class="p">,</span> <span class="n">fine</span><span class="p">),</span> <span class="n">discrete</span><span class="o">=</span><span class="kc">False</span>
+<span class="gp">... </span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">exact</span> <span class="o">=</span> <span class="n">bp</span><span class="o">.</span><span class="n">estimate_proportion</span><span class="p">(</span><span class="mi">7</span><span class="p">,</span> <span class="mi">20</span><span class="p">)</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">abs</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">point</span><span class="p">(</span><span class="s2">"mean"</span><span class="p">)</span> <span class="o">-</span> <span class="n">exact</span><span class="p">)</span> <span class="o">&lt;</span> <span class="mf">1e-4</span>
 <span class="go">True</span>
 </code></pre></div>
 </div>
-<p>Friday has the most collisions, but it is the largest of seven, and the
-largest of seven counts runs high by chance. Its interval still includes
-an even share.</p>
 </dd></dl>
 
 

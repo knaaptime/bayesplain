@@ -1,0 +1,6 @@
+﻿bayesplain.estimate\_on\_grid
+=============================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: estimate_on_grid

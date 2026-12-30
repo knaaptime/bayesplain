@@ -1645,7 +1645,7 @@ a different question, whether a point hypothesis predicts the data worse than
 its alternative, and the table reports it in its last column, as the
 frequentist row reports its <em>p</em>-value.</p>
 <h2 id="the-two-priors-are-separate-arguments">The two priors are separate arguments<a class="headerlink" href="#the-two-priors-are-separate-arguments" title="Link to this heading">¶</a></h2>
-<p>For <code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code>, and <code class="docutils literal notranslate"><span class="pre">regression</span></code>, <code class="docutils literal notranslate"><span class="pre">prior=</span></code> is the prior
+<p>For <code class="docutils literal notranslate"><span class="pre">estimate_mean</span></code>, <code class="docutils literal notranslate"><span class="pre">compare_means</span></code>, and <code class="docutils literal notranslate"><span class="pre">estimate_regression</span></code>, <code class="docutils literal notranslate"><span class="pre">prior=</span></code> is the prior
 on the estimate itself, flat by default, and <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> is the Cauchy prior the
 Bayes factor uses. <code class="docutils literal notranslate"><span class="pre">compare_proportions</span></code> splits them the same way: <code class="docutils literal notranslate"><span class="pre">prior=</span></code> on
 each rate, <code class="docutils literal notranslate"><span class="pre">bf_prior=</span></code> on the log odds ratio. Separating them makes the asymmetry above impossible to

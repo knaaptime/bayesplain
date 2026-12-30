@@ -12,7 +12,7 @@ kernelspec:
 
 Pass the weight column with `weights=`. Every analysis that reads cases one by
 one accepts it: `estimate_proportion`, `compare_proportions`, `estimate_mean`,
-`compare_means`, `compare_groups`, `contingency`, and `categories`.
+`compare_means`, `compare_means`, `compare_shares`, and `estimate_shares`.
 
 ## A survey that oversampled renters
 

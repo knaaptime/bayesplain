@@ -1621,7 +1621,7 @@ analysis reporting guidelines of <span class="bibtex-citation" id="id1">Kruschke
 </div>
 <div class="cell_output docutils container">
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>The difference in rate (San Diego − Los Angeles) was estimated with
-bayesplain 0.6.1 from 12,000 observations, using independent binomial
+bayesplain 0.7.0 from 12,000 observations, using independent binomial
 likelihoods and a Beta(1, 1) prior on each group's rate. Summaries use
 100,000 independent posterior draws (seed 12345). The posterior median was
 3.4 percentage points, with a 95% highest-density credible interval of 1.9
@@ -2004,7 +2004,7 @@ produces.
 The picture says the same:</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">income</span><span class="o">.</span><span class="n">plot</span><span class="p">(</span><span class="s2">"predictive_check"</span><span class="p">);</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">income</span><span class="o">.</span><span class="n">plot_check</span><span class="p">();</span>
 </code></pre></div>
 </div>
 </div>
@@ -2031,13 +2031,13 @@ smaller than a lognormal model expects.</p>
 </div>
 </div>
 <h2 id="every-posterior-at-once">Every posterior at once<a class="headerlink" href="#every-posterior-at-once" title="Link to this heading">¶</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">.plot_posterior()</span></code> draws each posterior the result holds, one panel each, as
+<p><code class="docutils literal notranslate"><span class="pre">.plot_posteriors()</span></code> draws each posterior the result holds, one panel each, as
 ArviZ’s <code class="docutils literal notranslate"><span class="pre">plot_posterior</span></code> does: the difference, each group’s own rate, and each
 effect size, with the median and the interval’s limits, and on the first panel
 the share on each side of the threshold and inside a ROPE.</p>
 <div class="cell docutils container">
 <div class="cell_input docutils container">
-<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">plot_posterior</span><span class="p">(</span><span class="n">rope</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">));</span>
+<div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><code><span class="n">res</span><span class="o">.</span><span class="n">plot_posteriors</span><span class="p">(</span><span class="n">rope</span><span class="o">=</span><span class="p">(</span><span class="o">-</span><span class="mf">0.01</span><span class="p">,</span> <span class="mf">0.01</span><span class="p">));</span>
 </code></pre></div>
 </div>
 </div>
@@ -2202,7 +2202,7 @@ writes both as BibTeX, with the version you have installed:</p>
 <div class="output text_plain highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span><code>@software{bayesplain,
   author  = {Knaap, Elijah},
   title   = {bayesplain},
-  version = {0.6.1},
+  version = {0.7.0},
   year    = {2026},
   doi     = {10.5281/zenodo.22801019},
   url     = {https://github.com/knaaptime/bayesplain},

@@ -11,7 +11,7 @@
       
       
       
-        <link rel="prev" href="bayesplain.precision_planning.html">
+        <link rel="prev" href="bayesplain.precision_planning_proportion.html">
       
       
         <link rel="next" href="bayesplain.PrecisionPlan.html">
@@ -1249,12 +1249,12 @@
   
   
     <li class="md-nav__item">
-      <a href="bayesplain.precision_planning.html" class="md-nav__link">
+      <a href="bayesplain.precision_planning_proportion.html" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>bayesplain.<wbr>precision_<wbr>planning</span>
+    <span>bayesplain.<wbr>precision_<wbr>planning_<wbr>proportion</span>
     
   </span>
   
@@ -1567,12 +1567,12 @@
   
   
     <li class="md-nav__item">
-      <a href="../api.html#teaching-tools" class="md-nav__link">
+      <a href="../api.html#bayes-rule-and-the-grid" class="md-nav__link">
         
   
   
   <span class="md-ellipsis">
-    <span>Teaching tools</span>
+    <span>Bayes’ rule and the grid</span>
     
   </span>
   
@@ -2020,7 +2020,7 @@
 <span class="sig-prename descclassname"><span class="pre">bayesplain.</span></span><span class="sig-name descname"><span class="pre">precision_planning_mean</span></span><span class="sig-paren">(</span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.target_width" title="bayesplain.precision_planning_mean.target_width (Python parameter) — The widest interval you could still act on, in the data's own units. 4 with unit=&quot;minutes&quot; means an interval four minutes wide, i.e."><span class="n"><span class="pre">target_width</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.sd" title="bayesplain.precision_planning_mean.sd (Python parameter) — The standard deviation you expect in the data -- from a pilot, an earlier study, or a published figure."><span class="n"><span class="pre">sd</span></span></a></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.groups" title="bayesplain.precision_planning_mean.groups (Python parameter) — Plan for one average, or for the difference between two."><span class="n"><span class="pre">groups</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">1</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.level" title="bayesplain.precision_planning_mean.level (Python parameter) — Credible level."><span class="n"><span class="pre">level</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mf">0.95</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.unit" title="bayesplain.precision_planning_mean.unit (Python parameter) — Display unit."><span class="n"><span class="pre">unit</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="s1">''</span></code></em>, </span><span class="sig-param-decl"><em class="sig-param"><a class="n reference internal" href="#bayesplain.precision_planning_mean.max_n" title="bayesplain.precision_planning_mean.max_n (Python parameter) — Give up beyond this."><span class="n"><span class="pre">max_n</span></span></a><span class="o"><span class="pre">=</span></span><code class="code python default_value docutils literal highlight highlight-python"><span class="mi">10000000</span></code></em></span><span class="sig-paren">)</span><a class="reference external" href="https://github.com/knaaptime/bayesplain/blob/main/bayesplain/_planning.py#L238-L345"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#bayesplain.precision_planning_mean" title="Link to this definition">¶</a></dt>
 <dd><p>Find the sample size that pins down an average, or a difference.</p>
 <p>Exact under the reference prior used by <a class="reference internal" href="bayesplain.estimate_mean.html#bayesplain.estimate_mean" title="bayesplain.estimate_mean (Python function) — Estimate one unknown average from a sample, or one for each of many units."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.estimate_mean()</span></code></a> and
-<a class="reference internal" href="bayesplain.compare_means.html#bayesplain.compare_means" title="bayesplain.compare_means (Python function) — Compare the average of two groups."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.compare_means()</span></code></a>: the credible interval for a mean is
+<a class="reference internal" href="bayesplain.compare_means.html#bayesplain.compare_means" title="bayesplain.compare_means (Python function) — Compare the averages of two or more groups."><code class="xref py py-func docutils literal notranslate"><span class="pre">bayesplain.compare_means()</span></code></a>: the credible interval for a mean is
 <code class="docutils literal notranslate"><span class="pre">mean</span> <span class="pre">+/-</span> <span class="pre">t</span> <span class="pre">*</span> <span class="pre">sd</span> <span class="pre">/</span> <span class="pre">sqrt(n)</span></code> with <code class="docutils literal notranslate"><span class="pre">n</span> <span class="pre">-</span> <span class="pre">1</span></code> degrees of freedom, so its
 width at any <code class="docutils literal notranslate"><span class="pre">n</span></code> can be written down, given the standard deviation you
 expect to see. For two groups the plan assumes equal sizes and equal

@@ -1,0 +1,6 @@
+﻿bayesplain.natural\_frequencies
+===============================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: natural_frequencies

@@ -1,0 +1,6 @@
+﻿bayesplain.compare\_shares
+==========================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: compare_shares

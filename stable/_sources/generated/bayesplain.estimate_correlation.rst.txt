@@ -1,0 +1,6 @@
+﻿bayesplain.estimate\_correlation
+================================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: estimate_correlation

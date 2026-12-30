@@ -1,0 +1,6 @@
+﻿bayesplain.estimate\_regression
+===============================
+
+.. currentmodule:: bayesplain
+
+.. autofunction:: estimate_regression
