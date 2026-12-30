@@ -548,7 +548,7 @@ def one_mean(x, mu0: float = 0.0, level: float = 0.95) -> FrequentistTwin:
     )
 
 
-def paired_means(x, y, level: float = 0.95) -> FrequentistTwin:
+def paired_means(x, y, level: float = 0.95, delta0: float = 0.0) -> FrequentistTwin:
     """Paired t-test: a one-sample t-test on the within-pair differences.
 
     Parameters
@@ -558,6 +558,8 @@ def paired_means(x, y, level: float = 0.95) -> FrequentistTwin:
         is oriented as ``y - x``. Pairs with either value missing are dropped.
     level : float, default 0.95
         Confidence level.
+    delta0 : float, default 0.0
+        The average difference under the null hypothesis.
 
     Returns
     -------
@@ -567,15 +569,18 @@ def paired_means(x, y, level: float = 0.95) -> FrequentistTwin:
     a = np.asarray(x, dtype=float).ravel()
     b = np.asarray(y, dtype=float).ravel()
     keep = np.isfinite(a) & np.isfinite(b)
-    twin = one_mean(b[keep] - a[keep], mu0=0.0, level=level)
+    twin = one_mean(b[keep] - a[keep], mu0=delta0, level=level)
     return replace(
         twin,
         test="paired t-test",
-        null_statement="the average within-pair difference were exactly zero",
+        null_statement="the average within-pair difference were exactly "
+        + ("zero" if delta0 == 0 else f"{delta0:g}"),
     )
 
 
-def two_means(x, y, equal_var: bool = False, level: float = 0.95) -> FrequentistTwin:
+def two_means(
+    x, y, equal_var: bool = False, level: float = 0.95, delta0: float = 0.0
+) -> FrequentistTwin:
     """Two-sample t-test and confidence interval on the difference.
 
     Defaults to Welch's unequal-variance test, which is the honest default and
@@ -590,6 +595,8 @@ def two_means(x, y, equal_var: bool = False, level: float = 0.95) -> Frequentist
         Welch's correction.
     level : float, default 0.95
         Confidence level.
+    delta0 : float, default 0.0
+        The difference ``y - x`` under the null hypothesis.
 
     Returns
     -------
@@ -615,7 +622,7 @@ def two_means(x, y, equal_var: bool = False, level: float = 0.95) -> Frequentist
         df = (term1 + term2) ** 2 / (term1**2 / (n1 - 1) + term2**2 / (n2 - 1))
         name = "Welch's two-sample t-test"
 
-    t = diff / se
+    t = (diff - delta0) / se
     pvalue = 2.0 * stats.t.sf(abs(t), df)
     crit = stats.t.ppf(0.5 + level / 2.0, df)
 
@@ -629,8 +636,15 @@ def two_means(x, y, equal_var: bool = False, level: float = 0.95) -> Frequentist
         interval=(float(diff - crit * se), float(diff + crit * se)),
         interval_level=level,
         interval_method="Welch" if not equal_var else "pooled Student t",
-        null_statement="the two group means were identical",
+        null_statement=_means_null(delta0),
     )
+
+
+def _means_null(delta0: float) -> str:
+    """State the null hypothesis of a two-sample t-test in words."""
+    if delta0 == 0:
+        return "the two group means were identical"
+    return f"the difference between the group means were exactly {delta0:g}"
 
 
 def correlation(x, y, level: float = 0.95) -> FrequentistTwin:
@@ -1005,7 +1019,13 @@ def weighted_one_mean(x, weights, mu0: float = 0.0, level: float = 0.95):
 
 
 def weighted_two_means(
-    x, x_weights, y, y_weights, equal_var: bool = False, level: float = 0.95
+    x,
+    x_weights,
+    y,
+    y_weights,
+    equal_var: bool = False,
+    level: float = 0.95,
+    delta0: float = 0.0,
 ):
     """Two-sample t-test on weighted means, at each group's effective size.
 
@@ -1019,6 +1039,8 @@ def weighted_two_means(
         Pool the variances; otherwise Welch's test.
     level : float, default 0.95
         Confidence level.
+    delta0 : float, default 0.0
+        The difference under the null hypothesis.
 
     Returns
     -------
@@ -1041,7 +1063,7 @@ def weighted_two_means(
         se = np.sqrt(term1 + term2)
         df = (term1 + term2) ** 2 / (term1**2 / (n1 - 1) + term2**2 / (n2 - 1))
         name = "Welch's two-sample t-test"
-    t = diff / se
+    t = (diff - delta0) / se
     pvalue = 2.0 * stats.t.sf(abs(t), df)
     crit = stats.t.ppf(0.5 + level / 2.0, df)
     return FrequentistTwin(
@@ -1054,7 +1076,7 @@ def weighted_two_means(
         interval=(float(diff - crit * se), float(diff + crit * se)),
         interval_level=level,
         interval_method="Welch" if not equal_var else "pooled Student t",
-        null_statement="the two group means were identical",
+        null_statement=_means_null(delta0),
     )
 
 

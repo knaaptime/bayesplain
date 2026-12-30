@@ -12,7 +12,7 @@
 | Does one categorical variable split as expected? | {func}`~bayesplain.estimate_shares` | chi-square goodness of fit |
 | What is the average? | {func}`~bayesplain.estimate_mean` | one-sample *t*-test |
 | Do two averages differ? | {func}`~bayesplain.compare_means` | Welch's *t*-test, or pooled, or paired |
-| Do several averages differ, and which? | {func}`~bayesplain.compare_groups` | one-way ANOVA |
+| Do several averages differ, and which? | {func}`~bayesplain.compare_means` | one-way ANOVA |
 | Do two variables move together? | {func}`~bayesplain.estimate_correlation` | Pearson *r*, Fisher-*z* interval |
 | How much does one variable change with another? | {func}`~bayesplain.estimate_regression` | *t*-test on the slope |
 | Do published estimates with margins of error differ? | {func}`~bayesplain.compare_estimates` | the Census Bureau's *z*-test |

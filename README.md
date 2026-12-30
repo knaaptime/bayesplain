@@ -194,7 +194,7 @@ All built, tested, and documented.
 | `compare_means` | Welch's t-test (or pooled, or paired) | Student-t per group; Behrens-Fisher by draws; a normal prior on a grid; `paired=True`, `log=True` |
 | `estimate_correlation` | Pearson r, Fisher-z interval | exact sampling density, grid + inverse CDF |
 | `estimate_regression` | t-test on the slope | closed-form Student-t posterior, or a normal prior on a grid; Zellner-Siow Bayes factor |
-| `compare_groups` | one-way ANOVA | pairwise-first, optional partial pooling with its spread integrated on a grid |
+| `compare_means` | one-way ANOVA | pairwise-first, optional partial pooling with its spread integrated on a grid |
 | `compare_estimates` | the Census Bureau's z-test | published estimates with margins of error, as from the ACS; pairwise and pooled for 3+ |
 
 `estimate_proportion`, `estimate_rate`, `estimate_mean`, and `estimate_regression` also
@@ -206,7 +206,7 @@ regression, overdispersed counts, and mixed models beyond one level of pooling,
 all of which need a sampler; for those, go to `Bambi`, and the docs include a
 worked handoff. Linear regression with several predictors needs no sampler and
 is planned; until it ships, Bambi fits it too. There is also deliberately no *omnibus* Bayes factor for
-`compare_groups`; `.pairwise()` reports a validated one per pair instead, and
+`compare_means`; `.pairwise()` reports a validated one per pair instead, and
 the method explains why when you ask for the omnibus version.
 
 ## Bundled datasets

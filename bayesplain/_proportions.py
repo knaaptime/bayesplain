@@ -343,7 +343,7 @@ def compare_proportions(
 
     With three or more groups the headline becomes the spread between the
     highest and lowest rate, and the analysis is really about ``.pairwise()``
-    -- the same shape as :func:`bayesplain.compare_groups`, for rates.
+    -- the same shape as :func:`bayesplain.compare_means`, for rates.
 
     Parameters
     ----------

@@ -103,7 +103,7 @@ run by default.
 | `estimate_mean`, `compare_means` | reference and normal priors; unequal and equal spreads, paired, log scale |
 | `estimate_correlation` | the correlation, with the truth drawn from the flat prior |
 | `estimate_regression` | reference and normal priors on the slope |
-| `compare_groups` | each group's average, pooled and not |
+| `compare_means` | each group's average, pooled and not |
 
 Two claims the output makes are checked the same way: that a table of
 independent variables does not report an association, and that partially

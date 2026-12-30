@@ -173,9 +173,9 @@ _NO_CHECK = {
         "estimate_correlation() models Pearson's r, not the observations, so it has no "
         "predictive check."
     ),
-    "compare_groups": (
-        "compare_groups() has no predictive check; compare_means() checks two "
-        "groups at a time."
+    "compare_means": (
+        "compare_means() has no predictive check for three or more groups; it "
+        "checks two groups at a time."
     ),
     "compare_estimates": (
         "compare_estimates() sees published estimates, not observations, so it "
@@ -751,7 +751,7 @@ class Result:
         Group names used to build a plain-English sentence for comparisons.
     components : mapping, optional
         Per-group posteriors or draws, for plotting and for the pairwise
-        views used by ``compare_groups``.
+        views used by ``compare_means``.
     component_axis : str, optional
         Axis label for the components plot. Components live on a different
         scale from the headline quantity -- each group's own rate rather than

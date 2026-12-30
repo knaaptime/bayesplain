@@ -74,7 +74,7 @@ CASES = {
         2,
     ),
     "compare_groups": (
-        lambda **k: bp.compare_groups("y", by="g3", data=FRAME, **k),
+        lambda **k: bp.compare_means("y", by="g3", data=FRAME, **k),
         8,
         2,
     ),

@@ -53,7 +53,7 @@ class TestDataFrames:
         )
 
     def test_compare_groups_with_named_columns(self, frame):
-        res = bp.compare_groups("rent", by="district", data=frame)
+        res = bp.compare_means("rent", by="district", data=frame)
         assert res.group_names == ["East", "North", "South"]
 
     def test_explicit_labels_win(self, frame):
@@ -67,10 +67,6 @@ class TestDataFrames:
             (lambda f: bp.estimate_mean("rent"), "no data= was given"),
             (lambda f: bp.estimate_mean(f.rent, data=f), "should be a column name"),
             (
-                lambda f: bp.compare_means("rent", by="district", data=f),
-                "exactly two groups",
-            ),
-            (
                 lambda f: bp.compare_means("rent", "income", by="renter", data=f),
                 "either y or by",
             ),
@@ -79,13 +75,12 @@ class TestDataFrames:
                 "side by side",
             ),
             (lambda f: bp.compare_means("rent", data=f), "needs a second sample"),
-            (lambda f: bp.compare_groups(f, by="district"), "name both columns"),
-            (lambda f: bp.compare_groups("rent", data=f), "name both columns"),
+            (lambda f: bp.compare_means(f, by="district"), "no data= was given"),
             (
-                lambda f: bp.compare_groups(f.rent, by=f.district, data=f),
-                "name both columns",
+                lambda f: bp.compare_means(f.rent, by=f.district, data=f),
+                "should be a column name",
             ),
-            (lambda f: bp.compare_groups("rent", by="district"), "no data= was given"),
+            (lambda f: bp.compare_means("rent", by="district"), "no data= was given"),
         ],
     )
     def test_mistakes_are_explained(self, frame, call, match):
@@ -115,7 +110,7 @@ class TestMissingValues:
                 "1 incomplete row was dropped",
             ),
             (
-                bp.compare_groups({"a": [1, 2, nan, 3], "b": [3, 4, 5], "c": [5, 6]}),
+                bp.compare_means({"a": [1, 2, nan, 3], "b": [3, 4, 5], "c": [5, 6]}),
                 "1 missing value was dropped",
             ),
         ]
@@ -181,7 +176,7 @@ def _every_result():
         "log_ratio": bp.compare_means(np.abs(x), np.abs(y), log=True),
         "estimate_correlation": bp.estimate_correlation(x, y),
         "estimate_regression": bp.estimate_regression(y, x),
-        "compare_groups": bp.compare_groups(groups, pool=True),
+        "compare_groups": bp.compare_means(groups, pool=True),
     }
 
 

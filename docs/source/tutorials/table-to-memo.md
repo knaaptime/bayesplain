@@ -31,7 +31,7 @@ hundred and forty stucco ones.
 ## Estimate every group
 
 ```{code-cell} ipython3
-res = bp.compare_groups(
+res = bp.compare_means(
     "assessed_value", by="construction", data=parcels, unit="dollars", pool=True
 )
 res.groups()

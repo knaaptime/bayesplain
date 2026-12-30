@@ -28,11 +28,11 @@ regression, with adjustment for covariates, categorical predictors, and
 interactions, is planned; until it ships, Bambi fits it with a sampler.
 
 **Mixed models and anything with random effects beyond one level of pooling.**
-`compare_groups(..., pool=True)` gives you partial pooling across a single
+`compare_means(..., pool=True)` gives you partial pooling across a single
 grouping. Anything nested or crossed belongs in a real modeling
 framework.
 
-**An omnibus Bayes factor for `compare_groups`.** This one is a judgment call
+**An omnibus Bayes factor for `compare_means`.** This one is a judgment call
 rather than a technical limit. The omnibus question — "is there a difference
 somewhere among these groups?" — is one a planner almost never needs answered,
 and grading the evidence for it requires a prior over every pattern of group
@@ -50,7 +50,7 @@ causal, and the correlation analysis attaches a note saying so to every result.
 ## Known limitations of what is implemented
 
 **Partial pooling has one level, and its spread is integrated on a grid.**
-`compare_groups(pool=True)` and `compare_proportions(..., pool=True)` learn how
+`compare_means(pool=True)` and `compare_proportions(..., pool=True)` learn how
 much the groups differ and carry the uncertainty in that into every interval,
 by weighing each candidate spread on a small grid rather than plugging in one
 estimate. Before 0.3.0 they plugged one in, and with a handful of similar

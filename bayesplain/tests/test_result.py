@@ -276,7 +276,7 @@ class TestSummary:
         assert "BF prior" not in flat(summary)
 
     def test_no_bayes_factor_line_where_none_is_computed(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         assert "BF10" not in flat(res.summary())
 
     def test_unit_appears_once_per_interval(self, evictions):

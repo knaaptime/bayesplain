@@ -68,7 +68,6 @@ _ATTRIBUTES = {
     "_contingency": ("SMALL_EFFECT_V", "compare_shares"),
     "_correlation": ("estimate_correlation",),
     "_estimates": ("compare_estimates",),
-    "_groups": ("compare_groups",),
     "_means": ("compare_means", "estimate_mean"),
     "_planning": (
         "PrecisionPlan",
@@ -126,7 +125,6 @@ __all__ = [
     "compare_means",
     "estimate_correlation",
     "estimate_regression",
-    "compare_groups",
     "compare_estimates",
     # planning
     "precision_planning_proportion",

@@ -20,7 +20,6 @@ from ._contingency import SMALL_EFFECT_V as SMALL_EFFECT_V
 from ._contingency import compare_shares as compare_shares
 from ._correlation import estimate_correlation as estimate_correlation
 from ._estimates import compare_estimates as compare_estimates
-from ._groups import compare_groups as compare_groups
 from ._means import compare_means as compare_means
 from ._means import estimate_mean as estimate_mean
 from ._planning import PrecisionPlan as PrecisionPlan

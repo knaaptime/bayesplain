@@ -121,7 +121,6 @@ _BY_ANALYSIS = {
     "compare_proportions": ("kass1992", "gronau2021"),
     "estimate_mean": ("rouder2009",),
     "compare_means": ("rouder2009",),
-    "compare_groups": ("rouder2009",),
     "estimate_regression": ("liang2008", "rouder2012"),
     "estimate_correlation": ("ly2016",),
     "compare_shares": ("gunel1974", "jamil2017"),

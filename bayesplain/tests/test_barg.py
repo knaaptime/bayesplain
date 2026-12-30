@@ -50,7 +50,7 @@ class TestModelProbabilities:
 
     def test_needs_a_bayes_factor(self):
         with pytest.raises(NotImplementedError):
-            bp.compare_groups(
+            bp.compare_means(
                 {"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]}
             ).model_probabilities()
 
@@ -319,7 +319,7 @@ class TestTeachingBayesFactor:
         assert "1.43e+491 times as probable under H1" in text
 
     def test_no_block_without_a_bayes_factor(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         assert "BAYES FACTOR" not in str(res.explain())
 
     def test_the_teaching_style_summary_carries_it(self):

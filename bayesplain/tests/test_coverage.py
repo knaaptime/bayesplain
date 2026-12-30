@@ -261,7 +261,7 @@ def test_compare_groups(pool):
     def one(rng):
         mu = rng.normal(0, 0.4, 6)
         data = {f"g{i}": rng.normal(m, 1, 10) for i, m in enumerate(mu)}
-        res = bp.compare_groups(data, pool=pool, n_draws=DRAWS, seed=None)
+        res = bp.compare_means(data, pool=pool, n_draws=DRAWS, seed=None)
         hits = sum(
             covered(np.quantile(res.group_draws[g], [0.025, 0.975]), mu[i])
             for i, g in enumerate(res.group_names)
@@ -277,7 +277,7 @@ def test_pooled_pairs_rarely_separate_identical_groups():
     # the time; pooled, about one time in twenty-five.
     def one(rng):
         data = {f"g{i}": rng.normal(0, 1, 30) for i in range(6)}
-        res = bp.compare_groups(data, pool=True, n_draws=DRAWS, seed=None)
+        res = bp.compare_means(data, pool=True, n_draws=DRAWS, seed=None)
         names = res.group_names
         for i in range(6):
             for j in range(i + 1, 6):

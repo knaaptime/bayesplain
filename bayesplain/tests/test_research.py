@@ -59,8 +59,8 @@ class TestColumnsAndGroups:
         assert set(res.shares_table) == set(crashes.road_surface.unique())
 
     def test_compare_groups_from_columns_and_from_a_mapping_agree(self, parcels):
-        columns = bp.compare_groups("assessed_value", by="construction", data=parcels)
-        mapping = bp.compare_groups(
+        columns = bp.compare_means("assessed_value", by="construction", data=parcels)
+        mapping = bp.compare_means(
             {k: g.to_numpy() for k, g in parcels.groupby("construction").assessed_value}
         )
         assert columns.interval() == pytest.approx(mapping.interval())
@@ -94,7 +94,7 @@ class TestTables:
         assert frame.loc[0, "interval_kind"] == "hdi"
 
     def test_pairwise_and_groups_tables(self, parcels):
-        res = bp.compare_groups(
+        res = bp.compare_means(
             "assessed_value", by="construction", data=parcels, pool=True
         )
         pairs = res.pairwise()
@@ -122,7 +122,7 @@ class TestTables:
         assert shares.index.name == "category"
 
     def test_tables_print_as_before(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         for table in (res.pairwise(), res.groups()):
             assert isinstance(table, pd.DataFrame)
             assert table.attrs["notes"]
@@ -195,7 +195,7 @@ class TestEffectSizes:
             assert row["interval_low"] <= row["estimate"] <= row["interval_high"]
 
     def test_groups_point_to_pairwise(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         with pytest.raises(NotImplementedError, match="pairwise"):
             res.effect_size()
 
@@ -227,7 +227,7 @@ class TestReport:
         assert "100,000 independent posterior draws" in drawn
 
     def test_spreads_are_reported_without_a_direction(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         text = " ".join(str(res.report()).split())
         assert "spread between the highest and lowest group average" in text
         assert "posterior probability that" not in text

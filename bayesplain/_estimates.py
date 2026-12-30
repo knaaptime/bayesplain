@@ -15,7 +15,7 @@ z-test the Census Bureau's own guidance prescribes for comparing ACS
 estimates.
 
 With three or more estimates the analysis has the same shape as
-:func:`bayesplain.compare_groups`: every pair with an interval, and partial
+:func:`bayesplain.compare_means`: every pair with an interval, and partial
 pooling available with ``pool=True``.
 
 References
@@ -78,7 +78,7 @@ def compare_estimates(
         publish 95%.
     pool : bool, default False
         With three or more estimates, partially pool them, as in
-        :func:`bayesplain.compare_groups`: estimates with large margins of
+        :func:`bayesplain.compare_means`: estimates with large margins of
         error are pulled furthest toward the overall average.
     threshold : float, default 0.0
         With two estimates, the difference the reported probability is

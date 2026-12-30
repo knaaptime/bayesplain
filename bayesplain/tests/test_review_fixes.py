@@ -47,7 +47,7 @@ def test_a_strong_sentence_does_not_claim_certainty():
 
 def test_pairwise_keeps_long_labels_whole():
     parcels = bp.datasets.load_parcels()
-    table = bp.compare_groups("assessed_value", by="construction", data=parcels)
+    table = bp.compare_means("assessed_value", by="construction", data=parcels)
     assert "Shingle Asbestos − Shingle Wood" in table.pairwise().index
 
 

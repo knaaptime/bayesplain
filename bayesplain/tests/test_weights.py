@@ -44,7 +44,7 @@ CALLS = {
     "paired_means": lambda w: bp.compare_means(
         "value", "after", paired=True, weights=w, data=FRAME
     ),
-    "compare_groups": lambda w: bp.compare_groups(
+    "compare_groups": lambda w: bp.compare_means(
         "value", by="g3", weights=w, data=FRAME
     ),
     "compare_shares": lambda w: bp.compare_shares(
@@ -215,13 +215,11 @@ def test_core_weight_checks():
 
 def test_groups_from_three_aligned_arrays():
     x, g, w = FRAME["value"].to_numpy(), FRAME["g3"].to_numpy(), FRAME["w"].to_numpy()
-    res = bp.compare_groups(x, by=g, weights=w)
-    framed = bp.compare_groups("value", by="g3", weights="w", data=FRAME)
+    res = bp.compare_means(x, by=g, weights=w)
+    framed = bp.compare_means("value", by="g3", weights="w", data=FRAME)
     assert res.n_effective == pytest.approx(framed.n_effective)
     with pytest.raises(ValueError, match="one row per case"):
-        bp.compare_groups(
-            {"a": [1.0, 2], "b": [2.0, 3], "c": [3.0, 4]}, weights=[1] * 6
-        )
+        bp.compare_means({"a": [1.0, 2], "b": [2.0, 3], "c": [3.0, 4]}, weights=[1] * 6)
 
 
 def test_weighted_categories_follow_labels():

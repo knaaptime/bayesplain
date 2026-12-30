@@ -27,7 +27,7 @@ about the same data, and where the posterior says more.
 | `compare_means` | Welch's *t*-test (or pooled Student's, or paired) |
 | `estimate_correlation` | Pearson *r*, Fisher-*z* interval |
 | `estimate_regression` | *t*-test on the least-squares slope |
-| `compare_groups` | one-way ANOVA |
+| `compare_means` | one-way ANOVA |
 
 ## They usually agree on the numbers
 

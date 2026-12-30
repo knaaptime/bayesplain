@@ -75,7 +75,7 @@ def test_pooled_units_match_the_pooled_comparison():
 
 def test_pooled_averages_match_the_pooled_group_comparison():
     units = bp.estimate_mean("value", by="unit", pool=True, data=CASES)
-    compare = bp.compare_groups("value", by="unit", pool=True, data=CASES)
+    compare = bp.compare_means("value", by="unit", pool=True, data=CASES)
     a, b = units.groups(), compare.groups()
     assert a["estimate"].to_numpy() == pytest.approx(b["estimate"].to_numpy(), abs=0.05)
     assert a["interval_low"].to_numpy() == pytest.approx(

@@ -85,8 +85,8 @@ CASES = {
     "estimate_shares": lambda: bp.estimate_shares([10, 20, 30]),
     "estimate_correlation": lambda: bp.estimate_correlation(_x, _z),
     "estimate_regression": lambda: bp.estimate_regression(_z, _x),
-    "compare_groups": lambda: bp.compare_groups(_values, _groups),
-    "compare_groups_pooled": lambda: bp.compare_groups(_values, _groups, pool=True),
+    "compare_groups": lambda: bp.compare_means(_values, by=_groups),
+    "compare_groups_pooled": lambda: bp.compare_means(_values, by=_groups, pool=True),
     "compare_estimates": lambda: bp.compare_estimates([10, 12], [1, 1]),
 }
 

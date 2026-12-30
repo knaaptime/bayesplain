@@ -106,8 +106,8 @@ groups = {
     for name, sub in parcels.groupby("construction")
 }
 
-raw = bp.compare_groups(groups, unit="dollars")
-pooled = bp.compare_groups(groups, unit="dollars", pool=True)
+raw = bp.compare_means(groups, unit="dollars")
+pooled = bp.compare_means(groups, unit="dollars", pool=True)
 ```
 
 ```{code-cell} ipython3
