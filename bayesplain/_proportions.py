@@ -61,6 +61,7 @@ def estimate_proportion(
     *,
     prior="uninformed",
     threshold: float | None = None,
+    bf_prior=None,
     weights=None,
     by=None,
     pool: bool = False,
@@ -93,6 +94,9 @@ def estimate_proportion(
         the threshold for the reported probability, and the point null for
         the Bayes factor. Defaults to 0.5; set a policy-relevant number
         whenever one exists. A plot marks it only when it is given.
+    bf_prior : str, tuple, or BetaPrior, optional
+        The Beta prior on the rate under the alternative, used by the Bayes
+        factor only, in the forms ``prior`` takes. Defaults to ``prior``.
     weights : array_like or str, optional
         Survey weights, one per case, or the name of a column of them in
         ``data``; the outcomes must then be given case by case. The weighted
@@ -149,6 +153,8 @@ def estimate_proportion(
     """
     given = threshold
     threshold = 0.5 if threshold is None else threshold
+    if by is not None and bf_prior is not None:
+        raise ValueError("bf_prior applies to a single rate, not to one rate per unit.")
     if by is not None:
         return _estimate_proportion_by(
             successes,
@@ -198,6 +204,7 @@ def estimate_proportion(
     whole = w is None
     successes, n = beta_binomial.validate_counts(successes, n, whole=whole)
     resolved = priors.resolve_proportion(prior)
+    bf_resolved = resolved if bf_prior is None else priors.resolve_proportion(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -211,7 +218,7 @@ def estimate_proportion(
         )
 
     log_bf10 = beta_binomial.log_bayes_factor_point_null(
-        successes, n, p0=threshold, a=resolved.a, b=resolved.b, whole=whole
+        successes, n, p0=threshold, a=bf_resolved.a, b=bf_resolved.b, whole=whole
     )
     if whole:
         twin = frequentist.one_proportion(successes, n, p0=threshold)
@@ -252,6 +259,7 @@ def estimate_proportion(
                 weights=w,
                 prior=spec,
                 threshold=threshold,
+                bf_prior=bf_prior,
                 n_draws=n_draws,
                 seed=seed,
             )
@@ -260,6 +268,7 @@ def estimate_proportion(
             n,
             prior=spec,
             threshold=threshold,
+            bf_prior=bf_prior,
             n_draws=n_draws,
             seed=seed,
         )
@@ -282,8 +291,10 @@ def estimate_proportion(
         log_bf10=log_bf10,
         bf_caveat=(
             f"H0: rate = {threshold:.4g}; H1: rate \u2260 {threshold:.4g}, "
-            f"under {_prior_phrase(resolved)} (prior={resolved.name!r})."
+            f"under {_prior_phrase(bf_resolved)} "
+            f"({'prior' if bf_prior is None else 'bf_prior'}={bf_resolved.name!r})."
         ),
+        bf_prior=None if bf_prior is None else bf_resolved,
         unit="%",
         display_scale=100.0,
         decimals=1,

@@ -61,7 +61,7 @@ def estimate_shares(
     x,
     expected=None,
     *,
-    prior="uninformed",
+    bf_prior="uninformed",
     labels=None,
     threshold: float | None = None,
     weights=None,
@@ -84,7 +84,7 @@ def estimate_shares(
         The shares each category should hold. Defaults to equal shares.
         Given as shares or as counts (it is normalized), in the same order as
         the categories, or as a ``{category: share}`` mapping.
-    prior : str, float, or ConcentrationPrior, default 'uninformed'
+    bf_prior : str, float, or ConcentrationPrior, default 'uninformed'
         Dirichlet concentration over the category shares, centered on the
         expected shares, for the Bayes factor: ``'uninformed'`` is worth one
         observation per category, spread in the expected proportions. The
@@ -169,7 +169,7 @@ def estimate_shares(
         cases = int(keep.sum())
         weighted = (cases_raw[keep], ws)
     shares0 = _read_expected(expected, names)
-    resolved = priors.resolve_table(prior)
+    resolved = priors.resolve_table(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -217,7 +217,7 @@ def estimate_shares(
                 weights=weighted[1],
                 labels=names,
                 expected=dict(zip(names, shares0)),
-                prior=spec,
+                bf_prior=spec,
                 threshold=threshold,
                 n_draws=n_draws,
                 seed=seed,
@@ -225,7 +225,7 @@ def estimate_shares(
         return estimate_shares(
             dict(zip(names, counts)),
             expected=dict(zip(names, shares0)),
-            prior=spec,
+            bf_prior=spec,
             threshold=threshold,
             n_draws=n_draws,
             seed=seed,
@@ -247,7 +247,7 @@ def estimate_shares(
         bf_alternative="shares different from the expected ones",
         bf_caveat=(
             "H0: the expected shares; H1: other shares, under "
-            f"{_prior_phrase(resolved)} (prior={resolved.name!r})."
+            f"{_prior_phrase(resolved)} (bf_prior={resolved.name!r})."
         ),
         unit="",
         display_scale=1.0,

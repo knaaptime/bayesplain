@@ -129,7 +129,10 @@ class TestSensitivityVerdicts:
                 bp.compare_shares([[20, 15, 10], [12, 18, 25]], bf_prior="gentle"),
                 "indep",
             ),
-            (bp.estimate_shares([10, 20, 30], prior="gentle"), "the expected shares"),
+            (
+                bp.estimate_shares([10, 20, 30], bf_prior="gentle"),
+                "the expected shares",
+            ),
         ],
     )
     def test_each_number_is_credited_to_its_own_prior(self, res, center):

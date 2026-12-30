@@ -184,6 +184,7 @@ def estimate_rate(
     *,
     threshold: float | None = None,
     prior="jeffreys",
+    bf_prior=None,
     label: str = "",
     unit: str = "",
     by=None,
@@ -216,6 +217,9 @@ def estimate_rate(
     prior : str, tuple, or RatePrior, default 'jeffreys'
         A preset name, a ``(shape, exposure)`` pair, or the result of
         :func:`bayesplain.priors.from_previous_period`.
+    bf_prior : str, tuple, or RatePrior, optional
+        The prior on the rate under the alternative, used by the Bayes factor
+        only, in the forms ``prior`` takes. Defaults to ``prior``.
     label : str, optional
         What is being counted, e.g. ``"pedestrian collisions"``.
     unit : str, optional
@@ -271,6 +275,8 @@ def estimate_rate(
             "each unit's own rate; for pooled small-area estimates of a share, "
             "use estimate_proportion(by=..., pool=True)."
         )
+    if by is not None and bf_prior is not None:
+        raise ValueError("bf_prior applies to a single rate, not to one rate per unit.")
     if by is not None:
         return _estimate_rate_by(
             events,
@@ -298,13 +304,18 @@ def estimate_rate(
 
     resolved = priors.resolve_rate(prior)
     a, b = resolved.shape, resolved.exposure
+    bf_resolved = resolved if bf_prior is None else priors.resolve_rate(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
     post = gp.posterior(events_total, exposure_total, a, b)
     draws = post.rvs(size=n_draws, random_state=rng)
     log_bf10 = gp.log_bayes_factor_point_null(
-        events_total, exposure_total, threshold, a, b
+        events_total,
+        exposure_total,
+        threshold,
+        bf_resolved.shape,
+        bf_resolved.exposure,
     )
     twin = frequentist.one_rate(events_total, exposure_total, rate0=threshold)
 
@@ -337,12 +348,14 @@ def estimate_rate(
             t_periods,
             threshold=threshold,
             prior=spec,
+            bf_prior=bf_prior,
             label=label,
             unit=unit,
             n_draws=n_draws,
             seed=seed,
         )
 
+    bf_a, bf_b = bf_resolved.shape, bf_resolved.exposure
     return Result(
         quantity=(
             f"{subject} ({events_total:,} events over an exposure of "
@@ -359,12 +372,14 @@ def estimate_rate(
         bf_caveat=(
             f"H0: rate = {threshold:g}; H1: rate \u2260 {threshold:g}, under "
             + (
-                f"BetaPrime({a:g}, {a:g}) on the ratio of the rate to {threshold:g}"
-                if b == 0
-                else _prior_phrase(resolved)
+                f"BetaPrime({bf_a:g}, {bf_a:g}) on the ratio of the rate to "
+                f"{threshold:g}"
+                if bf_b == 0
+                else _prior_phrase(bf_resolved)
             )
-            + f" (prior={resolved.name!r})."
+            + f" ({'prior' if bf_prior is None else 'bf_prior'}={bf_resolved.name!r})."
         ),
+        bf_prior=None if bf_prior is None else bf_resolved,
         unit=unit,
         display_scale=1.0,
         decimals=decimals,
@@ -407,6 +422,8 @@ def compare_rates(
     labels=None,
     estimand: str = "ratio",
     unit: str = "",
+    threshold: float | None = None,
+    bf_prior=None,
     nan_policy: str = "omit",
     n_draws: int | None = None,
     seed="unset",
@@ -440,6 +457,14 @@ def compare_rates(
     unit : str, optional
         How to print a rate, e.g. ``"per year"``. Used for the difference and
         for each group's own rate.
+    threshold : float, optional
+        The value the reported probability is measured against: a ratio, or a
+        difference with ``estimand='difference'``. Defaults to no difference,
+        a ratio of 1 or a difference of 0. The Bayes factor and the
+        frequentist test compare against equal rates whatever it is.
+    bf_prior : str, tuple, or RatePrior, optional
+        The prior on each rate under the alternative, used by the Bayes factor
+        only, in the forms ``prior`` takes. Defaults to ``prior``.
     nan_policy : {'omit', 'raise'}, default 'omit'
         For data read from columns, whether to drop rows missing a count, an
         exposure, or a group, which the result reports, or to raise an error.
@@ -507,6 +532,8 @@ def compare_rates(
 
     resolved = priors.resolve_rate(prior)
     a, b = resolved.shape, resolved.exposure
+    bf_resolved = resolved if bf_prior is None else priors.resolve_rate(bf_prior)
+    bf_a, bf_b = bf_resolved.shape, bf_resolved.exposure
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -526,10 +553,22 @@ def compare_rates(
         reference, shown_unit = 0.0, unit
         decimals = _decimals_for(max(y1 / t1, y2 / t2))
 
-    log_bf10 = gp.log_bayes_factor_equal_rates(y1, t1, y2, t2, a, b)
+    log_bf10 = gp.log_bayes_factor_equal_rates(y1, t1, y2, t2, bf_a, bf_b)
     twin = frequentist.two_rates([y1, y2], [t1, t2], estimand=estimand)
 
     notes = []
+    null = reference
+    if threshold is not None:
+        if estimand == "ratio" and not threshold > 0:
+            raise ValueError(
+                f"a rate ratio's threshold must be positive, got {threshold}."
+            )
+        if float(threshold) != reference:
+            notes.append(
+                "The Bayes factor and the frequentist test compare against equal "
+                "rates, not the threshold."
+            )
+        reference = float(threshold)
     if min(y1, y2) < 5:
         notes.append(
             f"One group has only {min(y1, y2)} events, so the interval is wide."
@@ -544,6 +583,8 @@ def compare_rates(
             labels=labels,
             estimand=estimand,
             unit=unit,
+            threshold=threshold,
+            bf_prior=bf_prior,
             n_draws=n_draws,
             seed=seed,
         )
@@ -559,16 +600,18 @@ def compare_rates(
         bf_caveat=(
             "H0: equal rates; H1: different rates, under "
             + (
-                f"BetaPrime({a:g}, {a:g}) on the rate ratio"
-                if b == 0
-                else f"Gamma({a:g}, {b:g}) on each rate"
+                f"BetaPrime({bf_a:g}, {bf_a:g}) on the rate ratio"
+                if bf_b == 0
+                else f"Gamma({bf_a:g}, {bf_b:g}) on each rate"
             )
-            + f" (prior={resolved.name!r})."
+            + f" ({'prior' if bf_prior is None else 'bf_prior'}={bf_resolved.name!r})."
         ),
+        bf_prior=None if bf_prior is None else bf_resolved,
         unit=shown_unit,
         display_scale=1.0,
         decimals=decimals,
         direction_reference=reference,
+        reference_is_null=reference == null,
         higher_label=labels[1],
         lower_label=labels[0],
         components={
