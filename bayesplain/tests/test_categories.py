@@ -30,7 +30,7 @@ class TestCore:
 
 class TestCategories:
     def test_twin_is_the_chi_square_goodness_of_fit_test(self):
-        res = bp.categories(DAYS)
+        res = bp.estimate_shares(DAYS)
         want = stats.chisquare(list(DAYS.values()))
         assert res.frequentist.statistic == pytest.approx(want.statistic)
         assert res.frequentist.pvalue == pytest.approx(want.pvalue)
@@ -38,55 +38,55 @@ class TestCategories:
     def test_the_largest_of_seven_is_not_flagged_on_noise(self):
         # Friday is the largest of seven counts, which runs high by chance.
         # Its share is pulled toward the expected one rather than flagged.
-        res = bp.categories(DAYS)
+        res = bp.estimate_shares(DAYS)
         fri = res.shares_table["Fri"]
         assert fri["interval_low"] < fri["expected_share"] < fri["interval_high"]
         assert 0.5 < fri["probability_above_expected"] < 0.95
         assert "Fri" in str(res.shares())
 
     def test_a_real_departure_is_flagged(self):
-        res = bp.categories({**DAYS, "Fri": 90})
+        res = bp.estimate_shares({**DAYS, "Fri": 90})
         assert res.shares_table["Fri"]["interval_low"] > 1 / 7
         assert res.probability(">") > 0.95
 
     def test_shares_are_pulled_toward_the_expected_ones(self):
-        res = bp.categories(DAYS)
+        res = bp.estimate_shares(DAYS)
         total = sum(DAYS.values())
         observed = DAYS["Fri"] / total
         assert 1 / 7 < np.mean(res.components["Fri"]) < observed
 
     def test_exactly_expected_data_do_not_report_a_departure(self):
-        res = bp.categories([33] * 7)
+        res = bp.estimate_shares([33] * 7)
         assert res.probability(">") < 0.2
 
     def test_large_samples_fall_back_to_cohens_small_bar(self):
-        res = bp.categories([3300] * 7)
+        res = bp.estimate_shares([3300] * 7)
         assert res.direction_reference == pytest.approx(bp.SMALL_EFFECT_W)
 
     def test_explicit_threshold_is_respected(self):
-        res = bp.categories(DAYS, threshold=0.3)
+        res = bp.estimate_shares(DAYS, threshold=0.3)
         assert res.direction_reference == 0.3
 
     def test_raw_labels_are_tallied(self):
         raw = ["dry"] * 40 + ["wet"] * 9 + ["icy"] * 1
-        res = bp.categories(raw, expected={"dry": 0.8, "wet": 0.15, "icy": 0.05})
+        res = bp.estimate_shares(raw, expected={"dry": 0.8, "wet": 0.15, "icy": 0.05})
         assert res.shares_table["dry"]["observed"] == 40
 
     def test_pandas_value_counts_keep_their_names(self):
         pd = pytest.importorskip("pandas")
         counts = pd.Series(["a"] * 5 + ["b"] * 8 + ["c"] * 3).value_counts()
-        res = bp.categories(counts)
+        res = bp.estimate_shares(counts)
         assert set(res.shares_table) == {"a", "b", "c"}
 
     def test_plain_list_of_counts_gets_default_names(self):
-        res = bp.categories([10, 20, 30])
+        res = bp.estimate_shares([10, 20, 30])
         assert list(res.shares_table) == ["category 1", "category 2", "category 3"]
 
     def test_uneven_expected_shares_centre_the_prior(self):
         # With a prior centered on the expected shares, data matching them
         # exactly leave each posterior share centered there too.
         shares = np.array([0.6, 0.3, 0.1])
-        res = bp.categories(list(shares * 1000), expected=shares)
+        res = bp.estimate_shares(list(shares * 1000), expected=shares)
         for name, share in zip(res.shares_table, shares):
             assert np.mean(res.components[name]) == pytest.approx(share, abs=0.002)
 
@@ -103,13 +103,13 @@ class TestCategories:
     )
     def test_bad_inputs_are_explained(self, data, expected, match):
         with pytest.raises(ValueError, match=match):
-            bp.categories(data, expected=expected)
+            bp.estimate_shares(data, expected=expected)
 
     def test_sensitivity_and_plot(self):
         pytest.importorskip("matplotlib")
         import matplotlib
 
         matplotlib.use("Agg")
-        res = bp.categories(DAYS)
+        res = bp.estimate_shares(DAYS)
         assert "Dirichlet" in str(res.sensitivity())
         assert res.plot(kind="shares") is not None

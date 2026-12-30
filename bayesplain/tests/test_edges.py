@@ -119,14 +119,17 @@ class TestSensitivityVerdicts:
 
     def test_cramers_v_sensitivity_says_the_prior_does_not_reach_it(self):
         table = [[20, 15, 10], [12, 18, 25], [8, 14, 30]]
-        text = " ".join(bp.contingency(table).sensitivity().attrs["notes"])
+        text = " ".join(bp.compare_shares(table).sensitivity().attrs["notes"])
         assert "These priors do not enter the interval" in text
 
     @pytest.mark.parametrize(
         ("res", "center"),
         [
-            (bp.contingency([[20, 15, 10], [12, 18, 25]], bf_prior="gentle"), "indep"),
-            (bp.categories([10, 20, 30], prior="gentle"), "the expected shares"),
+            (
+                bp.compare_shares([[20, 15, 10], [12, 18, 25]], bf_prior="gentle"),
+                "indep",
+            ),
+            (bp.estimate_shares([10, 20, 30], prior="gentle"), "the expected shares"),
         ],
     )
     def test_each_number_is_credited_to_its_own_prior(self, res, center):

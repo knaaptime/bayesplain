@@ -41,7 +41,7 @@ from .core import dirichlet_multinomial as dm
 from .core import weights as weights_core
 from .result import OWN_PRIOR, Result, _missing_note, _prior_phrase, _weighting_note
 
-__all__ = ["contingency"]
+__all__ = ["compare_shares"]
 
 #: Conventional bar for "at least a small association", used as the default
 #: threshold for Cramer's V. Unlike a difference or a log odds ratio, V cannot
@@ -52,7 +52,7 @@ SMALL_EFFECT_V = 0.1
 
 
 @records_seed
-def contingency(
+def compare_shares(
     table,
     *,
     prior=None,
@@ -139,7 +139,7 @@ def contingency(
     while 60 of 71 white children preferred a white doll.
 
     >>> import bayesplain as bp
-    >>> res = bp.contingency(
+    >>> res = bp.compare_shares(
     ...     [[62, 27], [11, 60]],
     ...     row_labels=["Black children", "white children"],
     ...     col_labels=["black doll", "white doll"],
@@ -276,7 +276,7 @@ def contingency(
         )
         if weighted is not None:
             outcome, keys, w = weighted
-            return contingency(
+            return compare_shares(
                 outcome,
                 by=keys,
                 weights=w,
@@ -290,7 +290,7 @@ def contingency(
                 n_draws=n_draws,
                 seed=seed,
             )
-        return contingency(
+        return compare_shares(
             counts,
             **varied,
             scheme=scheme,
@@ -311,7 +311,7 @@ def contingency(
         bf_prior=bf_resolved if odds else None,
         bf_prior_ladder=priors.SENSITIVITY_LADDER if odds else None,
         subject=subject,
-        analysis="contingency",
+        analysis="compare_shares",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="an association",

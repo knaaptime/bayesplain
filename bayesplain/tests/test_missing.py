@@ -57,10 +57,22 @@ CASES = {
         8,
         2,
     ),
-    "contingency": (lambda **k: bp.contingency("g3", by="g2", data=FRAME, **k), 8, 2),
-    "categories": (lambda **k: bp.categories("g3", data=FRAME, **k), 9, 1),
-    "correlation": (lambda **k: bp.correlation("x", "y", data=FRAME, **k), 8, 2),
-    "regression": (lambda **k: bp.regression("x", "y", data=FRAME, **k), 8, 2),
+    "compare_shares": (
+        lambda **k: bp.compare_shares("g3", by="g2", data=FRAME, **k),
+        8,
+        2,
+    ),
+    "estimate_shares": (lambda **k: bp.estimate_shares("g3", data=FRAME, **k), 9, 1),
+    "estimate_correlation": (
+        lambda **k: bp.estimate_correlation("x", "y", data=FRAME, **k),
+        8,
+        2,
+    ),
+    "estimate_regression": (
+        lambda **k: bp.estimate_regression("y", "x", data=FRAME, **k),
+        8,
+        2,
+    ),
     "compare_groups": (
         lambda **k: bp.compare_groups("y", by="g3", data=FRAME, **k),
         8,

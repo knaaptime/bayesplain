@@ -113,7 +113,7 @@ directly, in one argument order:
 ```python
 bp.compare_proportions("evicted", by="district", data=df)
 bp.compare_means("rent", by="district", data=df)
-bp.contingency("severity", by="road_surface", data=df)
+bp.compare_shares("severity", by="road_surface", data=df)
 bp.compare_estimates("median_income", moe="median_income_moe", labels="tract", data=acs)
 ```
 
@@ -188,16 +188,16 @@ All built, tested, and documented.
 | `compare_proportions` | two-proportion z / chi-square; chi-square of equal proportions for 3+ groups | two Betas, exact draws; pairwise with optional beta-binomial partial pooling for 3+, its spread integrated on a grid |
 | `estimate_rate` | exact Poisson test, Garwood interval | Gamma-Poisson, exact; flags overdispersed periods |
 | `compare_rates` | exact conditional test for two Poisson rates | exact beta-prime posterior for the rate ratio |
-| `contingency` | Pearson chi-square test of independence | Gunel-Dickey, all four sampling schemes; posterior over the log odds ratio, or over Cramér's V centered on independence |
-| `categories` | chi-square goodness-of-fit test | shares centered on the expected ones, pulled by a learned amount; Cohen's w |
+| `compare_shares` | Pearson chi-square test of independence | Gunel-Dickey, all four sampling schemes; posterior over the log odds ratio, or over Cramér's V centered on independence |
+| `estimate_shares` | chi-square goodness-of-fit test | shares centered on the expected ones, pulled by a learned amount; Cohen's w |
 | `estimate_mean` | one-sample t-test | closed-form Student-t posterior, or a normal prior on a grid; `log=True` for geometric means |
 | `compare_means` | Welch's t-test (or pooled, or paired) | Student-t per group; Behrens-Fisher by draws; a normal prior on a grid; `paired=True`, `log=True` |
-| `correlation` | Pearson r, Fisher-z interval | exact sampling density, grid + inverse CDF |
-| `regression` | t-test on the slope | closed-form Student-t posterior, or a normal prior on a grid; Zellner-Siow Bayes factor |
+| `estimate_correlation` | Pearson r, Fisher-z interval | exact sampling density, grid + inverse CDF |
+| `estimate_regression` | t-test on the slope | closed-form Student-t posterior, or a normal prior on a grid; Zellner-Siow Bayes factor |
 | `compare_groups` | one-way ANOVA | pairwise-first, optional partial pooling with its spread integrated on a grid |
 | `compare_estimates` | the Census Bureau's z-test | published estimates with margins of error, as from the ACS; pairwise and pooled for 3+ |
 
-`estimate_proportion`, `estimate_rate`, `estimate_mean`, and `regression` also
+`estimate_proportion`, `estimate_rate`, `estimate_mean`, and `estimate_regression` also
 forecast the next observation with `.predict()`, next to the plug-in forecast
 that ignores the uncertainty in the estimate.
 

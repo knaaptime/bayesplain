@@ -91,7 +91,7 @@ because what it looks for is rare. `grid_posterior` steps through prior times
 likelihood over a grid, and `sequential` shows a posterior tightening as data
 arrive.
 
-`precision_planning` teaches well too, though it is a working tool and lives at
+`precision_planning_proportion` teaches well too, though it is a working tool and lives at
 the top level. It replaces the power calculation with the question of how
 precisely the answer will be known.
 

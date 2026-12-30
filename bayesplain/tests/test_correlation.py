@@ -134,43 +134,43 @@ class TestPosterior:
 
 class TestPublicAnalysis:
     def test_credible_interval_close_to_fisher_z(self, related):
-        res = bp.correlation(*related)
+        res = bp.estimate_correlation(*related)
         lo, hi = res.interval(kind="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, abs=0.02)
         assert hi == pytest.approx(fhi, abs=0.02)
 
     def test_point_estimate_near_pearson_r(self, related):
-        res = bp.correlation(*related)
+        res = bp.estimate_correlation(*related)
         assert res.point() == pytest.approx(res.frequentist.statistic, abs=0.02)
 
     def test_disaggregated_data_carry_no_notes(self, related):
-        assert bp.correlation(*related).notes == ()
+        assert bp.estimate_correlation(*related).notes == ()
 
     def test_aggregated_adds_the_ecological_warning(self, related):
-        res = bp.correlation(*related, aggregated=True)
+        res = bp.estimate_correlation(*related, aggregated=True)
         assert any("Rows are areas" in note for note in res.notes)
         assert any("Robinson" in note for note in res.notes)
 
     def test_not_aggregated_omits_it(self, related):
-        res = bp.correlation(*related)
+        res = bp.estimate_correlation(*related)
         assert not any("areas, not people" in note for note in res.notes)
 
     def test_scatter_plot_is_offered(self, related):
-        res = bp.correlation(*related)
+        res = bp.estimate_correlation(*related)
         assert "scatter" in res.plot_kinds()
 
     def test_mismatched_lengths_rejected(self):
         with pytest.raises(ValueError, match="same length"):
-            bp.correlation([1, 2, 3], [1, 2])
+            bp.estimate_correlation([1, 2, 3], [1, 2])
 
     def test_too_few_pairs_rejected(self):
         with pytest.raises(ValueError, match="at least 4 complete pairs"):
-            bp.correlation([1.0, 2.0], [2.0, 4.0])
+            bp.estimate_correlation([1.0, 2.0], [2.0, 4.0])
 
     def test_constant_variable_rejected(self):
         with pytest.raises(ValueError, match="identical"):
-            bp.correlation([1.0] * 10, list(range(10)))
+            bp.estimate_correlation([1.0] * 10, list(range(10)))
 
     def test_missing_pairs_are_dropped(self):
         rng = np.random.default_rng(0)
@@ -178,12 +178,12 @@ class TestPublicAnalysis:
         y = 0.5 * x + rng.normal(size=40)
         xn = x.copy()
         xn[3] = np.nan
-        assert bp.correlation(xn, y).point() == pytest.approx(
-            bp.correlation(np.delete(x, 3), np.delete(y, 3)).point(), abs=1e-6
+        assert bp.estimate_correlation(xn, y).point() == pytest.approx(
+            bp.estimate_correlation(np.delete(x, 3), np.delete(y, 3)).point(), abs=1e-6
         )
 
     def test_sensitivity_walks_the_correlation_ladder(self, related):
-        text = " ".join(str(bp.correlation(*related).sensitivity()).split())
+        text = " ".join(str(bp.estimate_correlation(*related).sensitivity()).split())
         for name in bp.priors.CORRELATION_SENSITIVITY_LADDER:
             assert name in text
 
@@ -201,9 +201,11 @@ class TestModifiableArealUnit:
         blocks = bp.datasets.load_blockgroups().dropna(
             subset=["median_income", "median_rent"]
         )
-        coarse = bp.correlation(
+        coarse = bp.estimate_correlation(
             tracts.median_income, tracts.median_rent, aggregated=True
         )
-        fine = bp.correlation(blocks.median_income, blocks.median_rent, aggregated=True)
+        fine = bp.estimate_correlation(
+            blocks.median_income, blocks.median_rent, aggregated=True
+        )
         assert coarse.point() > fine.point()
         assert coarse.interval()[0] > fine.interval()[1]

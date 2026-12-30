@@ -34,19 +34,19 @@ estimated.
 | Analysis | Prior on | Presets |
 | --- | --- | --- |
 | `estimate_proportion`, `compare_proportions` | the rate, as `Beta(a, b)` | `uninformed`, `jeffreys`, `gentle`, `skeptical` |
-| `contingency` | cell probabilities, as `Dirichlet(a)`, for the log odds ratio of a 2×2 table; Cramér's *V* learns its own | same four names |
+| `compare_shares` | cell probabilities, as `Dirichlet(a)`, for the log odds ratio of a 2×2 table; Cramér's *V* learns its own | same four names |
 | `estimate_mean`, `compare_means` | the average or the difference, as `Normal(mean, sd)` in the data's units | `reference` (flat, the default), or a `(mean, sd)` pair |
-| `correlation` | the correlation, as a stretched beta | `concentrated`, `modest`, `uninformed`, `generous` |
+| `estimate_correlation` | the correlation, as a stretched beta | `concentrated`, `modest`, `uninformed`, `generous` |
 | `estimate_rate`, `compare_rates` | the rate, as `Gamma(shape, exposure)` | `jeffreys` (default), `uninformed` |
-| `regression` | the slope, as `Normal(mean, sd)` in the data's units | same as means |
-| `categories` | category shares, as `Dirichlet`, centered on the expected shares | same four as proportions |
+| `estimate_regression` | the slope, as `Normal(mean, sd)` in the data's units | same as means |
+| `estimate_shares` | category shares, as `Dirichlet`, centered on the expected shares | same four as proportions |
 
-`estimate_mean`, `compare_means`, and `regression` also take `bf_prior=`, a
+`estimate_mean`, `compare_means`, and `estimate_regression` also take `bf_prior=`, a
 Cauchy prior on standardized effect size with the presets `modest`, `conventional` (the
 default), `uninformed`, and `generous`. `compare_proportions` takes one too, a
 Normal prior on the log odds ratio with the same four names (standard
 deviations 0.5, 1, 1.5, and 2; the default of 1 is that of JASP's A/B test
-{cite:p}`gronau2021`). `contingency` takes one as well, the Dirichlet
+{cite:p}`gronau2021`). `compare_shares` takes one as well, the Dirichlet
 concentration of the Gunel–Dickey Bayes factor, with the four table presets
 and `uninformed`, Dirichlet(1), as the default. Each is used by the Bayes
 factor and by nothing else.

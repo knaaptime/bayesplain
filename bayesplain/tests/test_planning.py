@@ -13,27 +13,27 @@ def flat(report) -> str:
 
 class TestPrecisionPlanning:
     def test_the_returned_n_actually_meets_the_target(self):
-        plan = bp.precision_planning(0.10, 0.15)
+        plan = bp.precision_planning_proportion(0.10, 0.15)
         post = bp.core.beta_binomial.posterior(
             round(plan.required_n * 0.15), plan.required_n
         )
         assert post.ppf(0.975) - post.ppf(0.025) <= 0.10
 
     def test_one_fewer_observation_would_not(self):
-        plan = bp.precision_planning(0.10, 0.15)
+        plan = bp.precision_planning_proportion(0.10, 0.15)
         post = bp.core.beta_binomial.posterior(
             round((plan.required_n - 1) * 0.15), plan.required_n - 1
         )
         assert post.ppf(0.975) - post.ppf(0.025) > 0.10
 
     def test_a_narrower_target_needs_more_data(self):
-        wide = bp.precision_planning(0.10, 0.3)
-        narrow = bp.precision_planning(0.05, 0.3)
+        wide = bp.precision_planning_proportion(0.10, 0.3)
+        narrow = bp.precision_planning_proportion(0.05, 0.3)
         assert narrow.required_n > 3 * wide.required_n
 
     def test_rates_near_the_middle_are_hardest(self):
-        middle = bp.precision_planning(0.05, 0.5)
-        edge = bp.precision_planning(0.05, 0.05)
+        middle = bp.precision_planning_proportion(0.05, 0.5)
+        edge = bp.precision_planning_proportion(0.05, 0.05)
         assert middle.required_n > edge.required_n
 
     @pytest.mark.pedagogy
@@ -41,22 +41,22 @@ class TestPrecisionPlanning:
         # The lesson: what helps is a prior that agrees with what you find,
         # not merely a confident one. An equally firm prior in the wrong place
         # costs you data.
-        flat = bp.precision_planning(0.10, 0.15, prior="uninformed")
-        agrees = bp.precision_planning(
+        flat = bp.precision_planning_proportion(0.10, 0.15, prior="uninformed")
+        agrees = bp.precision_planning_proportion(
             0.10, 0.15, prior=bp.priors.from_previous_study(15, 100)
         )
-        disagrees = bp.precision_planning(0.10, 0.15, prior="skeptical")
+        disagrees = bp.precision_planning_proportion(0.10, 0.15, prior="skeptical")
         assert agrees.required_n < flat.required_n
         assert disagrees.required_n > flat.required_n
 
     def test_summary_renders_and_fits(self):
-        plan = bp.precision_planning(0.08, 0.2)
+        plan = bp.precision_planning_proportion(0.08, 0.2)
         for line in str(plan.summary()).splitlines():
             assert len(line) <= 78, f"too wide ({len(line)}): {line!r}"
 
     def test_impossible_target_is_rejected_with_a_reason(self):
         with pytest.raises(ValueError, match="needs more than"):
-            bp.precision_planning(0.0005, 0.5, max_n=5000)
+            bp.precision_planning_proportion(0.0005, 0.5, max_n=5000)
 
     @pytest.mark.parametrize(
         ("kwargs", "match"),
@@ -68,7 +68,7 @@ class TestPrecisionPlanning:
     )
     def test_invalid_inputs_rejected(self, kwargs, match):
         with pytest.raises(ValueError, match=match):
-            bp.precision_planning(**kwargs)
+            bp.precision_planning_proportion(**kwargs)
 
 
 class TestPlots:
@@ -128,5 +128,5 @@ class TestPrecisionPlanningMean:
             bp.precision_planning_mean(**kwargs)
 
     def test_rate_plans_still_read_as_before(self):
-        text = flat(bp.precision_planning(0.10, 0.15).summary())
+        text = flat(bp.precision_planning_proportion(0.10, 0.15).summary())
         assert "assuming the true rate is near 15%" in text

@@ -167,10 +167,10 @@ _SATURATED = " by construction, so a predictive check has nothing to test."
 _NO_CHECK = {
     "estimate_proportion": "A binomial model reproduces any count" + _SATURATED,
     "compare_proportions": "Binomial models reproduce any counts" + _SATURATED,
-    "contingency": "A multinomial model reproduces any table" + _SATURATED,
-    "categories": "A multinomial model reproduces any counts" + _SATURATED,
-    "correlation": (
-        "correlation() models Pearson's r, not the observations, so it has no "
+    "compare_shares": "A multinomial model reproduces any table" + _SATURATED,
+    "estimate_shares": "A multinomial model reproduces any counts" + _SATURATED,
+    "estimate_correlation": (
+        "estimate_correlation() models Pearson's r, not the observations, so it has no "
         "predictive check."
     ),
     "compare_groups": (
@@ -1450,7 +1450,7 @@ class Result:
         ``.predict(n=100)`` forecasts successes in the next 100 cases. After
         ``estimate_rate()``, ``.predict(exposure=1)`` forecasts the count over
         the next unit of exposure. After ``estimate_mean()``, ``.predict()``
-        forecasts one new observation, and after ``regression()``,
+        forecasts one new observation, and after ``estimate_regression()``,
         ``.predict(x=...)`` the outcome at a new value of the predictor.
 
         Returns
@@ -1469,7 +1469,7 @@ class Result:
                 self.no_predict_reason
                 or f"{self.analysis or 'this analysis'} has no single next "
                 "observation; .predict() is on the estimate_ analyses and "
-                "regression()."
+                "estimate_regression()."
             )
         return self._predictor(*args, **kwargs)
 
@@ -2334,7 +2334,7 @@ class Result:
         Examples
         --------
         >>> import bayesplain as bp
-        >>> text = str(bp.correlation([1, 2, 3, 4, 6], [2, 1, 4, 3, 7]).cite())
+        >>> text = str(bp.estimate_correlation([1, 2, 3, 4, 6], [2, 1, 4, 3, 7]).cite())
         >>> text.startswith("@software{bayesplain,"), "@article{ly2016," in text
         (True, True)
         """

@@ -85,7 +85,7 @@ change when a method is corrected.
 ## Tables
 
 `.pairwise()`, `.groups()`, `.sensitivity()`, `.effect_size()`,
-`.model_probabilities()`, `.predictive_check()`, and, for `categories()`,
+`.model_probabilities()`, `.predictive_check()`, and, for `estimate_shares()`,
 `.shares()` each return a pandas data frame, unrounded,
 indexed by what each row describes. What a reader needs to read it right, such
 as why pooled pairs need no correction for multiple comparisons, is in

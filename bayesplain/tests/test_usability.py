@@ -44,12 +44,12 @@ class TestDataFrames:
         assert "income − rent" in res.quantity
 
     def test_correlation_and_regression_take_names(self, frame):
-        assert bp.correlation("income", "rent", data=frame).quantity == (
+        assert bp.estimate_correlation("income", "rent", data=frame).quantity == (
             "correlation between income and rent"
         )
         assert (
             "rent per unit of income"
-            in bp.regression("income", "rent", data=frame).quantity
+            in bp.estimate_regression("rent", "income", data=frame).quantity
         )
 
     def test_compare_groups_with_named_columns(self, frame):
@@ -57,7 +57,7 @@ class TestDataFrames:
         assert res.group_names == ["East", "North", "South"]
 
     def test_explicit_labels_win(self, frame):
-        res = bp.correlation("income", "rent", data=frame, labels=["a", "b"])
+        res = bp.estimate_correlation("income", "rent", data=frame, labels=["a", "b"])
         assert res.quantity == "correlation between a and b"
 
     @pytest.mark.parametrize(
@@ -107,11 +107,11 @@ class TestMissingValues:
                 "2 incomplete pairs were dropped",
             ),
             (
-                bp.correlation([1, 2, nan, 4, 5, 6], [2, 1, 3, 5, 4, 7]),
+                bp.estimate_correlation([1, 2, nan, 4, 5, 6], [2, 1, 3, 5, 4, 7]),
                 "1 incomplete pair was dropped",
             ),
             (
-                bp.regression([1, 2, nan, 4, 5, 6], [2, 1, 3, 5, 4, 7]),
+                bp.estimate_regression([2, 1, 3, 5, 4, 7], [1, 2, nan, 4, 5, 6]),
                 "1 incomplete row was dropped",
             ),
             (
@@ -172,15 +172,15 @@ def _every_result():
         "several_proportions": bp.compare_proportions([3, 9, 20], [40, 50, 60]),
         "rate": bp.estimate_rate(14, 4, threshold=2.0, prior=(2, 1)),
         "compare_rates": bp.compare_rates([31, 9], [4, 2]),
-        "contingency": bp.contingency([[20, 10], [8, 22]]),
-        "categories": bp.categories([10, 14, 21]),
+        "compare_shares": bp.compare_shares([[20, 10], [8, 22]]),
+        "estimate_shares": bp.estimate_shares([10, 14, 21]),
         "mean": bp.estimate_mean(x),
         "log_mean": bp.estimate_mean(np.abs(x), threshold=20, log=True),
         "compare_means": bp.compare_means(x, y),
         "paired": bp.compare_means(x, y, paired=True),
         "log_ratio": bp.compare_means(np.abs(x), np.abs(y), log=True),
-        "correlation": bp.correlation(x, y),
-        "regression": bp.regression(x, y),
+        "estimate_correlation": bp.estimate_correlation(x, y),
+        "estimate_regression": bp.estimate_regression(y, x),
         "compare_groups": bp.compare_groups(groups, pool=True),
     }
 
@@ -255,7 +255,9 @@ class TestStyle:
 
     def test_underflowed_p_value_is_not_printed_as_zero(self):
         x = np.linspace(0, 1, 3000)
-        res = bp.correlation(x, x + np.random.default_rng(0).normal(0, 0.01, x.size))
+        res = bp.estimate_correlation(
+            x, x + np.random.default_rng(0).normal(0, 0.01, x.size)
+        )
         assert res.frequentist.pvalue == 0
         assert "< 1e-300" in res.summary().text
 

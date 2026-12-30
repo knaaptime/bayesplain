@@ -98,11 +98,11 @@ run by default.
 | --- | --- |
 | `estimate_proportion`, `compare_proportions` | two groups, several, pooled, and paired (95.3% over 2,000 samples of 200 pairs, measured 2026-12-20) |
 | `estimate_rate`, `compare_rates` | one rate, and a rate ratio |
-| `contingency` | the 2×2 log odds ratio, and Cramér's *V* for larger tables |
-| `categories` | each share, and Cohen's *w* |
+| `compare_shares` | the 2×2 log odds ratio, and Cramér's *V* for larger tables |
+| `estimate_shares` | each share, and Cohen's *w* |
 | `estimate_mean`, `compare_means` | reference and normal priors; unequal and equal spreads, paired, log scale |
-| `correlation` | the correlation, with the truth drawn from the flat prior |
-| `regression` | reference and normal priors on the slope |
+| `estimate_correlation` | the correlation, with the truth drawn from the flat prior |
+| `estimate_regression` | reference and normal priors on the slope |
 | `compare_groups` | each group's average, pooled and not |
 
 Two claims the output makes are checked the same way: that a table of

@@ -31,13 +31,13 @@ from .core import normal_t
 from .core import regression as core_reg
 from .result import OWN_PRIOR, Prediction, Result, _missing_note, _prior_phrase
 
-__all__ = ["regression"]
+__all__ = ["estimate_regression"]
 
 
 @records_seed
-def regression(
-    x,
+def estimate_regression(
     y,
+    x,
     *,
     prior="reference",
     labels=None,
@@ -53,8 +53,8 @@ def regression(
 
     Parameters
     ----------
-    x, y : array_like or str
-        Predictor and outcome, or the names of two columns in ``data``. Rows
+    y, x : array_like or str
+        Outcome and predictor, or the names of two columns in ``data``. Rows
         where either is missing are dropped, and the summary says how many.
     prior : 'reference', tuple, or NormalPrior, default 'reference'
         Prior on the slope, in the units of ``y`` per unit of ``x``.
@@ -62,7 +62,7 @@ def regression(
         ``(150, 25)`` says an earlier study put the slope near 150, give or
         take 50.
     labels : sequence of str, optional
-        Names of the predictor and the outcome, used in output.
+        Names of the outcome and the predictor, used in output.
     unit : str, optional
         Unit of the slope, e.g. ``"dollars per square foot"``.
     threshold : float, default 0.0
@@ -95,8 +95,12 @@ def regression(
     >>> rng = np.random.default_rng(0)
     >>> sqft = rng.uniform(800, 3000, 60)
     >>> value = 150 * sqft + rng.normal(0, 60_000, 60)
-    >>> res = bp.regression(sqft, value, labels=["floor area", "assessed value"],
-    ...                     unit="dollars per sq ft")
+    >>> res = bp.estimate_regression(
+    ...     value,
+    ...     sqft,
+    ...     labels=["assessed value", "floor area"],
+    ...     unit="dollars per sq ft",
+    ... )
     >>> res.exact
     True
     >>> lo, hi = res.interval(kind="eti")
@@ -106,7 +110,7 @@ def regression(
     x, x_name = column(x, data, "x")
     y, y_name = column(y, data, "y")
     if labels is None and x_name and y_name:
-        labels = (x_name, y_name)
+        labels = (y_name, x_name)
     check_nan_policy(nan_policy)
     complete = np.isfinite(np.asarray(x, dtype=float).ravel()) & np.isfinite(
         np.asarray(y, dtype=float).ravel()
@@ -120,10 +124,12 @@ def regression(
     rng = make_rng(seed)
 
     if labels is None:
-        labels = ("x", "y")
+        labels = ("y", "x")
     labels = tuple(str(item) for item in labels)
     if len(labels) != 2:
         raise ValueError(f"labels needs exactly two names, got {len(labels)}.")
+    # Inside, the predictor comes first, as in the fit.
+    labels = (labels[1], labels[0])
 
     post = core_reg.slope_posterior(fit)
     if resolved.flat:
@@ -186,11 +192,11 @@ def regression(
         )
 
     def _refit(spec, bf_spec=None):
-        return regression(
-            a,
+        return estimate_regression(
             b,
+            a,
             prior=prior if spec is OWN_PRIOR else spec,
-            labels=labels,
+            labels=(labels[1], labels[0]),
             unit=unit,
             threshold=threshold,
             bf_prior=bf_resolved if bf_spec is None else bf_spec,
@@ -210,7 +216,7 @@ def regression(
         posterior=post,
         prior=resolved,
         subject="slope",
-        analysis="regression",
+        analysis="estimate_regression",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative=f"a slope different from {threshold:g}",

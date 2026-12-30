@@ -34,11 +34,11 @@ from .core import correlation as core_corr
 from .core import grid as grid_utils
 from .result import Result, _missing_note, _prior_phrase
 
-__all__ = ["correlation"]
+__all__ = ["estimate_correlation"]
 
 
 @records_seed
-def correlation(
+def estimate_correlation(
     x,
     y,
     *,
@@ -95,7 +95,7 @@ def correlation(
     >>> rng = np.random.default_rng(0)
     >>> x = rng.normal(size=60)
     >>> y = 0.5 * x + rng.normal(size=60)
-    >>> res = bp.correlation(x, y, labels=["density", "transit use"])
+    >>> res = bp.estimate_correlation(x, y, labels=["density", "transit use"])
     >>> res.probability(">", 0) > 0.95
     True
     """
@@ -131,7 +131,7 @@ def correlation(
         notes.append(missing)
 
     def _refit(spec):
-        return correlation(
+        return estimate_correlation(
             a,
             b,
             prior=spec,
@@ -147,7 +147,7 @@ def correlation(
         posterior=None,  # grid-based; no closed-form scipy distribution
         prior=resolved,
         subject="correlation",
-        analysis="correlation",
+        analysis="estimate_correlation",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="a relationship",

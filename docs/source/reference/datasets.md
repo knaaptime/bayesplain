@@ -54,7 +54,7 @@ table
 ```
 
 ```{code-cell} ipython3
-bp.contingency(table).summary()
+bp.compare_shares(table).summary()
 ```
 
 ## Tracts and block groups: the same place, twice
@@ -68,7 +68,7 @@ blocks = bp.datasets.load_blockgroups().dropna(subset=["median_income", "median_
 
 pd.concat(
     [
-        bp.correlation("median_income", "median_rent", data=d, aggregated=True)
+        bp.estimate_correlation("median_income", "median_rent", data=d, aggregated=True)
         .to_frame()
         .assign(geography=name)
         for name, d in [("tracts", tracts), ("block groups", blocks)]
@@ -87,7 +87,7 @@ Passing `aggregated=True` attaches both caveats to the result, so they travel
 with the analysis rather than living only in the analyst's memory.
 
 ```{code-cell} ipython3
-res = bp.correlation(
+res = bp.estimate_correlation(
     tracts.median_income, tracts.median_rent, aggregated=True
 )
 res.notes

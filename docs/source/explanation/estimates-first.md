@@ -52,7 +52,7 @@ frequentist row reports its *p*-value.
 
 ## The two priors are separate arguments
 
-For `estimate_mean`, `compare_means`, and `regression`, `prior=` is the prior
+For `estimate_mean`, `compare_means`, and `estimate_regression`, `prior=` is the prior
 on the estimate itself, flat by default, and `bf_prior=` is the Cauchy prior the
 Bayes factor uses. `compare_proportions` splits them the same way: `prior=` on
 each rate, `bf_prior=` on the log odds ratio. Separating them makes the asymmetry above impossible to

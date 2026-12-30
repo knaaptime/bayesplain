@@ -47,8 +47,10 @@ CALLS = {
     "compare_groups": lambda w: bp.compare_groups(
         "value", by="g3", weights=w, data=FRAME
     ),
-    "contingency": lambda w: bp.contingency("kind", by="g2", weights=w, data=FRAME),
-    "categories": lambda w: bp.categories("kind", weights=w, data=FRAME),
+    "compare_shares": lambda w: bp.compare_shares(
+        "kind", by="g2", weights=w, data=FRAME
+    ),
+    "estimate_shares": lambda w: bp.estimate_shares("kind", weights=w, data=FRAME),
 }
 
 
@@ -139,11 +141,14 @@ def test_missing_weights_are_dropped_and_counted():
             lambda: bp.compare_means([1.0, 2, 3], [2.0, 3, 4], weights=[1, 1, 1]),
             "x_weights",
         ),
-        (lambda: bp.categories([10, 12, 9], weights=[1, 1, 1]), "one label per case"),
+        (
+            lambda: bp.estimate_shares([10, 12, 9], weights=[1, 1, 1]),
+            "one label per case",
+        ),
         (lambda: bp.estimate_mean([1.0, 2, 3], weights=[1, 1]), "one weight per case"),
         (lambda: bp.estimate_mean([1.0, 2, 3], weights=[1, -1, 1]), "negative"),
         (
-            lambda: bp.contingency(
+            lambda: bp.compare_shares(
                 "kind", by="g2", weights="w", data=FRAME, scheme="hypergeometric"
             ),
             "hypergeometric",
@@ -220,7 +225,7 @@ def test_groups_from_three_aligned_arrays():
 
 
 def test_weighted_categories_follow_labels():
-    res = bp.categories("kind", weights="w", data=FRAME, labels=["z", "y", "x"])
+    res = bp.estimate_shares("kind", weights="w", data=FRAME, labels=["z", "y", "x"])
     assert list(res.shares_table) == ["z", "y", "x"]
     with pytest.raises(ValueError, match="not in labels"):
-        bp.categories("kind", weights="w", data=FRAME, labels=["x", "y"])
+        bp.estimate_shares("kind", weights="w", data=FRAME, labels=["x", "y"])

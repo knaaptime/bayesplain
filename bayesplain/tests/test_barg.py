@@ -114,10 +114,10 @@ class TestPredictiveCheck:
         rng = np.random.default_rng(5)
         x = rng.uniform(0, 10, 80)
         bent = 1 + 0.5 * x + 0.15 * (x - 5) ** 2 + rng.normal(0, 1, 80)
-        table = bp.regression(x, bent).predictive_check()
+        table = bp.estimate_regression(bent, x).predictive_check()
         assert table.loc["residual curvature", "posterior_predictive_p"] < 0.025
         straight = 1 + 0.5 * x + rng.normal(0, 1, 80)
-        table = bp.regression(x, straight, prior=(0.5, 0.2)).predictive_check()
+        table = bp.estimate_regression(straight, x, prior=(0.5, 0.2)).predictive_check()
         assert table["posterior_predictive_p"].between(0.025, 0.975).all()
 
     def test_two_groups_are_checked_separately(self):
@@ -145,7 +145,10 @@ class TestPredictiveCheck:
             (lambda: bp.compare_rates([31, 9], [4, 2]), "counts per period"),
             (lambda: bp.estimate_rate(30, 10, threshold=2), "three or more periods"),
             (lambda: bp.estimate_mean(X, weights=np.ones(40)), "weights="),
-            (lambda: bp.correlation(X, X + RNG.normal(size=40)), "Pearson's r"),
+            (
+                lambda: bp.estimate_correlation(X, X + RNG.normal(size=40)),
+                "Pearson's r",
+            ),
         ],
     )
     def test_says_why_there_is_no_check(self, make, words):
@@ -311,7 +314,7 @@ class TestTeachingBayesFactor:
 
     def test_a_factor_past_float_range_reads_from_its_log(self):
         tracts = bp.datasets.load_tracts()
-        res = bp.correlation("median_income", "median_rent", data=tracts)
+        res = bp.estimate_correlation("median_income", "median_rent", data=tracts)
         text = " ".join(str(res.explain()).split())
         assert "1.43e+491 times as probable under H1" in text
 

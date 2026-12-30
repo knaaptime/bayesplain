@@ -396,7 +396,7 @@ class TestHugeBayesFactors:
         tracts = bp.datasets.load_tracts().dropna(
             subset=["median_income", "median_rent"]
         )
-        res = bp.correlation(tracts.median_income, tracts.median_rent)
+        res = bp.estimate_correlation(tracts.median_income, tracts.median_rent)
         import re
 
         # The teaching text writes a Bayes factor this large from its log.

@@ -48,14 +48,14 @@ class TestColumnsAndGroups:
         assert two.point() == pytest.approx(manual.point())
 
     def test_contingency_from_two_columns(self, crashes):
-        res = bp.contingency("severity", by="road_surface", data=crashes)
+        res = bp.compare_shares("severity", by="road_surface", data=crashes)
         table = pd.crosstab(crashes.road_surface, crashes.severity)
         assert res.frequentist.statistic == pytest.approx(
-            bp.contingency(table).frequentist.statistic
+            bp.compare_shares(table).frequentist.statistic
         )
 
     def test_categories_from_a_column(self, crashes):
-        res = bp.categories("road_surface", data=crashes)
+        res = bp.estimate_shares("road_surface", data=crashes)
         assert set(res.shares_table) == set(crashes.road_surface.unique())
 
     def test_compare_groups_from_columns_and_from_a_mapping_agree(self, parcels):
@@ -78,7 +78,7 @@ class TestColumnsAndGroups:
                 ),
                 "not both",
             ),
-            (lambda d: bp.contingency("severity", data=d), "by="),
+            (lambda d: bp.compare_shares("severity", data=d), "by="),
             (lambda d: bp.compare_rates("killed", by="severity", data=d), "two"),
         ],
     )
@@ -117,7 +117,7 @@ class TestTables:
         assert (sens["varied"] == "bf_prior").sum() == len(
             bp.priors.ODDS_RATIO_SENSITIVITY_LADDER
         )
-        shares = bp.categories("road_surface", data=crashes).shares()
+        shares = bp.estimate_shares("road_surface", data=crashes).shares()
         assert {"interval_low", "expected_share", "excludes_expected"} <= set(shares)
         assert shares.index.name == "category"
 
@@ -182,11 +182,11 @@ class TestEffectSizes:
             lambda: bp.estimate_proportion(30, 100, threshold=0.2),
             lambda: bp.estimate_rate(14, 4, threshold=2.0),
             lambda: bp.compare_rates([31, 9], [4, 2]),
-            lambda: bp.contingency([[20, 10], [8, 22]]),
-            lambda: bp.contingency([[20, 10, 5], [8, 22, 9]]),
-            lambda: bp.categories([10, 20, 30]),
-            lambda: bp.correlation([1, 2, 3, 4, 5.0], [2, 1, 4, 3, 6.0]),
-            lambda: bp.regression([1, 2, 3, 4, 5.0], [2, 1, 4, 3, 6.0]),
+            lambda: bp.compare_shares([[20, 10], [8, 22]]),
+            lambda: bp.compare_shares([[20, 10, 5], [8, 22, 9]]),
+            lambda: bp.estimate_shares([10, 20, 30]),
+            lambda: bp.estimate_correlation([1, 2, 3, 4, 5.0], [2, 1, 4, 3, 6.0]),
+            lambda: bp.estimate_regression([2, 1, 4, 3, 6.0], [1, 2, 3, 4, 5.0]),
             lambda: bp.compare_estimates([10, 12], moe=[2, 2]),
         ],
     )
@@ -312,7 +312,7 @@ class TestLessTravelledPaths:
         with pytest.raises(ValueError, match="line up"):
             bp.compare_proportions([True, False, True], by=["a", "b"])
         with pytest.raises(ValueError, match="line up"):
-            bp.contingency(["x", "y", "x"], by=["a", "b"])
+            bp.compare_shares(["x", "y", "x"], by=["a", "b"])
         with pytest.raises(ValueError, match="one entry per row"):
             bp.compare_rates([1, 2, 3], by=["a", "b"])
         with pytest.raises(ValueError, match="line up"):

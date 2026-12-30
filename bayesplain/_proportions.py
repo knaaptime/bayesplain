@@ -495,9 +495,8 @@ def compare_proportions(
     if successes.ndim != 1 or successes.shape != n.shape or successes.shape[0] < 2:
         raise ValueError(
             f"compare_proportions needs one success count and one trial count "
-            f"per group, for two or more groups; got {successes.size} success "
-            f"counts and {n.size} trial counts. For a table of categories use "
-            "contingency()."
+            f"per group for two or more groups, got {successes.size} success "
+            f"counts and {n.size} trial counts; compare_shares() takes tables."
         )
     if successes.shape[0] > 2:
         if estimand != "difference":

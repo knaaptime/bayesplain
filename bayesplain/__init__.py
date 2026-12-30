@@ -55,7 +55,7 @@ import os
 #: test holds the two together.
 _SUBMODULES = ("core", "datasets", "frequentist", "priors", "teach")
 _ATTRIBUTES = {
-    "_categories": ("SMALL_EFFECT_W", "categories"),
+    "_categories": ("SMALL_EFFECT_W", "estimate_shares"),
     "_config": (
         "DEFAULT_DRAWS",
         "get_draws",
@@ -65,15 +65,19 @@ _ATTRIBUTES = {
         "set_seed",
         "set_style",
     ),
-    "_contingency": ("SMALL_EFFECT_V", "contingency"),
-    "_correlation": ("correlation",),
+    "_contingency": ("SMALL_EFFECT_V", "compare_shares"),
+    "_correlation": ("estimate_correlation",),
     "_estimates": ("compare_estimates",),
     "_groups": ("compare_groups",),
     "_means": ("compare_means", "estimate_mean"),
-    "_planning": ("PrecisionPlan", "precision_planning", "precision_planning_mean"),
+    "_planning": (
+        "PrecisionPlan",
+        "precision_planning_mean",
+        "precision_planning_proportion",
+    ),
     "_proportions": ("compare_proportions", "estimate_proportion"),
     "_rates": ("compare_rates", "estimate_rate"),
-    "_regression": ("regression",),
+    "_regression": ("estimate_regression",),
     "result": ("BayesFactor", "Decision", "Prediction", "Result", "Summary"),
 }
 _HOME = {name: module for module, names in _ATTRIBUTES.items() for name in names}
@@ -114,18 +118,18 @@ __all__ = [
     "compare_proportions",
     "estimate_rate",
     "compare_rates",
-    "contingency",
+    "compare_shares",
     "SMALL_EFFECT_V",
-    "categories",
+    "estimate_shares",
     "SMALL_EFFECT_W",
     "estimate_mean",
     "compare_means",
-    "correlation",
-    "regression",
+    "estimate_correlation",
+    "estimate_regression",
     "compare_groups",
     "compare_estimates",
     # planning
-    "precision_planning",
+    "precision_planning_proportion",
     "precision_planning_mean",
     # result types
     "Result",

@@ -16,7 +16,7 @@ from . import priors
 from .core import beta_binomial, intervals
 from .result import _Report, _wrap
 
-__all__ = ["PrecisionPlan", "precision_planning", "precision_planning_mean"]
+__all__ = ["PrecisionPlan", "precision_planning_proportion", "precision_planning_mean"]
 
 
 @dataclass(frozen=True)
@@ -121,7 +121,7 @@ class PrecisionPlan:
         )
 
 
-def precision_planning(
+def precision_planning_proportion(
     target_width: float,
     expected_rate: float = 0.5,
     level: float = 0.95,
@@ -163,7 +163,7 @@ def precision_planning(
     Examples
     --------
     >>> import bayesplain as bp
-    >>> plan = bp.precision_planning(target_width=0.10, expected_rate=0.15)
+    >>> plan = bp.precision_planning_proportion(target_width=0.10, expected_rate=0.15)
     >>> plan.required_n
     195
 
@@ -174,9 +174,9 @@ def precision_planning(
     rate is hardest to pin down:
 
     >>> agrees = bp.priors.from_previous_study(successes=15, n=100)
-    >>> bp.precision_planning(0.10, 0.15, prior=agrees).required_n
+    >>> bp.precision_planning_proportion(0.10, 0.15, prior=agrees).required_n
     95
-    >>> bp.precision_planning(0.10, 0.15, prior="skeptical").required_n
+    >>> bp.precision_planning_proportion(0.10, 0.15, prior="skeptical").required_n
     207
     """
     if not 0.0 < target_width < 1.0:
