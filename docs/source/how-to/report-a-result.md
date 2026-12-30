@@ -102,7 +102,7 @@ produces.
 The picture says the same:
 
 ```{code-cell} ipython3
-income.plot("predictive_check");
+income.plot_check();
 ```
 
 On the log scale the skew is reproduced, and what remains is the tails:
@@ -116,13 +116,13 @@ logged.predictive_check().attrs["notes"]
 
 ## Every posterior at once
 
-`.plot_posterior()` draws each posterior the result holds, one panel each, as
+`.plot_posteriors()` draws each posterior the result holds, one panel each, as
 ArviZ's `plot_posterior` does: the difference, each group's own rate, and each
 effect size, with the median and the interval's limits, and on the first panel
 the share on each side of the threshold and inside a ROPE.
 
 ```{code-cell} ipython3
-res.plot_posterior(rope=(-0.01, 0.01));
+res.plot_posteriors(rope=(-0.01, 0.01));
 ```
 
 ## Effect sizes

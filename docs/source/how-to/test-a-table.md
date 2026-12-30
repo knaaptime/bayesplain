@@ -23,7 +23,7 @@ crashes = bp.datasets.load_collisions()
 Name the outcome, and with `by=` the groups that become the rows:
 
 ```{code-cell} ipython3
-res = bp.contingency("severity", by="road_surface", data=crashes)
+res = bp.compare_shares("severity", by="road_surface", data=crashes)
 res.summary()
 ```
 
@@ -38,14 +38,14 @@ A pandas crosstab works directly, labels included:
 import pandas as pd
 
 table = pd.crosstab(crashes.county, crashes.hit_and_run)
-bp.contingency(table).summary()
+bp.compare_shares(table).summary()
 ```
 
 A 2×2 table reports the log odds ratio, where zero means no association. Its
 effect sizes include the odds ratio itself:
 
 ```{code-cell} ipython3
-bp.contingency(table).effect_size()
+bp.compare_shares(table).effect_size()
 ```
 
 ## How strong is strong enough
@@ -55,7 +55,7 @@ one. The reported probability is measured against a bar instead, 0.1 by
 default. Set one that matters for your decision:
 
 ```{code-cell} ipython3
-bp.contingency("severity", by="road_surface", data=crashes, threshold=0.05).probability(">")
+bp.compare_shares("severity", by="road_surface", data=crashes, threshold=0.05).probability(">")
 ```
 
 ## Matching the Bayes factor to the study design
@@ -69,7 +69,7 @@ that defaults to 1 and reaches nothing but the Bayes factor.
 
 ```{code-cell} ipython3
 {
-    scheme: bp.contingency(table, scheme=scheme).bayes_factor().bf10
+    scheme: bp.compare_shares(table, scheme=scheme).bayes_factor().bf10
     for scheme in ("poisson", "joint_multinomial", "independent_multinomial")
 }
 ```
@@ -77,10 +77,10 @@ that defaults to 1 and reaches nothing but the Bayes factor.
 ## One variable against expected shares
 
 To ask whether a single categorical variable splits the way you expected,
-use `categories()`:
+use `estimate_shares()`:
 
 ```{code-cell} ipython3
-res = bp.categories("road_surface", data=crashes, expected={
+res = bp.estimate_shares("road_surface", data=crashes, expected={
     "dry": 0.88, "wet": 0.10, "slippery": 0.01, "snowy or icy": 0.01,
 })
 res.shares()

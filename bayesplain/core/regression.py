@@ -127,7 +127,8 @@ def fit_line(x, y) -> LineFit:
     a = np.asarray(x, dtype=float)
     if a.ndim > 1 and a.shape[1] != 1:
         raise ValueError(
-            f"regression() takes one predictor, but x has {a.shape[1]} columns. "
+            "estimate_regression() takes one predictor, but x has "
+            f"{a.shape[1]} columns. "
             "With more than one predictor the posterior is no longer closed "
             "form; use Bambi (bmb.Model('y ~ x1 + x2', data))."
         )

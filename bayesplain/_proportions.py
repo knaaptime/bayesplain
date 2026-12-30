@@ -29,6 +29,7 @@ from ._frame import (
     n_missing,
     read_weights,
 )
+from ._sequence import attach_sequence
 from .core import beta_binomial, hierarchical, two_rates
 from .core import weights as weights_core
 from .result import (
@@ -60,7 +61,10 @@ def estimate_proportion(
     n=None,
     *,
     prior="uninformed",
-    threshold: float = 0.5,
+    threshold: float | None = None,
+    bf_prior=None,
+    label: str = "",
+    step: int | None = None,
     weights=None,
     by=None,
     pool: bool = False,
@@ -88,11 +92,22 @@ def estimate_proportion(
         A preset name, an ``(a, b)`` pair, or the result of
         ``bayesplain.priors.from_previous_study(...)``. See
         :func:`bayesplain.priors.describe`.
-    threshold : float, default 0.5
+    threshold : float, optional
         The rate to compare against: the null value for the frequentist test,
         the threshold for the reported probability, and the point null for
-        the Bayes factor. Set this to a policy-relevant number rather than
-        leaving it at 0.5 whenever one exists.
+        the Bayes factor. Defaults to 0.5; set a policy-relevant number
+        whenever one exists. A plot marks it only when it is given.
+    bf_prior : str, tuple, or BetaPrior, optional
+        The Beta prior on the rate under the alternative, used by the Bayes
+        factor only, in the forms ``prior`` takes. Defaults to ``prior``.
+    label : str, optional
+        What is being counted, e.g. ``"collisions involving alcohol"``.
+        Defaults to the column name when ``successes`` names one.
+    step : int, optional
+        With the yes/no outcomes in the order observed, also estimate the
+        rate after every ``step`` of them: ``.sequence()`` tabulates each
+        estimate and interval, and ``.plot_sequence()`` draws the interval
+        narrowing as the outcomes accumulate.
     weights : array_like or str, optional
         Survey weights, one per case, or the name of a column of them in
         ``data``; the outcomes must then be given case by case. The weighted
@@ -147,6 +162,15 @@ def estimate_proportion(
     *numbers* while licensing very different *sentences*, so the choice between
     them is rarely about arithmetic.
     """
+    given = threshold
+    threshold = 0.5 if threshold is None else threshold
+    if by is not None and bf_prior is not None:
+        raise ValueError("bf_prior applies to a single rate, not to one rate per unit.")
+    if step is not None and (n is not None or weights is not None or by is not None):
+        raise ValueError(
+            "step needs the yes/no outcomes in the order observed, without n, "
+            "weights, or by."
+        )
     if by is not None:
         return _estimate_proportion_by(
             successes,
@@ -164,6 +188,7 @@ def estimate_proportion(
     if pool:
         raise ValueError("pool=True needs by=, naming the units to pool across.")
     successes, name = column(successes, data, "successes")
+    name = label or name
     check_nan_policy(nan_policy)
     dropped = 0
     if weights is not None and n is not None:
@@ -196,6 +221,7 @@ def estimate_proportion(
     whole = w is None
     successes, n = beta_binomial.validate_counts(successes, n, whole=whole)
     resolved = priors.resolve_proportion(prior)
+    bf_resolved = resolved if bf_prior is None else priors.resolve_proportion(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -209,7 +235,7 @@ def estimate_proportion(
         )
 
     log_bf10 = beta_binomial.log_bayes_factor_point_null(
-        successes, n, p0=threshold, a=resolved.a, b=resolved.b, whole=whole
+        successes, n, p0=threshold, a=bf_resolved.a, b=bf_resolved.b, whole=whole
     )
     if whole:
         twin = frequentist.one_proportion(successes, n, p0=threshold)
@@ -250,6 +276,8 @@ def estimate_proportion(
                 weights=w,
                 prior=spec,
                 threshold=threshold,
+                bf_prior=bf_prior,
+                label=name or "",
                 n_draws=n_draws,
                 seed=seed,
             )
@@ -258,18 +286,20 @@ def estimate_proportion(
             n,
             prior=spec,
             threshold=threshold,
+            bf_prior=bf_prior,
+            label=name or "",
             n_draws=n_draws,
             seed=seed,
         )
 
-    return Result(
+    result = Result(
         quantity=(
             (f"weighted rate of {name}" if name else "weighted rate")
             + f" ({cases:,} cases)"
             if not whole
             else f"rate of {name} ({successes:,} of {n:,})"
             if name
-            else f"rate ({successes} of {n})"
+            else f"rate ({successes:,} of {n:,})"
         ),
         draws=draws,
         posterior=post,
@@ -280,12 +310,15 @@ def estimate_proportion(
         log_bf10=log_bf10,
         bf_caveat=(
             f"H0: rate = {threshold:.4g}; H1: rate \u2260 {threshold:.4g}, "
-            f"under {_prior_phrase(resolved)} (prior={resolved.name!r})."
+            f"under {_prior_phrase(bf_resolved)} "
+            f"({'prior' if bf_prior is None else 'bf_prior'}={bf_resolved.name!r})."
         ),
+        bf_prior=None if bf_prior is None else bf_resolved,
         unit="%",
         display_scale=100.0,
         decimals=1,
         direction_reference=threshold,
+        threshold=given,
         components={f"rate ({successes}/{n})" if whole else "weighted rate": post},
         component_axis="rate (%)",
         component_scale=100.0,
@@ -303,6 +336,9 @@ def estimate_proportion(
         n_effective=None if whole else n,
         notes=notes,
     )
+    if step is not None:
+        attach_sequence(result, outcomes, step, resolved, name or "rate")
+    return result
 
 
 # ---------------------------------------------------------------------------
@@ -343,7 +379,7 @@ def compare_proportions(
 
     With three or more groups the headline becomes the spread between the
     highest and lowest rate, and the analysis is really about ``.pairwise()``
-    -- the same shape as :func:`bayesplain.compare_groups`, for rates.
+    -- the same shape as :func:`bayesplain.compare_means`, for rates.
 
     Parameters
     ----------
@@ -495,9 +531,8 @@ def compare_proportions(
     if successes.ndim != 1 or successes.shape != n.shape or successes.shape[0] < 2:
         raise ValueError(
             f"compare_proportions needs one success count and one trial count "
-            f"per group, for two or more groups; got {successes.size} success "
-            f"counts and {n.size} trial counts. For a table of categories use "
-            "contingency()."
+            f"per group for two or more groups, got {successes.size} success "
+            f"counts and {n.size} trial counts; compare_shares() takes tables."
         )
     if successes.shape[0] > 2:
         if estimand != "difference":
@@ -525,7 +560,8 @@ def compare_proportions(
             "between groups would be estimated from a single difference."
         )
     pairs = [
-        beta_binomial.validate_counts(s, t, whole=whole) for s, t in zip(successes, n)
+        beta_binomial.validate_counts(s, t, whole=whole)
+        for s, t in zip(successes, n, strict=True)
     ]
     (x1, n1), (x2, n2) = pairs
 
@@ -703,7 +739,8 @@ def _compare_several(
     from ._groups import _forest_plot, _make_groups_table, _pairwise_plot
 
     counts = [
-        beta_binomial.validate_counts(s, t, whole=whole) for s, t in zip(successes, n)
+        beta_binomial.validate_counts(s, t, whole=whole)
+        for s, t in zip(successes, n, strict=True)
     ]
     x = np.array([c[0] for c in counts], dtype=float)
     t = np.array([c[1] for c in counts], dtype=float)
@@ -845,9 +882,7 @@ def _compare_several(
             else "independent binomial likelihoods and "
             f"{_prior_phrase(resolved)} on each group's rate"
         ),
-        next_steps=(
-            ".pairwise()  .plot(kind='forest')  compare_proportions(..., pool=True)"
-        ),
+        next_steps=(".pairwise()  .plot_forest()  compare_proportions(..., pool=True)"),
     )
     result.group_names = names
     result.group_draws = group_draws
@@ -1117,7 +1152,7 @@ def _estimate_proportion_by(
             raise ValueError(
                 "with successes and n as counts, by= must name each unit once."
             )
-        for xi, ti in zip(x, t):
+        for xi, ti in zip(x, t, strict=True):
             beta_binomial.validate_counts(xi, ti)
     k = len(names)
     if k < 2:

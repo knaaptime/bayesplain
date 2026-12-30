@@ -44,20 +44,20 @@ class TestDataFrames:
         assert "income − rent" in res.quantity
 
     def test_correlation_and_regression_take_names(self, frame):
-        assert bp.correlation("income", "rent", data=frame).quantity == (
+        assert bp.estimate_correlation("income", "rent", data=frame).quantity == (
             "correlation between income and rent"
         )
         assert (
             "rent per unit of income"
-            in bp.regression("income", "rent", data=frame).quantity
+            in bp.estimate_regression("rent", "income", data=frame).quantity
         )
 
     def test_compare_groups_with_named_columns(self, frame):
-        res = bp.compare_groups("rent", by="district", data=frame)
+        res = bp.compare_means("rent", by="district", data=frame)
         assert res.group_names == ["East", "North", "South"]
 
     def test_explicit_labels_win(self, frame):
-        res = bp.correlation("income", "rent", data=frame, labels=["a", "b"])
+        res = bp.estimate_correlation("income", "rent", data=frame, labels=["a", "b"])
         assert res.quantity == "correlation between a and b"
 
     @pytest.mark.parametrize(
@@ -67,10 +67,6 @@ class TestDataFrames:
             (lambda f: bp.estimate_mean("rent"), "no data= was given"),
             (lambda f: bp.estimate_mean(f.rent, data=f), "should be a column name"),
             (
-                lambda f: bp.compare_means("rent", by="district", data=f),
-                "exactly two groups",
-            ),
-            (
                 lambda f: bp.compare_means("rent", "income", by="renter", data=f),
                 "either y or by",
             ),
@@ -79,13 +75,12 @@ class TestDataFrames:
                 "side by side",
             ),
             (lambda f: bp.compare_means("rent", data=f), "needs a second sample"),
-            (lambda f: bp.compare_groups(f, by="district"), "name both columns"),
-            (lambda f: bp.compare_groups("rent", data=f), "name both columns"),
+            (lambda f: bp.compare_means(f, by="district"), "no data= was given"),
             (
-                lambda f: bp.compare_groups(f.rent, by=f.district, data=f),
-                "name both columns",
+                lambda f: bp.compare_means(f.rent, by=f.district, data=f),
+                "should be a column name",
             ),
-            (lambda f: bp.compare_groups("rent", by="district"), "no data= was given"),
+            (lambda f: bp.compare_means("rent", by="district"), "no data= was given"),
         ],
     )
     def test_mistakes_are_explained(self, frame, call, match):
@@ -107,15 +102,15 @@ class TestMissingValues:
                 "2 incomplete pairs were dropped",
             ),
             (
-                bp.correlation([1, 2, nan, 4, 5, 6], [2, 1, 3, 5, 4, 7]),
+                bp.estimate_correlation([1, 2, nan, 4, 5, 6], [2, 1, 3, 5, 4, 7]),
                 "1 incomplete pair was dropped",
             ),
             (
-                bp.regression([1, 2, nan, 4, 5, 6], [2, 1, 3, 5, 4, 7]),
+                bp.estimate_regression([2, 1, 3, 5, 4, 7], [1, 2, nan, 4, 5, 6]),
                 "1 incomplete row was dropped",
             ),
             (
-                bp.compare_groups({"a": [1, 2, nan, 3], "b": [3, 4, 5], "c": [5, 6]}),
+                bp.compare_means({"a": [1, 2, nan, 3], "b": [3, 4, 5], "c": [5, 6]}),
                 "1 missing value was dropped",
             ),
         ]
@@ -172,29 +167,52 @@ def _every_result():
         "several_proportions": bp.compare_proportions([3, 9, 20], [40, 50, 60]),
         "rate": bp.estimate_rate(14, 4, threshold=2.0, prior=(2, 1)),
         "compare_rates": bp.compare_rates([31, 9], [4, 2]),
-        "contingency": bp.contingency([[20, 10], [8, 22]]),
-        "categories": bp.categories([10, 14, 21]),
+        "compare_shares": bp.compare_shares([[20, 10], [8, 22]]),
+        "estimate_shares": bp.estimate_shares([10, 14, 21]),
         "mean": bp.estimate_mean(x),
         "log_mean": bp.estimate_mean(np.abs(x), threshold=20, log=True),
         "compare_means": bp.compare_means(x, y),
         "paired": bp.compare_means(x, y, paired=True),
         "log_ratio": bp.compare_means(np.abs(x), np.abs(y), log=True),
-        "correlation": bp.correlation(x, y),
-        "regression": bp.regression(x, y),
-        "compare_groups": bp.compare_groups(groups, pool=True),
+        "estimate_correlation": bp.estimate_correlation(x, y),
+        "estimate_regression": bp.estimate_regression(y, x),
+        "compare_groups": bp.compare_means(groups, pool=True),
     }
 
 
+_PLOTS = (
+    "plot",
+    "plot_posteriors",
+    "plot_prior",
+    "plot_check",
+    "plot_components",
+    "plot_forest",
+    "plot_pairwise",
+    "plot_shares",
+    "plot_scatter",
+    "plot_line",
+    "plot_grid",
+    "plot_sequence",
+)
+
+
 @pytest.mark.parametrize("name, result", list(_every_result().items()))
-def test_every_plot_kind_draws(name, result):
+def test_every_plot_draws_or_says_why_not(name, result):
     matplotlib = pytest.importorskip("matplotlib")
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    for kind in result.plot_kinds():
-        ax = result.plot(kind=kind)
-        assert ax is not None, (name, kind)
+    drawn = []
+    for method in _PLOTS:
+        try:
+            ax = getattr(result, method)()
+        except (ValueError, NotImplementedError) as err:
+            assert str(err).count(". ") == 0, (name, method, str(err))
+        else:
+            assert ax is not None, (name, method)
+            drawn.append(method)
         plt.close("all")
+    assert {"plot", "plot_posteriors"} <= set(drawn), name
     # A threshold shades the tail, on either side of the mass.
     lo, hi = result.interval()
     result.plot(threshold=lo)
@@ -202,31 +220,16 @@ def test_every_plot_kind_draws(name, result):
     plt.close("all")
 
 
-@pytest.fixture
-def teaching():
-    """Switch to the teaching style for one test, then back."""
-    bp.set_style("teaching")
-    try:
-        yield
-    finally:
-        bp.set_style("research")
-
-
 class TestStyle:
-    def test_research_is_the_default(self):
-        assert bp.get_style() == "research"
-
-    def test_unknown_style_is_refused(self):
-        with pytest.raises(ValueError, match="research"):
-            bp.set_style("lab")
-        assert bp.get_style() == "research"
+    def test_there_is_no_global_style(self):
+        assert not hasattr(bp, "set_style")
+        assert not hasattr(bp, "get_style")
 
     @pytest.mark.parametrize("name, result", list(_every_result().items()))
-    def test_teaching_summary_is_explain(self, name, result, teaching):
-        # The course's printed output depends on this: under the teaching
-        # style, summary() prints exactly what it printed before 0.4.0.
-        assert result.summary().text == result.explain().text
-        assert result._repr_html_() is None
+    def test_summary_is_the_table_and_explain_the_document(self, name, result):
+        assert "Read:" not in result.summary().text
+        assert "Read:" in result.explain().text
+        assert "<caption" in result._repr_html_()
 
     @pytest.mark.parametrize("name, result", list(_every_result().items()))
     def test_research_summary_is_short_and_fits(self, name, result):
@@ -255,21 +258,22 @@ class TestStyle:
 
     def test_underflowed_p_value_is_not_printed_as_zero(self):
         x = np.linspace(0, 1, 3000)
-        res = bp.correlation(x, x + np.random.default_rng(0).normal(0, 0.01, x.size))
+        res = bp.estimate_correlation(
+            x, x + np.random.default_rng(0).normal(0, 0.01, x.size)
+        )
         assert res.frequentist.pvalue == 0
         assert "< 1e-300" in res.summary().text
 
-    def test_forecast_follows_the_style(self, teaching):
+    def test_forecast_summary_is_the_table(self):
         forecast = bp.estimate_proportion(3, 20).predict(n=10)
-        assert forecast.summary().text == forecast.explain().text
-        bp.set_style("research")
         assert "Read:" not in forecast.summary().text
+        assert "Read:" in forecast.explain().text
 
 
 def test_text_displays_as_itself_and_is_still_a_string():
     res = bp.compare_proportions([34, 51], [220, 240])
     for text in (
-        bp.teach.sentence(res),
+        res.sentence(),
         res.frequentist.claims(),
         res.frequentist.disclaims(),
         res.frequentist.interval_claims(),

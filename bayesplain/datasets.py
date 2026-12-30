@@ -93,10 +93,10 @@ DATASETS: dict[str, DatasetInfo] = {
         good_for=[
             "estimate_proportion — the share of collisions involving alcohol",
             "compare_proportions — alcohol involvement in the two counties",
-            "contingency — severity against road surface",
+            "compare_shares — severity against road surface",
             "compare_means — people injured per collision, by county",
             "compare_rates — people killed per 1,000 collisions, by county",
-            "categories — each county's share of collisions against its "
+            "estimate_shares — each county's share of collisions against its "
             "share of population",
         ],
     ),
@@ -126,8 +126,8 @@ DATASETS: dict[str, DatasetInfo] = {
             "n_total_pop": "total population",
         },
         good_for=[
-            "correlation — income against rent, at tract level",
-            "correlation with aggregated=True, paired with la_blockgroups to "
+            "estimate_correlation — income against rent, at tract level",
+            "estimate_correlation with aggregated=True, paired with la_blockgroups to "
             "show the same relationship changing with the geography",
             "estimate_mean — the average tract's median rent",
         ],
@@ -157,7 +157,7 @@ DATASETS: dict[str, DatasetInfo] = {
             "n_total_pop": "total population",
         },
         good_for=[
-            "correlation — the modifiable areal unit problem, made concrete: "
+            "estimate_correlation — the modifiable areal unit problem, made concrete: "
             "run the same income-rent correlation here and on la_tracts and "
             "watch the number move without the underlying place changing"
         ],
@@ -189,12 +189,12 @@ DATASETS: dict[str, DatasetInfo] = {
         },
         good_for=[
             "compare_means — assessed value for rowhouses against detached",
-            "compare_groups — assessed value across construction types, "
+            "compare_means — assessed value across construction types, "
             "where the rarest type looks extreme until it is pooled",
-            "correlation — square footage against assessed value",
-            "regression — dollars of assessed value per square foot",
+            "estimate_correlation — square footage against assessed value",
+            "estimate_regression — dollars of assessed value per square foot",
             "compare_means(log=True) — skewed values compared as a ratio",
-            "contingency — construction type against condition",
+            "compare_shares — construction type against condition",
             "estimate_proportion with by= and pool=True — the share of "
             "rowhouses in each tract, for many small areas at once",
         ],

@@ -34,16 +34,18 @@ from .core import correlation as core_corr
 from .core import grid as grid_utils
 from .result import Result, _missing_note, _prior_phrase
 
-__all__ = ["correlation"]
+__all__ = ["estimate_correlation"]
 
 
 @records_seed
-def correlation(
+def estimate_correlation(
     x,
     y,
     *,
     prior="uninformed",
     labels=None,
+    threshold: float = 0.0,
+    bf_prior=None,
     aggregated: bool = False,
     nan_policy: str = "omit",
     n_draws: int | None = None,
@@ -68,6 +70,13 @@ def correlation(
         (-1, 1). See :func:`bayesplain.priors.describe`.
     labels : sequence of str, optional
         Names of the two variables, used in output.
+    threshold : float, default 0.0
+        The correlation the reported probability is measured against. The
+        Bayes factor and the frequentist test compare against a correlation
+        of 0 whatever it is.
+    bf_prior : str, float, or CorrelationPrior, optional
+        Stretched-beta prior width under the alternative, used by the Bayes
+        factor only, in the forms ``prior`` takes. Defaults to ``prior``.
     aggregated : bool, default False
         Set to ``True`` when the rows are geographic areas rather than
         individuals. This adds the ecological-correlation and modifiable-areal-
@@ -95,7 +104,7 @@ def correlation(
     >>> rng = np.random.default_rng(0)
     >>> x = rng.normal(size=60)
     >>> y = 0.5 * x + rng.normal(size=60)
-    >>> res = bp.correlation(x, y, labels=["density", "transit use"])
+    >>> res = bp.estimate_correlation(x, y, labels=["density", "transit use"])
     >>> res.probability(">", 0) > 0.95
     True
     """
@@ -109,6 +118,11 @@ def correlation(
     dropped = int(np.asarray(x, dtype=float).size - n)
     enforce_nan_policy(nan_policy, dropped, "incomplete pairs")
     resolved = priors.resolve_correlation(prior)
+    bf_resolved = resolved if bf_prior is None else priors.resolve_correlation(bf_prior)
+    if not -1.0 < threshold < 1.0:
+        raise ValueError(
+            f"threshold must be strictly between -1 and 1, got {threshold}."
+        )
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -123,19 +137,26 @@ def correlation(
 
     rho_grid, density = core_corr.posterior_on_grid(r, n, kappa=resolved.kappa)
     draws = grid_utils.sample_from_grid(density, rho_grid, size=n_draws, rng=rng)
-    log_bf10 = core_corr.log_bayes_factor(r, n, kappa=resolved.kappa)
+    log_bf10 = core_corr.log_bayes_factor(r, n, kappa=bf_resolved.kappa)
 
     notes = _build_notes(n, aggregated)
+    if threshold != 0.0:
+        notes.append(
+            "The Bayes factor and the frequentist test compare against a "
+            "correlation of 0, not the threshold."
+        )
     missing = _missing_note(dropped, n, "incomplete pairs")
     if missing:
         notes.append(missing)
 
     def _refit(spec):
-        return correlation(
+        return estimate_correlation(
             a,
             b,
             prior=spec,
             labels=labels,
+            threshold=threshold,
+            bf_prior=bf_prior,
             aggregated=aggregated,
             n_draws=n_draws,
             seed=seed,
@@ -147,18 +168,22 @@ def correlation(
         posterior=None,  # grid-based; no closed-form scipy distribution
         prior=resolved,
         subject="correlation",
-        analysis="correlation",
+        analysis="estimate_correlation",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="a relationship",
         bf_caveat=(
             "H0: correlation = 0; H1: correlation \u2260 0, under "
-            f"{_prior_phrase(resolved)} (prior={resolved.name!r})."
+            f"{_prior_phrase(bf_resolved)} "
+            f"({'prior' if bf_prior is None else 'bf_prior'}={bf_resolved.name!r})."
         ),
+        bf_prior=None if bf_prior is None else bf_resolved,
         unit="",
         display_scale=1.0,
         decimals=3,
-        direction_reference=0.0,
+        direction_reference=float(threshold),
+        threshold=float(threshold),
+        reference_is_null=threshold == 0.0,
         components=None,
         custom_plots={"scatter": _scatter_plot(a, b, labels)},
         refit=_refit,
@@ -201,7 +226,7 @@ def _build_notes(n: int, aggregated: bool) -> list[str]:
 
 
 def _scatter_plot(a, b, labels):
-    """Build the scatter-plot callable this result exposes as kind='scatter'."""
+    """Build the scatter-plot callable this result exposes as plot_scatter()."""
 
     def draw(ax):
         ax.scatter(a, b, s=22, alpha=0.55, color=_color("fill"), edgecolor="none")

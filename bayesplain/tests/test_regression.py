@@ -68,43 +68,45 @@ class TestCore:
 
 class TestRegression:
     def test_credible_interval_equals_the_confidence_interval(self, line):
-        res = bp.regression(*line)
-        lo, hi = res.interval(kind="eti")
+        res = bp.estimate_regression(*line[::-1])
+        lo, hi = res.interval(method="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, abs=1e-9)
         assert hi == pytest.approx(fhi, abs=1e-9)
 
     def test_bf_prior_moves_the_bayes_factor_not_the_interval(self, line):
-        narrow = bp.regression(*line, bf_prior="modest")
-        wide = bp.regression(*line, bf_prior="generous")
+        narrow = bp.estimate_regression(*line[::-1], bf_prior="modest")
+        wide = bp.estimate_regression(*line[::-1], bf_prior="generous")
         assert narrow.interval() == wide.interval()
         assert narrow.bayes_factor().log_bf10 != wide.bayes_factor().log_bf10
 
     def test_prior_on_the_slope_pulls_the_estimate(self, line):
-        flat = bp.regression(*line)
-        firm = bp.regression(*line, prior=(0, 0.05 * abs(flat.point())))
+        flat = bp.estimate_regression(*line[::-1])
+        firm = bp.estimate_regression(*line[::-1], prior=(0, 0.05 * abs(flat.point())))
         assert abs(firm.point()) < abs(flat.point())
         with pytest.raises(NotImplementedError, match="reference prior"):
             firm.predict(x=5.0)
 
     def test_forecast_equals_the_textbook_prediction_interval(self, line):
-        forecast = bp.regression(*line).predict(x=5.0)
+        forecast = bp.estimate_regression(*line[::-1]).predict(x=5.0)
         lo, hi = forecast.interval()
         flo, fhi = forecast.frequentist_interval
         assert lo == pytest.approx(flo)
         assert hi == pytest.approx(fhi)
 
     def test_extrapolation_is_flagged(self, line):
-        assert "extrapolation" in bp.regression(*line).predict(x=100).what
+        assert (
+            "extrapolation" in bp.estimate_regression(*line[::-1]).predict(x=100).what
+        )
 
     def test_nonzero_reference_retargets_both_halves(self, line):
         fit = core_reg.fit_line(*line)
-        res = bp.regression(*line, threshold=0.8)
+        res = bp.estimate_regression(*line[::-1], threshold=0.8)
         t = (fit.slope - 0.8) / fit.slope_se
         assert res.frequentist.pvalue == pytest.approx(2 * stats.t.sf(abs(t), 38))
         # A reference sitting exactly on the fitted slope is what the data
         # look like under that null, so the evidence must favor it.
-        on_the_line = bp.regression(*line, threshold=fit.slope)
+        on_the_line = bp.estimate_regression(*line[::-1], threshold=fit.slope)
         assert on_the_line.frequentist.pvalue == pytest.approx(1.0)
         assert on_the_line.bayes_factor().bf10 < 1
 
@@ -112,8 +114,8 @@ class TestRegression:
         x, y = line
         x = np.append(x, np.nan)
         y = np.append(y, 1.0)
-        assert bp.regression(x, y).point() == pytest.approx(
-            bp.regression(*line).point()
+        assert bp.estimate_regression(y, x).point() == pytest.approx(
+            bp.estimate_regression(*line[::-1]).point()
         )
 
     def test_line_plot(self, line):
@@ -121,13 +123,13 @@ class TestRegression:
         import matplotlib
 
         matplotlib.use("Agg")
-        assert bp.regression(*line).plot(kind="line") is not None
+        assert bp.estimate_regression(*line[::-1]).plot_line() is not None
 
 
 class TestBayesFactorNote:
     def test_note_names_the_prior_scale(self):
-        res = bp.regression(
-            [1.0, 2.0, 3.0, 4.0, 5.0, 6.0], [2.1, 3.9, 6.2, 7.8, 10.1, 12.2]
+        res = bp.estimate_regression(
+            [2.1, 3.9, 6.2, 7.8, 10.1, 12.2], [1.0, 2.0, 3.0, 4.0, 5.0, 6.0]
         )
         note = res.bayes_factor().attrs["notes"][-1]
         assert "Cauchy(0.707)" in note

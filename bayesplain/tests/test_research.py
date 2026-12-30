@@ -48,19 +48,19 @@ class TestColumnsAndGroups:
         assert two.point() == pytest.approx(manual.point())
 
     def test_contingency_from_two_columns(self, crashes):
-        res = bp.contingency("severity", by="road_surface", data=crashes)
+        res = bp.compare_shares("severity", by="road_surface", data=crashes)
         table = pd.crosstab(crashes.road_surface, crashes.severity)
         assert res.frequentist.statistic == pytest.approx(
-            bp.contingency(table).frequentist.statistic
+            bp.compare_shares(table).frequentist.statistic
         )
 
     def test_categories_from_a_column(self, crashes):
-        res = bp.categories("road_surface", data=crashes)
+        res = bp.estimate_shares("road_surface", data=crashes)
         assert set(res.shares_table) == set(crashes.road_surface.unique())
 
     def test_compare_groups_from_columns_and_from_a_mapping_agree(self, parcels):
-        columns = bp.compare_groups("assessed_value", by="construction", data=parcels)
-        mapping = bp.compare_groups(
+        columns = bp.compare_means("assessed_value", by="construction", data=parcels)
+        mapping = bp.compare_means(
             {k: g.to_numpy() for k, g in parcels.groupby("construction").assessed_value}
         )
         assert columns.interval() == pytest.approx(mapping.interval())
@@ -78,7 +78,7 @@ class TestColumnsAndGroups:
                 ),
                 "not both",
             ),
-            (lambda d: bp.contingency("severity", data=d), "by="),
+            (lambda d: bp.compare_shares("severity", data=d), "by="),
             (lambda d: bp.compare_rates("killed", by="severity", data=d), "two"),
         ],
     )
@@ -91,10 +91,10 @@ class TestTables:
     def test_result_to_frame_is_one_row(self):
         frame = bp.estimate_mean([1.0, 2, 3, 4]).to_frame()
         assert len(frame) == 1
-        assert frame.loc[0, "interval_kind"] == "hdi"
+        assert frame.loc[0, "interval_method"] == "hdi"
 
     def test_pairwise_and_groups_tables(self, parcels):
-        res = bp.compare_groups(
+        res = bp.compare_means(
             "assessed_value", by="construction", data=parcels, pool=True
         )
         pairs = res.pairwise()
@@ -117,12 +117,12 @@ class TestTables:
         assert (sens["varied"] == "bf_prior").sum() == len(
             bp.priors.ODDS_RATIO_SENSITIVITY_LADDER
         )
-        shares = bp.categories("road_surface", data=crashes).shares()
+        shares = bp.estimate_shares("road_surface", data=crashes).shares()
         assert {"interval_low", "expected_share", "excludes_expected"} <= set(shares)
         assert shares.index.name == "category"
 
     def test_tables_print_as_before(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         for table in (res.pairwise(), res.groups()):
             assert isinstance(table, pd.DataFrame)
             assert table.attrs["notes"]
@@ -182,11 +182,11 @@ class TestEffectSizes:
             lambda: bp.estimate_proportion(30, 100, threshold=0.2),
             lambda: bp.estimate_rate(14, 4, threshold=2.0),
             lambda: bp.compare_rates([31, 9], [4, 2]),
-            lambda: bp.contingency([[20, 10], [8, 22]]),
-            lambda: bp.contingency([[20, 10, 5], [8, 22, 9]]),
-            lambda: bp.categories([10, 20, 30]),
-            lambda: bp.correlation([1, 2, 3, 4, 5.0], [2, 1, 4, 3, 6.0]),
-            lambda: bp.regression([1, 2, 3, 4, 5.0], [2, 1, 4, 3, 6.0]),
+            lambda: bp.compare_shares([[20, 10], [8, 22]]),
+            lambda: bp.compare_shares([[20, 10, 5], [8, 22, 9]]),
+            lambda: bp.estimate_shares([10, 20, 30]),
+            lambda: bp.estimate_correlation([1, 2, 3, 4, 5.0], [2, 1, 4, 3, 6.0]),
+            lambda: bp.estimate_regression([2, 1, 4, 3, 6.0], [1, 2, 3, 4, 5.0]),
             lambda: bp.compare_estimates([10, 12], moe=[2, 2]),
         ],
     )
@@ -195,7 +195,7 @@ class TestEffectSizes:
             assert row["interval_low"] <= row["estimate"] <= row["interval_high"]
 
     def test_groups_point_to_pairwise(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         with pytest.raises(NotImplementedError, match="pairwise"):
             res.effect_size()
 
@@ -227,7 +227,7 @@ class TestReport:
         assert "100,000 independent posterior draws" in drawn
 
     def test_spreads_are_reported_without_a_direction(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         text = " ".join(str(res.report()).split())
         assert "spread between the highest and lowest group average" in text
         assert "posterior probability that" not in text
@@ -240,7 +240,7 @@ class TestCompareEstimates:
         z = (74_900 - 61_250) / np.hypot(*se)
         assert res.frequentist.statistic == pytest.approx(z)
         assert res.exact
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         assert (lo, hi) == pytest.approx(res.frequentist.interval)
 
     def test_level_rescales_the_margins(self):
@@ -259,7 +259,7 @@ class TestCompareEstimates:
         res = bp.compare_estimates(
             "income", moe="moe", labels="tract", data=df, pool=True
         )
-        weights = dict(zip(res.group_names, res.pooling["weights"]))
+        weights = dict(zip(res.group_names, res.pooling["weights"], strict=True))
         assert min(weights, key=weights.get) == "D"
         pairs = res.pairwise(only=[("D", "C")])
         assert pairs.loc["D − C", "z_test_p_value"] < 0.05
@@ -312,7 +312,7 @@ class TestLessTravelledPaths:
         with pytest.raises(ValueError, match="line up"):
             bp.compare_proportions([True, False, True], by=["a", "b"])
         with pytest.raises(ValueError, match="line up"):
-            bp.contingency(["x", "y", "x"], by=["a", "b"])
+            bp.compare_shares(["x", "y", "x"], by=["a", "b"])
         with pytest.raises(ValueError, match="one entry per row"):
             bp.compare_rates([1, 2, 3], by=["a", "b"])
         with pytest.raises(ValueError, match="line up"):

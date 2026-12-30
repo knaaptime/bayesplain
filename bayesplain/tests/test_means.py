@@ -25,7 +25,7 @@ class TestPosterior:
         rng = np.random.default_rng(0)
         x = rng.normal(50, 12, 40)
         res = bp.estimate_mean(x)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, abs=1e-9)
         assert hi == pytest.approx(fhi, abs=1e-9)
@@ -70,7 +70,7 @@ class TestCompareMeans:
 
     def test_credible_interval_close_to_welch_interval(self, commutes):
         res = bp.compare_means(*commutes)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, abs=0.05)
         assert hi == pytest.approx(fhi, abs=0.05)
@@ -311,7 +311,7 @@ class TestPaired:
         want = stats.ttest_rel(after, before)
         assert res.frequentist.statistic == pytest.approx(want.statistic)
         assert res.frequentist.pvalue == pytest.approx(want.pvalue)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         assert (lo, hi) == pytest.approx(res.frequentist.interval)
 
     def test_is_a_one_sample_analysis_of_the_differences(self, retiming):
@@ -357,7 +357,7 @@ def prices():
 class TestLogScale:
     def test_ratio_matches_the_log_scale_welch_interval(self, prices):
         res = bp.compare_means(*prices, log=True)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, rel=0.01)
         assert hi == pytest.approx(fhi, rel=0.01)
@@ -406,3 +406,49 @@ class TestBayesFactorNote:
         note = res.bayes_factor().attrs["notes"][-1]
         assert "Cauchy(0.5)" in note
         assert "bf_prior=." not in note
+
+
+class TestComparisonThreshold:
+    """A threshold on a difference shifts the data, so every number moves."""
+
+    rng = np.random.default_rng(11)
+    a = rng.normal(30, 8, 40)
+    b = rng.normal(36, 9, 45)
+
+    def test_default_is_no_difference(self):
+        res = bp.compare_means(self.a, self.b, seed=3)
+        assert res.direction_reference == 0.0
+        assert res.probability() == res.probability(">", 0)
+
+    def test_threshold_shifts_the_twin_and_the_bayes_factor(self):
+        shifted = bp.compare_means(self.a, self.b, threshold=4.0, seed=3)
+        moved = bp.compare_means(self.a, self.b - 4.0, seed=3)
+        assert shifted.frequentist.statistic == pytest.approx(
+            moved.frequentist.statistic
+        )
+        assert shifted.frequentist.pvalue == pytest.approx(moved.frequentist.pvalue)
+        assert shifted.log_bf10 == pytest.approx(moved.log_bf10)
+        t = stats.ttest_ind(self.b - 4.0, self.a, equal_var=False)
+        assert shifted.frequentist.pvalue == pytest.approx(t.pvalue)
+
+    def test_threshold_moves_the_reported_probability(self):
+        res = bp.compare_means(self.a, self.b, threshold=4.0, seed=3)
+        assert res.probability() == pytest.approx(float((res.draws > 4.0).mean()))
+        assert "difference = 4" in res.bf_caveat
+
+    def test_paired_threshold(self):
+        before = self.a[:30]
+        after = before + 2.5 + np.random.default_rng(2).normal(0, 1, 30)
+        res = bp.compare_means(before, after, paired=True, threshold=2.0)
+        t = stats.ttest_1samp(after - before, 2.0)
+        assert res.frequentist.pvalue == pytest.approx(t.pvalue)
+
+    def test_log_threshold_is_a_ratio(self):
+        res = bp.compare_means(self.a, self.b, log=True, threshold=1.1, seed=3)
+        assert res.direction_reference == 1.1
+        t = stats.ttest_ind(
+            np.log(self.b) - np.log(1.1), np.log(self.a), equal_var=False
+        )
+        assert res.frequentist.pvalue == pytest.approx(t.pvalue)
+        with pytest.raises(ValueError, match="must be positive"):
+            bp.compare_means(self.a, self.b, log=True, threshold=0)

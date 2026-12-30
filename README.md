@@ -1,6 +1,5 @@
 # bayesplain
 
-
 [![Continuous Integration](https://github.com/knaaptime/bayesplain/actions/workflows/unittests.yml/badge.svg)](https://github.com/knaaptime/bayesplain/actions/workflows/unittests.yml)
 [![codecov](https://codecov.io/gh/knaaptime/bayesplain/branch/main/graph/badge.svg?token=XO4SilfBEb)](https://codecov.io/gh/knaaptime/bayesplain)
 [![DOI](https://zenodo.org/badge/1337661857.svg)](https://doi.org/10.5281/zenodo.22801019)
@@ -18,9 +17,11 @@ paragraph, and installs with numpy, scipy, and pandas alone.
 
 Each analysis is named for the question it answers rather than for the test it
 runs: `compare_proportions`, not a chi-square; `compare_means`, not a *t*-test.
+A function that estimates one quantity starts with `estimate_` and one that
+compares two or more with `compare_`, and every one puts the outcome first.
 It began as the software for a course that teaches statistics through
-Bayesian estimation, and it still serves one: `bp.set_style("teaching")` makes
-every summary read each number in a sentence.
+Bayesian estimation, and it still serves one: `.explain()` reads each number
+of any result in a sentence.
 
 **Documentation:** <https://knaaptime.com/bayesplain/stable/>
 
@@ -78,7 +79,7 @@ res = bp.compare_proportions(
 res.summary()
 ```
 
-```
+```text
                                compare_proportions
 ==================================================================================
 Quantity: difference in rate (District B − District A)
@@ -113,7 +114,7 @@ directly, in one argument order:
 ```python
 bp.compare_proportions("evicted", by="district", data=df)
 bp.compare_means("rent", by="district", data=df)
-bp.contingency("severity", by="road_surface", data=df)
+bp.compare_shares("severity", by="road_surface", data=df)
 bp.compare_estimates("median_income", moe="median_income_moe", labels="tract", data=acs)
 ```
 
@@ -122,15 +123,16 @@ pandas data frames, with what to read them by in `.attrs["notes"]`.
 
 ```python
 res.probability(">", 0.05)     # P(the gap exceeds 5 points)
-res.interval(0.95, kind="hdi") # or kind="eti" to line up with a CI
+res.interval(0.95, method="hdi") # or method="eti" to line up with a CI
 res.decide(rope=(-0.02, 0.02)) # HDI + ROPE, in place of "reject the null"
 res.summary().to_frame()       # the summary's table, as a data frame
 res.explain()                  # each number read in a sentence
 res.translate()                # what the p-value claims vs the posterior
 res.sensitivity()              # the result under each prior; .attrs["notes"] says what moved
 res.predict(n=100)             # forecast the next 100 cases, uncertainty included
-res.plot(kind="components")    # where the difference came from
-res.plot_kinds()               # what this particular result can draw
+res.plot()                     # the posterior, with its interval and threshold
+res.plot_posteriors()          # every posterior the result holds, one panel each
+res.plot_components()          # where the difference came from
 res.effect_size()              # standardized effects, each with an interval
 res.report()                   # a methods-and-results paragraph to edit
 res.to_frame()                 # one tidy row, for pandas.concat and export
@@ -188,16 +190,16 @@ All built, tested, and documented.
 | `compare_proportions` | two-proportion z / chi-square; chi-square of equal proportions for 3+ groups | two Betas, exact draws; pairwise with optional beta-binomial partial pooling for 3+, its spread integrated on a grid |
 | `estimate_rate` | exact Poisson test, Garwood interval | Gamma-Poisson, exact; flags overdispersed periods |
 | `compare_rates` | exact conditional test for two Poisson rates | exact beta-prime posterior for the rate ratio |
-| `contingency` | Pearson chi-square test of independence | Gunel-Dickey, all four sampling schemes; posterior over the log odds ratio, or over Cramér's V centered on independence |
-| `categories` | chi-square goodness-of-fit test | shares centered on the expected ones, pulled by a learned amount; Cohen's w |
+| `compare_shares` | Pearson chi-square test of independence | Gunel-Dickey, all four sampling schemes; posterior over the log odds ratio, or over Cramér's V centered on independence |
+| `estimate_shares` | chi-square goodness-of-fit test | shares centered on the expected ones, pulled by a learned amount; Cohen's w |
 | `estimate_mean` | one-sample t-test | closed-form Student-t posterior, or a normal prior on a grid; `log=True` for geometric means |
 | `compare_means` | Welch's t-test (or pooled, or paired) | Student-t per group; Behrens-Fisher by draws; a normal prior on a grid; `paired=True`, `log=True` |
-| `correlation` | Pearson r, Fisher-z interval | exact sampling density, grid + inverse CDF |
-| `regression` | t-test on the slope | closed-form Student-t posterior, or a normal prior on a grid; Zellner-Siow Bayes factor |
-| `compare_groups` | one-way ANOVA | pairwise-first, optional partial pooling with its spread integrated on a grid |
+| `estimate_correlation` | Pearson r, Fisher-z interval | exact sampling density, grid + inverse CDF |
+| `estimate_regression` | t-test on the slope | closed-form Student-t posterior, or a normal prior on a grid; Zellner-Siow Bayes factor |
+| `compare_means` | one-way ANOVA | pairwise-first, optional partial pooling with its spread integrated on a grid |
 | `compare_estimates` | the Census Bureau's z-test | published estimates with margins of error, as from the ACS; pairwise and pooled for 3+ |
 
-`estimate_proportion`, `estimate_rate`, `estimate_mean`, and `regression` also
+`estimate_proportion`, `estimate_rate`, `estimate_mean`, and `estimate_regression` also
 forecast the next observation with `.predict()`, next to the plug-in forecast
 that ignores the uncertainty in the estimate.
 
@@ -206,7 +208,7 @@ regression, overdispersed counts, and mixed models beyond one level of pooling,
 all of which need a sampler; for those, go to `Bambi`, and the docs include a
 worked handoff. Linear regression with several predictors needs no sampler and
 is planned; until it ships, Bambi fits it too. There is also deliberately no *omnibus* Bayes factor for
-`compare_groups`; `.pairwise()` reports a validated one per pair instead, and
+`compare_means`; `.pairwise()` reports a validated one per pair instead, and
 the method explains why when you ask for the omnibus version.
 
 ## Bundled datasets

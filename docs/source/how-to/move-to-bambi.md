@@ -26,7 +26,7 @@ pip install bambi
 | --- | --- |
 | `regression(x, y)` | `bmb.Model("y ~ x", df)` |
 | `compare_means(y, by=g)` | `bmb.Model("y ~ g", df)` |
-| `compare_groups(y, by=g, pool=True)` | `bmb.Model("y ~ 1 + (1 \| g)", df)` |
+| `compare_means(y, by=g, pool=True)` | `bmb.Model("y ~ 1 + (1 \| g)", df)` |
 | `compare_proportions(y, by=g)` | `bmb.Model("y ~ g", df, family="bernoulli")` |
 | `compare_rates(events, exposure, by=g)` | `bmb.Model("events ~ g + offset(log(exposure))", df, family="poisson")` |
 

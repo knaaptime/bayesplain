@@ -50,7 +50,7 @@ class TestModelProbabilities:
 
     def test_needs_a_bayes_factor(self):
         with pytest.raises(NotImplementedError):
-            bp.compare_groups(
+            bp.compare_means(
                 {"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]}
             ).model_probabilities()
 
@@ -114,10 +114,10 @@ class TestPredictiveCheck:
         rng = np.random.default_rng(5)
         x = rng.uniform(0, 10, 80)
         bent = 1 + 0.5 * x + 0.15 * (x - 5) ** 2 + rng.normal(0, 1, 80)
-        table = bp.regression(x, bent).predictive_check()
+        table = bp.estimate_regression(bent, x).predictive_check()
         assert table.loc["residual curvature", "posterior_predictive_p"] < 0.025
         straight = 1 + 0.5 * x + rng.normal(0, 1, 80)
-        table = bp.regression(x, straight, prior=(0.5, 0.2)).predictive_check()
+        table = bp.estimate_regression(straight, x, prior=(0.5, 0.2)).predictive_check()
         assert table["posterior_predictive_p"].between(0.025, 0.975).all()
 
     def test_two_groups_are_checked_separately(self):
@@ -145,7 +145,10 @@ class TestPredictiveCheck:
             (lambda: bp.compare_rates([31, 9], [4, 2]), "counts per period"),
             (lambda: bp.estimate_rate(30, 10, threshold=2), "three or more periods"),
             (lambda: bp.estimate_mean(X, weights=np.ones(40)), "weights="),
-            (lambda: bp.correlation(X, X + RNG.normal(size=40)), "Pearson's r"),
+            (
+                lambda: bp.estimate_correlation(X, X + RNG.normal(size=40)),
+                "Pearson's r",
+            ),
         ],
     )
     def test_says_why_there_is_no_check(self, make, words):
@@ -158,8 +161,7 @@ class TestPredictiveCheck:
 
         matplotlib.use("Agg")
         res = bp.estimate_rate([3, 5, 9, 2, 8, 4], 1, threshold=4)
-        assert "predictive_check" in res.plot_kinds()
-        ax = res.plot("predictive_check")
+        ax = res.plot_check()
         assert ax.get_xlabel() == "count per period"
 
 
@@ -235,7 +237,7 @@ def test_plot_posterior_draws_every_quantity():
 
     matplotlib.use("Agg")
     res = bp.compare_means(X, Y)
-    axes = res.plot_posterior(rope=(-3, 3))
+    axes = res.plot_posteriors(rope=(-3, 3))
     # The difference, the two groups, and the standardized difference.
     assert len(axes) == 4
     assert "group 1" in axes[1].get_title()
@@ -282,13 +284,13 @@ class TestPlotPosterior:
 
     def test_an_exact_posterior_is_split_at_the_threshold(self):
         res = bp.estimate_proportion(34, 220, threshold=0.2)
-        axes = res.plot_posterior(kind="eti")
+        axes = res.plot_posteriors(method="eti")
         texts = " ".join(t.get_text() for t in axes[0].texts)
         assert "equal-tailed" in texts and "<" in texts
 
     def test_an_effect_that_restates_the_headline_is_drawn_once(self):
         res = bp.compare_proportions([34, 51], [220, 240])
-        titles = [ax.get_title() for ax in res.plot_posterior()]
+        titles = [ax.get_title() for ax in res.plot_posteriors()]
         assert sum("difference in rate" in t for t in titles) == 1
 
     def test_effects_that_cannot_be_computed_are_left_out(self):
@@ -298,7 +300,7 @@ class TestPlotPosterior:
             raise NotImplementedError("no effects")
 
         res._effects = refuse
-        assert len(res.plot_posterior()) == 3
+        assert len(res.plot_posteriors()) == 3
 
 
 class TestTeachingBayesFactor:
@@ -311,20 +313,13 @@ class TestTeachingBayesFactor:
 
     def test_a_factor_past_float_range_reads_from_its_log(self):
         tracts = bp.datasets.load_tracts()
-        res = bp.correlation("median_income", "median_rent", data=tracts)
+        res = bp.estimate_correlation("median_income", "median_rent", data=tracts)
         text = " ".join(str(res.explain()).split())
         assert "1.43e+491 times as probable under H1" in text
 
     def test_no_block_without_a_bayes_factor(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         assert "BAYES FACTOR" not in str(res.explain())
-
-    def test_the_teaching_style_summary_carries_it(self):
-        bp.set_style("teaching")
-        try:
-            assert "BAYES FACTOR" in str(bp.estimate_proportion(62, 100).summary())
-        finally:
-            bp.set_style("research")
 
 
 class TestPlotColors:

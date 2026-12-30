@@ -44,11 +44,13 @@ CALLS = {
     "paired_means": lambda w: bp.compare_means(
         "value", "after", paired=True, weights=w, data=FRAME
     ),
-    "compare_groups": lambda w: bp.compare_groups(
+    "compare_groups": lambda w: bp.compare_means(
         "value", by="g3", weights=w, data=FRAME
     ),
-    "contingency": lambda w: bp.contingency("kind", by="g2", weights=w, data=FRAME),
-    "categories": lambda w: bp.categories("kind", weights=w, data=FRAME),
+    "compare_shares": lambda w: bp.compare_shares(
+        "kind", by="g2", weights=w, data=FRAME
+    ),
+    "estimate_shares": lambda w: bp.estimate_shares("kind", weights=w, data=FRAME),
 }
 
 
@@ -139,11 +141,14 @@ def test_missing_weights_are_dropped_and_counted():
             lambda: bp.compare_means([1.0, 2, 3], [2.0, 3, 4], weights=[1, 1, 1]),
             "x_weights",
         ),
-        (lambda: bp.categories([10, 12, 9], weights=[1, 1, 1]), "one label per case"),
+        (
+            lambda: bp.estimate_shares([10, 12, 9], weights=[1, 1, 1]),
+            "one label per case",
+        ),
         (lambda: bp.estimate_mean([1.0, 2, 3], weights=[1, 1]), "one weight per case"),
         (lambda: bp.estimate_mean([1.0, 2, 3], weights=[1, -1, 1]), "negative"),
         (
-            lambda: bp.contingency(
+            lambda: bp.compare_shares(
                 "kind", by="g2", weights="w", data=FRAME, scheme="hypergeometric"
             ),
             "hypergeometric",
@@ -190,11 +195,6 @@ def test_forecast_research_summary_and_html():
     text = forecast.summary().text
     assert "textbook" in text and "Read:" not in text
     assert "<caption" in forecast._repr_html_()
-    bp.set_style("teaching")
-    try:
-        assert forecast._repr_html_() is None
-    finally:
-        bp.set_style("research")
 
 
 def test_core_weight_checks():
@@ -210,17 +210,15 @@ def test_core_weight_checks():
 
 def test_groups_from_three_aligned_arrays():
     x, g, w = FRAME["value"].to_numpy(), FRAME["g3"].to_numpy(), FRAME["w"].to_numpy()
-    res = bp.compare_groups(x, by=g, weights=w)
-    framed = bp.compare_groups("value", by="g3", weights="w", data=FRAME)
+    res = bp.compare_means(x, by=g, weights=w)
+    framed = bp.compare_means("value", by="g3", weights="w", data=FRAME)
     assert res.n_effective == pytest.approx(framed.n_effective)
     with pytest.raises(ValueError, match="one row per case"):
-        bp.compare_groups(
-            {"a": [1.0, 2], "b": [2.0, 3], "c": [3.0, 4]}, weights=[1] * 6
-        )
+        bp.compare_means({"a": [1.0, 2], "b": [2.0, 3], "c": [3.0, 4]}, weights=[1] * 6)
 
 
 def test_weighted_categories_follow_labels():
-    res = bp.categories("kind", weights="w", data=FRAME, labels=["z", "y", "x"])
+    res = bp.estimate_shares("kind", weights="w", data=FRAME, labels=["z", "y", "x"])
     assert list(res.shares_table) == ["z", "y", "x"]
     with pytest.raises(ValueError, match="not in labels"):
-        bp.categories("kind", weights="w", data=FRAME, labels=["x", "y"])
+        bp.estimate_shares("kind", weights="w", data=FRAME, labels=["x", "y"])

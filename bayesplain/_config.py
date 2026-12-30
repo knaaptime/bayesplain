@@ -23,13 +23,10 @@ import numpy as np
 
 __all__ = [
     "DEFAULT_DRAWS",
-    "STYLES",
     "get_seed",
     "set_seed",
     "get_draws",
     "set_draws",
-    "get_style",
-    "set_style",
     "make_rng",
     "resolve_seed",
     "records_seed",
@@ -37,10 +34,7 @@ __all__ = [
 
 DEFAULT_DRAWS = 100_000
 
-#: The output styles :func:`set_style` accepts.
-STYLES = ("research", "teaching")
-
-_state = {"seed": None, "draws": DEFAULT_DRAWS, "style": "research"}
+_state = {"seed": None, "draws": DEFAULT_DRAWS}
 
 
 def get_seed() -> int | None:
@@ -104,43 +98,6 @@ def set_draws(n_draws: int) -> None:
             "Carlo error is large enough to change a reported probability."
         )
     _state["draws"] = n_draws
-
-
-def get_style() -> str:
-    """Return the current output style.
-
-    Returns
-    -------
-    str
-        ``'research'`` or ``'teaching'``; see :func:`set_style`.
-    """
-    return _state["style"]
-
-
-def set_style(style: str) -> None:
-    """Set what :meth:`Result.summary` prints for every subsequent result.
-
-    Parameters
-    ----------
-    style : {'research', 'teaching'}
-        ``'research'``, the default, prints the numbers a paper reports.
-        ``'teaching'`` prints the full document :meth:`Result.explain` gives,
-        with each number read in a sentence; set it once at the top of a
-        course notebook.
-
-    Examples
-    --------
-    >>> import bayesplain as bp
-    >>> bp.set_style("teaching")
-    >>> bp.get_style()
-    'teaching'
-    >>> bp.set_style("research")
-    """
-    if style not in STYLES:
-        raise ValueError(
-            f"style must be one of {', '.join(repr(s) for s in STYLES)}, got {style!r}."
-        )
-    _state["style"] = style
 
 
 def make_rng(seed: int | None = "unset") -> np.random.Generator:

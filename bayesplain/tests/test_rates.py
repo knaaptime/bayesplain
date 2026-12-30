@@ -114,7 +114,7 @@ class TestRate:
         assert crossing.monte_carlo_error() == 0.0
 
     def test_jeffreys_interval_sits_inside_the_exact_interval(self, crossing):
-        lo, hi = crossing.interval(kind="eti")
+        lo, hi = crossing.interval(method="eti")
         flo, fhi = crossing.frequentist.interval
         assert flo <= lo and hi <= fhi
 
@@ -147,7 +147,7 @@ class TestRate:
         prior = bp.priors.from_previous_period(events=30, exposure=5.0)
         res = bp.estimate_rate(14, exposure=4, threshold=2.0, prior=prior)
         assert res.posterior.mean() == pytest.approx((30.5 + 14) / 9.0)
-        assert "prior_posterior" in res.plot_kinds()
+        assert res._has_prior_curve()
 
     def test_sensitivity_runs(self, crossing):
         report = str(crossing.sensitivity())
@@ -179,13 +179,13 @@ class TestCompareRates:
         assert road_diet.frequentist.pvalue == pytest.approx(want)
 
     def test_credible_and_confidence_intervals_roughly_agree(self, road_diet):
-        lo, hi = road_diet.interval(kind="eti")
+        lo, hi = road_diet.interval(method="eti")
         flo, fhi = road_diet.frequentist.interval
         assert lo == pytest.approx(flo, rel=0.15)
         assert hi == pytest.approx(fhi, rel=0.15)
 
     def test_sentence_calls_a_ratio_a_ratio(self, road_diet):
-        assert "best estimate of the ratio is" in bp.teach.sentence(road_diet)
+        assert "best estimate of the ratio is" in road_diet.sentence()
 
     def test_difference_estimand_is_sampled(self):
         res = bp.compare_rates([31, 9], [4, 2], estimand="difference")

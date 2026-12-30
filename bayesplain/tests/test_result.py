@@ -45,7 +45,7 @@ class TestIntervals:
 
     def test_analytic_eti_used_when_a_posterior_exists(self):
         res = bp.estimate_proportion(34, 220)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         assert lo == pytest.approx(res.posterior.ppf(0.025), abs=1e-12)
         assert hi == pytest.approx(res.posterior.ppf(0.975), abs=1e-12)
 
@@ -56,7 +56,7 @@ class TestIntervals:
 
     def test_invalid_kind_rejected(self):
         with pytest.raises(ValueError, match="hdi"):
-            bp.estimate_proportion(34, 220).interval(kind="quantile")
+            bp.estimate_proportion(34, 220).interval(method="quantile")
 
     def test_wider_level_gives_wider_interval(self):
         res = bp.estimate_proportion(34, 220)
@@ -136,12 +136,8 @@ class TestBayesFactor:
         (caveat,) = series.attrs["notes"]
         assert caveat == evictions._bayes_factor().caveat
 
-    def test_teaching_style_returns_the_text(self, evictions):
-        bp.set_style("teaching")
-        try:
-            factor = evictions.bayes_factor()
-        finally:
-            bp.set_style("research")
+    def test_the_bayes_factor_object_prints_its_caveat(self, evictions):
+        factor = evictions._bayes_factor()
         assert isinstance(factor, bp.BayesFactor)
         assert str(factor).startswith("BF10 = ")
         assert factor.caveat in str(factor)
@@ -203,17 +199,17 @@ class TestSensitivity:
 
 class TestLanguage:
     def test_sentence_names_both_groups(self, evictions):
-        sentence = bp.teach.sentence(evictions)
+        sentence = evictions.sentence()
         assert "District A" in sentence and "District B" in sentence
 
     def test_sentence_names_the_higher_group_first(self, evictions):
-        assert bp.teach.sentence(evictions).startswith("District B is higher")
+        assert evictions.sentence().startswith("District B is higher")
 
     def test_sentence_flips_when_the_data_flip(self):
         res = bp.compare_proportions(
             [51, 34], [240, 220], labels=["District A", "District B"]
         )
-        assert bp.teach.sentence(res).startswith("District A is higher")
+        assert res.sentence().startswith("District A is higher")
 
     def test_translate_states_both_claims(self, evictions):
         text = flat(evictions.translate())
@@ -276,7 +272,7 @@ class TestSummary:
         assert "BF prior" not in flat(summary)
 
     def test_no_bayes_factor_line_where_none_is_computed(self):
-        res = bp.compare_groups({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
+        res = bp.compare_means({"a": [1, 2, 3.0], "b": [2, 3, 5.0], "c": [4, 6, 7.0]})
         assert "BF10" not in flat(res.summary())
 
     def test_unit_appears_once_per_interval(self, evictions):
@@ -337,7 +333,7 @@ class TestPedagogy:
     @pytest.mark.pedagogy
     def test_week4_intervals_nearly_coincide(self, evictions):
         # The numbers agree; only the sentences differ. That is the lecture.
-        lo, hi = evictions.interval(kind="eti")
+        lo, hi = evictions.interval(method="eti")
         flo, fhi = evictions.frequentist.interval
         assert lo == pytest.approx(flo, abs=0.01)
         assert hi == pytest.approx(fhi, abs=0.01)
@@ -396,16 +392,12 @@ class TestHugeBayesFactors:
         tracts = bp.datasets.load_tracts().dropna(
             subset=["median_income", "median_rent"]
         )
-        res = bp.correlation(tracts.median_income, tracts.median_rent)
+        res = bp.estimate_correlation(tracts.median_income, tracts.median_rent)
         import re
 
         # The teaching text writes a Bayes factor this large from its log.
         # Whole word: "uninformed" contains the letters.
-        bp.set_style("teaching")
-        try:
-            text = str(res.bayes_factor())
-        finally:
-            bp.set_style("research")
+        text = str(res._bayes_factor())
         assert not re.search(r"\binf\b", text)
         # The research Series holds the float, which overflows, beside its log.
         series = res.bayes_factor()
@@ -444,3 +436,33 @@ class TestSensitivityProbabilities:
         out = res.to_dict()
         assert out["probability_of_direction"] >= 0.5
         assert out["probability_above_reference"] < 0.5
+
+
+class TestPlotThreshold:
+    """A plot marks the threshold the analysis was given, and no other."""
+
+    def _texts(self, ax):
+        return " ".join(t.get_text() for t in ax.texts)
+
+    def test_a_given_threshold_is_marked(self):
+        matplotlib = pytest.importorskip("matplotlib")
+        matplotlib.use("Agg")
+        scores = np.array([96, 104, 99, 101, 108, 93, 97, 102, 105, 100.0])
+        ax = bp.estimate_mean(scores, threshold=100, seed=1).plot()
+        assert "P(above 100" in self._texts(ax)
+
+    def test_no_threshold_marks_nothing(self):
+        matplotlib = pytest.importorskip("matplotlib")
+        matplotlib.use("Agg")
+        ax = bp.estimate_proportion(1046, 12000).plot()
+        assert "P(" not in self._texts(ax)
+
+    def test_the_interval_is_named_by_its_method(self):
+        matplotlib = pytest.importorskip("matplotlib")
+        matplotlib.use("Agg")
+        ax = bp.estimate_proportion(34, 220).plot(method="eti")
+        assert "95% equal-tailed interval" in self._texts(ax)
+
+    def test_a_chart_this_result_lacks_says_so(self):
+        with pytest.raises(ValueError, match="plot_forest"):
+            bp.estimate_proportion(34, 220).plot_forest()

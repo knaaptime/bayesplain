@@ -22,4 +22,10 @@ dependencies:
   - pytest
   - pytest-xdist
   - pytest-cov
-  - ruff=0.16.9
+  # development: pixi runs the tasks in pyproject.toml, pre-commit the hooks
+  - pip
+  - pixi
+  - pre-commit
+  - repo-review
+  - ruff
+  - sp-repo-review

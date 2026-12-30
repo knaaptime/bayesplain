@@ -23,9 +23,10 @@ from typing import Any
 
 import numpy as np
 
-from ._config import get_style, make_rng
+from ._config import make_rng
 from ._style import _color
 from ._summary import Summary, _format_bf
+from ._text import Text
 from .core import intervals
 from .frequentist import FrequentistTwin
 
@@ -50,6 +51,20 @@ def _join_unit(text: str, unit: str) -> str:
     if not unit:
         return text
     return f"{text}{unit}" if unit in _TIGHT_UNITS else f"{text} {unit}"
+
+
+def _new_axes(ax=None):
+    """Return the axes to draw on, creating a figure when none is given."""
+    if ax is not None:
+        return ax
+    try:
+        import matplotlib.pyplot as plt
+    except ImportError as err:  # pragma: no cover - environment dependent
+        raise ImportError(
+            "plotting needs matplotlib. Install it with `pip install bayesplain[plot]`."
+        ) from err
+    _, ax = plt.subplots(figsize=(7.5, 4.0))
+    return ax
 
 
 def _missing_note(dropped: int, kept: int, unit: str = "missing values") -> str | None:
@@ -167,15 +182,15 @@ _SATURATED = " by construction, so a predictive check has nothing to test."
 _NO_CHECK = {
     "estimate_proportion": "A binomial model reproduces any count" + _SATURATED,
     "compare_proportions": "Binomial models reproduce any counts" + _SATURATED,
-    "contingency": "A multinomial model reproduces any table" + _SATURATED,
-    "categories": "A multinomial model reproduces any counts" + _SATURATED,
-    "correlation": (
-        "correlation() models Pearson's r, not the observations, so it has no "
+    "compare_shares": "A multinomial model reproduces any table" + _SATURATED,
+    "estimate_shares": "A multinomial model reproduces any counts" + _SATURATED,
+    "estimate_correlation": (
+        "estimate_correlation() models Pearson's r, not the observations, so it has no "
         "predictive check."
     ),
-    "compare_groups": (
-        "compare_groups() has no predictive check; compare_means() checks two "
-        "groups at a time."
+    "compare_means": (
+        "compare_means() has no predictive check for three or more groups; it "
+        "checks two groups at a time."
     ),
     "compare_estimates": (
         "compare_estimates() sees published estimates, not observations, so it "
@@ -286,7 +301,7 @@ class Decision:
         Posterior probability that the quantity lies inside the ROPE.
     level : float
         Credible level of the interval.
-    kind : str
+    method : str
         ``'hdi'`` or ``'eti'``.
     label : str
         The interval and ROPE as printed, in display units.
@@ -297,7 +312,7 @@ class Decision:
     interval: tuple[float, float]
     probability_inside: float
     level: float = 0.95
-    kind: str = "hdi"
+    method: str = "hdi"
     label: str = ""
 
     def __repr__(self) -> str:
@@ -308,9 +323,8 @@ class Decision:
 class BayesFactor:
     """A Bayes factor, with the caveat it should never be quoted without.
 
-    :meth:`Result.bayes_factor` returns this object under the ``'teaching'``
-    style, where it prints as text with its caveat, and the pandas Series of
-    :meth:`to_series` under the default ``'research'`` style.
+    It prints as text with its caveat; :meth:`Result.bayes_factor` returns
+    the pandas Series of :meth:`to_series`.
 
     Attributes
     ----------
@@ -541,16 +555,15 @@ class Prediction:
     def _fmt_range(self, low: float, high: float) -> str:
         return _join_unit(f"{self._fmt(low)} to {self._fmt(high)}", self.unit)
 
-    def summary(self, level: float = 0.95) -> Summary | _Report:
+    def summary(self, level: float = 0.95) -> Summary:
         """Report the forecast next to the plug-in forecast it improves on.
 
-        Under the default ``'research'`` style this is a :class:`Summary`
-        laid out as statsmodels lays one out: the median forecast and its
-        interval, the plug-in interval that treats the estimate as exact, and
-        the textbook prediction interval where one exists. It displays as
+        A :class:`Summary` laid out as statsmodels lays one out: the median
+        forecast and its interval, the plug-in interval that treats the
+        estimate as exact, and the textbook prediction interval where one
+        exists. It displays as
         tables in a notebook, and ``.to_frame()`` gives the numbers as a data
-        frame. Under the ``'teaching'`` style it is what :meth:`explain`
-        prints.
+        frame.
 
         Parameters
         ----------
@@ -559,12 +572,9 @@ class Prediction:
 
         Returns
         -------
-        Summary or _Report
-            A :class:`Summary` under the research style; the text of
-            :meth:`explain` under the teaching style.
+        Summary
+            The forecast with its intervals; :meth:`explain` reads each one.
         """
-        if get_style() == "teaching":
-            return self.explain(level=level)
         return self._summary_table(level)
 
     def _summary_table(self, level: float) -> Summary:
@@ -597,16 +607,13 @@ class Prediction:
 
     def _repr_html_(self) -> str | None:
         """Show the research summary as tables in a notebook."""
-        if get_style() == "teaching":
-            return None
         return self._summary_table(0.95).as_html()
 
     def explain(self, level: float = 0.95) -> _Report:
         """Report the forecast with a reading of each interval.
 
         The same numbers as :meth:`summary`, with the forecast read in a plain
-        sentence and why the plug-in interval is narrower. This is what
-        :meth:`summary` prints under the ``'teaching'`` style.
+        sentence and why the plug-in interval is narrower.
 
         Parameters
         ----------
@@ -706,7 +713,7 @@ class Result:
         ``prior_draws(size, rng) -> ndarray``, draws from the prior of the
         quantity itself, for an analysis whose ``prior`` is set on something
         else, such as each group's rate when the quantity is their
-        difference. ``plot('prior_posterior')`` draws their density in place
+        difference. ``plot_prior()`` draws their density in place
         of ``prior.dist()``.
     subject : str, optional
         How to refer to the quantity inside a running sentence, when the
@@ -738,6 +745,9 @@ class Result:
     direction_reference : float, default 0.0
         The value that :meth:`probability` compares against by default, and
         the one the "probability of direction" line in the summary reports.
+    threshold : float, optional
+        The threshold the analysis was given, which :meth:`plot` marks by
+        default; ``None`` when none was given.
     reference_is_null : bool, default True
         Whether ``direction_reference`` is the same hypothesis the paired
         frequentist test is built against. It is not for a quantity that
@@ -751,7 +761,7 @@ class Result:
         Group names used to build a plain-English sentence for comparisons.
     components : mapping, optional
         Per-group posteriors or draws, for plotting and for the pairwise
-        views used by ``compare_groups``.
+        views used by ``compare_means``.
     component_axis : str, optional
         Axis label for the components plot. Components live on a different
         scale from the headline quantity -- each group's own rate rather than
@@ -837,6 +847,7 @@ class Result:
         display_scale: float = 1.0,
         decimals: int | None = None,
         direction_reference: float = 0.0,
+        threshold: float | None = None,
         reference_is_null: bool = True,
         higher_label: str = "",
         lower_label: str = "",
@@ -884,6 +895,7 @@ class Result:
             decimals if decimals is not None else (1 if display_scale == 100 else 3)
         )
         self.direction_reference = float(direction_reference)
+        self.threshold = None if threshold is None else float(threshold)
         self.reference_is_null = bool(reference_is_null)
         self.higher_label = higher_label
         self.lower_label = lower_label
@@ -926,12 +938,12 @@ class Result:
         """Whether an analytic posterior is available for this quantity."""
         return self.posterior is not None
 
-    def point(self, kind: str = "median") -> float:
+    def point(self, statistic: str = "median") -> float:
         """Return a single representative value from the posterior.
 
         Parameters
         ----------
-        kind : {'median', 'mean'}, default 'median'
+        statistic : {'median', 'mean'}, default 'median'
             The median is the default because it is stable under the skew that
             rate posteriors routinely have.
 
@@ -940,15 +952,21 @@ class Result:
         float
             The requested summary, taken analytically when possible.
         """
-        if kind not in {"median", "mean"}:
-            raise ValueError(f"kind must be 'median' or 'mean', got {kind!r}.")
+        if statistic not in {"median", "mean"}:
+            raise ValueError(
+                f"statistic must be 'median' or 'mean', got {statistic!r}."
+            )
         if self.exact:
             return float(
-                self.posterior.median() if kind == "median" else self.posterior.mean()
+                self.posterior.median()
+                if statistic == "median"
+                else self.posterior.mean()
             )
-        return float(np.median(self.draws) if kind == "median" else np.mean(self.draws))
+        return float(
+            np.median(self.draws) if statistic == "median" else np.mean(self.draws)
+        )
 
-    def interval(self, level: float = 0.95, kind: str = "hdi") -> tuple[float, float]:
+    def interval(self, level: float = 0.95, method: str = "hdi") -> tuple[float, float]:
         """Credible interval for the quantity.
 
         Unlike a confidence interval, this one supports the sentence people
@@ -959,7 +977,7 @@ class Result:
         ----------
         level : float, default 0.95
             Probability the interval should contain.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Highest-density (shortest) or equal-tailed. Use ``'eti'`` when
             lining the interval up against a confidence interval.
 
@@ -969,7 +987,7 @@ class Result:
             Lower and upper bounds, in the quantity's own units.
         """
         return intervals.interval(
-            draws=self.draws, level=level, kind=kind, dist=self.posterior
+            draws=self.draws, level=level, method=method, dist=self.posterior
         )
 
     def probability(self, op: str = ">", value: float | None = None) -> float:
@@ -1029,7 +1047,7 @@ class Result:
         return float(max(above, 1.0 - above))
 
     def monte_carlo_error(
-        self, statistic: str = "mean", level: float = 0.95, kind: str = "hdi"
+        self, statistic: str = "mean", level: float = 0.95, method: str = "hdi"
     ) -> float | tuple[float, float]:
         """Monte Carlo standard error of a summary of the posterior draws.
 
@@ -1045,7 +1063,7 @@ class Result:
             the cube-root rate of a shortest interval for HDI limits.
         level : float, default 0.95
             Credible level, for ``'interval'``.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type, for ``'interval'``.
 
         Returns
@@ -1071,8 +1089,8 @@ class Result:
                 return (0.0, 0.0)
             low, high = intervals.batch_se(
                 self.draws,
-                lambda d: intervals.interval(draws=d, level=level, kind=kind),
-                rate=1.0 / 3.0 if kind == "hdi" else 0.5,
+                lambda d: intervals.interval(draws=d, level=level, method=method),
+                rate=1.0 / 3.0 if method == "hdi" else 0.5,
             )
             return (float(low), float(high))
         if self.exact:
@@ -1084,7 +1102,7 @@ class Result:
     # -- decisions ---------------------------------------------------------
 
     def decide(
-        self, rope: tuple[float, float], level: float = 0.95, kind: str = "hdi"
+        self, rope: tuple[float, float], level: float = 0.95, method: str = "hdi"
     ) -> Decision:
         """Compare the credible interval against a region of practical equivalence.
 
@@ -1100,7 +1118,7 @@ class Result:
             the quantity's own units.
         level : float, default 0.95
             Credible level for the comparison.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type.
 
         Returns
@@ -1109,9 +1127,9 @@ class Result:
             The verdict, with the interval and ROPE it compared.
         """
         low, high = sorted(float(v) for v in rope)
-        lo, hi = self.interval(level=level, kind=kind)
+        lo, hi = self.interval(level=level, method=method)
         inside = self.probability("between", (low, high))
-        interval = f"{level:.0%} {kind.upper()} ({self._fmt_range(lo, hi)})"
+        interval = f"{level:.0%} {method.upper()} ({self._fmt_range(lo, hi)})"
         region = f"the ROPE ({self._fmt_range(low, high)})"
         if lo >= low and hi <= high:
             verdict, relation = "practically equivalent", "lies inside"
@@ -1120,12 +1138,36 @@ class Result:
         else:
             verdict, relation = "undecided", "overlaps the edge of"
         label = f"the {interval} {relation} {region}; P(inside the ROPE) = {inside:.3f}"
-        return Decision(verdict, (low, high), (lo, hi), inside, level, kind, label)
+        return Decision(verdict, (low, high), (lo, hi), inside, level, method, label)
 
     # -- language ----------------------------------------------------------
 
+    def sentence(self, level: float = 0.95) -> Text:
+        """Say the result in one plain-English line, for a memo.
+
+        Have students write the sentence themselves before showing them this
+        method; otherwise the convenience becomes the learning objective.
+
+        Parameters
+        ----------
+        level : float, default 0.95
+            Credible level to quote.
+
+        Returns
+        -------
+        Text
+            One sentence stating direction, magnitude, and uncertainty.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> bp.estimate_proportion(62, 100).sentence()[:29]
+        'The best estimate of the rate'
+        """
+        return Text(self._sentence(level=level))
+
     def _sentence(self, level: float = 0.95) -> str:
-        """One plain-English line for the teaching text; see ``bp.teach.sentence``.
+        """Build the plain-English line :meth:`sentence` and :meth:`explain` read.
 
         Parameters
         ----------
@@ -1169,11 +1211,10 @@ class Result:
         )
 
     def translate(self, level: float = 0.95) -> _Report:
-        """Set the two frameworks' claims side by side, in words.
+        """Set the frequentist and Bayesian claims about this result side by side.
 
-        The method behind the final-exam requirement: translate a
-        posterior-based finding into frequentist terms for a skeptical audience
-        who will ask for a p-value, without misstating either one.
+        For an audience that will ask for a p-value: what the p-value claims
+        and what the posterior claims, in words, without misstating either.
 
         Parameters
         ----------
@@ -1183,8 +1224,13 @@ class Result:
         Returns
         -------
         _Report
-            Printable text contrasting what the p-value claims with what the
-            posterior claims for this specific data.
+            Printable text contrasting the two claims for these data.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> str(bp.estimate_proportion(62, 100).translate()).splitlines()[0]
+        'THE QUANTITY: rate (62 of 100)'
         """
         lo, hi = self.interval(level=level)
         prob = self.probability(">", self.direction_reference)
@@ -1321,25 +1367,20 @@ class Result:
 
         Returns
         -------
-        pandas.Series or BayesFactor
-            Under the default ``'research'`` style, a Series of ``bf10``,
-            ``bf01``, and ``log_bf10``, with the verbal grade and the caveat in
-            ``attrs["notes"]`` (see :meth:`BayesFactor.to_series`). Under the
-            ``'teaching'`` style, a :class:`BayesFactor`, which prints as text
-            with its caveat.
+        pandas.Series
+            ``bf10``, ``bf01``, and ``log_bf10``, with the caveat in
+            ``attrs["notes"]`` (see :meth:`BayesFactor.to_series`).
+            :meth:`explain` reads the Bayes factor in words.
 
         Raises
         ------
         NotImplementedError
             If this analysis does not define one.
         """
-        factor = self._bayes_factor()
-        if get_style() == "teaching":
-            return factor
-        return factor.to_series()
+        return self._bayes_factor().to_series()
 
     def _bayes_factor(self) -> BayesFactor:
-        """Return the Bayes factor as a :class:`BayesFactor`, whatever the style."""
+        """Return the Bayes factor as a :class:`BayesFactor`."""
         if self.log_bf10 is None:
             raise NotImplementedError(
                 self.no_bayes_factor_reason
@@ -1450,7 +1491,7 @@ class Result:
         ``.predict(n=100)`` forecasts successes in the next 100 cases. After
         ``estimate_rate()``, ``.predict(exposure=1)`` forecasts the count over
         the next unit of exposure. After ``estimate_mean()``, ``.predict()``
-        forecasts one new observation, and after ``regression()``,
+        forecasts one new observation, and after ``estimate_regression()``,
         ``.predict(x=...)`` the outcome at a new value of the predictor.
 
         Returns
@@ -1469,7 +1510,7 @@ class Result:
                 self.no_predict_reason
                 or f"{self.analysis or 'this analysis'} has no single next "
                 "observation; .predict() is on the estimate_ analyses and "
-                "regression()."
+                "estimate_regression()."
             )
         return self._predictor(*args, **kwargs)
 
@@ -1819,11 +1860,10 @@ class Result:
             parts.append(".sensitivity()")
         return "  ".join(parts)
 
-    def summary(self, level: float = 0.95, kind: str = "hdi") -> Summary | _Report:
+    def summary(self, level: float = 0.95, method: str = "hdi") -> Summary:
         """Report the headline numbers: the posterior, then its frequentist twin.
 
-        Under the default ``'research'`` style this is a :class:`Summary`
-        laid out as statsmodels lays one out: a header of facts (the
+        A :class:`Summary` laid out as statsmodels lays one out: a header of facts (the
         quantity, its units, the observations, the interval, the probability
         of direction, the draws, the prior), then a table with the posterior
         on one row and its frequentist twin on the next, with the estimate,
@@ -1831,22 +1871,19 @@ class Result:
         (the Bayes factor on the posterior row, its prior named in the
         header), then the test and any notes about this data. It displays as
         tables in a notebook, and ``.to_frame()`` gives the table as a data
-        frame. Under
-        :func:`bayesplain.set_style` ``('teaching')`` it is the full document
-        :meth:`explain` prints.
+        frame. :meth:`explain` reads every number in a sentence.
 
         Parameters
         ----------
         level : float, default 0.95
             Credible and confidence level to report.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type for the Bayesian half.
 
         Returns
         -------
-        Summary or _Report
-            A :class:`Summary` under the research style; the text of
-            :meth:`explain` under the teaching style.
+        Summary
+            The research summary.
 
         Examples
         --------
@@ -1855,14 +1892,12 @@ class Result:
         >>> list(table.index)
         ['posterior', 'frequentist']
         """
-        if get_style() == "teaching":
-            return self.explain(level=level, kind=kind)
-        return self._summary_table(level, kind)
+        return self._summary_table(level, method)
 
-    def _summary_table(self, level: float, kind: str) -> Summary:
+    def _summary_table(self, level: float, method: str) -> Summary:
         """Build the research summary: the posterior and its twin, side by side."""
         scale = self.display_scale
-        lo, hi = self.interval(level=level, kind=kind)
+        lo, hi = self.interval(level=level, method=method)
         prob = self.probability(">", self.direction_reference)
         prob = max(prob, 1.0 - prob) if self.is_comparison else prob
         spread = (
@@ -1905,7 +1940,7 @@ class Result:
         if self.n_dropped:
             info.append(("Dropped", f"{self.n_dropped:,}"))
         info.append(("Estimate", "posterior median"))
-        info.append(("Interval", f"{level:.0%} {_INTERVAL_NAMES[kind]}"))
+        info.append(("Interval", f"{level:.0%} {_INTERVAL_NAMES[method]}"))
         info.append((self._direction_label(), f"{prob:.3f}"))
         if self.exact:
             info.append(("Draws", "exact"))
@@ -1914,7 +1949,9 @@ class Result:
             if self.seed is not None:
                 info.append(("Seed", f"{self.seed}"))
             median_se = self.monte_carlo_error("median")
-            limits_se = max(self.monte_carlo_error("interval", level=level, kind=kind))
+            limits_se = max(
+                self.monte_carlo_error("interval", level=level, method=method)
+            )
             info.append(("MC error, median", f"{median_se * scale:.2g}"))
             info.append(("MC error, limits", f"{limits_se * scale:.2g}"))
         # The interval's prior, then the Bayes factor with its own prior when
@@ -1945,29 +1982,22 @@ class Result:
         )
 
     def _repr_html_(self) -> str | None:
-        """Show the research summary as tables in a notebook.
-
-        Under the ``'teaching'`` style this returns ``None``, so a notebook
-        shows the plain one-line form, as it did before the style existed.
-        """
-        if get_style() == "teaching":
-            return None
+        """Show the research summary as tables in a notebook."""
         return self._summary_table(0.95, "hdi").as_html()
 
-    def explain(self, level: float = 0.95, kind: str = "hdi") -> _Report:
+    def explain(self, level: float = 0.95, method: str = "hdi") -> _Report:
         """Build the full side-by-side report: posterior first, then its twin.
 
         The same numbers as :meth:`summary`, each read in a plain sentence, with
         what the conventional test does and does not claim, a paragraph on why
         the two answers can look as if they disagree, and the methods to try
-        next. This is what :meth:`summary` prints under the ``'teaching'``
-        style.
+        next.
 
         Parameters
         ----------
         level : float, default 0.95
             Credible and confidence level to report.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type for the Bayesian half.
 
         Returns
@@ -1977,7 +2007,7 @@ class Result:
             Jupyter display it directly.
         """
         pct = f"{level:.0%}"
-        lo, hi = self.interval(level=level, kind=kind)
+        lo, hi = self.interval(level=level, method=method)
         prob = self.probability(">", self.direction_reference)
         prob = max(prob, 1.0 - prob) if self.is_comparison else prob
         pad = 26
@@ -1992,7 +2022,7 @@ class Result:
             # for a skewed posterior the two differ, so the label says which.
             f"   {'best estimate (median)':<{pad}}{self._fmt(self.point())}",
             f"   {pct + ' credible interval':<{pad}}"
-            f"{self._fmt_range(lo, hi)}  ({_INTERVAL_KINDS[kind]})",
+            f"{self._fmt_range(lo, hi)}  ({_INTERVAL_KINDS[method]})",
             f"   {_pad_label(self._direction_label(), pad)}{prob:.3f}",
             "",
         ]
@@ -2160,7 +2190,7 @@ class Result:
             One row.
         """
         row = self.to_dict(level=level)
-        row["interval_kind"] = "hdi"
+        row["interval_method"] = "hdi"
         return _table([row])
 
     def effect_size(self, level: float = 0.95):
@@ -2217,7 +2247,7 @@ class Result:
         )
 
     def report(
-        self, level: float = 0.95, kind: str = "hdi", bayes_factor: bool | None = None
+        self, level: float = 0.95, method: str = "hdi", bayes_factor: bool | None = None
     ) -> _Report:
         """Write the result as a paragraph for the methods and results sections.
 
@@ -2231,7 +2261,7 @@ class Result:
         ----------
         level : float, default 0.95
             Credible and confidence level.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type.
         bayes_factor : bool, optional
             Whether to add a sentence reporting the Bayes factor and its
@@ -2245,8 +2275,8 @@ class Result:
         """
         from . import __version__
 
-        lo, hi = self.interval(level=level, kind=kind)
-        name = "highest-density" if kind == "hdi" else "equal-tailed"
+        lo, hi = self.interval(level=level, method=method)
+        name = "highest-density" if method == "hdi" else "equal-tailed"
         pct = f"{level:.0%}"
         subject = "The " + self.quantity
         model = self.model or "the model in the package documentation"
@@ -2334,7 +2364,7 @@ class Result:
         Examples
         --------
         >>> import bayesplain as bp
-        >>> text = str(bp.correlation([1, 2, 3, 4, 6], [2, 1, 4, 3, 7]).cite())
+        >>> text = str(bp.estimate_correlation([1, 2, 3, 4, 6], [2, 1, 4, 3, 7]).cite())
         >>> text.startswith("@software{bayesplain,"), "@article{ly2016," in text
         (True, True)
         """
@@ -2356,30 +2386,12 @@ class Result:
 
     # -- plotting ----------------------------------------------------------
 
-    def plot_kinds(self) -> list[str]:
-        """List the plot kinds this particular result supports.
-
-        Returns
-        -------
-        list of str
-            Names accepted by :meth:`plot`.
-        """
-        kinds = ["posterior"]
-        if self._has_prior_curve():
-            kinds.append("prior_posterior")
-        if self.components:
-            kinds.append("components")
-        if self._predictive is not None:
-            kinds.append("predictive_check")
-        kinds.extend(sorted(self.custom_plots))
-        return kinds
-
-    def plot_posterior(
+    def plot_posteriors(
         self,
         threshold: float | None = None,
         rope: tuple[float, float] | None = None,
         level: float = 0.95,
-        kind: str = "hdi",
+        method: str = "hdi",
         columns: int = 3,
         effects: bool = True,
     ):
@@ -2403,7 +2415,7 @@ class Result:
             the units :meth:`decide` takes.
         level : float, default 0.95
             Credible level.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type.
         columns : int, default 3
             Panels per row.
@@ -2420,7 +2432,7 @@ class Result:
         --------
         >>> import bayesplain as bp
         >>> res = bp.compare_proportions([34, 51], [220, 240], seed=1)
-        >>> axes = res.plot_posterior(rope=(-0.05, 0.05))  # doctest: +SKIP
+        >>> axes = res.plot_posteriors(rope=(-0.05, 0.05))  # doctest: +SKIP
         """
         try:
             import matplotlib.pyplot as plt
@@ -2438,7 +2450,7 @@ class Result:
             rows, columns, figsize=(3.6 * columns, 2.9 * rows), squeeze=False
         )
         axes = grid.ravel()
-        reference = self.direction_reference if threshold is None else threshold
+        reference = self._default_threshold() if threshold is None else threshold
         for i, (title, obj, scale, unit) in enumerate(panels):
             _plots.draw_panel(
                 axes[i],
@@ -2447,7 +2459,7 @@ class Result:
                 scale,
                 unit,
                 level=level,
-                kind=kind,
+                method=method,
                 reference=reference if i == 0 else None,
                 rope=rope if i == 0 else None,
                 decimals=self.decimals if i == 0 else None,
@@ -2459,29 +2471,24 @@ class Result:
 
     def plot(
         self,
-        kind: str = "posterior",
         threshold: float | None = None,
         level: float = 0.95,
+        method: str = "hdi",
         ax=None,
         **kwargs,
     ):
-        """Plot the posterior, optionally shaded at a threshold.
+        """Plot the posterior, shaded beyond a threshold.
 
         Parameters
         ----------
-        kind : str, default 'posterior'
-            What to draw. ``'posterior'`` and ``'prior_posterior'`` are always
-            available; ``'components'`` shows each group's posterior
-            separately, which is the picture that explains where a difference
-            came from. Some analyses add their own -- a correlation offers
-            ``'scatter'``. ``'predictive_check'`` overlays the data on data
-            sets replicated from the posterior; see :meth:`predictive_check`.
-            See ``.plot_kinds()``.
         threshold : float, optional
             Shade the posterior beyond this value and label the shaded mass.
-            Defaults to ``direction_reference`` for comparisons.
+            Defaults to the threshold the analysis was given, and for a
+            comparison to no difference.
         level : float, default 0.95
             Credible level to mark.
+        method : {'hdi', 'eti'}, default 'hdi'
+            Interval type.
         ax : matplotlib.axes.Axes, optional
             Axes to draw on. Created if omitted.
         **kwargs
@@ -2492,107 +2499,246 @@ class Result:
         matplotlib.axes.Axes
             The axes drawn on.
 
-        Raises
-        ------
-        ImportError
-            If matplotlib is not installed. Install with
-            ``pip install bayesplain[plot]``.
+        See Also
+        --------
+        plot_posteriors : Every posterior the result holds, one panel each.
+        plot_prior : The prior over the posterior.
+        plot_check : The data against data sets replicated from the posterior.
+        plot_components : Each group's own posterior on shared axes.
         """
-        try:
-            import matplotlib.pyplot as plt
-        except ImportError as err:  # pragma: no cover - environment dependent
-            raise ImportError(
-                "plotting needs matplotlib. Install it with "
-                "`pip install bayesplain[plot]`."
-            ) from err
+        ax = _new_axes(ax)
+        grid, density = self._draw_density(ax, **kwargs)
+        self._mark_threshold(ax, grid, density, threshold)
+        self._mark_interval(ax, level, method)
+        self._style_axes(ax)
+        return ax
 
-        if ax is None:
-            _, ax = plt.subplots(figsize=(7.5, 4.0))
+    def plot_prior(
+        self,
+        threshold: float | None = None,
+        level: float = 0.95,
+        method: str = "hdi",
+        ax=None,
+        **kwargs,
+    ):
+        """Plot the prior, dashed, over the posterior it gave.
+
+        Parameters
+        ----------
+        threshold : float, optional
+            Shade the posterior beyond this value, as :meth:`plot` does.
+        level : float, default 0.95
+            Credible level to mark.
+        method : {'hdi', 'eti'}, default 'hdi'
+            Interval type.
+        ax : matplotlib.axes.Axes, optional
+            Axes to draw on. Created if omitted.
+        **kwargs
+            Passed to the underlying fill.
+
+        Returns
+        -------
+        matplotlib.axes.Axes
+            The axes drawn on.
+        """
+        # Not every prior has a one-dimensional density to overlay: a
+        # Dirichlet over a table lives on a simplex, so its .dist() is None.
+        if not self._has_prior_curve():
+            raise ValueError(
+                f"the prior for this {self.analysis or 'analysis'} is a "
+                "distribution over a table and has no single density "
+                "curve to draw."
+            )
+        ax = _new_axes(ax)
+        grid, density = self._draw_density(ax, **kwargs)
+        # The prior gets its own grid, over its central 99%: on the
+        # posterior's grid a prior centered elsewhere is cut off or
+        # vanishes, which hides the very pull the plot exists to show.
         scale = self.display_scale
+        prior_grid, prior_density = self._prior_curve()
+        ax.plot(
+            prior_grid * scale,
+            prior_density,
+            color=_color("muted"),
+            lw=1.6,
+            ls="--",
+            zorder=3,
+            label=f"prior ({getattr(self.prior, 'name', 'prior')})",
+        )
+        ax.legend(frameon=False)
+        # A prior with an infinite peak, such as jeffreys at 0 and 1,
+        # would otherwise flatten the posterior against the axis.
+        finite = prior_density[np.isfinite(prior_density)]
+        peak = float(density.max())
+        prior_peak = float(finite.max()) if finite.size else 0.0
+        ax.set_ylim(top=1.08 * max(peak, min(prior_peak, 3.0 * peak)))
+        self._mark_threshold(ax, grid, density, threshold)
+        self._mark_interval(ax, level, method)
+        self._style_axes(ax)
+        return ax
 
-        if kind in self.custom_plots:
-            return self.custom_plots[kind](ax)
-        if kind == "predictive_check":
-            from . import _checks
+    def plot_check(self, ax=None):
+        """Plot the data's distribution over those of replicated data sets.
 
-            rng = np.random.default_rng(self._check_seed(None))
-            model = self._predictive_model()
-            ax = _checks.plot_check(model, rng, ax)
-            unit = f" [{self.unit}]" if self.unit and self.unit != "%" else ""
-            ax.set_xlabel(model.axis + unit)
-            return ax
-        if kind == "components":
-            return self._plot_components(ax, scale)
+        The picture behind :meth:`predictive_check`: the observed data's
+        cumulative distribution drawn over those of 50 data sets replicated
+        from the posterior.
 
+        Parameters
+        ----------
+        ax : matplotlib.axes.Axes, optional
+            Axes to draw on. Created if omitted.
+
+        Returns
+        -------
+        matplotlib.axes.Axes
+            The axes drawn on.
+        """
+        from . import _checks
+
+        model = self._predictive_model()
+        ax = _new_axes(ax)
+        rng = np.random.default_rng(self._check_seed(None))
+        ax = _checks.plot_check(model, rng, ax)
+        unit = f" [{self.unit}]" if self.unit and self.unit != "%" else ""
+        ax.set_xlabel(model.axis + unit)
+        return ax
+
+    def plot_components(self, ax=None):
+        """Plot each group's own posterior on shared axes.
+
+        The picture that explains where a difference came from.
+
+        Parameters
+        ----------
+        ax : matplotlib.axes.Axes, optional
+            Axes to draw on. Created if omitted.
+
+        Returns
+        -------
+        matplotlib.axes.Axes
+            The axes drawn on.
+        """
+        if not self.components:
+            raise ValueError(
+                "plot_components() needs a posterior for each group, which "
+                f"this {self.analysis or 'result'} does not have."
+            )
+        return self._plot_components(_new_axes(ax), self.display_scale)
+
+    def plot_forest(self, ax=None):
+        """Plot each group's estimate with its 50% and 95% credible intervals.
+
+        Drawn for results with three or more groups.
+        """
+        return self._custom_plot("forest", ax)
+
+    def plot_pairwise(self, ax=None):
+        """Plot every pairwise difference with its credible interval.
+
+        Drawn for results with three or more groups.
+        """
+        return self._custom_plot("pairwise", ax)
+
+    def plot_shares(self, ax=None):
+        """Plot each category's share against the expected share.
+
+        Drawn for :func:`bayesplain.estimate_shares`.
+        """
+        return self._custom_plot("shares", ax)
+
+    def plot_scatter(self, ax=None):
+        """Plot the two variables against each other.
+
+        Drawn for :func:`bayesplain.estimate_correlation`.
+        """
+        return self._custom_plot("scatter", ax)
+
+    def plot_line(self, ax=None):
+        """Plot the data with the fitted line and its credible band.
+
+        Drawn for :func:`bayesplain.estimate_regression` under the reference
+        prior.
+        """
+        return self._custom_plot("line", ax)
+
+    def plot_grid(self, ax=None):
+        """Plot the prior, the likelihood, and the posterior on shared axes.
+
+        Drawn for :func:`bayesplain.estimate_on_grid`.
+        """
+        return self._custom_plot("grid", ax)
+
+    def plot_sequence(self, ax=None):
+        """Plot the estimate and its interval as the outcomes accumulate.
+
+        Drawn for :func:`bayesplain.estimate_proportion` with ``step=``.
+        """
+        return self._custom_plot("sequence", ax)
+
+    def _custom_plot(self, name: str, ax):
+        """Draw one of the analysis-specific charts, or say this result has none."""
+        if name not in self.custom_plots:
+            raise ValueError(
+                f"plot_{name}() is not drawn for this {self.analysis or 'result'}."
+            )
+        return self.custom_plots[name](_new_axes(ax))
+
+    def _draw_density(self, ax, **kwargs):
+        """Draw the posterior's density curve and fill; return the curve."""
+        scale = self.display_scale
         grid, density = self._density_curve()
         ax.plot(grid * scale, density, color=_color("main"), lw=2, zorder=3)
         ax.fill_between(
             grid * scale, density, color=_color("fill"), alpha=0.18, zorder=2, **kwargs
         )
+        return grid, density
 
-        if kind == "prior_posterior":
-            # Not every prior has a one-dimensional density to overlay: a
-            # Dirichlet over a table lives on a simplex, so its .dist() is
-            # None and the prior layer is simply skipped.
-            if not self._has_prior_curve():
-                raise ValueError(
-                    f"the prior for this {self.analysis or 'analysis'} is a "
-                    "distribution over a table and has no single density "
-                    "curve to draw."
-                )
-            # The prior gets its own grid, over its central 99%: on the
-            # posterior's grid a prior centered elsewhere is cut off or
-            # vanishes, which hides the very pull the plot exists to show.
-            prior_grid, prior_density = self._prior_curve()
-            ax.plot(
-                prior_grid * scale,
-                prior_density,
-                color=_color("muted"),
-                lw=1.6,
-                ls="--",
-                zorder=3,
-                label=f"prior ({getattr(self.prior, 'name', 'prior')})",
-            )
-            ax.legend(frameon=False)
-            # A prior with an infinite peak, such as jeffreys at 0 and 1,
-            # would otherwise flatten the posterior against the axis.
-            finite = prior_density[np.isfinite(prior_density)]
-            peak = float(density.max())
-            prior_peak = float(finite.max()) if finite.size else 0.0
-            ax.set_ylim(top=1.08 * max(peak, min(prior_peak, 3.0 * peak)))
+    def _default_threshold(self) -> float | None:
+        """Return the threshold a plot marks when none is passed."""
+        if self.is_comparison:
+            return self.direction_reference
+        return self.threshold
 
-        if threshold is None and self.is_comparison:
-            threshold = self.direction_reference
-        if threshold is not None:
-            mass = self.probability(">", threshold)
-            label = (
-                self._direction_label()
-                if threshold == self.direction_reference
-                else f"P(above {self._fmt(threshold)})"
-            )
-            if mass < 0.5:
-                mass, label = 1.0 - mass, label.replace("higher", "lower")
-                beyond = grid <= threshold
-            else:
-                beyond = grid >= threshold
-            ax.fill_between(
-                grid[beyond] * scale,
-                density[beyond],
-                color=_color("accent"),
-                alpha=0.28,
-                zorder=2,
-            )
-            ax.axvline(threshold * scale, color=_color("accent"), lw=1.2, zorder=4)
-            ax.annotate(
-                f"{label} = {mass:.2f}",
-                xy=(0.98, 0.94),
-                xycoords="axes fraction",
-                ha="right",
-                fontsize=10,
-                color=_color("accent"),
-            )
+    def _mark_threshold(self, ax, grid, density, threshold) -> None:
+        """Shade the posterior beyond the threshold and label the mass."""
+        if threshold is None:
+            threshold = self._default_threshold()
+        if threshold is None:
+            return
+        scale = self.display_scale
+        mass = self.probability(">", threshold)
+        label = (
+            self._direction_label()
+            if threshold == self.direction_reference
+            else f"P(above {self._fmt(threshold)})"
+        )
+        if mass < 0.5:
+            mass, label = 1.0 - mass, label.replace("higher", "lower")
+            beyond = grid <= threshold
+        else:
+            beyond = grid >= threshold
+        ax.fill_between(
+            grid[beyond] * scale,
+            density[beyond],
+            color=_color("accent"),
+            alpha=0.28,
+            zorder=2,
+        )
+        ax.axvline(threshold * scale, color=_color("accent"), lw=1.2, zorder=4)
+        ax.annotate(
+            f"{label} = {mass:.2f}",
+            xy=(0.98, 0.94),
+            xycoords="axes fraction",
+            ha="right",
+            fontsize=10,
+            color=_color("accent"),
+        )
 
-        lo, hi = self.interval(level=level)
+    def _mark_interval(self, ax, level: float, method: str) -> None:
+        """Draw the credible interval as a bar under the curve."""
+        scale = self.display_scale
+        lo, hi = self.interval(level=level, method=method)
         ax.plot(
             [lo * scale, hi * scale],
             [0, 0],
@@ -2602,7 +2748,7 @@ class Result:
             zorder=5,
         )
         ax.annotate(
-            f"{level:.0%} highest-density interval",
+            f"{level:.0%} {_INTERVAL_NAMES[method]} interval",
             xy=(0.5 * (lo + hi) * scale, 0),
             xytext=(0, 8),
             textcoords="offset points",
@@ -2610,8 +2756,6 @@ class Result:
             fontsize=9,
             color=_color("main"),
         )
-        self._style_axes(ax)
-        return ax
 
     def _style_axes(self, ax) -> None:
         """Apply the shared axis treatment for every posterior plot.
@@ -2638,10 +2782,6 @@ class Result:
         them, so it uses ``component_scale`` and ``component_axis`` rather than
         the display settings of the estimand.
         """
-        if not self.components:
-            raise ValueError(
-                "this result has no per-group components to plot; use kind='posterior'."
-            )
         scale = self.component_scale if self.component_scale is not None else scale
         for label, obj in self.components.items():
             sample = obj.rvs(size=20_000) if hasattr(obj, "rvs") else np.asarray(obj)

@@ -53,11 +53,11 @@ from .result import (
     _weighting_note,
 )
 
-__all__ = ["compare_groups"]
+__all__: list[str] = []
 
 
 @records_seed
-def compare_groups(
+def compare_several_means(
     x,
     by=None,
     *,
@@ -71,7 +71,7 @@ def compare_groups(
     seed="unset",
     data=None,
 ) -> Result:
-    """Compare the averages of three or more groups.
+    """Compare the averages of three or more groups, for :func:`compare_means`.
 
     Parameters
     ----------
@@ -79,7 +79,7 @@ def compare_groups(
         The observations. Accepts a ``{name: values}`` mapping, a sequence of
         arrays (one per group), a flat array of values paired with ``by``, or
         the name of a column in ``data``:
-        ``compare_groups("rent", by="district", data=df)``.
+        ``compare_means("rent", by="district", data=df)``.
     by : array_like or str, optional
         Group label for each observation, or the name of the column holding
         the labels.
@@ -117,7 +117,7 @@ def compare_groups(
     Result
         The headline quantity is the spread between the highest and lowest
         group average. Call ``.pairwise()`` for the comparison table that this
-        analysis is really about, and ``.plot(kind='forest')`` to see the
+        analysis is really about, and ``.plot_forest()`` to see the
         groups ranked with their uncertainty.
 
     Examples
@@ -129,7 +129,7 @@ def compare_groups(
     ...     "South": rng.normal(15, 3, 38),
     ...     "East": rng.normal(12.5, 3, 45),
     ... }
-    >>> res = bp.compare_groups(data, unit="days")
+    >>> res = bp.compare_means(data, unit="days")
     >>> len(res.components)
     3
     >>> res.pairwise()                 # doctest: +SKIP
@@ -140,7 +140,7 @@ def compare_groups(
         if not (isinstance(x, str) and isinstance(by, str)):
             raise ValueError(
                 "with a data frame, name both columns: "
-                "compare_groups('value column', by='group column', data=df)."
+                "compare_means('value column', by='group column', data=df)."
             )
         observations, _ = column(x, data, "x")
         keys, by_name = column(by, data, "by")
@@ -157,7 +157,7 @@ def compare_groups(
     elif weights is not None:
         if by is None:
             raise ValueError(
-                "weights= needs one row per case: compare_groups('value', "
+                "weights= needs one row per case: compare_means('value', "
                 "by='group', weights='weight', data=df), or x, by, and weights "
                 "as three aligned arrays."
             )
@@ -174,19 +174,20 @@ def compare_groups(
     n_groups = len(names)
     if n_groups < 3:
         raise ValueError(
-            f"compare_groups is for three or more groups, got {n_groups}. For "
-            "exactly two, use compare_means(), which gives an exact posterior "
-            "for the difference."
+            f"compare_several_means is for three or more groups, got {n_groups}."
         )
     if weights is None:
         blank = sum(
             int((~np.isfinite(np.asarray(s, dtype=float))).sum()) for s in samples
         )
     else:
-        keeps = [np.isfinite(s) & np.isfinite(w) for s, w in zip(samples, weight_split)]
+        keeps = [
+            np.isfinite(s) & np.isfinite(w)
+            for s, w in zip(samples, weight_split, strict=True)
+        ]
         blank = sum(int((~k).sum()) for k in keeps)
-        samples = [s[k] for s, k in zip(samples, keeps)]
-        weight_split = [w[k] for w, k in zip(weight_split, keeps)]
+        samples = [s[k] for s, k in zip(samples, keeps, strict=True)]
+        weight_split = [w[k] for w, k in zip(weight_split, keeps, strict=True)]
     dropped = unlabeled + blank
     enforce_nan_policy(nan_policy, dropped)
     n_draws = get_draws() if n_draws is None else int(n_draws)
@@ -194,11 +195,12 @@ def compare_groups(
 
     if weights is None:
         stats_per_group = [
-            normal_t.summarise(s, name) for s, name in zip(samples, names)
+            normal_t.summarise(s, name) for s, name in zip(samples, names, strict=True)
         ]
     else:
         stats_per_group = [
-            weights_core.weighted_mean_sd(s, w) for s, w in zip(samples, weight_split)
+            weights_core.weighted_mean_sd(s, w)
+            for s, w in zip(samples, weight_split, strict=True)
         ]
     cases = int(sum(np.isfinite(np.asarray(s, dtype=float)).sum() for s in samples))
     sizes = np.array([item[0] for item in stats_per_group], dtype=float)
@@ -234,7 +236,7 @@ def compare_groups(
         posterior=None,
         prior=None,
         subject="spread between the highest and lowest group",
-        analysis="compare_groups",
+        analysis="compare_means",
         frequentist=twin,
         log_bf10=None,
         unit=unit,
@@ -243,7 +245,7 @@ def compare_groups(
         direction_reference=float(threshold),
         components={
             f"{name} (n={int(size)})": group_draws[name]
-            for name, size in zip(names, sizes)
+            for name, size in zip(names, sizes, strict=True)
         },
         component_axis=f"group average ({unit})" if unit else "group average",
         n_draws=n_draws,
@@ -252,16 +254,17 @@ def compare_groups(
         n_effective=None if weights is None else float(sizes.sum()),
         notes=notes,
         no_sensitivity_reason=(
-            "compare_groups uses the reference prior on each group, so there "
+            "compare_means uses the reference prior on each of three or more "
+            "groups, so there "
             "is no prior to vary."
         ),
         no_bayes_factor_reason=(
-            "compare_groups computes no omnibus Bayes factor; .pairwise() "
+            "compare_means computes no omnibus Bayes factor for three or more "
+            "groups; .pairwise() "
             "reports one for each pair."
         ),
         next_steps=(
-            ".pairwise()  .groups()  .plot(kind='forest')  "
-            "compare_groups(..., pool=True)"
+            ".pairwise()  .groups()  .plot_forest()  compare_means(..., pool=True)"
         ),
         no_effect_reason=(
             "with three or more groups the effect sizes are the pairwise "

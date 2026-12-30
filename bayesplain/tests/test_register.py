@@ -2,7 +2,7 @@
 
 Research output reads like statsmodels or scipy: third person, declarative,
 one fact per note, no instructions to the reader, no em-dashes. The teaching
-text (``explain()``, ``translate()``, ``bp.teach``) is written for students and
+text (``explain()``, ``translate()``, ``sentence()``) is written for students and
 is not checked here.
 """
 
@@ -80,13 +80,13 @@ CASES = {
         [3, 5, 19, 2, 8, 4, 1, 12], 1, threshold=4
     ),
     "compare_rates": lambda: bp.compare_rates([30, 50], [10, 12]),
-    "contingency_2x2": lambda: bp.contingency([[10, 20], [30, 40]]),
-    "contingency_3x2": lambda: bp.contingency([[10, 20], [30, 40], [15, 25]]),
-    "categories": lambda: bp.categories([10, 20, 30]),
-    "correlation": lambda: bp.correlation(_x, _z),
-    "regression": lambda: bp.regression(_x, _z),
-    "compare_groups": lambda: bp.compare_groups(_values, _groups),
-    "compare_groups_pooled": lambda: bp.compare_groups(_values, _groups, pool=True),
+    "contingency_2x2": lambda: bp.compare_shares([[10, 20], [30, 40]]),
+    "contingency_3x2": lambda: bp.compare_shares([[10, 20], [30, 40], [15, 25]]),
+    "estimate_shares": lambda: bp.estimate_shares([10, 20, 30]),
+    "estimate_correlation": lambda: bp.estimate_correlation(_x, _z),
+    "estimate_regression": lambda: bp.estimate_regression(_z, _x),
+    "compare_groups": lambda: bp.compare_means(_values, by=_groups),
+    "compare_groups_pooled": lambda: bp.compare_means(_values, by=_groups, pool=True),
     "compare_estimates": lambda: bp.compare_estimates([10, 12], [1, 1]),
 }
 
@@ -143,14 +143,6 @@ def _texts(result):
         except Exception:  # noqa: BLE001
             pass
     return texts
-
-
-@pytest.fixture(scope="module", autouse=True)
-def _research_style():
-    previous = bp.get_style()
-    bp.set_style("research")
-    yield
-    bp.set_style(previous)
 
 
 @pytest.mark.parametrize("name", sorted(CASES))

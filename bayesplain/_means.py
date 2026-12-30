@@ -39,6 +39,7 @@ from ._frame import (
     read_weights,
     split_by,
 )
+from ._groups import compare_several_means
 from .core import hierarchical, normal_t
 from .core import weights as weights_core
 from .result import (
@@ -51,6 +52,47 @@ from .result import (
 )
 
 __all__ = ["estimate_mean", "compare_means"]
+
+
+def _is_group_collection(x) -> bool:
+    """Whether ``x`` holds several samples: a mapping, or a sequence of them."""
+    if isinstance(x, str) or hasattr(x, "ndim"):
+        return False
+    if hasattr(x, "items"):
+        return True
+    if isinstance(x, (list, tuple)) and x:
+        return all(np.ndim(group) >= 1 for group in x)
+    return False
+
+
+def _several_groups(x, y, by, data) -> int:
+    """Count the groups when there are three or more; otherwise return 0."""
+    if y is not None:
+        return 0
+    if by is not None:
+        if isinstance(x, str) or isinstance(by, str) or data is not None:
+            keys, by_name = column(by, data, "by")
+            names, _ = split_by(np.arange(np.size(keys)), keys, by_name)
+            count = len(names)
+        else:
+            keys = np.asarray(getattr(by, "to_numpy", lambda: by)(), dtype=object)
+            count = len({k for k in keys.ravel().tolist() if k == k and k is not None})
+        return count if count >= 3 else 0
+    if _is_group_collection(x):
+        return len(x) if len(x) >= 3 else 0
+    return 0
+
+
+def _comparison_reference(threshold, log: bool) -> float:
+    """Settle what a comparison of averages measures against: none by default."""
+    if threshold is None:
+        return 1.0 if log else 0.0
+    if log and not threshold > 0:
+        raise ValueError(
+            f"with log=True the threshold is a ratio and must be positive, got "
+            f"{threshold}."
+        )
+    return float(threshold)
 
 
 def _positive(arr: np.ndarray, name: str) -> np.ndarray:
@@ -186,7 +228,7 @@ def _normal_check(observed, summaries, prior, *, log, pooled=False, target=None)
         value = mus[0] if target is None else target(mus)
         keep = _under_prior(value, prior, rng, size)
         out = {}
-        for label, n, mu, sigma in zip(labels, sizes, mus, sigmas):
+        for label, n, mu, sigma in zip(labels, sizes, mus, sigmas, strict=True):
             data = rng.normal(mu[keep, None], sigma[keep, None], size=(size, n))
             out[label] = np.exp(data) if log else data
         return out
@@ -519,6 +561,7 @@ def estimate_mean(
         display_scale=1.0,
         decimals=2,
         direction_reference=threshold,
+        threshold=threshold if threshold_given else None,
         components={subject: post if post is not None else draws},
         component_axis=f"{subject} ({unit})" if unit else subject,
         predictor=_predictor if resolved.flat else None,
@@ -561,6 +604,8 @@ def compare_means(
     paired: bool = False,
     log: bool = False,
     unit: str = "",
+    threshold: float | None = None,
+    pool: bool = False,
     bf_prior="conventional",
     weights=None,
     nan_policy: str = "omit",
@@ -569,7 +614,7 @@ def compare_means(
     by=None,
     data=None,
 ) -> Result:
-    """Compare the average of two groups.
+    """Compare the averages of two or more groups.
 
     With ``equal_var=False`` (the default) this is the Behrens-Fisher problem:
     each group's mean has an exact Student-t posterior, and their difference is
@@ -589,10 +634,15 @@ def compare_means(
 
     Parameters
     ----------
-    x, y : array_like or str
+    x, y : array_like, mapping, sequence of array_like, or str
         The two samples, or the names of two columns in ``data``. The
         difference is oriented as ``y - x``. Leave ``y`` out and pass ``by=``
-        instead for data in long format.
+        instead for data in long format, or pass ``x`` alone as a
+        ``{name: values}`` mapping or a sequence of samples, one per group.
+        With three or more groups the headline is the spread between the
+        highest and the lowest average, and ``.pairwise()`` compares every
+        pair; the two-group options (``paired``, ``equal_var``, ``log``,
+        ``prior``, ``bf_prior``) do not apply.
     prior : 'reference', tuple, or NormalPrior, default 'reference'
         Prior on the difference, ``y - x``. ``'reference'`` is flat. A
         ``(mean, sd)`` pair, in the units of the data, is a normal prior:
@@ -620,6 +670,16 @@ def compare_means(
     unit : str, optional
         Display unit for the difference. Ignored with ``log=True``, where the
         answer is a ratio.
+    threshold : float, optional
+        The value the reported probability is measured against. With two
+        groups it is also the null for the t-test and the Bayes factor, and
+        defaults to no difference: 0, or a ratio of 1 with ``log=True``. With
+        three or more groups it is the spread, defaulting to 0.
+    pool : bool, default False
+        With three or more groups, partially pool the group averages, pulling
+        each toward the overall average in proportion to how noisy it is. How
+        far to pull is learned from the groups, with its uncertainty carried
+        into every interval.
     bf_prior : str, float, or EffectSizePrior, default 'conventional'
         Cauchy prior on standardized effect size, used by the Bayes factor
         only.
@@ -637,10 +697,10 @@ def compare_means(
     seed : int or None, optional
         Seed for the draws.
     by : array_like or str, optional
-        Group labels splitting ``x`` into exactly two groups, for data in long
+        Group labels splitting ``x`` into two or more groups, for data in long
         format, e.g. ``compare_means("value", by="district", data=df)``. The
-        groups are taken in sorted order of their labels, so the difference is
-        second minus first.
+        groups are taken in sorted order of their labels, so with two groups
+        the difference is second minus first.
     data : data frame, optional
         Where to look up ``x``, ``y`` and ``by`` when they are column names.
 
@@ -670,6 +730,43 @@ def compare_means(
     >>> round(bp.compare_means(before, after).probability("<", 0), 2)
     0.77
     """
+    groups = _several_groups(x, y, by, data)
+    if groups:
+        two_only = {
+            "prior": not (isinstance(prior, str) and prior == "reference"),
+            "equal_var": equal_var,
+            "paired": paired,
+            "log": log,
+            "bf_prior": not (isinstance(bf_prior, str) and bf_prior == "conventional"),
+        }
+        given = [name for name, on in two_only.items() if on]
+        if given:
+            raise ValueError(
+                f"{', '.join(given)} applies to two groups, but the data have "
+                f"{groups} groups."
+            )
+        return compare_several_means(
+            x,
+            by,
+            labels=labels,
+            pool=pool,
+            threshold=0.0 if threshold is None else threshold,
+            unit=unit,
+            weights=weights,
+            nan_policy=nan_policy,
+            n_draws=n_draws,
+            seed=seed,
+            data=data,
+        )
+    if pool:
+        raise ValueError("pool=True needs three or more groups, but the data have two.")
+    if y is None and by is None and _is_group_collection(x):
+        if hasattr(x, "items"):
+            if labels is None:
+                labels = [str(key) for key in x]
+            x, y = list(x.values())
+        else:
+            x, y = x
     x, x_name = column(x, data, "x")
     check_nan_policy(nan_policy)
     unlabeled = 0
@@ -694,9 +791,8 @@ def compare_means(
             weight_split = [w_all[i] for i in index]
         if len(names) != 2:
             raise ValueError(
-                f"by= must split the data into exactly two groups, but it gives "
-                f"{len(names)}: {', '.join(names[:8])}; compare_groups() takes "
-                "three or more."
+                f"by= must split the data into two or more groups, but it gives "
+                f"{len(names)}: {', '.join(names[:8])}."
             )
         x, y = samples
         if weights is not None:
@@ -706,8 +802,8 @@ def compare_means(
     else:
         if y is None:
             raise ValueError(
-                "compare_means needs a second sample y, or by= to split x into "
-                "two groups."
+                "compare_means needs a second sample y, by= to split x into "
+                "groups, or x as a mapping or sequence of groups."
             )
         y, y_name = column(y, data, "y")
         if labels is None and x_name and y_name:
@@ -765,6 +861,8 @@ def compare_means(
     enforce_nan_policy(nan_policy, dropped)
     if log:
         a, b = _positive(a, "x"), _positive(b, "y")
+    reference = _comparison_reference(threshold, log)
+    delta0 = float(np.log(reference)) if log else reference
 
     resolved = priors.resolve_location(prior)
     bf_resolved = priors.resolve_effect_size(bf_prior)
@@ -785,6 +883,7 @@ def compare_means(
             rng,
             dropped=dropped,
             weights=wp,
+            reference=reference,
         )
 
     weighted = wx is not None
@@ -838,9 +937,9 @@ def compare_means(
         )
 
     twin = (
-        frequentist.weighted_two_means(a, wa, b, wb, equal_var=equal_var)
+        frequentist.weighted_two_means(a, wa, b, wb, equal_var=equal_var, delta0=delta0)
         if weighted
-        else frequentist.two_means(a, b, equal_var=equal_var)
+        else frequentist.two_means(a, b, equal_var=equal_var, delta0=delta0)
     )
     n_effective = n1 * n2 / (n1 + n2)
     log_bf10 = normal_t.log_bayes_factor_ttest(
@@ -875,13 +974,14 @@ def compare_means(
             equal_var=equal_var,
             log=log,
             unit=unit,
+            threshold=threshold,
             bf_prior=bf_resolved if bf_spec is None else bf_spec,
             n_draws=n_draws,
             seed=seed,
         )
 
     ladder = priors.location_ladder(
-        0.0, float(np.sqrt((sd1**2 + sd2**2) / 2.0)), "" if log else unit
+        delta0, float(np.sqrt((sd1**2 + sd2**2) / 2.0)), "" if log else unit
     )
 
     def _effects():
@@ -929,7 +1029,9 @@ def compare_means(
             twin=_exp_twin(
                 twin,
                 " on the log scale",
-                "the two groups' typical values were identical",
+                "the two groups' typical values were identical"
+                if reference == 1
+                else f"the ratio of typical values were exactly {reference:g}",
             ),
             log_bf10=log_bf10,
             resolved=resolved,
@@ -952,6 +1054,7 @@ def compare_means(
             effects=_effects,
             predictive=check,
             no_check_reason=_NO_WEIGHTED_CHECK,
+            reference=reference,
         )
 
     return Result(
@@ -966,13 +1069,15 @@ def compare_means(
         bf_alternative="a difference",
         bf_caveat=_bf_caveat(
             bf_resolved,
-            "H0: equal averages; H1: different averages",
+            "H0: equal averages; H1: different averages"
+            if reference == 0
+            else f"H0: difference = {reference:g}; H1: difference ≠ {reference:g}",
             welch=not equal_var,
         ),
         unit=unit,
         display_scale=1.0,
         decimals=2,
-        direction_reference=0.0,
+        direction_reference=reference,
         higher_label=labels[1],
         lower_label=labels[0],
         components=components,
@@ -1006,8 +1111,10 @@ def _compare_paired(
     rng,
     dropped: int = 0,
     weights=None,
+    reference: float = 0.0,
 ):
     """Paired comparison: one posterior for the average difference."""
+    delta0 = float(np.log(reference)) if log else reference
     differences = b - a
     cases = int(differences.size)
     if weights is None:
@@ -1037,12 +1144,13 @@ def _compare_paired(
         rng,
     )
     if weights is None:
-        twin = frequentist.paired_means(a, b)
+        twin = frequentist.paired_means(a, b, delta0=delta0)
     else:
         twin = replace(
-            frequentist.weighted_one_mean(differences, weights, mu0=0.0),
+            frequentist.weighted_one_mean(differences, weights, mu0=delta0),
             test="paired t-test at Kish's effective sample size",
-            null_statement="the average within-pair difference were exactly zero",
+            null_statement="the average within-pair difference were exactly "
+            + ("zero" if delta0 == 0 else f"{delta0:g}"),
         )
     log_bf10 = normal_t.log_bayes_factor_ttest(
         twin.statistic, n_effective=n, df=n - 1, scale=bf_resolved.scale
@@ -1065,7 +1173,7 @@ def _compare_paired(
     # overlapping whenever units differ a lot from each other, which is the
     # picture that shows why pairing matters.
     components = {}
-    for name, sample in zip(labels, (a, b)):
+    for name, sample in zip(labels, (a, b), strict=True):
         if sample.size >= 2 and np.ptp(sample) > 0:
             m, sd = float(sample.mean()), float(sample.std(ddof=1))
             components[f"{name} (n={n})"] = normal_t.mean_posterior(n, m, sd)
@@ -1083,9 +1191,10 @@ def _compare_paired(
             seed,
             make_rng(seed),
             weights=weights,
+            reference=reference,
         )
 
-    ladder = priors.location_ladder(0.0, sd_d, "" if log else unit)
+    ladder = priors.location_ladder(delta0, sd_d, "" if log else unit)
 
     def _effects():
         rng_effect = make_rng(seed)
@@ -1105,7 +1214,7 @@ def _compare_paired(
             twin=_exp_twin(
                 twin,
                 " on the log scale",
-                "the typical within-pair ratio were exactly 1",
+                f"the typical within-pair ratio were exactly {reference:g}",
             ),
             log_bf10=log_bf10,
             resolved=resolved,
@@ -1128,6 +1237,7 @@ def _compare_paired(
             effects=_effects,
             predictive=check,
             no_check_reason=_NO_WEIGHTED_CHECK,
+            reference=reference,
         )
 
     return Result(
@@ -1142,12 +1252,13 @@ def _compare_paired(
         bf_alternative="a difference",
         bf_caveat=_bf_caveat(
             bf_resolved,
-            "H0: average within-pair difference = 0; H1: difference ≠ 0",
+            f"H0: average within-pair difference = {reference:g}; "
+            f"H1: difference ≠ {reference:g}",
         ),
         unit=unit,
         display_scale=1.0,
         decimals=2,
-        direction_reference=0.0,
+        direction_reference=reference,
         higher_label=labels[1],
         lower_label=labels[0],
         components=components,
@@ -1208,6 +1319,7 @@ def _ratio_result(
     effects=None,
     predictive=None,
     no_check_reason="",
+    reference: float = 1.0,
 ):
     """Assemble a log-scale comparison, reported as a ratio of typical values."""
     what = "typical within-pair ratio" if paired else "ratio of typical values"
@@ -1223,13 +1335,15 @@ def _ratio_result(
         bf_alternative="a difference",
         bf_caveat=_bf_caveat(
             bf_resolved,
-            "On the log scale, H0: equal typical values; H1: different typical values",
+            "On the log scale, H0: equal typical values; H1: different typical values"
+            if reference == 1
+            else f"H0: ratio = {reference:g}; H1: ratio ≠ {reference:g}",
             welch=welch,
         ),
         unit="times",
         display_scale=1.0,
         decimals=2,
-        direction_reference=1.0,
+        direction_reference=reference,
         higher_label=labels[1],
         lower_label=labels[0],
         components=components,
@@ -1285,7 +1399,9 @@ def _estimate_mean_by(
     enforce_nan_policy(nan_policy, dropped)
     names, samples = split_by(values, keys, by_name)
     samples = [s[np.isfinite(s)] for s in samples]
-    small = [nm for nm, s in zip(names, samples) if s.size < 2 or np.ptp(s) == 0]
+    small = [
+        nm for nm, s in zip(names, samples, strict=True) if s.size < 2 or np.ptp(s) == 0
+    ]
     if small:
         raise ValueError(
             f"{len(small)} unit(s) have fewer than two distinct values, so "
@@ -1298,7 +1414,9 @@ def _estimate_mean_by(
         raise ValueError(f"by= gives {k} unit; estimate_mean() alone does that.")
     if pool and k < 3:
         raise ValueError("pool=True needs at least three units.")
-    summaries = [normal_t.summarise(s, nm) for s, nm in zip(samples, names)]
+    summaries = [
+        normal_t.summarise(s, nm) for s, nm in zip(samples, names, strict=True)
+    ]
     sizes = np.array([item[0] for item in summaries], dtype=float)
     means = np.array([item[1] for item in summaries], dtype=float)
     sds = np.array([item[2] for item in summaries], dtype=float)

@@ -19,7 +19,7 @@ CASES = pd.DataFrame(
         "yes": np.concatenate(
             [
                 np.r_[np.ones(s, bool), np.zeros(t - s, bool)]
-                for s, t in zip(SUCCESSES, TRIALS)
+                for s, t in zip(SUCCESSES, TRIALS, strict=True)
             ]
         ),
         "value": RNG.normal(np.repeat(RNG.normal(50, 5, K), TRIALS), 10),
@@ -44,7 +44,7 @@ def test_unpooled_units_are_exact_betas():
         .reset_index()
         .to_dict("records")
     )
-    for row, x, n in zip(rows, SUCCESSES, TRIALS):
+    for row, x, n in zip(rows, SUCCESSES, TRIALS, strict=True):
         assert row["estimate"] == pytest.approx(stats.beta.median(1 + x, 1 + n - x))
         assert row["interval_low"] == pytest.approx(
             stats.beta.ppf(0.025, 1 + x, 1 + n - x)
@@ -75,7 +75,7 @@ def test_pooled_units_match_the_pooled_comparison():
 
 def test_pooled_averages_match_the_pooled_group_comparison():
     units = bp.estimate_mean("value", by="unit", pool=True, data=CASES)
-    compare = bp.compare_groups("value", by="unit", pool=True, data=CASES)
+    compare = bp.compare_means("value", by="unit", pool=True, data=CASES)
     a, b = units.groups(), compare.groups()
     assert a["estimate"].to_numpy() == pytest.approx(b["estimate"].to_numpy(), abs=0.05)
     assert a["interval_low"].to_numpy() == pytest.approx(

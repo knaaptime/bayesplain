@@ -15,7 +15,7 @@ z-test the Census Bureau's own guidance prescribes for comparing ACS
 estimates.
 
 With three or more estimates the analysis has the same shape as
-:func:`bayesplain.compare_groups`: every pair with an interval, and partial
+:func:`bayesplain.compare_means`: every pair with an interval, and partial
 pooling available with ``pool=True``.
 
 References
@@ -78,7 +78,7 @@ def compare_estimates(
         publish 95%.
     pool : bool, default False
         With three or more estimates, partially pool them, as in
-        :func:`bayesplain.compare_groups`: estimates with large margins of
+        :func:`bayesplain.compare_means`: estimates with large margins of
         error are pulled furthest toward the overall average.
     threshold : float, default 0.0
         With two estimates, the difference the reported probability is
@@ -132,7 +132,7 @@ def compare_estimates(
     decimals = _decimals_for(float(np.median(se)))
     components = {
         f"{name} ({_short(e)} ± {_short(m)})": stats.norm(e, s)
-        for name, e, s, m in zip(labels, est, se, margin)
+        for name, e, s, m in zip(labels, est, se, margin, strict=True)
     }
     notes = [
         f"Margins of error are read as {level:.0%} intervals"
@@ -246,7 +246,7 @@ def compare_estimates(
             "with three or more estimates the effect sizes are the pairwise "
             "differences in .pairwise()."
         ),
-        next_steps=".pairwise()  .groups()  .plot(kind='forest')",
+        next_steps=".pairwise()  .groups()  .plot_forest()",
         **shared,
     )
     result.group_names = list(labels)
@@ -297,7 +297,7 @@ def _read(estimates, moe, labels, data):
     keep = np.isfinite(est) & np.isfinite(margin)
     dropped = int((~keep).sum())
     est, margin = est[keep], margin[keep]
-    labels = [name for name, k in zip(labels, keep) if k]
+    labels = [name for name, k in zip(labels, keep, strict=True) if k]
     if (margin < 0).any():
         raise ValueError(
             "a margin of error is negative. The Census Bureau publishes "

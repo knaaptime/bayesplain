@@ -60,6 +60,16 @@ docs = [
     "packaging",
 ]
 
+[dependency-groups]
+test = ["pytest>=9.0", "pytest-cov", "pytest-xdist", "matplotlib"]
+dev = [
+    { include-group = "test" },
+    "pre-commit",
+    "repo-review[cli]",
+    "ruff",
+    "sp-repo-review",
+]
+
 [tool.setuptools.packages.find]
 include = ["bayesplain", "bayesplain.*"]
 
@@ -67,10 +77,20 @@ include = ["bayesplain", "bayesplain.*"]
 bayesplain = ["data/*.csv.gz", "*.pyi", "py.typed"]
 
 [tool.pytest.ini_options]
+minversion = "9.0"
 # Docstring examples are collected too: every number printed in the docs is an
 # assertion, so documentation cannot drift away from behaviour.
 testpaths = ["bayesplain"]
-addopts = "-m 'not slow' --doctest-modules"
+addopts = [
+    "-ra",
+    "--strict-config",
+    "--strict-markers",
+    "--doctest-modules",
+    "-m", "not slow",
+]
+log_level = "INFO"
+xfail_strict = true
+filterwarnings = ["error"]
 markers = [
     "slow: marks slow tests (large Monte Carlo validation runs)",
     "validation: marks tests that cross-check against R BayesFactor / pingouin reference values",
@@ -87,8 +107,7 @@ omit = ["bayesplain/tests/*"]
 
 [tool.ruff]
 line-length = 88
-target-version = "py310"
-extend-exclude = ["docs/_build", "bayesplain.egg-info"]
+extend-exclude = ["docs/_build", "docs/build", "bayesplain.egg-info"]
 
 [tool.ruff.format]
 # Code blocks in the README and docs use hand-aligned comments, which read
@@ -96,7 +115,7 @@ extend-exclude = ["docs/_build", "bayesplain.egg-info"]
 exclude = ["*.md"]
 
 [tool.ruff.lint]
-select = ["E", "W", "F", "I", "D", "UP"]
+select = ["B", "E", "W", "F", "I", "D", "UP"]
 ignore = ["D105", "D107", "D203", "D213"]
 
 [tool.ruff.lint.pydocstyle]
@@ -104,3 +123,42 @@ convention = "numpy"
 
 [tool.ruff.lint.per-file-ignores]
 "bayesplain/tests/*" = ["D"]
+
+[tool.codespell]
+skip = "*.ipynb,*.bib,*.svg,*.csv.gz"
+ignore-words-list = "categor,lik,ttest"  # a split f-string, a variable, a test name
+
+[tool.rumdl]
+flavor = "myst"
+disable = [
+    "MD013",  # line length
+    "MD033",  # inline HTML
+    "MD041",  # a page may open with an include
+    "MD057",  # a link to a MyST label is not a path
+]
+
+[tool.repo-review]
+ignore = [
+    "MY100",  # no type checker: the result classes carry attributes set per analysis
+    "PC140",  # as MY100
+    "PY005",  # the tests live inside the package, as in the PySAL packages
+]
+
+# Pixi runs commands here and installs nothing: develop in a conda environment
+# (environment.yml) and call ``pixi run <task>`` from inside it. Without the
+# empty ``default`` environment, pixi would install the package's dependencies.
+[tool.pixi.workspace]
+channels = ["conda-forge"]
+platforms = ["osx-arm64", "osx-64", "linux-64", "win-64"]
+
+[tool.pixi.environments]
+default = { features = ["runner"], no-default-feature = true }
+
+[tool.pixi.feature.runner.tasks]
+test = "python -m pytest -n auto"
+test-slow = "python -m pytest -n auto -m slow"
+docs = "make -C docs html"
+lint = "ruff check ."
+fmt = "ruff format --check ."
+hooks = "pre-commit run --all-files"
+review = "repo-review . --show err"

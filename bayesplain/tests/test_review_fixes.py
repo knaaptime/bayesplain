@@ -17,7 +17,9 @@ def flat(text):
 
 def test_a_moving_interval_is_reported_as_moving():
     tracts = bp.datasets.load_tracts().sample(30, random_state=7)
-    sens = bp.correlation("median_income", "median_rent", data=tracts).sensitivity()
+    sens = bp.estimate_correlation(
+        "median_income", "median_rent", data=tracts
+    ).sensitivity()
     text = flat(" ".join(sens.attrs["notes"]))
     assert "the lower bound ranges from 0.540 to 0.627" in text
     assert "moves by 0.00" not in text
@@ -40,12 +42,12 @@ def test_a_strong_sentence_does_not_claim_certainty():
     res = bp.compare_proportions([20, 45], [100, 100])
     prob = res.probability_of_direction()
     assert 0.995 < prob < 1.0
-    assert "100% probability" not in bp.teach.sentence(res)
+    assert "100% probability" not in res.sentence()
 
 
 def test_pairwise_keeps_long_labels_whole():
     parcels = bp.datasets.load_parcels()
-    table = bp.compare_groups("assessed_value", by="construction", data=parcels)
+    table = bp.compare_means("assessed_value", by="construction", data=parcels)
     assert "Shingle Asbestos − Shingle Wood" in table.pairwise().index
 
 
@@ -66,7 +68,7 @@ def test_good_for_names_current_functions():
 
 
 def test_a_small_v_well_below_the_bar_is_called_small():
-    res = bp.contingency(np.array([[400, 380, 410], [390, 405, 395]]))
+    res = bp.compare_shares(np.array([[400, 380, 410], [390, 405, 395]]))
     text = flat(res.explain())
     assert "wholly below" in text
     assert "cannot yet separate" not in text
@@ -76,14 +78,14 @@ class TestContingencyBayesFactorPrior:
     TABLE = [[30, 18], [14, 32]]
 
     def test_prior_moves_the_interval_not_the_bayes_factor(self):
-        a = bp.contingency(self.TABLE)
-        b = bp.contingency(self.TABLE, prior="skeptical")
+        a = bp.compare_shares(self.TABLE)
+        b = bp.compare_shares(self.TABLE, prior="skeptical")
         assert a.log_bf10 == pytest.approx(b.log_bf10)
         assert a.interval() != pytest.approx(b.interval())
 
     def test_bf_prior_moves_the_bayes_factor_not_the_interval(self):
-        a = bp.contingency(self.TABLE)
-        b = bp.contingency(self.TABLE, bf_prior="skeptical")
+        a = bp.compare_shares(self.TABLE)
+        b = bp.compare_shares(self.TABLE, bf_prior="skeptical")
         assert a.log_bf10 != pytest.approx(b.log_bf10)
         assert a.interval() == pytest.approx(b.interval())
 
@@ -91,23 +93,23 @@ class TestContingencyBayesFactorPrior:
         from bayesplain.core import dirichlet_multinomial as dm
 
         expected = dm.log_bayes_factor_independence(np.array(self.TABLE), 1.0)
-        assert bp.contingency(self.TABLE).log_bf10 == pytest.approx(expected)
+        assert bp.compare_shares(self.TABLE).log_bf10 == pytest.approx(expected)
 
     def test_v_takes_no_prior_and_its_sensitivity_varies_bf_prior(self):
         big = [[20, 15, 10], [12, 18, 25]]
         with pytest.raises(ValueError, match="bf_prior="):
-            bp.contingency(big, prior="gentle")
-        rows = bp.contingency(big).sensitivity().reset_index().to_dict("records")
+            bp.compare_shares(big, prior="gentle")
+        rows = bp.compare_shares(big).sensitivity().reset_index().to_dict("records")
         assert len({round(r["bf10"], 6) for r in rows}) == len(rows)
 
     def test_note_names_the_bayes_factor_prior(self):
-        sens = bp.contingency(self.TABLE).sensitivity()
+        sens = bp.compare_shares(self.TABLE).sensitivity()
         assert any(
             "Dirichlet(1)" in label
             for label in sens[sens["varied"] == "bf_prior"].index
         )
         text = " ".join(
-            bp.contingency(self.TABLE).sensitivity(bf_priors=()).attrs["notes"]
+            bp.compare_shares(self.TABLE).sensitivity(bf_priors=()).attrs["notes"]
         )
         assert "Bayes factor uses bf_prior=" in text and "Dirichlet(1)" in text
 
@@ -122,13 +124,16 @@ class TestCite:
     @pytest.mark.parametrize(
         "res, keys",
         [
-            (lambda: bp.contingency([[30, 18], [14, 32]]), ["gunel1974", "jamil2017"]),
+            (
+                lambda: bp.compare_shares([[30, 18], [14, 32]]),
+                ["gunel1974", "jamil2017"],
+            ),
             (
                 lambda: bp.compare_proportions([34, 51], [220, 240]),
                 ["kass1992", "gronau2021"],
             ),
             (
-                lambda: bp.regression([1, 2, 3, 4, 6], [2, 1, 4, 3, 7]),
+                lambda: bp.estimate_regression([2, 1, 4, 3, 7], [1, 2, 3, 4, 6]),
                 ["liang2008", "rouder2012"],
             ),
             (
@@ -171,4 +176,4 @@ def test_a_direction_whose_probability_moves_says_so():
 
 def test_weighted_tables_need_one_label_per_case():
     with pytest.raises(ValueError, match="one label per case"):
-        bp.contingency([[3, 4], [5, 6]], weights=[1, 1, 1, 1])
+        bp.compare_shares([[3, 4], [5, 6]], weights=[1, 1, 1, 1])

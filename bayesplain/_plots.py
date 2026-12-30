@@ -1,6 +1,6 @@
 """Every posterior a result holds, one panel each, in the layout of ArviZ.
 
-:meth:`Result.plot_posterior` draws the headline quantity, each group's own
+:meth:`Result.plot_posteriors` draws the headline quantity, each group's own
 posterior, and each effect size in a grid of panels, as ArviZ's
 ``plot_posterior`` does for the variables of a fitted model: the density, the
 credible interval with its limits, the median, and, on the headline panel,
@@ -57,17 +57,17 @@ def posterior_panels(result, effects: bool = True):
     return panels
 
 
-def _summaries(obj, level, kind):
+def _summaries(obj, level, method):
     """Median and interval of a distribution or of draws."""
     if hasattr(obj, "ppf"):
         median = float(obj.median())
-        if kind == "eti":
-            lo, hi = intervals.interval(dist=obj, level=level, kind="eti")
+        if method == "eti":
+            lo, hi = intervals.interval(dist=obj, level=level, method="eti")
         else:
             lo, hi = intervals.hdi_from_dist(obj, level=level)
         return median, (float(lo), float(hi))
     draws = np.asarray(obj, dtype=float)
-    lo, hi = intervals.interval(draws=draws, level=level, kind=kind)
+    lo, hi = intervals.interval(draws=draws, level=level, method=method)
     return float(np.median(draws)), (float(lo), float(hi))
 
 
@@ -108,7 +108,7 @@ def draw_panel(
     unit,
     *,
     level=0.95,
-    kind="hdi",
+    method="hdi",
     reference=None,
     rope=None,
     decimals=None,
@@ -118,7 +118,7 @@ def draw_panel(
     top = float(np.max(density))
     ax.plot(grid * scale, density, color=_color("main"), lw=2)
     ax.fill_between(grid * scale, density, color=_color("fill"), alpha=0.15)
-    median, (lo, hi) = _summaries(obj, level, kind)
+    median, (lo, hi) = _summaries(obj, level, method)
     if decimals is None:
         # One number of places for the panel, set by the interval's width:
         # three significant figures of the width, so the limits and the median
@@ -151,7 +151,7 @@ def draw_panel(
         va="top",
         fontsize=10,
     )
-    name = "highest-density" if kind == "hdi" else "equal-tailed"
+    name = "highest-density" if method == "hdi" else "equal-tailed"
     ax.annotate(
         f"{level:.0%} {name}",
         ((lo + hi) / 2 * scale, 0),

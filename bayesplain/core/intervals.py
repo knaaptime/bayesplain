@@ -139,7 +139,7 @@ def hdi_from_dist(dist, level: float = 0.95) -> tuple[float, float]:
     if found.success:
         candidates.append(float(found.x))
     widths = [width(c) for c in candidates]
-    finite = [(w, c) for w, c in zip(widths, candidates) if np.isfinite(w)]
+    finite = [(w, c) for w, c in zip(widths, candidates, strict=True) if np.isfinite(w)]
     if not finite:
         # An unbounded tail with no finite interval; fall back to equal tails.
         return float(dist.ppf(spare / 2)), float(dist.ppf(1 - spare / 2))
@@ -150,7 +150,7 @@ def hdi_from_dist(dist, level: float = 0.95) -> tuple[float, float]:
 def interval(
     draws=None,
     level: float = 0.95,
-    kind: str = "hdi",
+    method: str = "hdi",
     dist=None,
 ) -> tuple[float, float]:
     """Posterior interval, taken analytically when that is possible.
@@ -166,7 +166,7 @@ def interval(
         Posterior draws. Required unless an ETI is requested with ``dist``.
     level : float, default 0.95
         Probability the interval should contain.
-    kind : {'hdi', 'eti'}, default 'hdi'
+    method : {'hdi', 'eti'}, default 'hdi'
         Highest-density or equal-tailed.
     dist : scipy.stats.rv_continuous_frozen, optional
         Analytic posterior, when one exists.
@@ -177,18 +177,18 @@ def interval(
         Lower and upper bounds.
     """
     level = _validate_level(level)
-    kind = kind.lower()
-    if kind not in {"hdi", "eti"}:
-        raise ValueError(f"kind must be 'hdi' or 'eti', got {kind!r}.")
+    method = method.lower()
+    if method not in {"hdi", "eti"}:
+        raise ValueError(f"method must be 'hdi' or 'eti', got {method!r}.")
 
     if dist is not None:
-        if kind == "hdi":
+        if method == "hdi":
             return hdi_from_dist(dist, level)
         tail = (1.0 - level) / 2.0
         return float(dist.ppf(tail)), float(dist.ppf(1.0 - tail))
     if draws is None:
         raise ValueError("need either draws or an analytic distribution.")
-    if kind == "eti":
+    if method == "eti":
         return eti_from_draws(draws, level)
     return hdi_from_draws(draws, level)
 

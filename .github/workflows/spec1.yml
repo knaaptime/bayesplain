@@ -1,0 +1,57 @@
+name: SPEC 1 Compliance
+
+# https://scientific-python.org/specs/spec-0001/
+#
+# The unit tests install the package in editable mode, which reads the source
+# tree. This job installs a wheel, as a user would, and tests lazy loading on
+# what was installed. Its environment holds the declared dependencies only.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches:
+      - "*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  spec1:
+    name: Check SPEC 1 (lazy loading)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    defaults:
+      run:
+        shell: bash -l {0}
+
+    steps:
+      - name: checkout repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: setup micromamba
+        uses: mamba-org/setup-micromamba@f457c30a868e4760d3a6fcea5f25dc655b8edf39  # v3.2.1
+        with:
+          environment-file: ci/minimal.yml
+          micromamba-version: "latest"
+
+      - name: install the wheel
+        run: "pip install . --no-deps"
+
+      - name: check that the environment holds the declared dependencies only
+        run: "pip check && ! python -c 'import matplotlib'"
+
+      # The next two run away from the checkout, so that the installed package is
+      # what is tested.
+      - name: import the package
+        working-directory: ${{ runner.temp }}
+        run: "EAGER_IMPORT=1 python -c 'import bayesplain'"
+
+      - name: test lazy loading
+        working-directory: ${{ runner.temp }}
+        run: "pytest --pyargs bayesplain.tests.test_lazy -v -p no:cacheprovider"

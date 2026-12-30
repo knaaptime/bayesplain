@@ -4,7 +4,7 @@ The frequentist counterpart is the chi-square goodness-of-fit test: are
 collisions spread evenly across the days of the week, do a program's
 enrollees match the neighborhood's demographics, did this year's complaints
 fall into the same categories as last year's. It completes the chi-square half
-of an introductory course alongside :func:`bayesplain.contingency`.
+of an introductory course alongside :func:`bayesplain.compare_shares`.
 
 As with a table, the test hands back a statistic and a p-value and nothing
 about *which* categories are off or by how much. A posterior over the shares
@@ -47,7 +47,7 @@ from .result import (
     _weighting_note,
 )
 
-__all__ = ["categories", "SMALL_EFFECT_W"]
+__all__ = ["estimate_shares", "SMALL_EFFECT_W"]
 
 #: Cohen's conventional bar for a small departure from the expected shares,
 #: and the default threshold. Like Cramer's V, w cannot be negative, so a
@@ -57,11 +57,11 @@ SMALL_EFFECT_W = 0.1
 
 
 @records_seed
-def categories(
+def estimate_shares(
     x,
     expected=None,
     *,
-    prior="uninformed",
+    bf_prior="uninformed",
     labels=None,
     threshold: float | None = None,
     weights=None,
@@ -84,7 +84,7 @@ def categories(
         The shares each category should hold. Defaults to equal shares.
         Given as shares or as counts (it is normalized), in the same order as
         the categories, or as a ``{category: share}`` mapping.
-    prior : str, float, or ConcentrationPrior, default 'uninformed'
+    bf_prior : str, float, or ConcentrationPrior, default 'uninformed'
         Dirichlet concentration over the category shares, centered on the
         expected shares, for the Bayes factor: ``'uninformed'`` is worth one
         observation per category, spread in the expected proportions. The
@@ -125,7 +125,7 @@ def categories(
     >>> import bayesplain as bp
     >>> days = {"Mon": 31, "Tue": 28, "Wed": 30, "Thu": 33,
     ...         "Fri": 45, "Sat": 38, "Sun": 25}
-    >>> res = bp.categories(days)
+    >>> res = bp.estimate_shares(days)
     >>> res.frequentist.pvalue < 0.05
     False
     >>> fri = res.shares_table["Fri"]
@@ -169,7 +169,7 @@ def categories(
         cases = int(keep.sum())
         weighted = (cases_raw[keep], ws)
     shares0 = _read_expected(expected, names)
-    resolved = priors.resolve_table(prior)
+    resolved = priors.resolve_table(bf_prior)
     n_draws = get_draws() if n_draws is None else int(n_draws)
     rng = make_rng(seed)
 
@@ -185,6 +185,7 @@ def categories(
     if weighted is not None:
         twin = replace(twin, test=twin.test + " at Kish's effective sample size")
     total = float(counts.sum())
+    given = threshold
     if threshold is None:
         threshold = SMALL_EFFECT_W
 
@@ -211,20 +212,20 @@ def categories(
 
     def _refit(spec):
         if weighted is not None:
-            return categories(
+            return estimate_shares(
                 weighted[0],
                 weights=weighted[1],
                 labels=names,
-                expected=dict(zip(names, shares0)),
-                prior=spec,
+                expected=dict(zip(names, shares0, strict=True)),
+                bf_prior=spec,
                 threshold=threshold,
                 n_draws=n_draws,
                 seed=seed,
             )
-        return categories(
-            dict(zip(names, counts)),
-            expected=dict(zip(names, shares0)),
-            prior=spec,
+        return estimate_shares(
+            dict(zip(names, counts, strict=True)),
+            expected=dict(zip(names, shares0, strict=True)),
+            bf_prior=spec,
             threshold=threshold,
             n_draws=n_draws,
             seed=seed,
@@ -240,18 +241,19 @@ def categories(
         posterior=None,  # no closed form for w
         prior=resolved,
         subject="departure from the expected shares",
-        analysis="categories",
+        analysis="estimate_shares",
         frequentist=twin,
         log_bf10=log_bf10,
         bf_alternative="shares different from the expected ones",
         bf_caveat=(
             "H0: the expected shares; H1: other shares, under "
-            f"{_prior_phrase(resolved)} (prior={resolved.name!r})."
+            f"{_prior_phrase(resolved)} (bf_prior={resolved.name!r})."
         ),
         unit="",
         display_scale=1.0,
         decimals=3,
         direction_reference=float(threshold),
+        threshold=given,
         reference_is_null=False,
         components=marginals,
         component_axis="share of each category (%)",
@@ -275,9 +277,9 @@ def categories(
         n_dropped=dropped,
         n_effective=None if weighted is None else float(counts.sum()),
         notes=notes,
-        next_steps=".shares()  .plot(kind='shares')  .sensitivity()",
+        next_steps=".shares()  .plot_shares()  .sensitivity()",
         no_predict_reason=(
-            "categories() does not forecast; .shares() estimates each share."
+            "estimate_shares() does not forecast; .shares() estimates each share."
         ),
     )
     result.shares_table = table
@@ -318,7 +320,7 @@ def _read_counts(data, labels, whole=True):
             if labels is not None:
                 order = [str(v) for v in labels]
                 missing = set(order) - set(names)
-                lookup = dict(zip(names, values))
+                lookup = dict(zip(names, values, strict=True))
                 values = np.array([lookup.get(k, 0.0) for k in order])
                 names = order
                 if set(found) - set(order):

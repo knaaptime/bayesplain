@@ -28,8 +28,8 @@ sizes = {"North": 52, "South": 47, "East": 61, "West": 44, "Pilot": 6}
 rng = np.random.default_rng(30)
 sites = {k: rng.normal(true[k], 4.0 if k == "Pilot" else 3.0, sizes[k]) for k in true}
 
-raw = bp.compare_groups(sites, unit="days")
-pooled = bp.compare_groups(sites, unit="days", pool=True)
+raw = bp.compare_means(sites, unit="days")
+pooled = bp.compare_means(sites, unit="days", pool=True)
 pd.DataFrame(
     {
         "n": sizes,

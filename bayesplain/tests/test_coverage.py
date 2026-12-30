@@ -136,7 +136,7 @@ def test_contingency_log_odds_ratio():
         table = rng.multinomial(200, p).reshape(2, 2)
         if (table == 0).any():
             return 0, 0
-        res = bp.contingency(table, n_draws=DRAWS, seed=None)
+        res = bp.compare_shares(table, n_draws=DRAWS, seed=None)
         truth = np.log(p[0] * p[3] / (p[1] * p[2]))
         return covered(res.interval(LEVEL), truth), 1
 
@@ -163,8 +163,8 @@ def test_contingency_cramers_v(shape, n, strength):
 
     def one(rng):
         table = rng.multinomial(n, p.ravel()).reshape(shape)
-        res = bp.contingency(table, n_draws=DRAWS, seed=None)
-        return covered(res.interval(LEVEL, kind="eti"), truth), 1
+        res = bp.compare_shares(table, n_draws=DRAWS, seed=None)
+        return covered(res.interval(LEVEL, method="eti"), truth), 1
 
     check(coverage(one, 250, 8), low=0.90, high=0.995)
 
@@ -174,7 +174,7 @@ def test_contingency_does_not_find_association_in_noise():
     # P(V > 0.1) above 0.95 every time.
     def one(rng):
         table = rng.multinomial(150, np.full(20, 1 / 20)).reshape(4, 5)
-        res = bp.contingency(table, n_draws=DRAWS, seed=None)
+        res = bp.compare_shares(table, n_draws=DRAWS, seed=None)
         return int(res.probability(">", 0.1) > 0.95), 1
 
     assert coverage(one, 200, 9) < 0.03
@@ -186,9 +186,9 @@ def test_categories_shares_and_effect_size():
     def one(rng):
         expected = np.full(6, 1 / 6)
         p = rng.dirichlet(50 * expected)
-        res = bp.categories(rng.multinomial(150, p), n_draws=DRAWS, seed=None)
+        res = bp.estimate_shares(rng.multinomial(150, p), n_draws=DRAWS, seed=None)
         w = float(bp.core.dirichlet_multinomial.cohens_w(p, expected)[0])
-        hits = covered(res.interval(LEVEL, kind="eti"), w)
+        hits = covered(res.interval(LEVEL, method="eti"), w)
         for i, row in enumerate(res.shares_table.values()):
             hits += covered((row["interval_low"], row["interval_high"]), p[i])
         return hits, 7
@@ -261,7 +261,7 @@ def test_compare_groups(pool):
     def one(rng):
         mu = rng.normal(0, 0.4, 6)
         data = {f"g{i}": rng.normal(m, 1, 10) for i, m in enumerate(mu)}
-        res = bp.compare_groups(data, pool=pool, n_draws=DRAWS, seed=None)
+        res = bp.compare_means(data, pool=pool, n_draws=DRAWS, seed=None)
         hits = sum(
             covered(np.quantile(res.group_draws[g], [0.025, 0.975]), mu[i])
             for i, g in enumerate(res.group_names)
@@ -277,7 +277,7 @@ def test_pooled_pairs_rarely_separate_identical_groups():
     # the time; pooled, about one time in twenty-five.
     def one(rng):
         data = {f"g{i}": rng.normal(0, 1, 30) for i in range(6)}
-        res = bp.compare_groups(data, pool=True, n_draws=DRAWS, seed=None)
+        res = bp.compare_means(data, pool=True, n_draws=DRAWS, seed=None)
         names = res.group_names
         for i in range(6):
             for j in range(i + 1, 6):
@@ -300,7 +300,7 @@ def test_correlation():
     def one(rng):
         rho = rng.uniform(-1, 1)
         xy = rng.multivariate_normal([0, 0], [[1, rho], [rho, 1]], size=30)
-        res = bp.correlation(xy[:, 0], xy[:, 1], n_draws=DRAWS, seed=None)
+        res = bp.estimate_correlation(xy[:, 0], xy[:, 1], n_draws=DRAWS, seed=None)
         return covered(res.interval(LEVEL), rho), 1
 
     check(coverage(one, 300, 17))
@@ -313,7 +313,7 @@ def test_regression(informed):
         x = rng.uniform(0, 10, 15)
         y = 1 + slope * x + rng.normal(0, 4, 15)
         prior = (2, 0.5) if informed else "reference"
-        res = bp.regression(x, y, prior=prior, n_draws=DRAWS, seed=None)
+        res = bp.estimate_regression(y, x, prior=prior, n_draws=DRAWS, seed=None)
         return covered(res.interval(LEVEL), slope), 1
 
     check(coverage(one, 400, 18))

@@ -9,9 +9,9 @@ analysis is named for the question it answers, not the test it runs.
 Three design commitments
 ------------------------
 **Estimation first, Bayes factors second.** The headline output is a posterior,
-a credible interval, and the probability of clearing a threshold you name.
-``BF = 4.2`` is not a sentence anyone puts in a memo, so the Bayes factor is a
-method call rather than a printed default.
+a credible interval, and the probability of clearing a threshold you name. The
+Bayes factor is reported beside them, with the prior it depends on, as a
+p-value or R-squared is.
 
 **Every result carries its frequentist twin.** The chi-square statistic, the t,
 the p-value, the confidence interval -- computed and printed next to the
@@ -53,30 +53,68 @@ import os
 #: handed to ``lazy_loader``, to keep it out of the dependencies.
 #: ``__init__.pyi`` says the same thing to editors and type checkers, and a
 #: test holds the two together.
-_SUBMODULES = ("core", "datasets", "frequentist", "priors", "teach")
+_SUBMODULES = ("core", "datasets", "frequentist", "priors")
 _ATTRIBUTES = {
-    "_categories": ("SMALL_EFFECT_W", "categories"),
+    "_categories": ("estimate_shares",),
     "_config": (
-        "DEFAULT_DRAWS",
         "get_draws",
         "get_seed",
-        "get_style",
         "set_draws",
         "set_seed",
-        "set_style",
     ),
-    "_contingency": ("SMALL_EFFECT_V", "contingency"),
-    "_correlation": ("correlation",),
+    "_contingency": ("compare_shares",),
+    "_correlation": ("estimate_correlation",),
     "_estimates": ("compare_estimates",),
-    "_groups": ("compare_groups",),
+    "_frequencies": ("NaturalFrequencies", "natural_frequencies"),
+    "_grid": ("binomial_likelihood", "estimate_on_grid"),
     "_means": ("compare_means", "estimate_mean"),
-    "_planning": ("PrecisionPlan", "precision_planning", "precision_planning_mean"),
+    "_planning": (
+        "PrecisionPlan",
+        "precision_planning_mean",
+        "precision_planning_proportion",
+    ),
     "_proportions": ("compare_proportions", "estimate_proportion"),
     "_rates": ("compare_rates", "estimate_rate"),
-    "_regression": ("regression",),
+    "_regression": ("estimate_regression",),
     "result": ("BayesFactor", "Decision", "Prediction", "Result", "Summary"),
 }
 _HOME = {name: module for module, names in _ATTRIBUTES.items() for name in names}
+
+#: Names a user may reach for that the package does not have: tests by their
+#: scipy or statsmodels names, and names removed without aliases. Each points
+#: at the function that answers the same question.
+_RENAMED = {
+    "categories": "estimate_shares()",
+    "contingency": "compare_shares()",
+    "correlation": "estimate_correlation()",
+    "regression": "estimate_regression(y, x), with the outcome first",
+    "compare_groups": "compare_means()",
+    "precision_planning": "precision_planning_proportion()",
+    "set_style": "explain(), on every result, with summary() always the table",
+    "get_style": "explain(), on every result, with summary() always the table",
+    "teach": (
+        "dissolved into natural_frequencies(), estimate_on_grid() with "
+        "binomial_likelihood(), estimate_proportion(step=), and the result "
+        "methods sentence() and translate()"
+    ),
+}
+_TESTS = {
+    "ttest": "compare_means()",
+    "ttest_ind": "compare_means()",
+    "ttest_rel": "compare_means(paired=True)",
+    "ttest_1samp": "estimate_mean()",
+    "f_oneway": "compare_means() with three or more groups",
+    "anova": "compare_means() with three or more groups",
+    "binomtest": "estimate_proportion()",
+    "proportions_ztest": "compare_proportions()",
+    "mcnemar": "compare_proportions(paired=True)",
+    "chi2_contingency": "compare_shares()",
+    "fisher_exact": "compare_shares()",
+    "chisquare": "estimate_shares()",
+    "poisson_means_test": "compare_rates()",
+    "pearsonr": "estimate_correlation()",
+    "linregress": "estimate_regression(y, x)",
+}
 
 
 def _version() -> str:
@@ -97,6 +135,16 @@ def __getattr__(name: str):
         value = importlib.import_module(f"{__name__}.{name}")
     elif name in _HOME:
         value = getattr(importlib.import_module(f"{__name__}.{_HOME[name]}"), name)
+    elif name in _RENAMED:
+        raise AttributeError(
+            f"module {__name__!r} has no attribute {name!r}; since 0.7.0 it is "
+            f"{_RENAMED[name]}"
+        )
+    elif name in _TESTS:
+        raise AttributeError(
+            f"module {__name__!r} has no attribute {name!r}; {_TESTS[name]} "
+            "reports that test beside the posterior"
+        )
     else:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     globals()[name] = value
@@ -114,18 +162,18 @@ __all__ = [
     "compare_proportions",
     "estimate_rate",
     "compare_rates",
-    "contingency",
-    "SMALL_EFFECT_V",
-    "categories",
-    "SMALL_EFFECT_W",
+    "compare_shares",
+    "estimate_shares",
     "estimate_mean",
     "compare_means",
-    "correlation",
-    "regression",
-    "compare_groups",
+    "estimate_correlation",
+    "estimate_regression",
     "compare_estimates",
+    "estimate_on_grid",
+    "binomial_likelihood",
+    "natural_frequencies",
     # planning
-    "precision_planning",
+    "precision_planning_proportion",
     "precision_planning_mean",
     # result types
     "Result",
@@ -134,20 +182,17 @@ __all__ = [
     "Prediction",
     "Summary",
     "PrecisionPlan",
+    "NaturalFrequencies",
     # sub-packages
     "priors",
     "frequentist",
     "core",
     "datasets",
-    "teach",
     # configuration
     "get_seed",
     "set_seed",
     "get_draws",
     "set_draws",
-    "get_style",
-    "set_style",
-    "DEFAULT_DRAWS",
     "__version__",
 ]
 

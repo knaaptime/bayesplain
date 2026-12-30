@@ -25,8 +25,8 @@ source.
   rate; clustered events make the interval too narrow."
 - **No advocacy or teaching.** Why the package is designed as it is, and how
   to read a posterior, belong in the documentation and in the teaching text
-  (`explain()`, `translate()`, `bp.teach`), which this register does not
-  govern.
+  (`explain()`, `translate()`, and `sentence()`), which this register does
+  not govern.
 - **Errors are one sentence** of at most 30 words, naming the argument, the
   value received, and what is allowed: "estimand must be 'difference',
   'risk_ratio', or 'odds_ratio', got 'nope'." Give the reason only when the
@@ -36,8 +36,8 @@ source.
   `bf10`, `bf01`, and `log_bf10`; the verbal grade belongs to the teaching
   text.
 
-Only `summary()`, `report()`, `cite()`, `explain()`, and `translate()`
-return text. Every other method returns data: a float, a tuple, a pandas
+Only `summary()`, `report()`, `cite()`, `explain()`, `translate()`, and
+`sentence()` return text. Every other method returns data: a float, a tuple, a pandas
 object, or a small result class whose repr is one line.
 
 ## Stability
