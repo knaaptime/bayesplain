@@ -41,7 +41,7 @@ rng = np.random.default_rng(0)
 x = rng.normal(50, 12, 40)
 
 res = bp.estimate_mean(x)
-{"credible": np.round(res.interval(kind="eti"), 6), "confidence": np.round(res.frequentist.interval, 6)}
+{"credible": np.round(res.interval(method="eti"), 6), "confidence": np.round(res.frequentist.interval, 6)}
 ```
 
 Identical to six decimal places, and not by luck: under the reference prior the

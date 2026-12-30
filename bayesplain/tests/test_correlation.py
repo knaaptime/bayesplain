@@ -135,7 +135,7 @@ class TestPosterior:
 class TestPublicAnalysis:
     def test_credible_interval_close_to_fisher_z(self, related):
         res = bp.estimate_correlation(*related)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, abs=0.02)
         assert hi == pytest.approx(fhi, abs=0.02)

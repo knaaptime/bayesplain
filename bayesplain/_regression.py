@@ -103,7 +103,7 @@ def estimate_regression(
     ... )
     >>> res.exact
     True
-    >>> lo, hi = res.interval(kind="eti")
+    >>> lo, hi = res.interval(method="eti")
     >>> bool(np.allclose((lo, hi), res.frequentist.interval))
     True
     """

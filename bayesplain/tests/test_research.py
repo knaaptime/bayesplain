@@ -91,7 +91,7 @@ class TestTables:
     def test_result_to_frame_is_one_row(self):
         frame = bp.estimate_mean([1.0, 2, 3, 4]).to_frame()
         assert len(frame) == 1
-        assert frame.loc[0, "interval_kind"] == "hdi"
+        assert frame.loc[0, "interval_method"] == "hdi"
 
     def test_pairwise_and_groups_tables(self, parcels):
         res = bp.compare_means(
@@ -240,7 +240,7 @@ class TestCompareEstimates:
         z = (74_900 - 61_250) / np.hypot(*se)
         assert res.frequentist.statistic == pytest.approx(z)
         assert res.exact
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         assert (lo, hi) == pytest.approx(res.frequentist.interval)
 
     def test_level_rescales_the_margins(self):

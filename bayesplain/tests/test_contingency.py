@@ -25,7 +25,7 @@ class TestDollsExample:
     @pytest.mark.validation
     def test_effect_size_posterior_matches_the_paper(self, dolls):
         assert dolls.point("median") == pytest.approx(2.47, abs=0.05)
-        lo, hi = dolls.interval(kind="eti")
+        lo, hi = dolls.interval(method="eti")
         assert lo == pytest.approx(1.73, abs=0.08)
         assert hi == pytest.approx(3.26, abs=0.08)
 

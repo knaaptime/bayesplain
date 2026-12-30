@@ -45,7 +45,7 @@ class TestIntervals:
 
     def test_analytic_eti_used_when_a_posterior_exists(self):
         res = bp.estimate_proportion(34, 220)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         assert lo == pytest.approx(res.posterior.ppf(0.025), abs=1e-12)
         assert hi == pytest.approx(res.posterior.ppf(0.975), abs=1e-12)
 
@@ -56,7 +56,7 @@ class TestIntervals:
 
     def test_invalid_kind_rejected(self):
         with pytest.raises(ValueError, match="hdi"):
-            bp.estimate_proportion(34, 220).interval(kind="quantile")
+            bp.estimate_proportion(34, 220).interval(method="quantile")
 
     def test_wider_level_gives_wider_interval(self):
         res = bp.estimate_proportion(34, 220)
@@ -337,7 +337,7 @@ class TestPedagogy:
     @pytest.mark.pedagogy
     def test_week4_intervals_nearly_coincide(self, evictions):
         # The numbers agree; only the sentences differ. That is the lecture.
-        lo, hi = evictions.interval(kind="eti")
+        lo, hi = evictions.interval(method="eti")
         flo, fhi = evictions.frequentist.interval
         assert lo == pytest.approx(flo, abs=0.01)
         assert hi == pytest.approx(fhi, abs=0.01)

@@ -20,15 +20,15 @@ class TestProportion:
         # Worth pinning: the two frameworks usually produce nearly the same
         # numbers here while licensing very different sentences.
         res = bp.estimate_proportion(34, 220, threshold=0.10)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         wlo, whi = res.frequentist.interval
         assert lo == pytest.approx(wlo, abs=0.01)
         assert hi == pytest.approx(whi, abs=0.01)
 
     def test_hdi_is_never_wider_than_eti(self):
         res = bp.estimate_proportion(3, 40)
-        hdi = res.interval(kind="hdi")
-        eti = res.interval(kind="eti")
+        hdi = res.interval(method="hdi")
+        eti = res.interval(method="eti")
         assert (hdi[1] - hdi[0]) <= (eti[1] - eti[0]) + 1e-9
 
     def test_threshold_probability_is_analytic(self):

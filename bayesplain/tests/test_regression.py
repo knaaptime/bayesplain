@@ -69,7 +69,7 @@ class TestCore:
 class TestRegression:
     def test_credible_interval_equals_the_confidence_interval(self, line):
         res = bp.estimate_regression(*line[::-1])
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, abs=1e-9)
         assert hi == pytest.approx(fhi, abs=1e-9)

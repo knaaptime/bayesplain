@@ -158,7 +158,7 @@ class TestGridPosterior:
         exact = bp.estimate_proportion(7, 20)
         assert post.mean() == pytest.approx(exact.point("mean"), abs=1e-4)
         lo, hi = post.interval()
-        elo, ehi = exact.interval(kind="eti")
+        elo, ehi = exact.interval(method="eti")
         assert lo == pytest.approx(elo, abs=2e-3)
         assert hi == pytest.approx(ehi, abs=2e-3)
 

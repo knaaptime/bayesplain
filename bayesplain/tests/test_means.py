@@ -25,7 +25,7 @@ class TestPosterior:
         rng = np.random.default_rng(0)
         x = rng.normal(50, 12, 40)
         res = bp.estimate_mean(x)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, abs=1e-9)
         assert hi == pytest.approx(fhi, abs=1e-9)
@@ -70,7 +70,7 @@ class TestCompareMeans:
 
     def test_credible_interval_close_to_welch_interval(self, commutes):
         res = bp.compare_means(*commutes)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, abs=0.05)
         assert hi == pytest.approx(fhi, abs=0.05)
@@ -311,7 +311,7 @@ class TestPaired:
         want = stats.ttest_rel(after, before)
         assert res.frequentist.statistic == pytest.approx(want.statistic)
         assert res.frequentist.pvalue == pytest.approx(want.pvalue)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         assert (lo, hi) == pytest.approx(res.frequentist.interval)
 
     def test_is_a_one_sample_analysis_of_the_differences(self, retiming):
@@ -357,7 +357,7 @@ def prices():
 class TestLogScale:
     def test_ratio_matches_the_log_scale_welch_interval(self, prices):
         res = bp.compare_means(*prices, log=True)
-        lo, hi = res.interval(kind="eti")
+        lo, hi = res.interval(method="eti")
         flo, fhi = res.frequentist.interval
         assert lo == pytest.approx(flo, rel=0.01)
         assert hi == pytest.approx(fhi, rel=0.01)

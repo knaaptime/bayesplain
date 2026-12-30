@@ -122,7 +122,7 @@ pandas data frames, with what to read them by in `.attrs["notes"]`.
 
 ```python
 res.probability(">", 0.05)     # P(the gap exceeds 5 points)
-res.interval(0.95, kind="hdi") # or kind="eti" to line up with a CI
+res.interval(0.95, method="hdi") # or method="eti" to line up with a CI
 res.decide(rope=(-0.02, 0.02)) # HDI + ROPE, in place of "reject the null"
 res.summary().to_frame()       # the summary's table, as a data frame
 res.explain()                  # each number read in a sentence

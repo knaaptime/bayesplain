@@ -129,4 +129,4 @@ def test_interval_header_names_its_kind_in_words():
     text = res.summary().as_text()
     assert "95% highest-density" in text
     assert "HDI" not in text
-    assert "95% equal-tailed" in res.summary(kind="eti").as_text()
+    assert "95% equal-tailed" in res.summary(method="eti").as_text()

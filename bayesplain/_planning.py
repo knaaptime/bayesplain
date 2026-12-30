@@ -191,8 +191,8 @@ def precision_planning_proportion(
         successes = int(round(n * expected_rate))
         post = beta_binomial.posterior(successes, n, resolved.a, resolved.b)
         return float(
-            intervals.interval(level=level, kind="eti", dist=post)[1]
-            - intervals.interval(level=level, kind="eti", dist=post)[0]
+            intervals.interval(level=level, method="eti", dist=post)[1]
+            - intervals.interval(level=level, method="eti", dist=post)[0]
         )
 
     # Geometric bracket, then bisect: the width falls like 1/sqrt(n), so a

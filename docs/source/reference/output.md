@@ -80,7 +80,7 @@ change when a method is corrected.
 | `frequentist_test`, `frequentist_statistic`, `p_value` | the conventional test |
 | `ci_low`, `ci_high` | its confidence interval, where it has one |
 
-`to_frame()` adds `interval_kind`.
+`to_frame()` adds `interval_method`.
 
 ## Tables
 

@@ -95,7 +95,7 @@ class TestPrecisionPlanningMean:
         for n, ok in ((plan.required_n, True), (plan.required_n - 1, False)):
             x = rng.normal(size=n)
             x = (x - x.mean()) / x.std(ddof=1) * 12  # sd exactly as planned
-            lo, hi = bp.estimate_mean(x).interval(kind="eti")
+            lo, hi = bp.estimate_mean(x).interval(method="eti")
             assert (hi - lo <= 4) is ok
 
     def test_two_groups_need_roughly_twice_as_many_each(self):

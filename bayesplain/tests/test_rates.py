@@ -114,7 +114,7 @@ class TestRate:
         assert crossing.monte_carlo_error() == 0.0
 
     def test_jeffreys_interval_sits_inside_the_exact_interval(self, crossing):
-        lo, hi = crossing.interval(kind="eti")
+        lo, hi = crossing.interval(method="eti")
         flo, fhi = crossing.frequentist.interval
         assert flo <= lo and hi <= fhi
 
@@ -179,7 +179,7 @@ class TestCompareRates:
         assert road_diet.frequentist.pvalue == pytest.approx(want)
 
     def test_credible_and_confidence_intervals_roughly_agree(self, road_diet):
-        lo, hi = road_diet.interval(kind="eti")
+        lo, hi = road_diet.interval(method="eti")
         flo, fhi = road_diet.frequentist.interval
         assert lo == pytest.approx(flo, rel=0.15)
         assert hi == pytest.approx(fhi, rel=0.15)

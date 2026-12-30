@@ -164,7 +164,7 @@ def test_contingency_cramers_v(shape, n, strength):
     def one(rng):
         table = rng.multinomial(n, p.ravel()).reshape(shape)
         res = bp.compare_shares(table, n_draws=DRAWS, seed=None)
-        return covered(res.interval(LEVEL, kind="eti"), truth), 1
+        return covered(res.interval(LEVEL, method="eti"), truth), 1
 
     check(coverage(one, 250, 8), low=0.90, high=0.995)
 
@@ -188,7 +188,7 @@ def test_categories_shares_and_effect_size():
         p = rng.dirichlet(50 * expected)
         res = bp.estimate_shares(rng.multinomial(150, p), n_draws=DRAWS, seed=None)
         w = float(bp.core.dirichlet_multinomial.cohens_w(p, expected)[0])
-        hits = covered(res.interval(LEVEL, kind="eti"), w)
+        hits = covered(res.interval(LEVEL, method="eti"), w)
         for i, row in enumerate(res.shares_table.values()):
             hits += covered((row["interval_low"], row["interval_high"]), p[i])
         return hits, 7

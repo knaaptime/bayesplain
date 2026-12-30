@@ -285,7 +285,7 @@ class TestPlotPosterior:
 
     def test_an_exact_posterior_is_split_at_the_threshold(self):
         res = bp.estimate_proportion(34, 220, threshold=0.2)
-        axes = res.plot_posterior(kind="eti")
+        axes = res.plot_posterior(method="eti")
         texts = " ".join(t.get_text() for t in axes[0].texts)
         assert "equal-tailed" in texts and "<" in texts
 

@@ -286,7 +286,7 @@ class Decision:
         Posterior probability that the quantity lies inside the ROPE.
     level : float
         Credible level of the interval.
-    kind : str
+    method : str
         ``'hdi'`` or ``'eti'``.
     label : str
         The interval and ROPE as printed, in display units.
@@ -297,7 +297,7 @@ class Decision:
     interval: tuple[float, float]
     probability_inside: float
     level: float = 0.95
-    kind: str = "hdi"
+    method: str = "hdi"
     label: str = ""
 
     def __repr__(self) -> str:
@@ -926,12 +926,12 @@ class Result:
         """Whether an analytic posterior is available for this quantity."""
         return self.posterior is not None
 
-    def point(self, kind: str = "median") -> float:
+    def point(self, statistic: str = "median") -> float:
         """Return a single representative value from the posterior.
 
         Parameters
         ----------
-        kind : {'median', 'mean'}, default 'median'
+        statistic : {'median', 'mean'}, default 'median'
             The median is the default because it is stable under the skew that
             rate posteriors routinely have.
 
@@ -940,15 +940,21 @@ class Result:
         float
             The requested summary, taken analytically when possible.
         """
-        if kind not in {"median", "mean"}:
-            raise ValueError(f"kind must be 'median' or 'mean', got {kind!r}.")
+        if statistic not in {"median", "mean"}:
+            raise ValueError(
+                f"statistic must be 'median' or 'mean', got {statistic!r}."
+            )
         if self.exact:
             return float(
-                self.posterior.median() if kind == "median" else self.posterior.mean()
+                self.posterior.median()
+                if statistic == "median"
+                else self.posterior.mean()
             )
-        return float(np.median(self.draws) if kind == "median" else np.mean(self.draws))
+        return float(
+            np.median(self.draws) if statistic == "median" else np.mean(self.draws)
+        )
 
-    def interval(self, level: float = 0.95, kind: str = "hdi") -> tuple[float, float]:
+    def interval(self, level: float = 0.95, method: str = "hdi") -> tuple[float, float]:
         """Credible interval for the quantity.
 
         Unlike a confidence interval, this one supports the sentence people
@@ -959,7 +965,7 @@ class Result:
         ----------
         level : float, default 0.95
             Probability the interval should contain.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Highest-density (shortest) or equal-tailed. Use ``'eti'`` when
             lining the interval up against a confidence interval.
 
@@ -969,7 +975,7 @@ class Result:
             Lower and upper bounds, in the quantity's own units.
         """
         return intervals.interval(
-            draws=self.draws, level=level, kind=kind, dist=self.posterior
+            draws=self.draws, level=level, method=method, dist=self.posterior
         )
 
     def probability(self, op: str = ">", value: float | None = None) -> float:
@@ -1029,7 +1035,7 @@ class Result:
         return float(max(above, 1.0 - above))
 
     def monte_carlo_error(
-        self, statistic: str = "mean", level: float = 0.95, kind: str = "hdi"
+        self, statistic: str = "mean", level: float = 0.95, method: str = "hdi"
     ) -> float | tuple[float, float]:
         """Monte Carlo standard error of a summary of the posterior draws.
 
@@ -1045,7 +1051,7 @@ class Result:
             the cube-root rate of a shortest interval for HDI limits.
         level : float, default 0.95
             Credible level, for ``'interval'``.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type, for ``'interval'``.
 
         Returns
@@ -1071,8 +1077,8 @@ class Result:
                 return (0.0, 0.0)
             low, high = intervals.batch_se(
                 self.draws,
-                lambda d: intervals.interval(draws=d, level=level, kind=kind),
-                rate=1.0 / 3.0 if kind == "hdi" else 0.5,
+                lambda d: intervals.interval(draws=d, level=level, method=method),
+                rate=1.0 / 3.0 if method == "hdi" else 0.5,
             )
             return (float(low), float(high))
         if self.exact:
@@ -1084,7 +1090,7 @@ class Result:
     # -- decisions ---------------------------------------------------------
 
     def decide(
-        self, rope: tuple[float, float], level: float = 0.95, kind: str = "hdi"
+        self, rope: tuple[float, float], level: float = 0.95, method: str = "hdi"
     ) -> Decision:
         """Compare the credible interval against a region of practical equivalence.
 
@@ -1100,7 +1106,7 @@ class Result:
             the quantity's own units.
         level : float, default 0.95
             Credible level for the comparison.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type.
 
         Returns
@@ -1109,9 +1115,9 @@ class Result:
             The verdict, with the interval and ROPE it compared.
         """
         low, high = sorted(float(v) for v in rope)
-        lo, hi = self.interval(level=level, kind=kind)
+        lo, hi = self.interval(level=level, method=method)
         inside = self.probability("between", (low, high))
-        interval = f"{level:.0%} {kind.upper()} ({self._fmt_range(lo, hi)})"
+        interval = f"{level:.0%} {method.upper()} ({self._fmt_range(lo, hi)})"
         region = f"the ROPE ({self._fmt_range(low, high)})"
         if lo >= low and hi <= high:
             verdict, relation = "practically equivalent", "lies inside"
@@ -1120,7 +1126,7 @@ class Result:
         else:
             verdict, relation = "undecided", "overlaps the edge of"
         label = f"the {interval} {relation} {region}; P(inside the ROPE) = {inside:.3f}"
-        return Decision(verdict, (low, high), (lo, hi), inside, level, kind, label)
+        return Decision(verdict, (low, high), (lo, hi), inside, level, method, label)
 
     # -- language ----------------------------------------------------------
 
@@ -1819,7 +1825,7 @@ class Result:
             parts.append(".sensitivity()")
         return "  ".join(parts)
 
-    def summary(self, level: float = 0.95, kind: str = "hdi") -> Summary | _Report:
+    def summary(self, level: float = 0.95, method: str = "hdi") -> Summary | _Report:
         """Report the headline numbers: the posterior, then its frequentist twin.
 
         Under the default ``'research'`` style this is a :class:`Summary`
@@ -1839,7 +1845,7 @@ class Result:
         ----------
         level : float, default 0.95
             Credible and confidence level to report.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type for the Bayesian half.
 
         Returns
@@ -1856,13 +1862,13 @@ class Result:
         ['posterior', 'frequentist']
         """
         if get_style() == "teaching":
-            return self.explain(level=level, kind=kind)
-        return self._summary_table(level, kind)
+            return self.explain(level=level, method=method)
+        return self._summary_table(level, method)
 
-    def _summary_table(self, level: float, kind: str) -> Summary:
+    def _summary_table(self, level: float, method: str) -> Summary:
         """Build the research summary: the posterior and its twin, side by side."""
         scale = self.display_scale
-        lo, hi = self.interval(level=level, kind=kind)
+        lo, hi = self.interval(level=level, method=method)
         prob = self.probability(">", self.direction_reference)
         prob = max(prob, 1.0 - prob) if self.is_comparison else prob
         spread = (
@@ -1905,7 +1911,7 @@ class Result:
         if self.n_dropped:
             info.append(("Dropped", f"{self.n_dropped:,}"))
         info.append(("Estimate", "posterior median"))
-        info.append(("Interval", f"{level:.0%} {_INTERVAL_NAMES[kind]}"))
+        info.append(("Interval", f"{level:.0%} {_INTERVAL_NAMES[method]}"))
         info.append((self._direction_label(), f"{prob:.3f}"))
         if self.exact:
             info.append(("Draws", "exact"))
@@ -1914,7 +1920,9 @@ class Result:
             if self.seed is not None:
                 info.append(("Seed", f"{self.seed}"))
             median_se = self.monte_carlo_error("median")
-            limits_se = max(self.monte_carlo_error("interval", level=level, kind=kind))
+            limits_se = max(
+                self.monte_carlo_error("interval", level=level, method=method)
+            )
             info.append(("MC error, median", f"{median_se * scale:.2g}"))
             info.append(("MC error, limits", f"{limits_se * scale:.2g}"))
         # The interval's prior, then the Bayes factor with its own prior when
@@ -1954,7 +1962,7 @@ class Result:
             return None
         return self._summary_table(0.95, "hdi").as_html()
 
-    def explain(self, level: float = 0.95, kind: str = "hdi") -> _Report:
+    def explain(self, level: float = 0.95, method: str = "hdi") -> _Report:
         """Build the full side-by-side report: posterior first, then its twin.
 
         The same numbers as :meth:`summary`, each read in a plain sentence, with
@@ -1967,7 +1975,7 @@ class Result:
         ----------
         level : float, default 0.95
             Credible and confidence level to report.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type for the Bayesian half.
 
         Returns
@@ -1977,7 +1985,7 @@ class Result:
             Jupyter display it directly.
         """
         pct = f"{level:.0%}"
-        lo, hi = self.interval(level=level, kind=kind)
+        lo, hi = self.interval(level=level, method=method)
         prob = self.probability(">", self.direction_reference)
         prob = max(prob, 1.0 - prob) if self.is_comparison else prob
         pad = 26
@@ -1992,7 +2000,7 @@ class Result:
             # for a skewed posterior the two differ, so the label says which.
             f"   {'best estimate (median)':<{pad}}{self._fmt(self.point())}",
             f"   {pct + ' credible interval':<{pad}}"
-            f"{self._fmt_range(lo, hi)}  ({_INTERVAL_KINDS[kind]})",
+            f"{self._fmt_range(lo, hi)}  ({_INTERVAL_KINDS[method]})",
             f"   {_pad_label(self._direction_label(), pad)}{prob:.3f}",
             "",
         ]
@@ -2160,7 +2168,7 @@ class Result:
             One row.
         """
         row = self.to_dict(level=level)
-        row["interval_kind"] = "hdi"
+        row["interval_method"] = "hdi"
         return _table([row])
 
     def effect_size(self, level: float = 0.95):
@@ -2217,7 +2225,7 @@ class Result:
         )
 
     def report(
-        self, level: float = 0.95, kind: str = "hdi", bayes_factor: bool | None = None
+        self, level: float = 0.95, method: str = "hdi", bayes_factor: bool | None = None
     ) -> _Report:
         """Write the result as a paragraph for the methods and results sections.
 
@@ -2231,7 +2239,7 @@ class Result:
         ----------
         level : float, default 0.95
             Credible and confidence level.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type.
         bayes_factor : bool, optional
             Whether to add a sentence reporting the Bayes factor and its
@@ -2245,8 +2253,8 @@ class Result:
         """
         from . import __version__
 
-        lo, hi = self.interval(level=level, kind=kind)
-        name = "highest-density" if kind == "hdi" else "equal-tailed"
+        lo, hi = self.interval(level=level, method=method)
+        name = "highest-density" if method == "hdi" else "equal-tailed"
         pct = f"{level:.0%}"
         subject = "The " + self.quantity
         model = self.model or "the model in the package documentation"
@@ -2379,7 +2387,7 @@ class Result:
         threshold: float | None = None,
         rope: tuple[float, float] | None = None,
         level: float = 0.95,
-        kind: str = "hdi",
+        method: str = "hdi",
         columns: int = 3,
         effects: bool = True,
     ):
@@ -2403,7 +2411,7 @@ class Result:
             the units :meth:`decide` takes.
         level : float, default 0.95
             Credible level.
-        kind : {'hdi', 'eti'}, default 'hdi'
+        method : {'hdi', 'eti'}, default 'hdi'
             Interval type.
         columns : int, default 3
             Panels per row.
@@ -2447,7 +2455,7 @@ class Result:
                 scale,
                 unit,
                 level=level,
-                kind=kind,
+                method=method,
                 reference=reference if i == 0 else None,
                 rope=rope if i == 0 else None,
                 decimals=self.decimals if i == 0 else None,
