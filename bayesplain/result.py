@@ -2723,8 +2723,6 @@ class Result:
         them, so it uses ``component_scale`` and ``component_axis`` rather than
         the display settings of the estimand.
         """
-        if not self.components:
-            raise ValueError("this result has no posterior for each group to plot.")
         scale = self.component_scale if self.component_scale is not None else scale
         for label, obj in self.components.items():
             sample = obj.rvs(size=20_000) if hasattr(obj, "rvs") else np.asarray(obj)

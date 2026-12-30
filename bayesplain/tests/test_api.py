@@ -117,3 +117,48 @@ class TestHints:
         with pytest.raises(AttributeError, match="no attribute 'nonsense'$"):
             bp.nonsense
         assert not hasattr(bp, "ttest")
+
+
+class TestEdges:
+    """The checks around the 0.7.0 arguments."""
+
+    def test_two_groups_as_a_mapping_are_labeled_by_its_keys(self):
+        a, b = RNG.normal(10, 2, 30), RNG.normal(11, 2, 30)
+        res = bp.compare_means({"before": a, "after": b}, seed=4)
+        assert res.quantity == "difference in average (after − before)"
+        assert res.point() == bp.compare_means(a, b, seed=4).point()
+
+    def test_a_scalar_is_not_a_collection_of_groups(self):
+        from bayesplain._means import _is_group_collection
+
+        assert not _is_group_collection(5.0)
+        assert not _is_group_collection([])
+
+    def test_bf_prior_needs_a_single_estimate(self):
+        with pytest.raises(ValueError, match="single rate"):
+            bp.estimate_proportion(
+                [1, 0, 1, 1], by=["a", "a", "b", "b"], bf_prior=(2, 2)
+            )
+        with pytest.raises(ValueError, match="single rate"):
+            bp.estimate_rate(
+                [3, 4], [1.0, 1.0], threshold=2, by=["a", "b"], bf_prior="uninformed"
+            )
+
+    def test_thresholds_out_of_range_are_refused(self):
+        with pytest.raises(ValueError, match="between -1 and 1"):
+            bp.estimate_correlation(X, Y, threshold=1.5)
+        with pytest.raises(ValueError, match="must be positive"):
+            bp.compare_rates([12, 30], [5.0, 6.0], threshold=0)
+
+    def test_point_names_its_statistic(self):
+        with pytest.raises(ValueError, match="statistic must be"):
+            bp.estimate_proportion(62, 100).point("mode")
+
+    def test_a_plot_draws_on_given_axes(self):
+        matplotlib = pytest.importorskip("matplotlib")
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+
+        _, ax = plt.subplots()
+        assert bp.estimate_proportion(62, 100).plot(ax=ax) is ax
+        plt.close("all")
