@@ -81,3 +81,39 @@ class TestNames:
     def test_constants_stay_off_the_top_level(self):
         for name in ("SMALL_EFFECT_V", "SMALL_EFFECT_W", "DEFAULT_DRAWS"):
             assert name not in bp.__all__
+
+
+class TestHints:
+    @pytest.mark.parametrize(
+        "name, points_to",
+        [
+            ("categories", "estimate_shares()"),
+            ("contingency", "compare_shares()"),
+            ("regression", "estimate_regression(y, x)"),
+            ("compare_groups", "compare_means()"),
+            ("set_style", "explain()"),
+        ],
+    )
+    def test_a_removed_name_says_what_replaced_it(self, name, points_to):
+        with pytest.raises(AttributeError, match="since 0.7.0") as err:
+            getattr(bp, name)
+        assert points_to in str(err.value)
+
+    @pytest.mark.parametrize(
+        "name, points_to",
+        [
+            ("ttest_ind", "compare_means()"),
+            ("chi2_contingency", "compare_shares()"),
+            ("pearsonr", "estimate_correlation()"),
+            ("f_oneway", "three or more groups"),
+        ],
+    )
+    def test_a_test_name_says_which_analysis_reports_it(self, name, points_to):
+        with pytest.raises(AttributeError, match="beside the posterior") as err:
+            getattr(bp, name)
+        assert points_to in str(err.value)
+
+    def test_other_names_are_plain_attribute_errors(self):
+        with pytest.raises(AttributeError, match="no attribute 'nonsense'$"):
+            bp.nonsense
+        assert not hasattr(bp, "ttest")

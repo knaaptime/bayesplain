@@ -78,6 +78,37 @@ _ATTRIBUTES = {
 }
 _HOME = {name: module for module, names in _ATTRIBUTES.items() for name in names}
 
+#: Names a user may reach for that the package does not have: tests by their
+#: scipy or statsmodels names, and names removed without aliases. Each points
+#: at the function that answers the same question.
+_RENAMED = {
+    "categories": "estimate_shares()",
+    "contingency": "compare_shares()",
+    "correlation": "estimate_correlation()",
+    "regression": "estimate_regression(y, x), with the outcome first",
+    "compare_groups": "compare_means()",
+    "precision_planning": "precision_planning_proportion()",
+    "set_style": "explain(), on every result, with summary() always the table",
+    "get_style": "explain(), on every result, with summary() always the table",
+}
+_TESTS = {
+    "ttest": "compare_means()",
+    "ttest_ind": "compare_means()",
+    "ttest_rel": "compare_means(paired=True)",
+    "ttest_1samp": "estimate_mean()",
+    "f_oneway": "compare_means() with three or more groups",
+    "anova": "compare_means() with three or more groups",
+    "binomtest": "estimate_proportion()",
+    "proportions_ztest": "compare_proportions()",
+    "mcnemar": "compare_proportions(paired=True)",
+    "chi2_contingency": "compare_shares()",
+    "fisher_exact": "compare_shares()",
+    "chisquare": "estimate_shares()",
+    "poisson_means_test": "compare_rates()",
+    "pearsonr": "estimate_correlation()",
+    "linregress": "estimate_regression(y, x)",
+}
+
 
 def _version() -> str:
     """Look up the installed version."""
@@ -97,6 +128,16 @@ def __getattr__(name: str):
         value = importlib.import_module(f"{__name__}.{name}")
     elif name in _HOME:
         value = getattr(importlib.import_module(f"{__name__}.{_HOME[name]}"), name)
+    elif name in _RENAMED:
+        raise AttributeError(
+            f"module {__name__!r} has no attribute {name!r}; since 0.7.0 it is "
+            f"{_RENAMED[name]}."
+        )
+    elif name in _TESTS:
+        raise AttributeError(
+            f"module {__name__!r} has no attribute {name!r}; {_TESTS[name]} "
+            "reports that test beside the posterior."
+        )
     else:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
     globals()[name] = value

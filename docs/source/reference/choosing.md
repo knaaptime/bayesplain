@@ -18,8 +18,36 @@
 | Do published estimates with margins of error differ? | {func}`~bayesplain.compare_estimates` | the Census Bureau's *z*-test |
 | How much data will it take to know the answer? | {func}`~bayesplain.precision_planning_proportion`, {func}`~bayesplain.precision_planning_mean` | none: the power calculation it replaces is a different question |
 
+## By the test you know
+
+| Test | Function |
+| --- | --- |
+| one-sample *t*-test | {func}`~bayesplain.estimate_mean` |
+| two-sample (Welch or Student) *t*-test | {func}`~bayesplain.compare_means` |
+| paired *t*-test | {func}`~bayesplain.compare_means` with `paired=True` |
+| one-way ANOVA | {func}`~bayesplain.compare_means` with three or more groups |
+| binomial test, one-proportion *z*-test | {func}`~bayesplain.estimate_proportion` |
+| two-proportion *z*-test | {func}`~bayesplain.compare_proportions` |
+| McNemar's test | {func}`~bayesplain.compare_proportions` with `paired=True` |
+| chi-square test of independence, Fisher's exact test | {func}`~bayesplain.compare_shares` |
+| chi-square goodness-of-fit test | {func}`~bayesplain.estimate_shares` |
+| Poisson test | {func}`~bayesplain.estimate_rate`, {func}`~bayesplain.compare_rates` |
+| Pearson correlation test | {func}`~bayesplain.estimate_correlation` |
+| *t*-test on a regression slope | {func}`~bayesplain.estimate_regression` |
+| power calculation | {func}`~bayesplain.precision_planning_proportion`, {func}`~bayesplain.precision_planning_mean` |
+
+Asking the package for a test by its scipy name, such as `bp.ttest_ind`,
+raises an error that names the function to call.
+
+## Conventions
+
 Every function takes a data frame with `data=` and column names, in the order
 `analysis(outcome, by=group, data=df)`, and returns a {class}`~bayesplain.Result`.
+A function that estimates one quantity starts with `estimate_` and one that
+compares two or more with `compare_`. `threshold=` sets what the reported
+probability is measured against, `prior=` is the prior that gives the
+interval, `bf_prior=` the Bayes factor's own, and `method=` picks the
+interval type, `'hdi'` or `'eti'`.
 
 Questions that need more than one predictor, an interaction, or more than one
 level of grouping go to Bambi; see {doc}`../how-to/move-to-bambi` and
