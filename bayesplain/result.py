@@ -26,6 +26,7 @@ import numpy as np
 from ._config import make_rng
 from ._style import _color
 from ._summary import Summary, _format_bf
+from ._text import Text
 from .core import intervals
 from .frequentist import FrequentistTwin
 
@@ -1141,8 +1142,32 @@ class Result:
 
     # -- language ----------------------------------------------------------
 
+    def sentence(self, level: float = 0.95) -> Text:
+        """Say the result in one plain-English line, for a memo.
+
+        Have students write the sentence themselves before showing them this
+        method; otherwise the convenience becomes the learning objective.
+
+        Parameters
+        ----------
+        level : float, default 0.95
+            Credible level to quote.
+
+        Returns
+        -------
+        Text
+            One sentence stating direction, magnitude, and uncertainty.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> bp.estimate_proportion(62, 100).sentence()[:29]
+        'The best estimate of the rate'
+        """
+        return Text(self._sentence(level=level))
+
     def _sentence(self, level: float = 0.95) -> str:
-        """One plain-English line for the teaching text; see ``bp.teach.sentence``.
+        """Build the plain-English line :meth:`sentence` and :meth:`explain` read.
 
         Parameters
         ----------
@@ -1185,8 +1210,28 @@ class Result:
             "interval)."
         )
 
-    def _translate(self, level: float = 0.95) -> _Report:
-        """Build the text :func:`bayesplain.teach.translate` returns."""
+    def translate(self, level: float = 0.95) -> _Report:
+        """Set the frequentist and Bayesian claims about this result side by side.
+
+        For an audience that will ask for a p-value: what the p-value claims
+        and what the posterior claims, in words, without misstating either.
+
+        Parameters
+        ----------
+        level : float, default 0.95
+            Credible level to quote.
+
+        Returns
+        -------
+        _Report
+            Printable text contrasting the two claims for these data.
+
+        Examples
+        --------
+        >>> import bayesplain as bp
+        >>> str(bp.estimate_proportion(62, 100).translate()).splitlines()[0]
+        'THE QUANTITY: rate (62 of 100)'
+        """
         lo, hi = self.interval(level=level)
         prob = self.probability(">", self.direction_reference)
         pct = f"{level:.0%}"
@@ -2616,6 +2661,20 @@ class Result:
         prior.
         """
         return self._custom_plot("line", ax)
+
+    def plot_grid(self, ax=None):
+        """Plot the prior, the likelihood, and the posterior on shared axes.
+
+        Drawn for :func:`bayesplain.estimate_on_grid`.
+        """
+        return self._custom_plot("grid", ax)
+
+    def plot_sequence(self, ax=None):
+        """Plot the estimate and its interval as the outcomes accumulate.
+
+        Drawn for :func:`bayesplain.estimate_proportion` with ``step=``.
+        """
+        return self._custom_plot("sequence", ax)
 
     def _custom_plot(self, name: str, ax):
         """Draw one of the analysis-specific charts, or say this result has none."""

@@ -6,7 +6,6 @@ from . import core as core
 from . import datasets as datasets
 from . import frequentist as frequentist
 from . import priors as priors
-from . import teach as teach
 from ._categories import estimate_shares as estimate_shares
 from ._config import get_draws as get_draws
 from ._config import get_seed as get_seed
@@ -15,6 +14,10 @@ from ._config import set_seed as set_seed
 from ._contingency import compare_shares as compare_shares
 from ._correlation import estimate_correlation as estimate_correlation
 from ._estimates import compare_estimates as compare_estimates
+from ._frequencies import NaturalFrequencies as NaturalFrequencies
+from ._frequencies import natural_frequencies as natural_frequencies
+from ._grid import binomial_likelihood as binomial_likelihood
+from ._grid import estimate_on_grid as estimate_on_grid
 from ._means import compare_means as compare_means
 from ._means import estimate_mean as estimate_mean
 from ._planning import PrecisionPlan as PrecisionPlan

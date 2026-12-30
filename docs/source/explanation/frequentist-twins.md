@@ -50,7 +50,7 @@ built from. The arithmetic is the same. What differs is the sentence you are
 allowed to say afterwards.
 
 ```{code-cell} ipython3
-bp.teach.translate(res)
+res.translate()
 ```
 
 ## And sometimes they seem not to

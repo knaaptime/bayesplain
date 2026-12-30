@@ -199,27 +199,25 @@ class TestSensitivity:
 
 class TestLanguage:
     def test_sentence_names_both_groups(self, evictions):
-        sentence = bp.teach.sentence(evictions)
+        sentence = evictions.sentence()
         assert "District A" in sentence and "District B" in sentence
 
     def test_sentence_names_the_higher_group_first(self, evictions):
-        assert bp.teach.sentence(evictions).startswith("District B is higher")
+        assert evictions.sentence().startswith("District B is higher")
 
     def test_sentence_flips_when_the_data_flip(self):
         res = bp.compare_proportions(
             [51, 34], [240, 220], labels=["District A", "District B"]
         )
-        assert bp.teach.sentence(res).startswith("District A is higher")
+        assert res.sentence().startswith("District A is higher")
 
     def test_translate_states_both_claims(self, evictions):
-        text = flat(bp.teach.translate(evictions))
+        text = flat(evictions.translate())
         assert "What the posterior says" in text
         assert "not the probability that the null is true" in text
 
     def test_translate_names_the_ci_misreading(self, evictions):
-        assert "only available for a credible interval" in flat(
-            bp.teach.translate(evictions)
-        )
+        assert "only available for a credible interval" in flat(evictions.translate())
 
 
 class TestSummary:

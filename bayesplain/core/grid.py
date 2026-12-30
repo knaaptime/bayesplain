@@ -7,7 +7,7 @@ written down, whether or not it has a conjugate form -- the correlation
 coefficient being the case this package needs it for.
 
 It is also, deliberately, the same machinery behind
-``bayesplain.teach.grid_posterior``. When students step through prior times
+:func:`bayesplain.estimate_on_grid`. When students step through prior times
 likelihood over a grid of candidate values in week 2, they are running the
 production code path, not a simplified illustration of it.
 

@@ -62,31 +62,31 @@ releases when a method is corrected; pin a version for the length of a term.
 
 ## Have students write the sentence first
 
-`bp.teach.sentence(res)` writes the memo-ready sentence. Ask students to
-write it themselves before they call it, or the convenience becomes the
-lesson.
-`bp.teach.translate(res)` sets what the p-value claims beside what the posterior claims,
-for the same data, and works as a prompt for the same exercise in the other
-direction.
+`res.sentence()` writes the memo-ready sentence. Ask students to write it
+themselves before they call it, or the convenience becomes the lesson.
+`res.translate()` sets what the p-value claims beside what the posterior
+claims, for the same data, and works as a prompt for the same exercise in the
+other direction.
 
 ## Mechanisms the analyses hide
 
-`bayesplain.teach` holds helpers that exist only to be taught with. Each
-exposes a step the analysis functions do silently, so a class can watch it
-once before trusting the one-liner.
+Three tools expose a step the analyses take silently, so a class can watch it
+once before trusting the one-liner, and each is also a working tool.
+`natural_frequencies()` lays out Bayes' rule for a screening test as whole
+counts:
 
 ```{code-cell} ipython3
-bp.teach.natural_frequencies(base_rate=0.05, sensitivity=0.9, specificity=0.9).summary()
+bp.natural_frequencies(base_rate=0.05, sensitivity=0.9, specificity=0.9).summary()
 ```
 
 The detector is 90% accurate in both directions and wrong two times in three,
-because what it looks for is rare. `grid_posterior` steps through prior times
-likelihood over a grid, and `sequential` shows a posterior tightening as data
-arrive.
-
-`precision_planning_proportion` teaches well too, though it is a working tool and lives at
-the top level. It replaces the power calculation with the question of how
-precisely the answer will be known.
+because what it looks for is rare. `estimate_on_grid()` multiplies a prior by
+a likelihood over a grid, with the arithmetic in `.table()` and the three
+curves in `.plot_grid()`, and returns a result like every other analysis's.
+`estimate_proportion(outcomes, step=10)` shows the posterior tightening as
+the outcomes arrive, in `.sequence()` and `.plot_sequence()`.
+`precision_planning_proportion()` replaces the power calculation with the
+question of how precisely the answer will be known.
 
 ## Lessons the bundled data carry
 

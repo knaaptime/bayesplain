@@ -29,6 +29,7 @@ from ._frame import (
     n_missing,
     read_weights,
 )
+from ._sequence import attach_sequence
 from .core import beta_binomial, hierarchical, two_rates
 from .core import weights as weights_core
 from .result import (
@@ -63,6 +64,7 @@ def estimate_proportion(
     threshold: float | None = None,
     bf_prior=None,
     label: str = "",
+    step: int | None = None,
     weights=None,
     by=None,
     pool: bool = False,
@@ -101,6 +103,11 @@ def estimate_proportion(
     label : str, optional
         What is being counted, e.g. ``"collisions involving alcohol"``.
         Defaults to the column name when ``successes`` names one.
+    step : int, optional
+        With the yes/no outcomes in the order observed, also estimate the
+        rate after every ``step`` of them: ``.sequence()`` tabulates each
+        estimate and interval, and ``.plot_sequence()`` draws the interval
+        narrowing as the outcomes accumulate.
     weights : array_like or str, optional
         Survey weights, one per case, or the name of a column of them in
         ``data``; the outcomes must then be given case by case. The weighted
@@ -159,6 +166,11 @@ def estimate_proportion(
     threshold = 0.5 if threshold is None else threshold
     if by is not None and bf_prior is not None:
         raise ValueError("bf_prior applies to a single rate, not to one rate per unit.")
+    if step is not None and (n is not None or weights is not None or by is not None):
+        raise ValueError(
+            "step needs the yes/no outcomes in the order observed, without n, "
+            "weights, or by."
+        )
     if by is not None:
         return _estimate_proportion_by(
             successes,
@@ -280,7 +292,7 @@ def estimate_proportion(
             seed=seed,
         )
 
-    return Result(
+    result = Result(
         quantity=(
             (f"weighted rate of {name}" if name else "weighted rate")
             + f" ({cases:,} cases)"
@@ -324,6 +336,9 @@ def estimate_proportion(
         n_effective=None if whole else n,
         notes=notes,
     )
+    if step is not None:
+        attach_sequence(result, outcomes, step, resolved, name or "rate")
+    return result
 
 
 # ---------------------------------------------------------------------------

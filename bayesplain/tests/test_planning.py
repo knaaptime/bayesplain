@@ -79,13 +79,13 @@ class TestPlots:
         matplotlib.use("Agg")
 
         candidates = [0.1, 0.2, 0.3, 0.4]
-        post = bp.teach.grid_posterior(
-            grid=candidates,
-            likelihood=bp.teach.binomial_likelihood(7, 20, candidates),
+        post = bp.estimate_on_grid(
+            candidates, bp.binomial_likelihood(7, 20, candidates)
         )
-        assert post.plot() is not None
+        assert post.plot_grid() is not None
         rng = np.random.default_rng(0)
-        assert bp.teach.sequential(rng.binomial(1, 0.4, 100)).plot() is not None
+        run = bp.estimate_proportion(rng.binomial(1, 0.4, 100), step=10)
+        assert run.plot_sequence() is not None
 
 
 class TestPrecisionPlanningMean:

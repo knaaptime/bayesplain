@@ -128,7 +128,7 @@ res.interval(0.95, method="hdi") # or method="eti" to line up with a CI
 res.decide(rope=(-0.02, 0.02)) # HDI + ROPE, in place of "reject the null"
 res.summary().to_frame()       # the summary's table, as a data frame
 res.explain()                  # each number read in a sentence
-bp.teach.translate(res)        # what the p-value claims vs the posterior
+res.translate()                # what the p-value claims vs the posterior
 res.sensitivity()              # the result under each prior; .attrs["notes"] says what moved
 res.predict(n=100)             # forecast the next 100 cases, uncertainty included
 res.plot()                     # the posterior, with its interval and threshold

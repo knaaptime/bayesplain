@@ -191,6 +191,8 @@ _PLOTS = (
     "plot_shares",
     "plot_scatter",
     "plot_line",
+    "plot_grid",
+    "plot_sequence",
 )
 
 
@@ -271,7 +273,7 @@ class TestStyle:
 def test_text_displays_as_itself_and_is_still_a_string():
     res = bp.compare_proportions([34, 51], [220, 240])
     for text in (
-        bp.teach.sentence(res),
+        res.sentence(),
         res.frequentist.claims(),
         res.frequentist.disclaims(),
         res.frequentist.interval_claims(),

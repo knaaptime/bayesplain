@@ -48,8 +48,8 @@ the table as two data frames.
 `res.explain()` prints the same numbers with each one read in a sentence,
 what the conventional test does and does not claim, why the two answers can
 look as if they disagree, and the methods to try next;
-`bp.teach.sentence(res)` gives the one-sentence reading, and
-`bp.teach.translate(res)` sets what the *p*-value claims beside what the
+`res.sentence()` gives the one-sentence reading, and
+`res.translate()` sets what the *p*-value claims beside what the
 posterior claims. A forecast's summary has the same layout, with rows for
 the forecast, the plug-in interval that treats the estimate as exact, and the
 textbook prediction interval.

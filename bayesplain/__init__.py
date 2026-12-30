@@ -53,7 +53,7 @@ import os
 #: handed to ``lazy_loader``, to keep it out of the dependencies.
 #: ``__init__.pyi`` says the same thing to editors and type checkers, and a
 #: test holds the two together.
-_SUBMODULES = ("core", "datasets", "frequentist", "priors", "teach")
+_SUBMODULES = ("core", "datasets", "frequentist", "priors")
 _ATTRIBUTES = {
     "_categories": ("estimate_shares",),
     "_config": (
@@ -65,6 +65,8 @@ _ATTRIBUTES = {
     "_contingency": ("compare_shares",),
     "_correlation": ("estimate_correlation",),
     "_estimates": ("compare_estimates",),
+    "_frequencies": ("NaturalFrequencies", "natural_frequencies"),
+    "_grid": ("binomial_likelihood", "estimate_on_grid"),
     "_means": ("compare_means", "estimate_mean"),
     "_planning": (
         "PrecisionPlan",
@@ -90,6 +92,11 @@ _RENAMED = {
     "precision_planning": "precision_planning_proportion()",
     "set_style": "explain(), on every result, with summary() always the table",
     "get_style": "explain(), on every result, with summary() always the table",
+    "teach": (
+        "dissolved into natural_frequencies(), estimate_on_grid() with "
+        "binomial_likelihood(), estimate_proportion(step=), and the result "
+        "methods sentence() and translate()"
+    ),
 }
 _TESTS = {
     "ttest": "compare_means()",
@@ -162,6 +169,9 @@ __all__ = [
     "estimate_correlation",
     "estimate_regression",
     "compare_estimates",
+    "estimate_on_grid",
+    "binomial_likelihood",
+    "natural_frequencies",
     # planning
     "precision_planning_proportion",
     "precision_planning_mean",
@@ -172,12 +182,12 @@ __all__ = [
     "Prediction",
     "Summary",
     "PrecisionPlan",
+    "NaturalFrequencies",
     # sub-packages
     "priors",
     "frequentist",
     "core",
     "datasets",
-    "teach",
     # configuration
     "get_seed",
     "set_seed",

@@ -26,7 +26,7 @@ release before a major release removes it.
 ## What counts as the API
 
 The names in `bayesplain.__all__`, the public names of its submodules
-(`priors`, `frequentist`, `core`, `datasets`, `teach`), the arguments those
+(`priors`, `frequentist`, `core`, `datasets`), the arguments those
 take, and the methods and attributes of {class}`~bayesplain.Result` without a
 leading underscore. The wording of printed output is not part of the API;
 read numbers from `to_dict()`, `to_frame()`, and the tables, which are data

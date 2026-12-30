@@ -2,7 +2,7 @@
 
 Research output reads like statsmodels or scipy: third person, declarative,
 one fact per note, no instructions to the reader, no em-dashes. The teaching
-text (``explain()``, ``translate()``, ``bp.teach``) is written for students and
+text (``explain()``, ``translate()``, ``sentence()``) is written for students and
 is not checked here.
 """
 

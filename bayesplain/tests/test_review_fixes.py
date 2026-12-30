@@ -42,7 +42,7 @@ def test_a_strong_sentence_does_not_claim_certainty():
     res = bp.compare_proportions([20, 45], [100, 100])
     prob = res.probability_of_direction()
     assert 0.995 < prob < 1.0
-    assert "100% probability" not in bp.teach.sentence(res)
+    assert "100% probability" not in res.sentence()
 
 
 def test_pairwise_keeps_long_labels_whole():
