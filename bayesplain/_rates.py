@@ -369,6 +369,7 @@ def estimate_rate(
         display_scale=1.0,
         decimals=decimals,
         direction_reference=float(threshold),
+        threshold=float(threshold),
         components={subject: post},
         component_axis=f"{subject} ({unit})" if unit else subject,
         predictor=_predictor,

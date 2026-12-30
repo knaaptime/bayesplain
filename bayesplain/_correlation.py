@@ -201,7 +201,7 @@ def _build_notes(n: int, aggregated: bool) -> list[str]:
 
 
 def _scatter_plot(a, b, labels):
-    """Build the scatter-plot callable this result exposes as kind='scatter'."""
+    """Build the scatter-plot callable this result exposes as plot_scatter()."""
 
     def draw(ax):
         ax.scatter(a, b, s=22, alpha=0.55, color=_color("fill"), edgecolor="none")

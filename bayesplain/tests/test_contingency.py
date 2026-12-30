@@ -176,7 +176,7 @@ class TestOutput:
         pytest.importorskip("matplotlib")
         res = bp.compare_shares(DOLLS)
         with pytest.raises(ValueError, match="no single density curve"):
-            res.plot(kind="prior_posterior")
+            res.plot_prior()
 
     def test_to_dict_round_trips(self):
         import json

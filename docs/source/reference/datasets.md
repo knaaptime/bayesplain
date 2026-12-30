@@ -131,9 +131,9 @@ about its true value than a large group's is.
 import matplotlib.pyplot as plt
 
 fig, axes = plt.subplots(1, 2, figsize=(13, 4), sharex=True)
-raw.plot(kind="forest", ax=axes[0])
+raw.plot_forest(ax=axes[0])
 axes[0].set_title("no pooling", fontsize=10)
-pooled.plot(kind="forest", ax=axes[1])
+pooled.plot_forest(ax=axes[1])
 axes[1].set_title("pool=True", fontsize=10)
 fig.tight_layout()
 ```

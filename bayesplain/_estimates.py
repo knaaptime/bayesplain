@@ -246,7 +246,7 @@ def compare_estimates(
             "with three or more estimates the effect sizes are the pairwise "
             "differences in .pairwise()."
         ),
-        next_steps=".pairwise()  .groups()  .plot(kind='forest')",
+        next_steps=".pairwise()  .groups()  .plot_forest()",
         **shared,
     )
     result.group_names = list(labels)

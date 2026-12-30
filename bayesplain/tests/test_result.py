@@ -444,3 +444,33 @@ class TestSensitivityProbabilities:
         out = res.to_dict()
         assert out["probability_of_direction"] >= 0.5
         assert out["probability_above_reference"] < 0.5
+
+
+class TestPlotThreshold:
+    """A plot marks the threshold the analysis was given, and no other."""
+
+    def _texts(self, ax):
+        return " ".join(t.get_text() for t in ax.texts)
+
+    def test_a_given_threshold_is_marked(self):
+        matplotlib = pytest.importorskip("matplotlib")
+        matplotlib.use("Agg")
+        scores = np.array([96, 104, 99, 101, 108, 93, 97, 102, 105, 100.0])
+        ax = bp.estimate_mean(scores, threshold=100, seed=1).plot()
+        assert "P(above 100" in self._texts(ax)
+
+    def test_no_threshold_marks_nothing(self):
+        matplotlib = pytest.importorskip("matplotlib")
+        matplotlib.use("Agg")
+        ax = bp.estimate_proportion(1046, 12000).plot()
+        assert "P(" not in self._texts(ax)
+
+    def test_the_interval_is_named_by_its_method(self):
+        matplotlib = pytest.importorskip("matplotlib")
+        matplotlib.use("Agg")
+        ax = bp.estimate_proportion(34, 220).plot(method="eti")
+        assert "95% equal-tailed interval" in self._texts(ax)
+
+    def test_a_chart_this_result_lacks_says_so(self):
+        with pytest.raises(ValueError, match="plot_forest"):
+            bp.estimate_proportion(34, 220).plot_forest()

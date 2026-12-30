@@ -147,7 +147,7 @@ class TestRate:
         prior = bp.priors.from_previous_period(events=30, exposure=5.0)
         res = bp.estimate_rate(14, exposure=4, threshold=2.0, prior=prior)
         assert res.posterior.mean() == pytest.approx((30.5 + 14) / 9.0)
-        assert "prior_posterior" in res.plot_kinds()
+        assert res._has_prior_curve()
 
     def test_sensitivity_runs(self, crossing):
         report = str(crossing.sensitivity())

@@ -157,8 +157,10 @@ class TestPublicAnalysis:
         assert not any("areas, not people" in note for note in res.notes)
 
     def test_scatter_plot_is_offered(self, related):
+        matplotlib = pytest.importorskip("matplotlib")
+        matplotlib.use("Agg")
         res = bp.estimate_correlation(*related)
-        assert "scatter" in res.plot_kinds()
+        assert res.plot_scatter() is not None
 
     def test_mismatched_lengths_rejected(self):
         with pytest.raises(ValueError, match="same length"):

@@ -60,7 +60,7 @@ def estimate_proportion(
     n=None,
     *,
     prior="uninformed",
-    threshold: float = 0.5,
+    threshold: float | None = None,
     weights=None,
     by=None,
     pool: bool = False,
@@ -88,11 +88,11 @@ def estimate_proportion(
         A preset name, an ``(a, b)`` pair, or the result of
         ``bayesplain.priors.from_previous_study(...)``. See
         :func:`bayesplain.priors.describe`.
-    threshold : float, default 0.5
+    threshold : float, optional
         The rate to compare against: the null value for the frequentist test,
         the threshold for the reported probability, and the point null for
-        the Bayes factor. Set this to a policy-relevant number rather than
-        leaving it at 0.5 whenever one exists.
+        the Bayes factor. Defaults to 0.5; set a policy-relevant number
+        whenever one exists. A plot marks it only when it is given.
     weights : array_like or str, optional
         Survey weights, one per case, or the name of a column of them in
         ``data``; the outcomes must then be given case by case. The weighted
@@ -147,6 +147,8 @@ def estimate_proportion(
     *numbers* while licensing very different *sentences*, so the choice between
     them is rarely about arithmetic.
     """
+    given = threshold
+    threshold = 0.5 if threshold is None else threshold
     if by is not None:
         return _estimate_proportion_by(
             successes,
@@ -286,6 +288,7 @@ def estimate_proportion(
         display_scale=100.0,
         decimals=1,
         direction_reference=threshold,
+        threshold=given,
         components={f"rate ({successes}/{n})" if whole else "weighted rate": post},
         component_axis="rate (%)",
         component_scale=100.0,
@@ -844,9 +847,7 @@ def _compare_several(
             else "independent binomial likelihoods and "
             f"{_prior_phrase(resolved)} on each group's rate"
         ),
-        next_steps=(
-            ".pairwise()  .plot(kind='forest')  compare_proportions(..., pool=True)"
-        ),
+        next_steps=(".pairwise()  .plot_forest()  compare_proportions(..., pool=True)"),
     )
     result.group_names = names
     result.group_draws = group_draws

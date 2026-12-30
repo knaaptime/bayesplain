@@ -561,6 +561,7 @@ def estimate_mean(
         display_scale=1.0,
         decimals=2,
         direction_reference=threshold,
+        threshold=threshold if threshold_given else None,
         components={subject: post if post is not None else draws},
         component_axis=f"{subject} ({unit})" if unit else subject,
         predictor=_predictor if resolved.flat else None,

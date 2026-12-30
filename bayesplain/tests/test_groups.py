@@ -227,9 +227,12 @@ class TestDeliberateOmissions:
         assert ".pairwise()" in text
         assert ".sensitivity()" not in text
 
-    def test_plot_kinds_include_the_group_views(self, districts):
-        kinds = bp.compare_means(districts).plot_kinds()
-        assert "forest" in kinds and "pairwise" in kinds
+    def test_group_views_are_drawn(self, districts):
+        matplotlib = pytest.importorskip("matplotlib")
+        matplotlib.use("Agg")
+        res = bp.compare_means(districts)
+        assert res.plot_forest() is not None
+        assert res.plot_pairwise() is not None
 
 
 class TestDatasets:

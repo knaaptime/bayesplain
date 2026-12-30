@@ -180,16 +180,37 @@ def _every_result():
     }
 
 
+_PLOTS = (
+    "plot",
+    "plot_posteriors",
+    "plot_prior",
+    "plot_check",
+    "plot_components",
+    "plot_forest",
+    "plot_pairwise",
+    "plot_shares",
+    "plot_scatter",
+    "plot_line",
+)
+
+
 @pytest.mark.parametrize("name, result", list(_every_result().items()))
-def test_every_plot_kind_draws(name, result):
+def test_every_plot_draws_or_says_why_not(name, result):
     matplotlib = pytest.importorskip("matplotlib")
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    for kind in result.plot_kinds():
-        ax = result.plot(kind=kind)
-        assert ax is not None, (name, kind)
+    drawn = []
+    for method in _PLOTS:
+        try:
+            ax = getattr(result, method)()
+        except (ValueError, NotImplementedError) as err:
+            assert str(err).count(". ") == 0, (name, method, str(err))
+        else:
+            assert ax is not None, (name, method)
+            drawn.append(method)
         plt.close("all")
+    assert {"plot", "plot_posteriors"} <= set(drawn), name
     # A threshold shades the tail, on either side of the mass.
     lo, hi = result.interval()
     result.plot(threshold=lo)

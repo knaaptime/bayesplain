@@ -44,7 +44,7 @@ shows how much of its own estimate each group kept.
 ## See them side by side
 
 ```{code-cell} ipython3
-res.plot(kind="forest");
+res.plot_forest();
 ```
 
 ## Compare the pairs you care about

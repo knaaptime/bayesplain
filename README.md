@@ -129,8 +129,9 @@ res.explain()                  # each number read in a sentence
 res.translate()                # what the p-value claims vs the posterior
 res.sensitivity()              # the result under each prior; .attrs["notes"] says what moved
 res.predict(n=100)             # forecast the next 100 cases, uncertainty included
-res.plot(kind="components")    # where the difference came from
-res.plot_kinds()               # what this particular result can draw
+res.plot()                     # the posterior, with its interval and threshold
+res.plot_posteriors()          # every posterior the result holds, one panel each
+res.plot_components()          # where the difference came from
 res.effect_size()              # standardized effects, each with an interval
 res.report()                   # a methods-and-results paragraph to edit
 res.to_frame()                 # one tidy row, for pandas.concat and export

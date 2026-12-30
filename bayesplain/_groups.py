@@ -117,7 +117,7 @@ def compare_several_means(
     Result
         The headline quantity is the spread between the highest and lowest
         group average. Call ``.pairwise()`` for the comparison table that this
-        analysis is really about, and ``.plot(kind='forest')`` to see the
+        analysis is really about, and ``.plot_forest()`` to see the
         groups ranked with their uncertainty.
 
     Examples
@@ -260,8 +260,7 @@ def compare_several_means(
             "reports one for each pair."
         ),
         next_steps=(
-            ".pairwise()  .groups()  .plot(kind='forest')  "
-            "compare_means(..., pool=True)"
+            ".pairwise()  .groups()  .plot_forest()  compare_means(..., pool=True)"
         ),
         no_effect_reason=(
             "with three or more groups the effect sizes are the pairwise "

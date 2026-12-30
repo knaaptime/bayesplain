@@ -185,6 +185,7 @@ def estimate_shares(
     if weighted is not None:
         twin = replace(twin, test=twin.test + " at Kish's effective sample size")
     total = float(counts.sum())
+    given = threshold
     if threshold is None:
         threshold = SMALL_EFFECT_W
 
@@ -252,6 +253,7 @@ def estimate_shares(
         display_scale=1.0,
         decimals=3,
         direction_reference=float(threshold),
+        threshold=given,
         reference_is_null=False,
         components=marginals,
         component_axis="share of each category (%)",
@@ -275,7 +277,7 @@ def estimate_shares(
         n_dropped=dropped,
         n_effective=None if weighted is None else float(counts.sum()),
         notes=notes,
-        next_steps=".shares()  .plot(kind='shares')  .sensitivity()",
+        next_steps=".shares()  .plot_shares()  .sensitivity()",
         no_predict_reason=(
             "estimate_shares() does not forecast; .shares() estimates each share."
         ),

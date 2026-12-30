@@ -60,7 +60,7 @@ table[["difference", "interval_low", "interval_high", "rope_verdict"]]
 ## A chart
 
 ```{code-cell} ipython3
-res.plot(kind="forest");
+res.plot_forest();
 ```
 
 ## What not to do

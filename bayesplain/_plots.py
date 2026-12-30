@@ -1,6 +1,6 @@
 """Every posterior a result holds, one panel each, in the layout of ArviZ.
 
-:meth:`Result.plot_posterior` draws the headline quantity, each group's own
+:meth:`Result.plot_posteriors` draws the headline quantity, each group's own
 posterior, and each effect size in a grid of panels, as ArviZ's
 ``plot_posterior`` does for the variables of a fitted model: the density, the
 credible interval with its limits, the median, and, on the headline panel,

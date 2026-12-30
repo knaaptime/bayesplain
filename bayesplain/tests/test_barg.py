@@ -161,8 +161,7 @@ class TestPredictiveCheck:
 
         matplotlib.use("Agg")
         res = bp.estimate_rate([3, 5, 9, 2, 8, 4], 1, threshold=4)
-        assert "predictive_check" in res.plot_kinds()
-        ax = res.plot("predictive_check")
+        ax = res.plot_check()
         assert ax.get_xlabel() == "count per period"
 
 
@@ -238,7 +237,7 @@ def test_plot_posterior_draws_every_quantity():
 
     matplotlib.use("Agg")
     res = bp.compare_means(X, Y)
-    axes = res.plot_posterior(rope=(-3, 3))
+    axes = res.plot_posteriors(rope=(-3, 3))
     # The difference, the two groups, and the standardized difference.
     assert len(axes) == 4
     assert "group 1" in axes[1].get_title()
@@ -285,13 +284,13 @@ class TestPlotPosterior:
 
     def test_an_exact_posterior_is_split_at_the_threshold(self):
         res = bp.estimate_proportion(34, 220, threshold=0.2)
-        axes = res.plot_posterior(method="eti")
+        axes = res.plot_posteriors(method="eti")
         texts = " ".join(t.get_text() for t in axes[0].texts)
         assert "equal-tailed" in texts and "<" in texts
 
     def test_an_effect_that_restates_the_headline_is_drawn_once(self):
         res = bp.compare_proportions([34, 51], [220, 240])
-        titles = [ax.get_title() for ax in res.plot_posterior()]
+        titles = [ax.get_title() for ax in res.plot_posteriors()]
         assert sum("difference in rate" in t for t in titles) == 1
 
     def test_effects_that_cannot_be_computed_are_left_out(self):
@@ -301,7 +300,7 @@ class TestPlotPosterior:
             raise NotImplementedError("no effects")
 
         res._effects = refuse
-        assert len(res.plot_posterior()) == 3
+        assert len(res.plot_posteriors()) == 3
 
 
 class TestTeachingBayesFactor:

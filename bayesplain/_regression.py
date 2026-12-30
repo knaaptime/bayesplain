@@ -86,7 +86,7 @@ def estimate_regression(
     -------
     Result
         Call ``.summary()``, ``.predict(x=...)`` for a forecast at a new value
-        of the predictor, and ``.plot(kind='line')`` for the fitted line with
+        of the predictor, and ``.plot_line()`` for the fitted line with
         its credible band.
 
     Examples
@@ -230,6 +230,7 @@ def estimate_regression(
         display_scale=1.0,
         decimals=_decimals_for(fit.slope_se),
         direction_reference=float(threshold),
+        threshold=float(threshold),
         components=None,
         # The band and the forecast are those of the flat prior.
         custom_plots={"line": _line_plot(a, b, fit, labels)} if post else None,
@@ -258,7 +259,7 @@ def estimate_regression(
         n_dropped=dropped,
         notes=notes,
         next_steps=(
-            ".predict(x=...)  .plot(kind='line')  .sensitivity()"
+            ".predict(x=...)  .plot_line()  .sensitivity()"
             if post
             else ".probability('>', x)  .sensitivity()"
         ),

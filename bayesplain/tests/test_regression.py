@@ -123,7 +123,7 @@ class TestRegression:
         import matplotlib
 
         matplotlib.use("Agg")
-        assert bp.estimate_regression(*line[::-1]).plot(kind="line") is not None
+        assert bp.estimate_regression(*line[::-1]).plot_line() is not None
 
 
 class TestBayesFactorNote:

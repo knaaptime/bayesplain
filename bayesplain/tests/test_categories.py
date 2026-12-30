@@ -112,4 +112,4 @@ class TestCategories:
         matplotlib.use("Agg")
         res = bp.estimate_shares(DAYS)
         assert "Dirichlet" in str(res.sensitivity())
-        assert res.plot(kind="shares") is not None
+        assert res.plot_shares() is not None
